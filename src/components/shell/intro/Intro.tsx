@@ -73,6 +73,45 @@ function flightPath(p0: [number, number], target: [number, number], k: number): 
   return [a * p0[0] + b * p1[0] + c * target[0], a * p0[1] + b * p1[1] + c * target[1]];
 }
 
+type Decision = { play: boolean; freeze: number };
+let decision: Decision | null = null;
+
+/**
+ * Whether this page load plays the intro, decided once. The decision has side effects (the session flag is written, the ?intro
+ * review parameter is stripped from the URL), so it must not be taken again when React StrictMode remounts the effect in dev:
+ * the second run would see the flag it just wrote and bail out, leaving the first run's overlay stuck.
+ */
+function decide(): Decision {
+  if (decision) return decision;
+  const params = new URLSearchParams(location.search);
+  const forced = params.has('intro');
+  const raw = params.get('intro');
+  const freeze = forced && raw ? Number(raw) : NaN;
+  if (forced) {
+    // review parameter: read once, then remove it
+    params.delete('intro');
+    const q = params.toString();
+    history.replaceState(history.state, '', location.pathname + (q ? `?${q}` : '') + location.hash);
+  }
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem('tm-intro') === '1';
+  } catch {}
+  const reduced = document.documentElement.dataset.motion === 'reduced';
+  const play =
+    !reduced &&
+    !location.hash &&
+    !location.search.includes('project=') &&
+    (forced || (!seen && !navigator.webdriver)) &&
+    !(!Number.isNaN(freeze) && freeze >= INTRO_SECONDS); // ?intro=4.2 or more is the finished site
+  if (play && Number.isNaN(freeze)) {
+    try {
+      sessionStorage.setItem('tm-intro', '1');
+    } catch {}
+  }
+  return (decision = { play, freeze });
+}
+
 export function Intro() {
   const [on, setOn] = useState(false);
   const [t, setT] = useState(0);
@@ -84,26 +123,13 @@ export function Intro() {
 
   useEffect(() => {
     const html = document.documentElement;
-    const params = new URLSearchParams(location.search);
-    const forced = params.has('intro');
-    const raw = params.get('intro');
-    const freeze = forced && raw ? Number(raw) : NaN;
-    if (forced) {
-      // review parameter: read once, then remove it
-      params.delete('intro');
-      const q = params.toString();
-      history.replaceState(history.state, '', location.pathname + (q ? `?${q}` : '') + location.hash);
-    }
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem('tm-intro') === '1';
-    } catch {}
-    const reduced = html.dataset.motion === 'reduced';
+    const { play, freeze } = decide();
     // the head boot script (src/lib/boot.ts) may already have set data-intro='on' and put up the cover: lift it if we don't play
-    const bail = () => void delete html.dataset.intro;
-    if (reduced || location.hash || location.search.includes('project=')) return bail();
-    if (!forced && (seen || navigator.webdriver)) return bail();
-    if (!Number.isNaN(freeze) && freeze >= INTRO_SECONDS) return bail(); // the finished site
+    if (!play) {
+      delete html.dataset.intro;
+      setOn(false);
+      return;
+    }
 
     const phase = (v: 'on' | 'landing' | null) => {
       if (v) html.dataset.intro = v;
@@ -135,12 +161,12 @@ export function Intro() {
         window.removeEventListener('resize', resize);
         phase(null);
         arrive(false);
+        setOn(false);
       };
     }
 
-    try {
-      sessionStorage.setItem('tm-intro', '1');
-    } catch {}
+    setT(0);
+    setFade(1);
     phase('on');
     const tl = window.setTimeout(place, 1800); // measured once the page has settled, long before beat 9
 
@@ -156,6 +182,7 @@ export function Intro() {
     const finish = () => {
       if (done) return;
       done = true;
+      if (decision) decision.play = false; // this page load has had its intro: a dev Fast Refresh must not replay it
       clearTimeout(tl);
       clearTimeout(tFinish);
       clearTimeout(tArrive);
@@ -214,6 +241,7 @@ export function Intro() {
       window.removeEventListener('resize', resize);
       phase(null);
       arrive(false);
+      setOn(false); // never leave an overlay rendered without a clock and a skip handler (StrictMode re-runs the effect, which turns it back on)
     };
   }, []);
 
