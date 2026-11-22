@@ -1,4 +1,4 @@
 # Orca: runs once per new worktree
 scripts:
   setup: |
-    npm ci
+    pnpm install --frozen-lockfile
