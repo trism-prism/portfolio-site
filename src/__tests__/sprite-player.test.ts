@@ -7,6 +7,13 @@ import {
 import { FOOTER_SCENES } from "@components/layout/Footer/scenes/registry";
 import { FOOTER_SCENE_IDS } from "@components/layout/Footer/scenes/types";
 import sheets from "@assets/mascot/sheets.json";
+import {
+   layoutFor,
+   levelAt,
+   NIGHT,
+   paintSet,
+   relight,
+} from "@components/layout/Footer/scenes/lantern/paint";
 
 describe("sprite timing", () => {
    it("steps frames at the sheet's rate and wraps", () => {
@@ -136,10 +143,49 @@ describe("footer scenes", () => {
       expect(Object.keys(FOOTER_SCENES).sort()).toEqual([...FOOTER_SCENE_IDS].sort());
    });
 
-   it("ships an idle loop that fits the footer stage at a whole-number scale", () => {
+   it("ships an idle loop", () => {
       expect(sheets.loops.idle.frames).toBeGreaterThan(1);
-      // both footer heights (300 and 360 px) fit the figure at 2x
-      expect(Math.floor((300 * 0.82) / sheets.frameHeight)).toBe(2);
-      expect(Math.floor((360 * 0.82) / sheets.frameHeight)).toBe(2);
+   });
+});
+
+describe("lantern scene set", () => {
+   // Footer stages: phone 400 x 300 and desktop 1280 x 360 CSS px, in art pixels.
+   const SIZES = [
+      [200, 150],
+      [640, 180],
+      [960, 180],
+   ] as const;
+
+   it("keeps the figure, the lantern and the bench inside the stage", () => {
+      for (const [w, h] of SIZES) {
+         const { figure, lantern, bench, floor } = layoutFor(w, h);
+         expect(figure.y).toBeGreaterThanOrEqual(0);
+         expect(figure.x).toBeGreaterThanOrEqual(0);
+         expect(figure.y + 114).toBe(floor); // feet on the paving
+         expect(lantern.y - 6).toBeGreaterThanOrEqual(0);
+         expect(bench.x1).toBeLessThan(w);
+         // the lantern hangs clear of the sprite's frame
+         expect(lantern.x - 3).toBeGreaterThan(figure.x + sheets.frameWidth - 1);
+      }
+   });
+
+   it("paints the same picture for the same size", () => {
+      const a = paintSet(200, 150);
+      const b = paintSet(200, 150);
+      expect(a.base).toEqual(b.base);
+      expect(a.opening.some((v) => v === 1)).toBe(true);
+   });
+
+   it("lights below the lantern and leaves the wall above its cap dark", () => {
+      const { lantern } = layoutFor(640, 180);
+      expect(levelAt(lantern.x, lantern.y + 30, lantern.x, lantern.y, 50)).toBe(0);
+      expect(levelAt(lantern.x, lantern.y - 30, lantern.x, lantern.y, 50)).toBe(NIGHT);
+      expect(levelAt(lantern.x, lantern.y, lantern.x, lantern.y, 0)).toBe(NIGHT);
+   });
+
+   it("warms a lit colour without losing its order of channels in the dark", () => {
+      const [r, , b] = relight(26, 34, 51, 0.74);
+      expect(r).toBeGreaterThan(b);
+      expect(relight(26, 34, 51, 0)).toEqual([26, 34, 51]);
    });
 });
