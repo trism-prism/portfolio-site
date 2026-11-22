@@ -18,6 +18,8 @@
 
    Pure and deterministic: the same size always paints the same picture. */
 
+import { drawLanternBody, IRON, LANTERN_OY } from "@components/lantern/lanternArt";
+
 export const ART = 1;
 
 // The mascot frame (padded master, tools/facet): its feet rest on this row
@@ -334,46 +336,7 @@ export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray
    }
 };
 
-/* ---- the lantern: a hand-placed pixel map, glass centre at (7, 13) ---- */
-const LANTERN_MAP = [
-   ".......k.......",
-   "......khk......",
-   ".......k.......",
-   "......kik......",
-   ".....kiihk.....",
-   "....kiihiik....",
-   "...kiiihiiik...",
-   "..kkkkkkkkkkk..",
-   "..khiiiiiiiik..",
-   "...kkkkkkkkk...",
-   "...kyyykyyyk...",
-   "...kyllklllk...",
-   "...koywkwyok...",
-   "...koywkwwok...",
-   "...kolwkwlok...",
-   "...hkkkkkkkh...",
-   "...koywkwyok...",
-   "...koyykyyok...",
-   "...kooykyook...",
-   "...kkkkkkkkk...",
-   "....khiiiik....",
-   ".....kiiik.....",
-   "......kik......",
-   ".......k.......",
-];
-const LANTERN_OX = 7;
-const LANTERN_OY = 13;
-// [lit, dimmed by a draught]
-const LANTERN_COLOURS: Record<string, [string, string]> = {
-   k: ["#1d1915", "#1d1915"],
-   i: ["#3d342b", "#3d342b"],
-   h: ["#7a6650", "#6a5946"],
-   o: ["#d9802a", "#b86a22"],
-   y: ["#f0a43a", "#d68f30"],
-   l: ["#ffd98a", "#f0b85c"],
-   w: ["#fff1c8", "#ffd98a"],
-};
-const IRON = { dark: "#1d1915", mid: "#3d342b", edge: "#7a6650" };
+/* ---- the lantern: shared art (src/components/lantern/lanternArt.ts) ---- */
 
 /** The lantern, its chain and its scrolled bracket, drawn last so no light level touches them. */
 export const drawLantern = (
@@ -383,13 +346,7 @@ export const drawLantern = (
 ) => {
    const { lantern, pier } = layout;
    const top = lantern.y - LANTERN_OY;
-   const left = lantern.x - LANTERN_OX;
-   LANTERN_MAP.forEach((row, y) => {
-      for (let x = 0; x < row.length; x++) {
-         const ch = row[x];
-         if (ch !== ".") put(left + x, top + y, LANTERN_COLOURS[ch][dim ? 1 : 0]);
-      }
-   });
+   drawLanternBody(put, lantern.x, lantern.y, dim ? "dim" : "lit");
    // Chain: alternating links from the bracket's arm down to the finial.
    const arm = top - 6;
    for (let y = arm + 2; y < top; y++) put(lantern.x, y, y % 2 ? IRON.mid : IRON.dark);

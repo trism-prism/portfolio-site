@@ -742,6 +742,8 @@ export interface UiCopy {
    /** A social icon link's accessible name (hero and footer tiles). */
    profile_label: string;
    skip_link: string;
+   /** The intro's visible skip control (any input also skips). */
+   intro_skip: string;
    error: {
       title: string;
       body: string;

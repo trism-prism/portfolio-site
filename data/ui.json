@@ -2,6 +2,7 @@
    "new_tab": "{label} (opens in a new tab)",
    "profile_label": "Visit {name} profile",
    "skip_link": "Skip to content",
+   "intro_skip": "Skip intro",
    "error": {
       "title": "Something went wrong",
       "body": "Sorry for the inconvenience. Try refreshing the page to continue.",

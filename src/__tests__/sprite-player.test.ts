@@ -8,6 +8,14 @@ import { FOOTER_SCENES } from "@components/layout/Footer/scenes/registry";
 import { FOOTER_SCENE_IDS } from "@components/layout/Footer/scenes/types";
 import sheets from "@assets/mascot/sheets.json";
 import {
+   anchorFor,
+   edgeFor,
+   fullRadius,
+   INTRO,
+   INTRO_ART,
+   introAt,
+} from "@components/layout/intro/lanternIntro";
+import {
    ambientAt,
    ART,
    layoutFor,
@@ -203,5 +211,45 @@ describe("lantern scene set", () => {
       const [r, , b] = relight(26, 34, 51, 0.74);
       expect(r).toBeGreaterThan(b);
       expect(relight(26, 34, 51, 0)).toEqual([26, 34, 51]);
+   });
+});
+
+describe("lantern intro", () => {
+   it("catches, flickers, then holds the lantern lit", () => {
+      expect(introAt(0).lantern).toBe("off");
+      expect(introAt(470).lantern).toBe("lit");
+      expect(introAt(530).lantern).toBe("off");
+      expect(introAt(700).lantern).toBe("lit");
+   });
+
+   it("widens the light steadily and finishes under 2.5 s", () => {
+      expect(introAt(INTRO.poolFrom).pool).toBe(0);
+      let last = 0;
+      for (let ms = INTRO.poolFrom; ms <= INTRO.poolTo; ms += 50) {
+         const { pool } = introAt(ms);
+         expect(pool).toBeGreaterThanOrEqual(last);
+         last = pool;
+      }
+      expect(introAt(INTRO.poolTo).pool).toBe(1);
+      expect(INTRO.end).toBeLessThan(2500);
+      expect(introAt(INTRO.end).done).toBe(true);
+      expect(introAt(INTRO.end - 1).done).toBe(false);
+      // the hero's entrance starts while the light is still spreading
+      expect(INTRO.heroAt).toBeGreaterThan(INTRO.poolFrom);
+      expect(INTRO.heroAt).toBeLessThan(INTRO.poolTo);
+   });
+
+   it("reaches every corner and keeps a soft edge as it grows", () => {
+      for (const [w, h] of [[200, 430], [640, 400], [960, 540]]) {
+         const a = anchorFor(w);
+         const r = fullRadius(w, h, a.x, a.y);
+         for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]]) expect(Math.hypot(x - a.x, y - a.y)).toBeLessThanOrEqual(r);
+      }
+      expect(edgeFor(10)).toBe(5);
+      expect(edgeFor(400)).toBeCloseTo(68);
+   });
+
+   it("draws on a 2x grid", () => {
+      expect(INTRO_ART).toBe(2);
    });
 });

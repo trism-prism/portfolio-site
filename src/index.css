@@ -570,61 +570,39 @@ html[data-motion="reduced"] .project-action:active {
    border-top: 1px dashed rgb(var(--ch-white) / 0.12);
 }
 
-/* ===== Intro splash (first visit per session) ===== */
+/* ===== Intro (Lantern Hours, style spec D-17) =====
+   One full-viewport canvas on the site's pixel grid (lanternIntro.ts) and a
+   visible skip control. The canvas paints its own night, so nothing here
+   sets a background; the revealed pool shows the real page beneath. */
 .intro-splash {
    position: fixed;
    inset: 0;
    z-index: 100;
-   display: flex;
-   flex-direction: column;
-   align-items: center;
-   justify-content: center;
-   padding: 0 24px;
-   background: var(--color-bg-primary);
-   border-bottom: 1px solid rgb(var(--ch-white) / 0.06);
 }
 
-.intro-splash-name {
-   width: min(88vw, 880px);
-   height: auto;
-   overflow: visible;
+.intro-canvas {
+   position: absolute;
+   inset: 0;
+   display: block;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
 }
 
-/* Signature: the intro name is signed on in the Yellowtail script face and
-   stays paused until that font has loaded. */
-.intro-splash-name text {
-   font-family: "Yellowtail", var(--font-display);
-   font-size: 168px;
-   font-weight: 400;
-   fill: var(--color-text-primary);
-   fill-opacity: 0;
-   stroke: var(--color-text-primary);
-   stroke-width: 1.4px;
-   stroke-linecap: round;
-   stroke-linejoin: round;
-   stroke-dasharray: 2200;
-   stroke-dashoffset: 2200;
-   animation:
-      intro-draw 1.3s var(--ease-draw) forwards,
-      intro-fill 0.5s ease-out 1.15s forwards;
-   animation-play-state: paused;
+.intro-skip {
+   position: absolute;
+   right: max(16px, env(safe-area-inset-right, 0px));
+   bottom: max(16px, env(safe-area-inset-bottom, 0px));
+   padding: 8px 12px;
+   border: 1px solid rgb(235 228 214 / 0.18);
+   border-radius: 3px;
+   background: rgb(10 15 26 / 0.6);
+   color: #ebe4d6;
+   font: 13px/1 var(--font-mono, ui-monospace, monospace);
+   cursor: pointer;
 }
 
-.intro-splash--ready .intro-splash-name text {
-   animation-play-state: running;
-}
-
-@keyframes intro-draw {
-   to {
-      stroke-dashoffset: 0;
-   }
-}
-
-@keyframes intro-fill {
-   to {
-      fill-opacity: 1;
-      stroke-opacity: 0;
-   }
+.intro-skip:hover {
+   border-color: rgb(240 164 58 / 0.6);
 }
 
 /* ===== About portrait (AvatarFace): slow idle float ===== */
