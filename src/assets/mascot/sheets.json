@@ -3,7 +3,7 @@
   "frameHeight": 117,
   "loops": {
     "idle": {
-      "frames": 16,
+      "frames": 24,
       "fps": 6
     }
   }

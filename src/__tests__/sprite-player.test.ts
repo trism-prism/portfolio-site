@@ -8,6 +8,7 @@ import { FOOTER_SCENES } from "@components/layout/Footer/scenes/registry";
 import { FOOTER_SCENE_IDS } from "@components/layout/Footer/scenes/types";
 import sheets from "@assets/mascot/sheets.json";
 import {
+   ambientAt,
    ART,
    layoutFor,
    levelAt,
@@ -188,6 +189,14 @@ describe("lantern scene set", () => {
       expect(levelAt(lantern.x, lantern.y + 52, lantern.x, lantern.y, 72)).toBe(0);
       expect(levelAt(lantern.x, lantern.y - 40, lantern.x, lantern.y, 72)).toBe(NIGHT);
       expect(levelAt(lantern.x, lantern.y, lantern.x, lantern.y, 0)).toBe(NIGHT);
+   });
+
+   it("keeps the lit group bright and lets the far arcade sink into the night", () => {
+      const layout = layoutFor(1920, 360);
+      const focus = layout.fx + 40;
+      expect(ambientAt(layout, focus, layout.feet - 70)).toBe(1);
+      expect(ambientAt(layout, layout.pier, layout.feet - 70)).toBe(1);
+      expect(ambientAt(layout, focus + 700, layout.feet - 70)).toBeLessThan(0.25);
    });
 
    it("warms a lit colour and leaves an unlit one alone", () => {

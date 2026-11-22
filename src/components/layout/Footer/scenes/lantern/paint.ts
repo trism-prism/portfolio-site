@@ -276,6 +276,25 @@ export const levelAt = (x: number, y: number, lx: number, ly: number, radius: nu
    return v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : v < 1.05 ? 3 : NIGHT;
 };
 
+/* Away from the lantern the arcade sinks into the night, in dithered steps.
+   On a wide stage this frames about three bays around the figure, the way
+   the phone does, without zooming out to a row of identical arches (review
+   round 2). */
+const AMBIENT = [1, 0.86, 0.72, 0.6, 0.5, 0.41, 0.34, 0.28, 0.23, 0.19];
+const AMBIENT_FROM = 190; // art pixels from the focus before the dark sets in
+const AMBIENT_STEP = 34;
+
+/** How much of its own colour a pixel keeps, by its distance from the focus:
+    an elliptical vignette around the figure and the lantern, in fine dithered steps. */
+export const ambientAt = (layout: Layout, x: number, y: number) => {
+   const dx = x - (layout.fx + 40);
+   const dy = (y - (layout.feet - 70)) * 1.4;
+   const d = Math.sqrt(dx * dx + dy * dy) - AMBIENT_FROM;
+   if (d <= 0) return 1;
+   const step = d / AMBIENT_STEP + (bayer(x, y) - 0.5);
+   return AMBIENT[Math.max(0, Math.min(AMBIENT.length - 1, Math.floor(step) + 1))];
+};
+
 /** The set with the lantern's pool at `radius`, into `out` (RGBA, same size). */
 export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray) => {
    const { base, lightable, layout } = set;
@@ -286,9 +305,10 @@ export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray
          const i = p * 4;
          const lvl = lightable[p] ? levelAt(x, y, lantern.x, lantern.y, radius) : NIGHT;
          if (lvl === NIGHT) {
-            out[i] = base[i];
-            out[i + 1] = base[i + 1];
-            out[i + 2] = base[i + 2];
+            const k = ambientAt(layout, x, y);
+            out[i] = base[i] * k;
+            out[i + 1] = base[i + 1] * k;
+            out[i + 2] = base[i + 2] * k;
          } else {
             const [r, g, b] = relight(base[i], base[i + 1], base[i + 2], LEVELS[lvl]);
             out[i] = r;
