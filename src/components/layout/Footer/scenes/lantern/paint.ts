@@ -1,55 +1,71 @@
 /* The lantern scene's set, painted in code on the sprite's own pixel grid.
 
-   Everything here is in ART pixels (one art pixel = ART CSS pixels, the
-   mascot sprite's scale), so the set and the figure share one grid.
+   One art pixel = ART CSS pixels, the mascot sprite's scale. The set and
+   the figure share that grid. At ART = 1 the figure (117 px tall) stands at
+   human scale against the architecture: arch openings about twice its
+   height, stones, bench and mug sized to match (review round 2).
 
-   A covered stone arcade at night. The figure stands in front of a pier with
-   a lantern on a bracket by its head. Rain falls only in the arch openings,
-   beyond a low balustrade, and the paving below is wet. A bench to the right
-   holds a mug. The lantern is the only warm light: a stepped, dithered pool
-   that relights the stone around it (composeLit).
+   The space: a covered stone arcade at night. The figure stands forward on
+   the arcade's floor in front of a dark arch, so it reads against the night.
+   To its right a pier carries a lantern on a scrolled bracket, with a bench
+   and a mug below. Rain falls only beyond the arches. Depth is drawn, not
+   implied:
+   - piers are pilasters (plinth, impost block, lit and shadowed edges);
+   - each arch shows its thickness: the inner face on the side away from the
+     viewer, a soffit band under the curve, radial voussoir joints;
+   - the floor is in perspective: rows widen toward the viewer and joints
+     converge on the vanishing point.
 
-   Pure and deterministic: the same size always paints the same picture, so
-   a resize never reshuffles the stones. */
+   Pure and deterministic: the same size always paints the same picture. */
 
-export const ART = 2;
+export const ART = 1;
 
-// The mascot frame: where its feet and body centre are (padded master,
-// tools/facet). Feet rest on the last opaque row; the body's centre column
-// sits on the pier's centre.
+// The mascot frame (padded master, tools/facet): its feet rest on this row
+// and its body's centre is this column.
 const FEET_ROW = 114;
 const BODY_CX = 45;
 
-const PIER_HALF = 38;
-const BAY = 152; // pier centre to pier centre
-const ARCH_R = 38; // (BAY - 2 * PIER_HALF) / 2
+const OPEN_R = 60; // arch opening radius (opening width 120)
+const PIER_W = 56;
+const BAY = OPEN_R * 2 + PIER_W; // opening centre to opening centre
 
 export interface Layout {
    w: number;
    h: number;
-   floor: number; // first row of paving
-   cx: number; // the figure's pier centre
+   floor: number; // the wall's base line: the floor starts here
+   feet: number; // where the figure's feet rest, forward on the floor
+   spring: number; // the arches spring from this row
+   fx: number; // the figure's opening centre
+   pier: number; // centre of the lantern's pier
+   vp: { x: number; y: number }; // vanishing point
    figure: { x: number; y: number };
    lantern: { x: number; y: number }; // centre of the glass
-   bench: { x0: number; x1: number; seat: number };
-   mug: { x: number; y: number }; // top-left of the mug body
+   bench: { x0: number; x1: number; seat: number; feet: number };
+   mug: { x: number; y: number };
 }
 
 export const layoutFor = (w: number, h: number): Layout => {
-   const floor = h - Math.max(18, Math.round(h * 0.17));
+   const floor = h - Math.max(40, Math.round(h * 0.2));
+   const feet = floor + 14;
+   const spring = floor - Math.round(floor * 0.62);
    const cx = Math.round(w / 2);
-   // The figure stands on the left of its pier, so the lit wall shows beside it.
-   const figure = { x: cx - 12 - BODY_CX, y: floor - FEET_ROW };
-   const bench = { x0: cx + 50, x1: cx + 92, seat: floor - 10 };
+   const fx = cx - 50;
+   const pier = fx + BAY / 2;
+   const benchFeet = floor + 9;
+   const bench = { x0: pier - 34, x1: pier + 42, seat: benchFeet - 28, feet: benchFeet };
    return {
       w,
       h,
       floor,
-      cx,
-      figure,
-      lantern: { x: cx + 24, y: figure.y + 22 },
+      feet,
+      spring,
+      fx,
+      pier,
+      vp: { x: cx, y: feet - 70 },
+      figure: { x: fx - BODY_CX, y: feet - FEET_ROW },
+      lantern: { x: pier - PIER_W / 2 - 11, y: feet - 124 },
       bench,
-      mug: { x: bench.x1 - 14, y: bench.seat - 6 },
+      mug: { x: bench.x1 - 18, y: bench.seat - 6 },
    };
 };
 
@@ -57,27 +73,30 @@ export const layoutFor = (w: number, h: number): Layout => {
 const C = {
    sky: ["#0a0f1a", "#0d1424", "#101a2e"],
    balustrade: "#141c2c",
-   railTop: "#1b2538",
+   railTop: "#1d2739",
    stone: ["#1a2233", "#192132", "#1c2537"],
    joint: "#131a27",
-   ring: "#202b3e",
-   reveal: "#121a28",
-   slab: ["#18202e", "#1a2332"],
+   ring: ["#1f293b", "#222c3f"],
+   ringJoint: "#141b28",
+   soffit: "#121927",
+   reveal: "#151d2c",
+   pierLit: "#26304a",
+   pierShade: "#121826",
+   block: "#222c40",
+   blockTop: "#2c3850",
+   blockUnder: "#111723",
+   plinth: "#1e2738",
+   slab: ["#18202e", "#1b2333"],
    slabJoint: "#0f141e",
-   slabEdge: "#212b3d",
-   wetSky: "#1a2740",
-   wood: "#3a2e24",
-   woodShade: "#2a2119",
-   woodLeg: "#241c16",
+   slabEdge: "#222c3e",
+   wetSky: "#1c2a44",
+   wood: "#4a3a2c",
+   woodTop: "#5a4734",
+   woodShade: "#2e241b",
+   woodLeg: "#2a2119",
    mug: "#c9b8b0",
    mugShade: "#8f8079",
    coffee: "#3a2618",
-   bracket: "#2a2b31",
-   lanternFrame: "#3a2e20",
-   lanternCap: "#2a2118",
-   glass: "#f0a43a",
-   core: "#ffd98a",
-   glassOff: "#4a3418",
 } as const;
 
 const hex = (h: string): [number, number, number] => [
@@ -99,17 +118,16 @@ export const bayer = (x: number, y: number) =>
 
 export interface SceneSet {
    layout: Layout;
-   /** RGBA, unlit. */
-   base: Uint8ClampedArray;
-   /** 1 where lantern light falls (stone, floor, bench), 0 for sky and rain space. */
-   lightable: Uint8Array;
-   /** 1 inside the arch openings, where rain falls. */
-   opening: Uint8Array;
+   base: Uint8ClampedArray; // RGBA, unlit
+   lightable: Uint8Array; // 1 where lantern light falls
+   opening: Uint8Array; // 1 where rain falls
 }
+
+const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 export const paintSet = (w: number, h: number): SceneSet => {
    const layout = layoutFor(w, h);
-   const { floor, cx } = layout;
+   const { floor, spring, fx, vp } = layout;
    const base = new Uint8ClampedArray(w * h * 4);
    const lightable = new Uint8Array(w * h);
    const opening = new Uint8Array(w * h);
@@ -124,77 +142,103 @@ export const paintSet = (w: number, h: number): SceneSet => {
       lightable[y * w + x] = lit;
    };
 
-   // Arch geometry: is (x, y) inside an opening? Piers sit at cx + k * BAY.
-   const spring = floor - Math.max(44, Math.round((floor - 8) * 0.55));
+   const sill = floor - 8; // openings stop at the wall's plinth
+   const openingOf = (x: number) => fx + Math.round((x - fx) / BAY) * BAY;
+   const archDist = (x: number, y: number, oc: number) => Math.hypot(x - oc, spring - y);
    const inOpening = (x: number, y: number) => {
-      if (y >= floor) return false;
-      const rel = (((x - cx) % BAY) + BAY) % BAY; // 0 = pier centre
-      if (rel <= PIER_HALF || rel >= BAY - PIER_HALF) return false;
-      const ox = rel - BAY / 2; // from the opening's centre
-      if (y >= spring) return true;
-      const dy = spring - y;
-      return ox * ox + dy * dy <= ARCH_R * ARCH_R;
+      if (y >= sill) return false;
+      const oc = openingOf(x);
+      if (Math.abs(x - oc) >= OPEN_R) return false;
+      return y >= spring || archDist(x, y, oc) < OPEN_R;
    };
-   const nearArch = (x: number, y: number, d: number) =>
-      !inOpening(x, y) &&
-      (inOpening(x - d, y) || inOpening(x + d, y) || inOpening(x, y - d) || inOpening(x, y + d));
+
+   // Floor rows widen toward the viewer.
+   const rowEdges = new Set<number>();
+   for (let y = floor, s = 3; y < h; y += s, s += 2) rowEdges.add(y);
 
    for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
+         const oc = openingOf(x);
+         const dx = x - oc; // from the opening centre
+         const pierX = Math.abs(Math.abs(dx) - BAY / 2); // from the pier centre
          if (y >= floor) {
-            // Paving: slabs 10 x 4, staggered, with a lit front edge per row.
-            const row = Math.floor((y - floor) / 4);
-            const off = (row % 2) * 5;
-            const jx = (x + off) % 10 === 0;
-            const jy = (y - floor) % 4 === 0;
-            let c: string = C.slab[(Math.floor((x + off) / 10) + row) % 2];
-            if (jy) c = C.slabEdge;
-            if (jx) c = C.slabJoint;
-            if (y === floor) c = C.slabEdge;
-            // wet: the openings' night colour is reflected straight below them
-            const above = inOpening(x, floor - 4);
-            if (above && !jx && noise(x, y, 3) < 0.16 + 0.1 * (1 - (y - floor) / (h - floor)))
+            // Floor in perspective: u is the column on the wall's base line.
+            const u = ((x - vp.x) * (floor - vp.y)) / (y - vp.y);
+            const u1 = ((x + 1 - vp.x) * (floor - vp.y)) / (y - vp.y);
+            const jointX = Math.floor(u / 24) !== Math.floor(u1 / 24);
+            let c: string = C.slab[mod(Math.floor(u / 24) + y, 2)];
+            if (rowEdges.has(y)) c = C.slabEdge;
+            if (jointX) c = C.slabJoint;
+            // wet: the night in each opening reflects straight below it
+            if (!jointX && Math.abs(dx) < OPEN_R - 6 && noise(x, y, 3) < 0.2 * (1 - (y - floor) / (h - floor)))
                c = C.wetSky;
             put(x, y, c);
          } else if (inOpening(x, y)) {
-            // Outside: night sky bands, dithered, and a low balustrade.
+            // Beyond: night sky bands and a low balustrade. The arch's own
+            // thickness shows as a reveal on the far side and a soffit band.
             const t = y / floor;
             const band = t + (bayer(x, y) - 0.5) * 0.12;
             let c: string = band < 0.4 ? C.sky[0] : band < 0.7 ? C.sky[1] : C.sky[2];
-            const balTop = floor - 18;
-            if (y >= balTop && y < floor - 6) {
-               const post = ((x % 7) + 7) % 7 < 2;
+            let lit = 0;
+            const balTop = sill - 26;
+            if (y >= balTop) {
+               lit = 1;
                if (y < balTop + 2) c = C.railTop;
-               else if (post || y >= floor - 8) c = C.balustrade;
+               else if (mod(dx, 9) < 3 || y >= sill - 4) c = C.balustrade;
             }
-            put(x, y, c, y >= balTop ? 1 : 0);
-            opening[y * w + x] = y < floor - 6 ? 1 : 0;
+            const rw = Math.min(9, 2 + Math.round(Math.abs(oc - vp.x) * 0.04));
+            const farSide = oc < vp.x ? dx < -OPEN_R + rw : oc > vp.x ? dx > OPEN_R - rw : false;
+            if (farSide) {
+               c = C.reveal;
+               lit = 1;
+            }
+            if (y < spring && archDist(x, y, oc) > OPEN_R - 5) {
+               c = C.soffit;
+               lit = 1;
+            }
+            put(x, y, c, lit);
+            opening[y * w + x] = y < balTop && !farSide ? 1 : 0;
          } else {
-            // Wall: ashlar courses 8 rows high, stones 16 wide, staggered, quiet tonal noise.
+            // Wall: ashlar 16 x 8, staggered, quiet tonal noise.
             const course = Math.floor(y / 8);
             const off = (course % 2) * 8;
             const jy = y % 8 === 7;
-            const jx = (x + off) % 16 === 15;
-            const stoneId = Math.floor((x + off) / 16) * 31 + course * 17;
-            let c: string = C.stone[Math.floor(noise(stoneId, 0, 1) * 3)];
+            const jx = mod(x + off, 16) === 15;
+            let c: string = C.stone[Math.floor(noise(Math.floor((x + off) / 16) * 31 + course * 17, 0, 1) * 3)];
             if (jy || jx) c = C.joint;
-            // Arch rings: a band of lighter voussoirs around each opening.
-            if (nearArch(x, y, 3) && !(jy && jx)) c = noise(x >> 2, y >> 2, 2) < 0.5 ? C.ring : C.stone[2];
-            if (nearArch(x, y, 1)) c = C.reveal;
+            // Voussoirs: a ring around each arch with radial joints.
+            const ad = archDist(x, y, oc);
+            if (y < spring && ad < OPEN_R + 9 && Math.abs(dx) < OPEN_R + 9) {
+               const seg = (Math.atan2(spring - y, dx) / Math.PI) * 11;
+               c = seg - Math.floor(seg) < 0.12 || ad > OPEN_R + 8 ? C.ringJoint : C.ring[Math.floor(seg) % 2];
+            }
+            // Piers: pilasters with a lit left edge and a shadowed right edge.
+            if (pierX <= PIER_W / 2 && y >= spring) {
+               const fromLeft = dx > 0 ? dx - OPEN_R : dx + BAY - OPEN_R;
+               if (fromLeft >= 0 && fromLeft < 2) c = C.pierLit;
+               if (fromLeft >= PIER_W - 3) c = C.pierShade;
+            }
+            // Impost blocks where the arches spring.
+            if (pierX <= PIER_W / 2 + 4 && y >= spring - 6 && y < spring)
+               c = y === spring - 6 ? C.blockTop : y === spring - 1 ? C.blockUnder : C.block;
+            // The wall's plinth, and each pier's base block standing proud of it.
+            if (y >= floor - 8) c = y === floor - 8 ? C.blockTop : C.plinth;
+            if (pierX <= PIER_W / 2 + 3 && y >= floor - 12) c = y === floor - 12 ? C.blockTop : C.block;
             put(x, y, c);
          }
       }
    }
 
-   // Bench (in front of the right opening) and the mug.
+   // Bench in front of the lantern's pier, and the mug on it.
    const { bench, mug } = layout;
    for (let x = bench.x0; x <= bench.x1; x++) {
-      put(x, bench.seat, C.wood);
+      put(x, bench.seat, C.woodTop);
       put(x, bench.seat + 1, C.wood);
-      put(x, bench.seat + 2, C.woodShade);
+      put(x, bench.seat + 2, C.wood);
+      put(x, bench.seat + 3, C.woodShade);
    }
-   for (const lx of [bench.x0 + 3, bench.x1 - 3]) {
-      for (let y = bench.seat + 3; y < floor; y++) {
+   for (const lx of [bench.x0 + 4, bench.x1 - 5]) {
+      for (let y = bench.seat + 4; y <= bench.feet; y++) {
          put(lx, y, C.woodLeg);
          put(lx + 1, y, C.woodLeg);
       }
@@ -202,29 +246,15 @@ export const paintSet = (w: number, h: number): SceneSet => {
    for (let y = 0; y < 6; y++) {
       for (let x = 0; x < 5; x++) put(mug.x + x, mug.y + y, x === 4 ? C.mugShade : C.mug);
    }
-   put(mug.x + 1, mug.y, C.coffee);
-   put(mug.x + 2, mug.y, C.coffee);
-   put(mug.x + 3, mug.y, C.coffee);
-   put(mug.x + 5, mug.y + 1, C.mugShade);
-   put(mug.x + 6, mug.y + 2, C.mugShade);
-   put(mug.x + 6, mug.y + 3, C.mugShade);
-   put(mug.x + 5, mug.y + 4, C.mugShade);
-
-   // Lantern bracket, from the pier face to above the glass.
-   const { lantern } = layout;
-   const pierFace = cx + 16;
-   for (let x = pierFace; x <= lantern.x; x++) put(x, lantern.y - 9, C.bracket, 0);
-   put(lantern.x, lantern.y - 8, C.bracket, 0);
-   put(lantern.x, lantern.y - 7, C.bracket, 0);
-   put(pierFace, lantern.y - 8, C.bracket, 0);
-   put(pierFace + 1, lantern.y - 7, C.bracket, 0);
+   for (let x = 1; x <= 3; x++) put(mug.x + x, mug.y, C.coffee);
+   for (const [x, y] of [[5, 1], [6, 2], [6, 3], [5, 4]]) put(mug.x + x, mug.y + y, C.mugShade);
 
    return { layout, base, lightable, opening };
 };
 
 /** A night colour as lantern light lands on it: k = 0 (none) to 1 (full). */
 export const relight = (r: number, g: number, b: number, k: number): [number, number, number] => [
-   // mostly multiplied, so the stone keeps its own texture and joints
+   // mostly multiplied, so stone keeps its own texture and joints
    Math.min(255, r * (1 + 2.6 * k) + 16 * k),
    Math.min(255, g * (1 + 1.6 * k) + 8 * k),
    Math.min(255, b * (1 + 0.15 * k)),
@@ -232,20 +262,21 @@ export const relight = (r: number, g: number, b: number, k: number): [number, nu
 
 const LEVELS = [0.74, 0.5, 0.3, 0.14]; // from the heart of the pool outward
 export const NIGHT = LEVELS.length;
-const POOL_DROP = 30; // the pool's centre sits this far below the glass
-/** Light level by distance: 0 = the heart of the pool ... NIGHT = unlit. Dithered edges.
-    The pool hangs below the lantern (its cap shades the wall above it), so it
-    reaches the floor and never rings the figure's head. */
+const POOL_DROP = 52; // the pool's centre sits this far below the glass
+
+/** Light level by distance: 0 = the heart of the pool ... NIGHT = unlit.
+    Dithered edges. The pool hangs below the lantern (its cap shades the wall
+    above), so it reaches the floor and never rings the figure's head. */
 export const levelAt = (x: number, y: number, lx: number, ly: number, radius: number) => {
    if (radius <= 0) return NIGHT;
    const dx = x - lx;
    const below = y - (ly + POOL_DROP);
-   const dy = below < 0 ? below * (y < ly - 4 ? 2.4 : 1.0) : below * 0.5;
+   const dy = below < 0 ? below * (y < ly - 8 ? 2.4 : 1.0) : below * 0.55;
    const v = Math.sqrt(dx * dx + dy * dy) / radius + (bayer(x, y) - 0.5) * 0.18;
    return v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : v < 1.05 ? 3 : NIGHT;
 };
 
-/** The set with the lantern's pool at `radius` art pixels, into `out` (RGBA, same size). */
+/** The set with the lantern's pool at `radius`, into `out` (RGBA, same size). */
 export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray) => {
    const { base, lightable, layout } = set;
    const { w, h, lantern } = layout;
@@ -267,14 +298,14 @@ export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray
          out[i + 3] = 255;
       }
    }
-   // Wet paving: where the pool is full, the lantern glints back as broken
+   // Wet floor: where the pool is strong, the lantern glints back as broken
    // amber dashes, densest straight below it.
-   for (let y = layout.floor + 1; y < h; y++) {
-      if ((y - layout.floor) % 4 !== 2) continue;
+   for (let y = layout.floor + 2; y < h; y++) {
+      if ((y - layout.floor) % 3 !== 1) continue;
       for (let x = 0; x < w; x++) {
          if (levelAt(x, y, lantern.x, lantern.y, radius) > 1) continue;
-         const near = 1 - Math.min(1, Math.abs(x - lantern.x) / (radius * 0.6));
-         if (noise(x, y, 5) > 0.2 + 0.55 * near) continue;
+         const near = 1 - Math.min(1, Math.abs(x - lantern.x) / (radius * 0.5));
+         if (noise(x, y, 5) > 0.12 + 0.5 * near) continue;
          const i = (y * w + x) * 4;
          out[i] = 150;
          out[i + 1] = 104;
@@ -283,22 +314,84 @@ export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray
    }
 };
 
-/** The lantern itself, drawn last so no light level touches it. */
+/* ---- the lantern: a hand-placed pixel map, glass centre at (7, 13) ---- */
+const LANTERN_MAP = [
+   ".......k.......",
+   "......khk......",
+   ".......k.......",
+   "......kik......",
+   ".....kiihk.....",
+   "....kiihiik....",
+   "...kiiihiiik...",
+   "..kkkkkkkkkkk..",
+   "..khiiiiiiiik..",
+   "...kkkkkkkkk...",
+   "...kyyykyyyk...",
+   "...kyllklllk...",
+   "...koywkwyok...",
+   "...koywkwwok...",
+   "...kolwkwlok...",
+   "...hkkkkkkkh...",
+   "...koywkwyok...",
+   "...koyykyyok...",
+   "...kooykyook...",
+   "...kkkkkkkkk...",
+   "....khiiiik....",
+   ".....kiiik.....",
+   "......kik......",
+   ".......k.......",
+];
+const LANTERN_OX = 7;
+const LANTERN_OY = 13;
+// [lit, dimmed by a draught]
+const LANTERN_COLOURS: Record<string, [string, string]> = {
+   k: ["#1d1915", "#1d1915"],
+   i: ["#3d342b", "#3d342b"],
+   h: ["#7a6650", "#6a5946"],
+   o: ["#d9802a", "#b86a22"],
+   y: ["#f0a43a", "#d68f30"],
+   l: ["#ffd98a", "#f0b85c"],
+   w: ["#fff1c8", "#ffd98a"],
+};
+const IRON = { dark: "#1d1915", mid: "#3d342b", edge: "#7a6650" };
+
+/** The lantern, its chain and its scrolled bracket, drawn last so no light level touches them. */
 export const drawLantern = (
    put: (x: number, y: number, c: string) => void,
-   lx: number,
-   ly: number,
-   on: boolean,
-   bright: boolean,
+   layout: Layout,
+   dim: boolean,
 ) => {
-   for (let x = -3; x <= 3; x++) put(lx + x, ly - 6, C.lanternCap);
-   for (let x = -2; x <= 2; x++) put(lx + x, ly - 5, C.lanternFrame);
-   for (let y = -4; y <= 4; y++) {
-      put(lx - 3, y + ly, C.lanternFrame);
-      put(lx + 3, y + ly, C.lanternFrame);
-      for (let x = -2; x <= 2; x++) put(lx + x, ly + y, on ? C.glass : C.glassOff);
+   const { lantern, pier } = layout;
+   const top = lantern.y - LANTERN_OY;
+   const left = lantern.x - LANTERN_OX;
+   LANTERN_MAP.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+         const ch = row[x];
+         if (ch !== ".") put(left + x, top + y, LANTERN_COLOURS[ch][dim ? 1 : 0]);
+      }
+   });
+   // Chain: alternating links from the bracket's arm down to the finial.
+   const arm = top - 6;
+   for (let y = arm + 2; y < top; y++) put(lantern.x, y, y % 2 ? IRON.mid : IRON.dark);
+   // Bracket: an iron arm from a wall plate on the pier, a scroll beneath it.
+   const face = pier - PIER_W / 2;
+   for (let x = lantern.x - 2; x <= face + 1; x++) {
+      put(x, arm - 1, IRON.edge);
+      put(x, arm, IRON.mid);
+      put(x, arm + 1, IRON.dark);
    }
-   if (on) for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) put(lx + x, ly + y, bright ? "#fff1c8" : C.core);
-   for (let x = -2; x <= 2; x++) put(lx + x, ly + 5, C.lanternFrame);
-   put(lx, ly + 6, C.lanternCap);
+   put(lantern.x - 3, arm - 1, IRON.mid);
+   put(lantern.x - 3, arm, IRON.dark);
+   const r = 6;
+   for (let a = 0; a <= 90; a += 6) {
+      const rad = (a * Math.PI) / 180;
+      const sx = Math.round(face - r + r * Math.cos(rad));
+      const sy = Math.round(arm + 2 + r * Math.sin(rad));
+      put(sx, sy, IRON.mid);
+      put(sx, sy + 1, IRON.dark);
+   }
+   for (let y = arm - 3; y <= arm + 10; y++) {
+      put(face, y, IRON.dark);
+      put(face + 1, y, y === arm - 3 ? IRON.edge : IRON.mid);
+   }
 };

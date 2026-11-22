@@ -1,17 +1,18 @@
 /* Footer scene "lantern" (Lantern Hours). The hooded spellblade mascot
-   stands in a covered stone arcade at night, under a lantern, while rain
-   falls beyond the arches. The set is painted in code on the sprite's own
-   pixel grid (paint.ts). The mascot is the approved idle loop (tools/facet,
-   exported by tools/facet/export_site.py).
+   stands in a covered stone arcade at night, in front of a dark arch, beside
+   a pier that carries a lantern. Rain falls beyond the arches. The set is
+   painted in code on the sprite's own pixel grid (paint.ts). The mascot is
+   the approved idle loop (tools/facet, exported by
+   tools/facet/export_site.py).
 
-   The lantern is the scene's one warm light and its one twist. Holding the
-   email to copy it (desktop), or sliding to email (phones), brightens the
-   lantern's pool as the gesture fills. A copy makes it flare and settle.
+   Motion is slow and quiet: rain, steam from the mug, and now and then a
+   draught that dims the flame. (Review round 2: slower; the email-control
+   twist was dropped.)
 
    Lifecycle: mount builds the DOM and returns. The set is painted from the
    first ResizeObserver callback; once the sprite's sheet is in, ctx.ready()
-   follows. The set animates at FPS (rain, steam, the rare flicker) only
-   while visible and not Reduced; Reduced is one composed still. */
+   follows. The set animates at FPS only while visible and not Reduced;
+   Reduced is one composed still. */
 
 import { backingScale, createSpritePlayer } from "@components/mascot/spritePlayer";
 import idleSheet from "@assets/mascot/idle.png";
@@ -21,12 +22,11 @@ import { ART, bayer, composeLit, drawLantern, levelAt, noise, paintSet, type Sce
 import "./lantern.css";
 
 const FPS = 12;
-const POOL = 50; // the lantern's resting pool radius, art pixels
-const POOL_MAX = 100; // at the top of a hold, a slide or a copy
-const RADIUS_STEP = 3; // pools are cached at this granularity
-const FLARE_MS = 1400;
+const POOL = 72; // the lantern's pool radius, art pixels
 const REBUILD_MS = 150;
-const RAIN_DENSITY = 1 / 150; // drops per opening pixel
+const RAIN_DENSITY = 1 / 260; // drops per opening pixel
+const RAIN_SPEED = [38, 60]; // art pixels per second
+const STEAM_RATE = 0.32; // wisp cycles per second
 
 interface Drop {
    x: number;
@@ -62,48 +62,17 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    figure.append(player.canvas);
 
    let set: SceneSet | null = null;
+   let lit: Uint8ClampedArray | null = null;
    let frame: ImageData | null = null;
    let drops: Drop[] = [];
-   const pools = new Map<number, Uint8ClampedArray>();
    let backing = 1;
 
-   // Interaction state, kept even while hidden; drawn only while running.
-   let hold: { start: number; ms: number } | null = null;
-   let slide = 0;
-   let flareAt = -Infinity;
-
-   const poolFor = (radius: number) => {
-      if (!set) return null;
-      const key = Math.round(radius / RADIUS_STEP) * RADIUS_STEP;
-      let lit = pools.get(key);
-      if (!lit) {
-         lit = new Uint8ClampedArray(set.base.length);
-         composeLit(set, key, lit);
-         pools.set(key, lit);
-      }
-      return { lit, key };
-   };
-
-   const radiusAt = (now: number) => {
-      const held = hold ? Math.min(1, (now - hold.start) / hold.ms) : 0;
-      const f = Math.max(0, 1 - (now - flareAt) / FLARE_MS);
-      const flare = f * f * (3 - 2 * f); // smooth settle
-      const lift = Math.max(held, slide, flare);
-      // a rare, short dip, like a draught on the flame
-      const tick = Math.floor(now / 1000);
-      const dip = !lift && noise(tick, 0, 9) < 0.07 && now % 1000 < 170;
-      return { radius: POOL + (POOL_MAX - POOL) * lift - (dip ? 5 : 0), bright: lift > 0.85, dip };
-   };
-
    const paint = (now: number) => {
-      if (!set || !frame || !artCtx || !viewCtx) return;
+      if (!set || !lit || !frame || !artCtx || !viewCtx) return;
       const { layout, opening } = set;
       const { w, h, lantern, mug } = layout;
-      const { radius, bright, dip } = reduced ? { radius: POOL, bright: false, dip: false } : radiusAt(now);
-      const pool = poolFor(radius);
-      if (!pool) return;
       const px = frame.data;
-      px.set(pool.lit);
+      px.set(lit);
       const put = (x: number, y: number, c: string) => {
          if (x < 0 || y < 0 || x >= w || y >= h) return;
          const i = (y * w + x) * 4;
@@ -114,30 +83,32 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       const t = now / 1000;
       if (!reduced) {
          // Rain beyond the arches, lit where it crosses the pool.
-         const span = layout.floor + 8;
+         const span = layout.floor + 12;
          for (const d of drops) {
-            const y = Math.floor((d.y0 + d.v * t) % span) - 4;
-            for (let k = 0; k < 3; k++) {
+            const y = Math.floor((d.y0 + d.v * t) % span) - 6;
+            for (let k = 0; k < 4; k++) {
                const yy = y + k;
-               const xx = d.x + Math.floor(yy * 0.12);
+               const xx = d.x + Math.floor(yy * 0.08);
                if (yy < 0 || yy >= h || xx < 0 || xx >= w || !opening[yy * w + xx]) continue;
-               const lvl = levelAt(xx, yy, lantern.x, lantern.y, pool.key);
+               const lvl = levelAt(xx, yy, lantern.x, lantern.y, POOL);
                put(xx, yy, lvl <= 1 ? "#9fb2cc" : lvl <= 3 ? "#5a6a86" : "#2a3854");
             }
          }
       }
-      // Steam from the mug: three wisps drifting up (one still wisp in Reduced).
+      // Steam from the mug: three slow wisps (one still wisp in Reduced).
       for (let s = 0; s < 3; s++) {
-         const phase = reduced ? 0.35 + s * 0.2 : (t * 0.7 + s / 3) % 1;
-         const baseX = mug.x + 1 + s;
-         const top = mug.y - 1 - Math.floor(phase * 9);
-         for (let k = 0; k < 3; k++) {
+         const phase = reduced ? 0.3 + s * 0.2 : (t * STEAM_RATE + s / 3) % 1;
+         const top = mug.y - 1 - Math.floor(phase * 12);
+         for (let k = 0; k < 4; k++) {
             const yy = top - k;
-            const xx = baseX + Math.round(Math.sin(yy * 0.6 + s * 2 + t * (reduced ? 0 : 1.3)) * 1.2);
+            const xx = mug.x + 1 + s + Math.round(Math.sin(yy * 0.5 + s * 2 + (reduced ? 0 : t * 0.8)) * 1.3);
             if (phase < 0.85 && bayer(xx, yy) < 0.85 - phase * 0.6) put(xx, yy, "#8f98aa");
          }
       }
-      drawLantern(put, lantern.x, lantern.y, true, bright && !dip);
+      // Now and then a draught dims the flame for a moment.
+      const second = Math.floor(now / 1000);
+      const dim = !reduced && noise(second, 0, 9) < 0.04 && now % 1000 < 200;
+      drawLantern(put, layout, dim);
       artCtx.putImageData(frame, 0, 0);
       viewCtx.imageSmoothingEnabled = false;
       viewCtx.drawImage(art, 0, 0, w * backing, h * backing);
@@ -148,7 +119,8 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       const h = Math.ceil(cssH / ART);
       if (set && set.layout.w === w && set.layout.h === h) return;
       set = paintSet(w, h);
-      pools.clear();
+      lit = new Uint8ClampedArray(set.base.length);
+      composeLit(set, POOL, lit);
       art.width = w;
       art.height = h;
       frame = artCtx ? artCtx.createImageData(w, h) : null;
@@ -160,14 +132,12 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       const { figure: f } = set.layout;
       figure.style.left = `${f.x * ART}px`;
       figure.style.top = `${f.y * ART}px`;
-      // Rain: a fixed density over the openings, placed by stable noise.
       let open = 0;
       for (const v of set.opening) open += v;
-      const count = Math.round(open * RAIN_DENSITY);
-      drops = Array.from({ length: count }, (_, i) => ({
+      drops = Array.from({ length: Math.round(open * RAIN_DENSITY) }, (_, i) => ({
          x: Math.floor(noise(i, 1, 7) * w),
          y0: noise(i, 2, 7) * h,
-         v: 70 + noise(i, 3, 7) * 45,
+         v: RAIN_SPEED[0] + noise(i, 3, 7) * (RAIN_SPEED[1] - RAIN_SPEED[0]),
       }));
       paint(performance.now());
    };
@@ -212,19 +182,11 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       if (!dead) ctx.ready();
    });
 
-   const nudge = () => {
-      // Reduced and hidden scenes draw nothing; the next paint picks the state up.
-      if (!reduced && visible) paint(performance.now());
-   };
-
    return {
       setReduced: (next) => {
          if (dead || next === reduced) return;
          reduced = next;
          player.setReduced(next);
-         hold = null;
-         slide = 0;
-         flareAt = -Infinity;
          paint(performance.now());
          sync();
       },
@@ -234,31 +196,6 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
          player.setPlaying(next);
          sync();
       },
-      email: {
-         holdStart: (ms) => {
-            hold = { start: performance.now(), ms: Math.max(1, ms) };
-            nudge();
-         },
-         holdCancel: () => {
-            hold = null;
-            nudge();
-         },
-         copied: () => {
-            hold = null;
-            slide = 0;
-            flareAt = performance.now();
-            nudge();
-         },
-         slide: (progress) => {
-            slide = Math.max(0, Math.min(1, progress));
-            nudge();
-         },
-         slideEnd: (sent) => {
-            slide = 0;
-            if (sent) flareAt = performance.now();
-            nudge();
-         },
-      },
       destroy: () => {
          if (dead) return;
          dead = true;
@@ -266,7 +203,6 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
          observer.disconnect();
          window.clearTimeout(rebuildTimer);
          player.destroy();
-         pools.clear();
          root.remove();
       },
    };
