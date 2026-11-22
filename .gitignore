@@ -38,3 +38,6 @@ vite.config.js.timestamp-*
 
 # graphify knowledge graph artifacts
 graphify-out/
+
+# Reference images and recordings of other people's work: local only, never committed
+docs/redesign/references/
