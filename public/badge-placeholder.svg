@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="[Badge]">
+  <circle cx="120" cy="120" r="104" fill="#16202a" stroke="#60a5fa" stroke-width="6"/>
+  <circle cx="120" cy="120" r="84" fill="none" stroke="#60a5fa" stroke-opacity=".4" stroke-width="2" stroke-dasharray="4 8"/>
+  <text x="120" y="130" fill="#f4f6f7" font-family="sans-serif" font-size="30" text-anchor="middle">[Badge]</text>
+</svg>

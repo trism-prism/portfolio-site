@@ -1,0 +1,119 @@
+{
+  "version": "placeholder",
+  "header": {
+    "name": "[Name]",
+    "tagline": [
+      "[Role]",
+      "[City, Country]"
+    ],
+    "links": [
+      [
+        {
+          "t": "a",
+          "href": "https://example.com",
+          "c": [
+            "example.com"
+          ]
+        }
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "title": "Summary",
+      "blocks": [
+        {
+          "t": "para",
+          "c": [
+            "[Two sentences about the work and what it is aimed at.]"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Experience",
+      "blocks": [
+        {
+          "t": "entry",
+          "title": [
+            "[Company]"
+          ],
+          "subtitle": [
+            "[Role]"
+          ],
+          "date": [
+            "[2025 - Present]"
+          ],
+          "meta": [
+            "[City, Country]"
+          ],
+          "items": [
+            {
+              "text": [
+                "[Line 3 about what was built and its result]"
+              ],
+              "sub": []
+            },
+            {
+              "text": [
+                "[Line 4 about what was built and its result]"
+              ],
+              "sub": [
+                [
+                  "[A supporting detail]"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Education",
+      "blocks": [
+        {
+          "t": "entry",
+          "title": [
+            "[School]"
+          ],
+          "subtitle": [
+            "[Degree]"
+          ],
+          "date": [
+            "[2021 - 2024]"
+          ],
+          "meta": [],
+          "items": []
+        }
+      ]
+    },
+    {
+      "title": "Skills",
+      "blocks": [
+        {
+          "t": "rows",
+          "rows": [
+            [
+              {
+                "t": "b",
+                "c": [
+                  "[Category]:"
+                ]
+              },
+              " [Skill], [Skill], [Skill]"
+            ],
+            [
+              {
+                "t": "b",
+                "c": [
+                  "[Category]:"
+                ]
+              },
+              " [Skill], [Skill]"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,351 @@
+{
+   "professional_experience": [
+      {
+         "id": 1,
+         "date": "January 2025 - Present",
+         "title": "[Role]",
+         "position": "[Employment type]",
+         "company": "[Company 1]",
+         "location": "[City, Country]",
+         "summary": "[What the role covered 500: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+         "scene": "consulting-loop",
+         "projects": [
+            {
+               "name": "[Engagement 1.1]",
+               "date": "[Mon YYYY] - [Mon YYYY]",
+               "scene": "landing-zone",
+               "description": {
+                  "1": "[Bullet 1 501: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "2": "[Bullet 2 502: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "3": "[Bullet 3 503: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "case_study": {
+                  "problem": "[Problem 504: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "built": "[What was built 505: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "decisions": [
+                     "[Decision 1 506: a short line]",
+                     "[Decision 2 507: a short line]",
+                     "[Decision 3 508: a short line]"
+                  ],
+                  "outcome": "[Outcome 509: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "skills": [
+                  "[Skill 1]",
+                  "[Skill 2]",
+                  "[Skill 3]",
+                  "[Skill 4]",
+                  "[Skill 5]",
+                  "[Skill 6]",
+                  "[Skill 7]",
+                  "[Skill 8]",
+                  "[Skill 9]",
+                  "[Skill 10]",
+                  "[Skill 11]",
+                  "[Skill 12]"
+               ]
+            },
+            {
+               "name": "[Engagement 1.2]",
+               "date": "[Mon YYYY] - [Mon YYYY]",
+               "scene": "tf-modernize",
+               "description": {
+                  "1": "[Bullet 1 510: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "2": "[Bullet 2 511: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "3": "[Bullet 3 512: One sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "case_study": {
+                  "problem": "[Problem 513: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "built": "[What was built 514: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "decisions": [
+                     "[Decision 1 515: a short line]",
+                     "[Decision 2 516: a short line]",
+                     "[Decision 3 517: a short line]"
+                  ],
+                  "outcome": "[Outcome 518: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "skills": [
+                  "[Skill 1]",
+                  "[Skill 2]",
+                  "[Skill 3]",
+                  "[Skill 4]",
+                  "[Skill 5]"
+               ]
+            },
+            {
+               "name": "[Engagement 1.3]",
+               "date": "[Mon YYYY] - [Mon YYYY]",
+               "scene": "mlops-loop",
+               "description": {
+                  "1": "[Bullet 1 519: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "2": "[Bullet 2 520: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "3": "[Bullet 3 521: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "4": "[Bullet 4 522: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "case_study": {
+                  "problem": "[Problem 523: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "built": "[What was built 524: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "decisions": [
+                     "[Decision 1 525: a short line]",
+                     "[Decision 2 526: a short line]",
+                     "[Decision 3 527: a short line]"
+                  ],
+                  "outcome": "[Outcome 528: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "skills": [
+                  "[Skill 1]",
+                  "[Skill 2]",
+                  "[Skill 3]",
+                  "[Skill 4]",
+                  "[Skill 5]",
+                  "[Skill 6]",
+                  "[Skill 7]",
+                  "[Skill 8]",
+                  "[Skill 9]",
+                  "[Skill 10]"
+               ],
+               "link": "https://example.com/engagement-1-3",
+               "linkLabel": "[Link label]"
+            },
+            {
+               "name": "[Engagement 1.4]",
+               "date": "[Mon YYYY] - [Mon YYYY]",
+               "scene": "security-controls",
+               "description": {
+                  "1": "[Bullet 1 529: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "2": "[Bullet 2 530: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "3": "[Bullet 3 531: One sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "case_study": {
+                  "problem": "[Problem 532: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "built": "[What was built 533: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "decisions": [
+                     "[Decision 1 534: a short line]",
+                     "[Decision 2 535: a short line]",
+                     "[Decision 3 536: a short line]"
+                  ],
+                  "outcome": "[Outcome 537: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "skills": [
+                  "[Skill 1]",
+                  "[Skill 2]",
+                  "[Skill 3]",
+                  "[Skill 4]",
+                  "[Skill 5]",
+                  "[Skill 6]",
+                  "[Skill 7]",
+                  "[Skill 8]",
+                  "[Skill 9]"
+               ]
+            }
+         ],
+         "internal_contributions": [
+            {
+               "title": "[Contribution 538: a short line]",
+               "type": "talk",
+               "year": "[YYYY]",
+               "count": 2
+            },
+            {
+               "title": "[Contribution 539: a short line]",
+               "type": "program",
+               "year": "[YYYY]"
+            },
+            {
+               "title": "[Contribution 540: One sentence of detail goes here. Another sentence of detail goes here.]",
+               "type": "publication",
+               "year": "[YYYY]"
+            },
+            {
+               "title": "[Contribution 541: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+               "type": "publication",
+               "year": "[YYYY]"
+            },
+            {
+               "title": "[Contribution 542: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+               "type": "publication",
+               "year": "[YYYY]"
+            }
+         ],
+         "internal_achievements": [
+            {
+               "title": "[Recognition 543: a short line]",
+               "type": "program",
+               "year": "[YYYY]"
+            },
+            {
+               "title": "[Recognition 544: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+               "type": "program",
+               "year": "[YYYY]"
+            },
+            {
+               "title": "[Recognition 545]",
+               "type": "program",
+               "year": "[YYYY]"
+            },
+            {
+               "title": "[Recognition 546: a short line]",
+               "type": "program",
+               "year": "[YYYY]"
+            },
+            {
+               "title": "[Recognition 547: a short line]",
+               "type": "program",
+               "year": "[YYYY]"
+            },
+            {
+               "title": "[Recognition 548: a short line]",
+               "type": "program",
+               "year": "[YYYY]"
+            },
+            {
+               "title": "[Recognition 549: a short line]",
+               "type": "program",
+               "year": "[YYYY]"
+            }
+         ]
+      },
+      {
+         "id": 2,
+         "date": "January 2023 - December 2024",
+         "title": "[Role]",
+         "position": "[Employment type]",
+         "company": "[Company 2]",
+         "location": "[City, Country]",
+         "summary": "[What the role covered 550: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+         "scene": "aws-intern",
+         "projects": [
+            {
+               "name": "[Engagement 2.1]",
+               "date": "[Mon YYYY] - [Mon YYYY]",
+               "description": {
+                  "1": "[Bullet 1 551: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "2": "[Bullet 2 552: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "3": "[Bullet 3 553: a short line]"
+               },
+               "case_study": {
+                  "problem": "[Problem 554: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "built": "[What was built 555: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "decisions": [
+                     "[Decision 1 556: a short line]",
+                     "[Decision 2 557: One sentence of detail goes here. Another sentence of detail goes here.]",
+                     "[Decision 3 558: a short line]"
+                  ],
+                  "outcome": "[Outcome 559: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "skills": [
+                  "[Skill 1]",
+                  "[Skill 2]",
+                  "[Skill 3]",
+                  "[Skill 4]",
+                  "[Skill 5]",
+                  "[Skill 6]",
+                  "[Skill 7]",
+                  "[Skill 8]",
+                  "[Skill 9]",
+                  "[Skill 10]",
+                  "[Skill 11]",
+                  "[Skill 12]",
+                  "[Skill 13]"
+               ]
+            }
+         ],
+         "internal_contributions": [],
+         "internal_achievements": [
+            {
+               "title": "[Recognition 560: a short line]",
+               "type": "program",
+               "year": "[YYYY]"
+            }
+         ]
+      },
+      {
+         "id": 3,
+         "date": "January 2021 - December 2022",
+         "title": "[Role]",
+         "position": "[Employment type]",
+         "company": "[Company 3]",
+         "location": "[City, Country]",
+         "summary": "[What the role covered 561: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+         "scene": "intern-devops",
+         "projects": [
+            {
+               "name": "[Engagement 3.1]",
+               "date": "[Mon YYYY] - [Mon YYYY]",
+               "description": {
+                  "1": "[Bullet 1 562: One sentence of detail goes here. Another sentence of detail goes here.]",
+                  "2": "[Bullet 2 563: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "3": "[Bullet 3 564: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "4": "[Bullet 4 565: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "5": "[Bullet 5 566: One sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "case_study": {
+                  "problem": "[Problem 567: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "built": "[What was built 568: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+                  "decisions": [
+                     "[Decision 1 569: a short line]",
+                     "[Decision 2 570: One sentence of detail goes here. Another sentence of detail goes here.]",
+                     "[Decision 3 571: a short line]",
+                     "[Decision 4 572: a short line]"
+                  ],
+                  "outcome": "[Outcome 573: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+               },
+               "skills": [
+                  "[Skill 1]",
+                  "[Skill 2]",
+                  "[Skill 3]",
+                  "[Skill 4]",
+                  "[Skill 5]",
+                  "[Skill 6]",
+                  "[Skill 7]",
+                  "[Skill 8]",
+                  "[Skill 9]",
+                  "[Skill 10]",
+                  "[Skill 11]",
+                  "[Skill 12]"
+               ]
+            }
+         ],
+         "internal_contributions": [],
+         "internal_achievements": []
+      }
+   ],
+   "positions_of_responsibility": [
+      {
+         "id": 1,
+         "date": "August 2022 - June 2023",
+         "title": "[Role]",
+         "position": "",
+         "company": "[Organisation 1]",
+         "location": "[City, Country]",
+         "summary": "[What the position covered 574: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+         "description": {
+            "1": "[Bullet 1 575: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+            "2": "[Bullet 2 576: One sentence of detail goes here. Another sentence of detail goes here.]"
+         },
+         "skills": [
+            "[Skill 1]",
+            "[Skill 2]",
+            "[Skill 3]",
+            "[Skill 4]",
+            "[Skill 5]",
+            "[Skill 6]",
+            "[Skill 7]",
+            "[Skill 8]"
+         ]
+      },
+      {
+         "id": 2,
+         "date": "August 2021 - June 2022",
+         "title": "[Role]",
+         "position": "",
+         "company": "[Organisation 2]",
+         "location": "[City, Country]",
+         "summary": "[What the position covered 577: One sentence of detail goes here. Another sentence of detail goes here.]",
+         "description": {
+            "1": "[Bullet 1 578: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+            "2": "[Bullet 2 579: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+         },
+         "skills": ["[Skill 1]", "[Skill 2]", "[Skill 3]", "[Skill 4]"]
+      }
+   ]
+}

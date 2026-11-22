@@ -1,0 +1,479 @@
+{
+   "certifications": [
+      {
+         "id": 1,
+         "name": "[Certification name 1]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2026-09-20",
+         "badgeId": "placeholder-badge-1",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-1",
+         "level": "Intermediate",
+         "expiryDate": "2029-09-19",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 2,
+         "name": "[Certification name 2]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2026-08-10",
+         "badgeId": "placeholder-badge-2",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-2",
+         "level": "Foundational",
+         "expiryDate": "2029-08-09",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 3,
+         "name": "[Certification name 3]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2026-06-30",
+         "badgeId": "placeholder-badge-3",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-3",
+         "level": "Intermediate",
+         "expiryDate": "2029-06-29",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 4,
+         "name": "[Certification name 4]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2026-05-20",
+         "badgeId": "placeholder-badge-4",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-4",
+         "level": "Foundational",
+         "expiryDate": "2029-05-19",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 5,
+         "name": "[Certification name 5]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2026-04-09",
+         "badgeId": "placeholder-badge-5",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-5",
+         "level": "Intermediate",
+         "expiryDate": "2029-04-08",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 6,
+         "name": "[Certification name 6]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2026-02-27",
+         "badgeId": "placeholder-badge-6",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-6",
+         "level": "Foundational",
+         "expiryDate": "2029-02-26",
+         "imageUrl": "/badge-placeholder.svg"
+      }
+   ],
+   "learning_badges": [
+      {
+         "id": 1,
+         "name": "[Badge name 7]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2026-01-17",
+         "badgeId": "placeholder-badge-7",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-7",
+         "expiryDate": "2026-07-16",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 2,
+         "name": "[Badge name 8]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2025-12-07",
+         "badgeId": "placeholder-badge-8",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-8",
+         "level": "Foundational",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 3,
+         "name": "[Badge name 9]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2025-10-27",
+         "badgeId": "placeholder-badge-9",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-9",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 4,
+         "name": "[Badge name 10]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2025-09-16",
+         "badgeId": "placeholder-badge-10",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-10",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 5,
+         "name": "[Badge name 11]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2025-08-06",
+         "badgeId": "placeholder-badge-11",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-11",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 6,
+         "name": "[Badge name 12]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2025-06-26",
+         "badgeId": "placeholder-badge-12",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-12",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 7,
+         "name": "[Badge name 13]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2025-05-16",
+         "badgeId": "placeholder-badge-13",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-13",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 8,
+         "name": "[Badge name 14]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2025-04-05",
+         "badgeId": "placeholder-badge-14",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-14",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 9,
+         "name": "[Badge name 15]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2025-02-23",
+         "badgeId": "placeholder-badge-15",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-15",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 10,
+         "name": "[Badge name 16]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2025-01-13",
+         "badgeId": "placeholder-badge-16",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-16",
+         "level": "Intermediate",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 11,
+         "name": "[Badge name 17]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2024-12-03",
+         "badgeId": "placeholder-badge-17",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-17",
+         "level": "Foundational",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 12,
+         "name": "[Badge name 18]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2024-10-23",
+         "badgeId": "placeholder-badge-18",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-18",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 13,
+         "name": "[Badge name 19]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2024-09-12",
+         "badgeId": "placeholder-badge-19",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-19",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 14,
+         "name": "[Badge name 20]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2024-08-02",
+         "badgeId": "placeholder-badge-20",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-20",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 15,
+         "name": "[Badge name 21]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2024-06-22",
+         "badgeId": "placeholder-badge-21",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-21",
+         "imageUrl": "/badge-placeholder.svg"
+      },
+      {
+         "id": 16,
+         "name": "[Badge name 22]",
+         "type": "[Type]",
+         "issuer": "[Issuer]",
+         "issueDate": "2024-05-12",
+         "badgeId": "placeholder-badge-22",
+         "badgeUrl": "https://example.com/badges/placeholder-badge-22",
+         "imageUrl": "/badge-placeholder.svg"
+      }
+   ],
+   "achievements": [
+      {
+         "id": 1,
+         "title": "1st Place - [Event name 1]",
+         "organizer": "[Organizer]",
+         "date": "June 2026",
+         "type": "Competition"
+      },
+      {
+         "id": 2,
+         "title": "1st Place - [Event name 2]",
+         "organizer": "[Organizer]",
+         "date": "March 2026",
+         "type": "Competition"
+      },
+      {
+         "id": 3,
+         "title": "2nd Place - [Event name 3]",
+         "organizer": "[Organizer]",
+         "date": "December 2025",
+         "type": "Competition"
+      },
+      {
+         "id": 4,
+         "title": "2nd Place - [Event name 4]",
+         "organizer": "[Organizer]",
+         "date": "September 2025",
+         "type": "Competition"
+      },
+      {
+         "id": 5,
+         "title": "[Result title 5]",
+         "organizer": "[Organizer]",
+         "date": "June 2025",
+         "type": "Competition"
+      },
+      {
+         "id": 6,
+         "title": "[Result title 6]",
+         "organizer": "[Organizer]",
+         "date": "March 2025",
+         "type": "Competition"
+      },
+      {
+         "id": 7,
+         "title": "3rd Place - [Event name 7]",
+         "organizer": "[Organizer]",
+         "date": "December 2024",
+         "type": "Competition"
+      },
+      {
+         "id": 8,
+         "title": "3rd Place - [Event name 8]",
+         "organizer": "[Organizer]",
+         "date": "September 2024",
+         "type": "Competition"
+      },
+      {
+         "id": 9,
+         "title": "[Result title 9]",
+         "organizer": "[Organizer]",
+         "date": "June 2024",
+         "type": "Hackathon"
+      }
+   ],
+   "coding_platform_stats": {
+      "leetcode": {
+         "username": "[username]",
+         "problems_solved": "900+",
+         "hard_solved": "100+",
+         "contests": "107",
+         "best_rating": "2191",
+         "best_contest_rank": "100",
+         "badge": "[Badge]",
+         "top_percentage": "5%",
+         "url": "https://example.com/leetcode",
+         "solved_by_difficulty": {
+            "easy": 300,
+            "medium": 500,
+            "hard": 100
+         },
+         "rating_history": [
+            ["2022-08-25", 1409],
+            ["2022-09-08", 1422],
+            ["2022-09-22", 1438],
+            ["2022-10-06", 1457],
+            ["2022-10-20", 1479],
+            ["2022-11-03", 1503],
+            ["2022-11-17", 1529],
+            ["2022-12-01", 1556],
+            ["2022-12-15", 1583],
+            ["2022-12-29", 1610],
+            ["2023-01-12", 1635],
+            ["2023-01-26", 1659],
+            ["2023-02-09", 1680],
+            ["2023-02-23", 1698],
+            ["2023-03-09", 1713],
+            ["2023-03-23", 1725],
+            ["2023-04-06", 1733],
+            ["2023-04-20", 1737],
+            ["2023-05-04", 1738],
+            ["2023-05-18", 1736],
+            ["2023-06-01", 1731],
+            ["2023-06-15", 1724],
+            ["2023-06-29", 1716],
+            ["2023-07-13", 1707],
+            ["2023-07-27", 1698],
+            ["2023-08-10", 1690],
+            ["2023-08-24", 1683],
+            ["2023-09-07", 1678],
+            ["2023-09-21", 1676],
+            ["2023-10-05", 1677],
+            ["2023-10-19", 1681],
+            ["2023-11-02", 1689],
+            ["2023-11-16", 1700],
+            ["2023-11-30", 1715],
+            ["2023-12-14", 1733],
+            ["2023-12-28", 1754],
+            ["2024-01-11", 1777],
+            ["2024-01-25", 1802],
+            ["2024-02-08", 1828],
+            ["2024-02-22", 1855],
+            ["2024-03-07", 1882],
+            ["2024-03-21", 1908],
+            ["2024-04-04", 1932],
+            ["2024-04-18", 1954],
+            ["2024-05-02", 1974],
+            ["2024-05-16", 1990],
+            ["2024-05-30", 2003],
+            ["2024-06-13", 2012],
+            ["2024-06-27", 2018],
+            ["2024-07-11", 2020],
+            ["2024-07-25", 2019],
+            ["2024-08-08", 2015],
+            ["2024-08-22", 2009],
+            ["2024-09-05", 2001],
+            ["2024-09-19", 1992],
+            ["2024-10-03", 1983],
+            ["2024-10-17", 1974],
+            ["2024-10-31", 1966],
+            ["2024-11-14", 1960],
+            ["2024-11-28", 1957],
+            ["2024-12-12", 1949],
+            ["2024-12-26", 1945],
+            ["2025-01-09", 1944],
+            ["2025-01-23", 1947],
+            ["2025-02-06", 1953],
+            ["2025-02-20", 1963],
+            ["2025-03-06", 1976],
+            ["2025-03-20", 1991],
+            ["2025-04-03", 2008],
+            ["2025-04-17", 2027],
+            ["2025-05-01", 2047],
+            ["2025-05-15", 2067],
+            ["2025-05-29", 2086],
+            ["2025-06-12", 2104],
+            ["2025-06-26", 2120],
+            ["2025-07-10", 2134],
+            ["2025-07-24", 2145],
+            ["2025-08-07", 2152],
+            ["2025-08-21", 2156],
+            ["2025-09-04", 2156],
+            ["2025-09-18", 2153],
+            ["2025-10-02", 2146],
+            ["2025-10-16", 2137],
+            ["2025-10-30", 2125],
+            ["2025-11-13", 2111],
+            ["2025-11-27", 2096],
+            ["2025-12-11", 2080],
+            ["2025-12-25", 2064],
+            ["2026-01-08", 2049],
+            ["2026-01-22", 2035],
+            ["2026-02-05", 2023],
+            ["2026-02-19", 2014],
+            ["2026-03-05", 2008],
+            ["2026-03-19", 2006],
+            ["2026-04-02", 2007],
+            ["2026-04-16", 2012],
+            ["2026-04-30", 2020],
+            ["2026-05-14", 2031],
+            ["2026-05-28", 2045],
+            ["2026-06-11", 2062],
+            ["2026-06-25", 2080],
+            ["2026-07-09", 2100],
+            ["2026-07-23", 2120],
+            ["2026-08-06", 2140],
+            ["2026-08-20", 2159],
+            ["2026-09-03", 2176],
+            ["2026-09-17", 2191]
+         ]
+      },
+      "geeksforgeeks": {
+         "username": "[username]",
+         "problems_solved": "400+",
+         "url": "https://example.com/geeksforgeeks"
+      },
+      "hackerrank": {
+         "username": "[username]",
+         "problem_solving": "5-Star",
+         "cpp": "4-Star",
+         "url": "https://example.com/hackerrank"
+      },
+      "github": {
+         "username": "[username]",
+         "url": "https://example.com/github",
+         "contributions": 1200,
+         "pull_requests": 300,
+         "longest_streak": 40,
+         "languages": [
+            {
+               "name": "[Language 1]",
+               "percent": 40
+            },
+            {
+               "name": "[Language 2]",
+               "percent": 28
+            },
+            {
+               "name": "[Language 3]",
+               "percent": 16
+            },
+            {
+               "name": "[Language 4]",
+               "percent": 8
+            },
+            {
+               "name": "[Language 5]",
+               "percent": 5
+            },
+            {
+               "name": "[Language 6]",
+               "percent": 3
+            }
+         ],
+         "fetched": "2026-01-01"
+      }
+   }
+}

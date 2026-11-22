@@ -1,0 +1,12 @@
+{
+   "target": 0.9,
+   "certification": {
+      "[Issuer]": 0.9
+   },
+   "badge": {
+      "[Issuer]": 0.9
+   },
+   "badge_prefix": {
+      "[Prefix]:": 0.9
+   }
+}

@@ -1,0 +1,47 @@
+{
+   "contact_options": [
+      {
+         "id": 1,
+         "icon": "MdOutlineEmail",
+         "title": "Email Me",
+         "value": "hello@example.com",
+         "link": "mailto:hello@example.com",
+         "message": "Email"
+      },
+      {
+         "id": 2,
+         "icon": "BsLinkedin",
+         "title": "LinkedIn",
+         "value": "[LinkedIn handle]",
+         "link": "https://example.com/linkedin",
+         "message": "Connect"
+      },
+      {
+         "id": 3,
+         "icon": "FiInstagram",
+         "title": "Instagram",
+         "value": "[Instagram handle]",
+         "link": "https://example.com/instagram",
+         "message": "Message"
+      },
+      {
+         "id": 4,
+         "icon": "FiCalendar",
+         "title": "Schedule a Chat",
+         "value": "[Schedule a Chat handle]",
+         "link": "https://example.com/schedule-a-chat",
+         "message": "Schedule"
+      },
+      {
+         "id": 5,
+         "icon": "FiGithub",
+         "title": "GitHub",
+         "value": "[GitHub handle]",
+         "link": "https://example.com/github",
+         "message": "Follow"
+      }
+   ],
+   "email_config": {
+      "validation_pattern": "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])$"
+   }
+}

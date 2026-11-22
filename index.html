@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+   <head>
+      <meta charset="UTF-8" />
+      <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+      <!-- SEO Meta Tags. Placeholder values; no canonical, Open Graph image or
+           structured-data URL until the site has a real address
+           (docs/redesign/REPLACE-BEFORE-PUBLIC.md). -->
+      <meta
+         name="description"
+         content="[Name], [Role]. [One-line summary of the portfolio.]"
+      />
+      <meta name="keywords" content="[Keyword], [Keyword], [Keyword]" />
+      <meta name="author" content="[Name]" />
+      <meta name="theme-color" content="#0b1012" />
+      <meta name="robots" content="noindex, nofollow" />
+
+      <!-- Open Graph / Facebook -->
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content="[Name] | [Role]" />
+      <meta
+         property="og:description"
+         content="[One-line summary of the portfolio.]"
+      />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:alt" content="[Name], [Role]" />
+      <meta property="og:image:width" content="1920" />
+      <meta property="og:image:height" content="945" />
+      <meta property="og:site_name" content="[Name] Portfolio" />
+      <meta property="og:locale" content="en_US" />
+
+      <!-- Twitter -->
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content="[Name] | [Role]" />
+      <meta
+         name="twitter:description"
+         content="[One-line summary of the portfolio.]"
+      />
+      <meta name="twitter:image:alt" content="[Name], [Role]" />
+
+      <!-- Favicons -->
+      <link
+         rel="apple-touch-icon"
+         sizes="180x180"
+         href="/favicon_io/apple-touch-icon.png"
+      />
+      <link
+         rel="icon"
+         type="image/png"
+         sizes="32x32"
+         href="/favicon_io/favicon-32x32.png"
+      />
+      <link
+         rel="icon"
+         type="image/png"
+         sizes="16x16"
+         href="/favicon_io/favicon-16x16.png"
+      />
+      <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+      <link rel="icon" type="image/svg+xml" href="/favicon_io/maker.svg" />
+      <link rel="manifest" href="/favicon_io/site.webmanifest" />
+      <link
+         rel="alternate"
+         type="application/rss+xml"
+         href="/rss.xml"
+         title="[Name]: news"
+      />
+      <link
+         rel="alternate"
+         type="text/markdown"
+         href="/index.md"
+         title="Markdown version"
+      />
+
+      <title>[Name] | [Role]</title>
+   </head>
+
+   <body>
+      <!-- Crawlers and AI agents that do not run JavaScript still get the
+           essentials and the machine-readable copies. -->
+      <noscript>
+         <h1>[Name]</h1>
+         <p>[One-line summary of the portfolio.]</p>
+         <ul>
+            <li>
+               <a href="/index.md">Full profile (Markdown)</a>
+            </li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+            <li><a href="/resume.pdf">Resume (PDF)</a></li>
+         </ul>
+      </noscript>
+      <div id="root"></div>
+      <script type="module" src="/src/index.tsx"></script>
+   </body>
+</html>

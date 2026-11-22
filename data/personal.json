@@ -1,0 +1,216 @@
+{
+   "name": "[Name]",
+   "title": "[Role] at [Employer]",
+   "role": "[Role]",
+   "employer": "[Employer]",
+   "location": "[City, Country]",
+   "timezone": "UTC",
+   "intro": "[Two sentences introducing the work: what the focus is and what is built outside work. This sits under the hero headline.]",
+   "role_label": "[Role] @ [Employer]",
+   "hero_taglines": [
+      "[Tagline one.]",
+      "[Tagline two.]",
+      "[Tagline three.]",
+      "[Tagline four.]"
+   ],
+   "headline": "[Headline with one *accent* word.]",
+   "hero_greeting": "Hi, I'm",
+   "availability": "[Availability: what is being worked on right now]",
+   "contact": {
+      "github": "[username]"
+   },
+   "about": {
+      "greeting": "👋 [Greeting that introduces the name].",
+      "current_role": "💼 [Current role: one or two sentences on what the job involves and what is being built right now at the moment, and for whom it is built.]",
+      "specialization": "🚀 [Specialisation: two sentences on the work published or shipped, and where it was merged or used by others.]",
+      "education": "🎓 [Education summary]. {active_aws_certs} active certifications.",
+      "competitive_programming": "🏆 [Competitive programming summary] ({lc_peak} peak rating, top {lc_top} of contestants), {problems_solved} problems solved, {lc_contests} contests."
+   },
+   "impact": {
+      "clients_served": "3",
+      "clients_note": "[Who the clients are]",
+      "years_at_aws": "2+"
+   },
+   "highlights": [
+      {
+         "value": "3",
+         "label": "[Highlight 1]",
+         "note": "[What the first highlight counts]",
+         "derived_from": "aws_samples"
+      },
+      {
+         "value": "7x",
+         "label": "[Highlight 2]",
+         "note": "[What the second highlight counts]"
+      },
+      {
+         "value": "5",
+         "label": "[Highlight 3]",
+         "note": "[What the third highlight counts]"
+      },
+      {
+         "value": "2191",
+         "label": "[Highlight 4]",
+         "note": "[Peak value]",
+         "derived_from": "leetcode_peak"
+      }
+   ],
+   "stats": {
+      "headings": {
+         "highlights": "Highlights",
+         "impact": "At [Employer]",
+         "delivery": "Delivery & credentials",
+         "open_source": "Open source",
+         "competitive": "Competitive programming"
+      },
+      "tiles": {
+         "clients_served": {
+            "label": "Customer engagements"
+         },
+         "years_at_aws": {
+            "label": "Years at [Employer]",
+            "note": "[Note]"
+         },
+         "speaker_certs": {
+            "label": "Speaker certifications",
+            "note": "[Note]"
+         },
+         "talks": {
+            "label": "Talks & samples",
+            "note": "[Note]"
+         },
+         "projects": {
+            "label": "Projects shipped",
+            "note": "{featured} featured"
+         },
+         "certifications": {
+            "label": "Active certifications"
+         },
+         "badges": {
+            "label": "Learning badges"
+         },
+         "podium": {
+            "label": "Podium finishes",
+            "note": "{first} first, {second} second, {third} third"
+         },
+         "merged_prs": {
+            "label": "PRs merged upstream",
+            "note": "Across {repos} projects",
+            "note_coauthored_one": "Plus 1 co-authored fix",
+            "note_coauthored_many": "Plus {count} co-authored fixes"
+         },
+         "stars": {
+            "label": "GitHub stars",
+            "note": "Combined, projects merged into"
+         },
+         "repos": {
+            "label": "Projects contributed to",
+            "note": "{big} with 10k+ stars"
+         },
+         "answers": {
+            "label": "Community answers",
+            "note": "{accepted} accepted, {helpful} marked helpful"
+         },
+         "leetcode_rating": {
+            "label": "LeetCode rating",
+            "note": "{badge} badge, top {top} of contestants"
+         },
+         "problems_solved": {
+            "label": "Problems solved",
+            "note": "{leetcode} LeetCode, {gfg} GeeksforGeeks"
+         },
+         "contests": {
+            "label": "Contests played",
+            "note": "Best finish: rank {rank}"
+         },
+         "hard_solved": {
+            "label": "Hard problems solved",
+            "note": "The hardest LeetCode tier"
+         }
+      },
+      "platforms": {
+         "link_label": "View",
+         "github": {
+            "label": "GitHub",
+            "contributions": "Contributions",
+            "pull_requests": "Pull requests",
+            "longest_streak": "Longest streak",
+            "streak_value": "{days} days",
+            "updated": "In the last year | updated {date}",
+            "languages": "Top languages by code size",
+            "profile_label": "GitHub profile @{username}",
+            "calendar": {
+               "label": "Daily GitHub contributions over the last year",
+               "current": "Current streak",
+               "less": "Less",
+               "more": "More",
+               "loading": "Loading GitHub contributions",
+               "summary": "{label}. {current} {days}.",
+               "days_one": "{count} day",
+               "days_many": "{count} days",
+               "tip": "{what} on {when}",
+               "contributions_none": "No contributions",
+               "contributions_one": "{count} contribution",
+               "contributions_many": "{count} contributions"
+            }
+         },
+         "leetcode": {
+            "label": "LeetCode",
+            "profile_label": "LeetCode profile {username}",
+            "top": "top {top}",
+            "best_rating": "Peak rating",
+            "problems_solved": "Solved",
+            "contests": "Contests",
+            "rating_peak": "PEAK {rating}",
+            "rating_contests": "{count} contests",
+            "rating_summary": "Contest rating from {first} in {first_year} to {last} in {last_year} over {count} contests, peak {peak}.",
+            "difficulty": "Solved by difficulty",
+            "easy": "Easy",
+            "medium": "Medium",
+            "hard": "Hard"
+         },
+         "geeksforgeeks": {
+            "label": "GeeksforGeeks",
+            "caption": "Problems Solved"
+         },
+         "hackerrank": {
+            "label": "HackerRank",
+            "caption": "Problem Solving | {cpp} C++"
+         }
+      }
+   },
+   "languages": [
+      {
+         "name": "[Language 1]",
+         "level": "[Level]"
+      },
+      {
+         "name": "[Language 2]",
+         "level": "[Level]"
+      }
+   ],
+   "social_profiles": [
+      {
+         "id": 1,
+         "name": "LinkedIn",
+         "link": "https://example.com/linkedin",
+         "icon": "BsLinkedin"
+      },
+      {
+         "id": 2,
+         "name": "GitHub",
+         "link": "https://example.com/github",
+         "icon": "FaGithub"
+      },
+      {
+         "id": 3,
+         "name": "Instagram",
+         "link": "https://example.com/instagram",
+         "icon": "FiInstagram"
+      }
+   ],
+   "site": {
+      "tech_stack": ["React 19", "Vite 8", "Tailwind v4", "Motion", "Lenis"],
+      "resume_url": "/resume.pdf"
+   }
+}

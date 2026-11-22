@@ -1,0 +1,51 @@
+[
+   {
+      "id": 7,
+      "key": "forward-deployed",
+      "title": "[Focus area 1]",
+      "list": [
+         "[Point 1]",
+         "[Point 2]",
+         "[Point 3]",
+         "[Point 4]",
+         "[Point 5]",
+         "[Point 6]"
+      ]
+   },
+   {
+      "id": 1,
+      "key": "landing-zones",
+      "title": "[Focus area 2]",
+      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
+   },
+   {
+      "id": 2,
+      "key": "iac-cicd",
+      "title": "[Focus area 3]",
+      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
+   },
+   {
+      "id": 3,
+      "key": "cloud-networking",
+      "title": "[Focus area 4]",
+      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
+   },
+   {
+      "id": 4,
+      "key": "mlops-genai",
+      "title": "[Focus area 5]",
+      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
+   },
+   {
+      "id": 5,
+      "key": "agent-tooling",
+      "title": "[Focus area 6]",
+      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
+   },
+   {
+      "id": 6,
+      "key": "full-stack",
+      "title": "[Focus area 7]",
+      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
+   }
+]

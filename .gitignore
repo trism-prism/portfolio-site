@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnpm-debug.log*
+
+# testing
+/coverage
+
+# production (Vite outputs to /build, see vite.config.js)
+/build
+
+# env files
+.env
+.env.*
+!.env.example
+
+# editor directories and files
+.vscode/
+.idea
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+
+# AI tools
+.claude
+CLAUDE.md
+.playwright-mcp
+
+# Vite
+vite.config.js.timestamp-*
+
+# Claude session memory (local only)
+.remember/
+
+# graphify knowledge graph artifacts
+graphify-out/

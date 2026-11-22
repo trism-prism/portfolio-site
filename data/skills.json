@@ -1,0 +1,249 @@
+{
+   "aws": [
+      "Organizations",
+      "SCPs",
+      "RCPs",
+      "Tag Policies",
+      "Control Tower",
+      "IAM Identity Center",
+      "IAM",
+      "Security Hub",
+      "GuardDuty",
+      "Detective",
+      "Config",
+      "KMS",
+      "AWS Backup",
+      "Systems Manager Patch Manager",
+      "VPC",
+      "Transit Gateway",
+      "VPC IPAM",
+      "Direct Connect",
+      "Site-to-Site VPN",
+      "Network Firewall",
+      "Route 53",
+      "ALB",
+      "CloudFront",
+      "API Gateway",
+      "EC2",
+      "EBS",
+      "ECS",
+      "ECR",
+      "Lambda",
+      "S3",
+      "RDS",
+      "DynamoDB",
+      "SNS",
+      "EventBridge",
+      "Step Functions",
+      "CloudWatch",
+      "X-Ray",
+      "CloudFormation",
+      "CDK",
+      "CodePipeline",
+      "CodeBuild",
+      "CodeDeploy",
+      "SageMaker",
+      "Bedrock",
+      "Amazon Bedrock AgentCore",
+      "Amazon Q"
+   ],
+   "devops": [
+      "Terraform",
+      "HCP Terraform",
+      "Atlantis",
+      "Infrastructure as Code",
+      "tftest",
+      "PyTest",
+      "Packer",
+      "Policy-as-Code",
+      "Checkov",
+      "DevSecOps",
+      "Docker",
+      "GitHub Actions",
+      "CI/CD Pipelines",
+      "GitOps",
+      "Blue-Green Deployment",
+      "Canary Deployments",
+      "Cloud Migration",
+      "Ansible",
+      "Jenkins",
+      "Linux"
+   ],
+   "ai_ml": [
+      "MLOps",
+      "LLMOps",
+      "RAG Pipelines",
+      "LLM APIs",
+      "Prompt Engineering",
+      "Apache Airflow",
+      "Prefect",
+      "Feast (Feature Store)",
+      "TensorFlow",
+      "Keras",
+      "PyTorch",
+      "Scikit-learn",
+      "Pandas / NumPy",
+      "Matplotlib",
+      "SHAP / Fairlearn",
+      "Ollama",
+      "Deep Learning",
+      "LSTM / Neural Networks",
+      "OpenCV / Image Processing"
+   ],
+   "ai_tools": [
+      "Claude Code",
+      "Kiro",
+      "MCP Protocol",
+      "AI Agent Frameworks",
+      "Anthropic SDK",
+      "OpenAI API",
+      "Cursor AI",
+      "GitHub Copilot"
+   ],
+   "languages": [
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "C++",
+      "Java",
+      "SQL",
+      "HCL",
+      "Bash",
+      "Go",
+      "C#",
+      "R",
+      "HTML/CSS"
+   ],
+   "backend": [
+      "Node.js",
+      "Express.js",
+      "FastAPI",
+      "REST API",
+      "GraphQL",
+      "WebSockets",
+      "JWT",
+      "OAuth",
+      "Multer",
+      "SQLAlchemy",
+      "Drizzle ORM",
+      "Mongoose",
+      "PostgreSQL",
+      "Neon",
+      "MongoDB",
+      "MySQL",
+      "Redis",
+      "SQLite"
+   ],
+   "frontend": [
+      "React",
+      "Next.js",
+      "Astro",
+      "Vite",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Motion",
+      "Three.js",
+      "Redux",
+      "React Router",
+      "Preact",
+      "Vue",
+      "MUI",
+      "Chart.js",
+      "Axios",
+      "Lucide"
+   ],
+   "tools_platforms": [
+      "Git",
+      "VS Code",
+      "Jupyter Notebook",
+      "Postman",
+      "Figma",
+      "SonarQube",
+      "Vercel",
+      "Cloudflare Workers",
+      "Cloudflare R2",
+      "Render",
+      "GitHub Pages",
+      "pnpm",
+      "esbuild",
+      "Chrome Extensions",
+      "Unity"
+   ],
+   "cs_fundamentals": [
+      "Data Structures & Algorithms",
+      "System Design",
+      "Object-Oriented Programming",
+      "Computer Networks",
+      "Operating Systems",
+      "Software Engineering",
+      "Database Management Systems"
+   ],
+   "soft_skills": [
+      "[Strength 1]",
+      "[Strength 2]",
+      "[Strength 3]",
+      "[Strength 4]",
+      "[Strength 5]",
+      "[Strength 6]"
+   ],
+   "areas_of_interest": [
+      "[Area of interest 1]",
+      "[Area of interest 2]",
+      "[Area of interest 3]",
+      "[Area of interest 4]",
+      "[Area of interest 5]",
+      "[Area of interest 6]",
+      "[Area of interest 7]"
+   ],
+   "hero_stack": [
+      "EC2",
+      "Terraform",
+      "Docker",
+      "GitHub Actions",
+      "Python",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Claude Code",
+      "Linux",
+      "PyTorch",
+      "Bash",
+      "FastAPI"
+   ],
+   "categories": {
+      "aws": {
+         "label": "AWS"
+      },
+      "devops": {
+         "label": "DevOps & IaC"
+      },
+      "ai_ml": {
+         "label": "AI / Machine Learning"
+      },
+      "ai_tools": {
+         "label": "AI Developer Tools"
+      },
+      "languages": {
+         "label": "Languages"
+      },
+      "backend": {
+         "label": "Backend & Databases"
+      },
+      "frontend": {
+         "label": "Frontend"
+      },
+      "tools_platforms": {
+         "label": "Tools & Platforms"
+      },
+      "cs_fundamentals": {
+         "label": "CS Fundamentals"
+      },
+      "soft_skills": {
+         "label": "Soft Skills"
+      },
+      "areas_of_interest": {
+         "label": "Areas of Interest"
+      }
+   }
+}

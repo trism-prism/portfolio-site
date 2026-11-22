@@ -1,0 +1,34 @@
+{
+   "palette": {
+      "title": "[Note title: palette]",
+      "body": "[Note about how this part of the site is built 597: One sentence of detail goes here. Another sentence of detail goes here.]"
+   },
+   "headline": {
+      "title": "[Note title: headline]",
+      "body": "[Note about how this part of the site is built 598: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+   },
+   "bust": {
+      "title": "[Note title: bust]",
+      "body": "[Note about how this part of the site is built 599: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+   },
+   "mascot": {
+      "title": "[Note title: mascot]",
+      "body": "[Note about how this part of the site is built 600: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+   },
+   "news": {
+      "title": "[Note title: news]",
+      "body": "[Note about how this part of the site is built 601: One sentence of detail goes here. Another sentence of detail goes here.]"
+   },
+   "projects": {
+      "title": "[Note title: projects]",
+      "body": "[Note about how this part of the site is built 602: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+   },
+   "contributions": {
+      "title": "[Note title: contributions]",
+      "body": "[Note about how this part of the site is built 603: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+   },
+   "contact": {
+      "title": "[Note title: contact]",
+      "body": "[Note about how this part of the site is built 604: One sentence of detail goes here. Another sentence of detail goes here.]"
+   }
+}

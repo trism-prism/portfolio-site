@@ -1,0 +1,79 @@
+[
+   {
+      "id": 1,
+      "date": "September 2021 - July 2024",
+      "title": "[Qualification 1]",
+      "institution": "[Institution 1]",
+      "department": "[Department]",
+      "location": "[City, Country]",
+      "cgpa": "0.00",
+      "achievements": [
+         "[Achievement 1]",
+         "[Achievement 2]",
+         "[Achievement 3]",
+         "[Achievement 4]"
+      ],
+      "skills": [
+         "[Subject 1]",
+         "[Subject 2]",
+         "[Subject 3]",
+         "[Subject 4]",
+         "[Subject 5]",
+         "[Subject 6]",
+         "[Subject 7]"
+      ]
+   },
+   {
+      "id": 2,
+      "date": "September 2018 - July 2021",
+      "title": "[Qualification 2]",
+      "institution": "[Institution 2]",
+      "department": "[Department]",
+      "location": "[City, Country]",
+      "cgpa": "0.00",
+      "skills": [
+         "[Subject 1]",
+         "[Subject 2]",
+         "[Subject 3]",
+         "[Subject 4]",
+         "[Subject 5]",
+         "[Subject 6]"
+      ]
+   },
+   {
+      "id": 3,
+      "date": "September 2015 - July 2018",
+      "title": "[Qualification 3]",
+      "institution": "[Institution 3]",
+      "board": "[Board]",
+      "field": "[Field of study]",
+      "location": "[City, Country]",
+      "cgpa": "",
+      "skills": [
+         "[Subject 1]",
+         "[Subject 2]",
+         "[Subject 3]",
+         "[Subject 4]",
+         "[Subject 5]"
+      ]
+   },
+   {
+      "id": 4,
+      "date": "September 2012 - July 2015",
+      "title": "[Qualification 4]",
+      "institution": "[Institution 4]",
+      "board": "[Board]",
+      "location": "[City, Country]",
+      "cgpa": "",
+      "skills": [
+         "[Subject 1]",
+         "[Subject 2]",
+         "[Subject 3]",
+         "[Subject 4]",
+         "[Subject 5]",
+         "[Subject 6]",
+         "[Subject 7]",
+         "[Subject 8]"
+      ]
+   }
+]
