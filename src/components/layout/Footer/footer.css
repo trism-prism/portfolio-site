@@ -193,3 +193,19 @@
       font-size: 12px;
    }
 }
+
+/* GPL credit line (FooterCredit.tsx): small print under the disclaimer. */
+.footer-credit {
+   margin-top: 4px;
+}
+
+.footer-credit a {
+   color: inherit;
+   text-decoration: underline;
+   text-underline-offset: 2px;
+}
+
+.footer-credit a:hover,
+.footer-credit a:focus-visible {
+   color: rgb(var(--ch-text) / 0.9);
+}

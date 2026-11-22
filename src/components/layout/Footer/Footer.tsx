@@ -12,6 +12,7 @@ import { fillTemplate } from "@utils/fillTemplate";
 import { segments } from "@utils/accentSegments";
 import VariantSwitcher from "@components/ui/VariantSwitcher";
 import FooterStage, { type SceneStep } from "./FooterStage";
+import FooterCredit from "./FooterCredit";
 import FooterSocial from "./FooterSocial";
 import HoldToCopy from "./HoldToCopy";
 import SlideToContact from "./SlideToContact";
@@ -47,7 +48,7 @@ const KONAMI_CODE = KONAMI.join(" ");
 // Pressed on their own for a capital B or A; they are not part of the code.
 const MODIFIER_KEYS = new Set(["shift", "capslock"]);
 
-/* The end of the page: a scene the visitor can switch, his end line, the
+/* The end of the page: a scene the visitor can switch, the end line, the
    email control with the social icons, and the legal lines. */
 const Footer = () => {
    const [easterEgg, setEasterEgg] = useState(false);
@@ -205,6 +206,7 @@ const Footer = () => {
                   {fillTemplate(COPY.copyright, { year: CURRENT_YEAR, name })}
                </p>
                <p>{COPY.disclaimer}</p>
+               <FooterCredit />
             </div>
          </div>
       </footer>
