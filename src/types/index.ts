@@ -712,6 +712,7 @@ export interface FooterDoodleCopy {
 /** data/ui.json `footer.scenes`: what each footer scene says. `name` is the
  *  switcher's label; `label` describes the picture to a screen reader. */
 export interface FooterScenesCopy {
+   lantern: { name: string; label: string };
    rooftop: { name: string; label: string };
    street: { name: string; label: string; wave: string };
    pictionary: {

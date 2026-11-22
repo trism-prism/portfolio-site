@@ -7,6 +7,7 @@ type SceneLoaders = {
 };
 
 export const FOOTER_SCENES: SceneLoaders = {
+   lantern: () => import("./lantern"),
    rooftop: () => import("./rooftop"),
    street: () => import("./street"),
    pictionary: () => import("./pictionary"),

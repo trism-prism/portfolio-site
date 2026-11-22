@@ -13,6 +13,7 @@ import type { FooterScenesCopy } from "@/types";
 
 /** Scene ids, in switcher order. The first one is the default. */
 export const FOOTER_SCENE_IDS = [
+   "lantern",
    "rooftop",
    "street",
    "pictionary",

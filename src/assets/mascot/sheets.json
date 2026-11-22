@@ -1,0 +1,10 @@
+{
+  "frameWidth": 69,
+  "frameHeight": 117,
+  "loops": {
+    "idle": {
+      "frames": 16,
+      "fps": 6
+    }
+  }
+}

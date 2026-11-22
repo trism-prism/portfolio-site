@@ -853,6 +853,7 @@ const UI_COPY = {
       scene_show: ["scene"],
       // One block per footer scene (FOOTER_SCENE_IDS in scenes/types.ts).
       scenes: {
+         lantern: { name: [], label: [] },
          rooftop: { name: [], label: ["name"] },
          street: { name: [], label: ["name"], wave: ["first_name"] },
          pictionary: {

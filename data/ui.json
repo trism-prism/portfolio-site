@@ -56,6 +56,10 @@
       "scene_next": "Next scene",
       "scene_show": "Show {scene}",
       "scenes": {
+         "lantern": {
+            "name": "Lantern",
+            "label": "A hooded spellblade stands under a lantern, its scarf moving in the wind"
+         },
          "rooftop": {
             "name": "Rooftop",
             "label": "{name} with his friends on a city rooftop at night"
