@@ -1526,6 +1526,14 @@
    letter-spacing: -0.01em;
 }
 
+/* A result with no placing: a small square in place of a rank. */
+.lh-result-marker {
+   display: block;
+   width: 6px;
+   height: 6px;
+   background: var(--lh-muted);
+}
+
 .lh-achievements .competition-event-title {
    color: var(--lh-text);
    font-family: var(--lh-body);

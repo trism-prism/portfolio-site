@@ -62,9 +62,14 @@ const CompetitionResult = ({ item, index }: CompetitionResultProps) => {
                   {isRanking ? COPY.rank : COPY.place}
                </span>
             )}
-            <span className="competition-placement-value">
-               {displayRank || "•"}
-            </span>
+            {displayRank ? (
+               <span className="competition-placement-value">
+                  {displayRank}
+               </span>
+            ) : (
+               /* A square stone marker, as the layer's other markers (W-2). */
+               <span className="lh-result-marker" />
+            )}
          </div>
 
          <div className="competition-event">
