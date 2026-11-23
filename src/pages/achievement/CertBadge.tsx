@@ -1,22 +1,11 @@
 import { useState } from "react";
-import { motion, type Variants } from "motion/react";
-import {
-   AMBER,
-   BLUE_LIGHT,
-   DURATION,
-   EASING,
-   SKY,
-   RED,
-   TEXT_MUTED,
-   TEXT_PRIMARY,
-   MONO_FONT,
-} from "@/constants/theme";
+import { motion } from "motion/react";
+import { EASING } from "@/constants/theme";
 import { VIEWPORT_MARGIN } from "@utils/animations";
 import { credlyThumb } from "@utils/credlyThumb";
 import { fillTemplate } from "@utils/fillTemplate";
 import { getSectionCopy } from "@data/sections";
 import { newTabLabel } from "@data/ui";
-import useMotionPreference from "@hooks/useMotionPreference";
 import { badgeArtScale } from "./achievementConstants";
 import "./achievements.css";
 
@@ -30,14 +19,9 @@ interface CertBadgeProps {
    level?: string;
    expiryDate?: string;
    size: number;
-   floatDelay: number;
    entranceDelay: number;
 }
 
-const LEVEL_COLOR: Record<string, string> = {
-   Associate: BLUE_LIGHT,
-   Foundational: SKY,
-};
 const SESSION_TIME = Date.now();
 const EXPIRY_WARNING_DAYS = 90;
 const DAY_MS = 86_400_000;
@@ -46,33 +30,16 @@ const MAX_STAGGER_S = 0.3;
 /* The name label is wider than the image so two mono lines hold a full name. */
 const NAME_PAD = 40;
 
-/* One hover label on the anchor; every child animates its own "hover" variant
-   so the whole badge responds as a unit with zero React state. */
-const HOVER = "hover";
-/* The float is a `transform` string so WAAPI runs it on the compositor
-   instead of the JS frameloop: up 8px and back, one ease per half. */
-const FLOAT_REST = "translateY(0px)";
-const FLOAT_KEYFRAMES = [FLOAT_REST, "translateY(-8px)", FLOAT_REST];
-const FLOAT_EASE = FLOAT_KEYFRAMES.slice(1).map(() => "easeInOut" as const);
-const IMAGE_SPRING = { type: "spring", stiffness: 300, damping: 20 } as const;
-
-/* Hovering parks the float so the badge sits still under the cursor. It
-   animates the same `transform` value, so it takes over from the loop. */
-const floatVariants: Variants = {
-   [HOVER]: {
-      transform: FLOAT_REST,
-      transition: { duration: DURATION.default },
-   },
-};
-const imageVariants: Variants = { [HOVER]: { scale: 1.08 } };
-const nameVariants: Variants = { [HOVER]: { color: TEXT_PRIMARY } };
+/* On the Lantern layer (D-29) a badge holds still: no float loop and no
+   spring on hover (M-4). The name brightens on hover and focus (lantern.css). */
 
 interface ExpiryMeta {
    label: string;
-   color: string;
+   /** Past, or inside the warning window: read in bone rather than muted. */
+   urgent: boolean;
 }
 
-/** Expiry chip text and colour: red once past, amber inside the warning window. */
+/** Expiry text, and whether it's past or close. */
 const getExpiryMeta = (expiryDate?: string): ExpiryMeta | null => {
    if (!expiryDate) return null;
    const expiry = new Date(`${expiryDate}T00:00:00Z`);
@@ -87,11 +54,10 @@ const getExpiryMeta = (expiryDate?: string): ExpiryMeta | null => {
       timeZone: "UTC",
    });
    if (daysUntilExpiry < 0) {
-      return { label: fillTemplate(COPY.expired, { when }), color: RED };
+      return { label: fillTemplate(COPY.expired, { when }), urgent: true };
    }
    const label = fillTemplate(COPY.expires, { when });
-   if (daysUntilExpiry <= EXPIRY_WARNING_DAYS) return { label, color: AMBER };
-   return { label, color: TEXT_MUTED };
+   return { label, urgent: daysUntilExpiry <= EXPIRY_WARNING_DAYS };
 };
 
 const CertBadge = ({
@@ -102,15 +68,12 @@ const CertBadge = ({
    level,
    expiryDate,
    size,
-   floatDelay,
    entranceDelay,
 }: CertBadgeProps) => {
-   const { preference, reducedMotion } = useMotionPreference();
    // If the CDN's resized variant fails (transient 5xx / cold cache on newly
    // synced badges), fall back to the original full-size URL once.
    const [useOriginal, setUseOriginal] = useState(false);
    const artScale = badgeArtScale("certification", { issuer, name });
-   const accent = LEVEL_COLOR[level ?? ""] ?? BLUE_LIGHT;
    const expiryMeta = getExpiryMeta(expiryDate);
    // aria-label replaces the anchor's content for assistive tech, so the level
    // chip and expiry state rendered inside it must be folded in here.
@@ -121,19 +84,6 @@ const CertBadge = ({
    ]
       .filter(Boolean)
       .join(", ");
-   const hover = reducedMotion ? undefined : HOVER;
-   const floatLoop = reducedMotion
-      ? undefined
-      : {
-           transform: FLOAT_KEYFRAMES,
-           transition: {
-              duration: 3,
-              repeat: Infinity,
-              ease: FLOAT_EASE,
-              delay: floatDelay,
-           },
-        };
-
    return (
       <motion.a
          href={badgeUrl}
@@ -148,8 +98,7 @@ const CertBadge = ({
             duration: 0.5,
             ease: EASING.cinematic,
          }}
-         whileHover={hover}
-         whileFocus={hover}
+         className="lh-badge"
          style={{
             display: "flex",
             flexDirection: "column",
@@ -160,12 +109,7 @@ const CertBadge = ({
             position: "relative",
          }}
       >
-         {/* Badge image with float animation */}
-         <motion.div
-            key={preference}
-            animate={floatLoop}
-            variants={floatVariants}
-         >
+         <div>
             <div
                className="badge-art"
                style={{
@@ -174,15 +118,13 @@ const CertBadge = ({
                   transform: `scale(${artScale})`,
                }}
             >
-               <motion.img
+               <img
                   src={useOriginal ? imageUrl : credlyThumb(imageUrl)}
                   onError={() => setUseOriginal(true)}
                   alt={name}
                   loading="lazy"
                   width={size}
                   height={size}
-                  variants={imageVariants}
-                  transition={IMAGE_SPRING}
                   style={{
                      width: size,
                      height: size,
@@ -190,7 +132,7 @@ const CertBadge = ({
                   }}
                />
             </div>
-         </motion.div>
+         </div>
 
          {/* Cert name + level */}
          <div
@@ -203,42 +145,19 @@ const CertBadge = ({
             }}
          >
             <div className="badge-name" style={{ width: size + NAME_PAD }}>
-               <motion.span
-                  className="badge-name__text"
-                  variants={nameVariants}
-                  style={{ fontFamily: MONO_FONT, color: TEXT_MUTED }}
-               >
-                  {name}
-               </motion.span>
+               <span className="badge-name__text">{name}</span>
                <span className="badge-name__tip" aria-hidden="true">
                   {name}
                </span>
             </div>
-            {level && (
-               <span
-                  style={{
-                     fontSize: 11,
-                     fontWeight: 700,
-                     textTransform: "uppercase",
-                     letterSpacing: "0.08em",
-                     color: accent,
-                     padding: "2px 8px",
-                     borderRadius: 4,
-                     border: `1px solid ${accent}30`,
-                     background: `${accent}08`,
-                  }}
-               >
-                  {level}
-               </span>
-            )}
+            {level && <span className="lh-plate lh-tag">{level}</span>}
             {expiryMeta && (
                <span
-                  style={{
-                     fontSize: 11,
-                     fontWeight: 600,
-                     letterSpacing: "0.04em",
-                     color: expiryMeta.color,
-                  }}
+                  className={
+                     expiryMeta.urgent
+                        ? "lh-badge-expiry is-urgent"
+                        : "lh-badge-expiry"
+                  }
                >
                   {expiryMeta.label}
                </span>

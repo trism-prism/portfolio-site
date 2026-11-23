@@ -1,30 +1,14 @@
-import type { CSSProperties } from "react";
 import { motion } from "motion/react";
 import type { Achievement } from "@/types";
 import { getSectionCopy } from "@data/sections";
 import { VIEWPORT_MARGIN } from "@utils/animations";
 import useMotionPreference from "@hooks/useMotionPreference";
-import {
-   BLUE_LIGHT,
-   DURATION,
-   EASING,
-   TEXT_MUTED,
-   MEDAL_GOLD,
-   MEDAL_SILVER,
-   MEDAL_BRONZE,
-} from "@/constants/theme";
-import { isPodium } from "./achievementConstants";
+import { DURATION, EASING } from "@/constants/theme";
 
 interface CompetitionResultProps {
    item: Achievement;
    index: number;
 }
-
-const PLACEMENT_COLORS: Record<string, string> = {
-   "1st": MEDAL_GOLD,
-   "2nd": MEDAL_SILVER,
-   "3rd": MEDAL_BRONZE,
-};
 
 const MAX_STAGGER_S = 0.2;
 const COPY = getSectionCopy("achievements").competitions;
@@ -34,27 +18,21 @@ const splitTitle = (title: string): [string, string] => {
    return idx >= 0 ? [title.slice(0, idx), title.slice(idx + 3)] : [title, ""];
 };
 
-const parsePlacement = (
-   title: string,
-): { rank: string; event: string; color: string } => {
+/* On the Lantern layer (D-29) the placing reads in Young Serif and bone,
+   without medal colours: the podium group already says which are podiums. */
+const parsePlacement = (title: string): { rank: string; event: string } => {
    const [prefix, event] = splitTitle(title);
 
-   if (prefix.startsWith("Rank ")) {
-      return { rank: prefix, event, color: BLUE_LIGHT };
-   }
+   if (prefix.startsWith("Rank ")) return { rank: prefix, event };
 
    const ordinalMatch = /^(\d+(?:st|nd|rd|th)) Place$/.exec(prefix);
-   if (ordinalMatch) {
-      const ordinal = ordinalMatch[1];
-      const color = isPodium(title) ? PLACEMENT_COLORS[ordinal] : TEXT_MUTED;
-      return { rank: ordinal, event, color };
-   }
+   if (ordinalMatch) return { rank: ordinalMatch[1], event };
 
-   return { rank: "", event: title, color: TEXT_MUTED };
+   return { rank: "", event: title };
 };
 
 const CompetitionResult = ({ item, index }: CompetitionResultProps) => {
-   const { rank, event, color } = parsePlacement(item.title);
+   const { rank, event } = parsePlacement(item.title);
    const { reducedMotion } = useMotionPreference();
    const isRanking = rank.startsWith("Rank ");
    const displayRank = isRanking ? rank.slice(5) : rank;
@@ -74,7 +52,6 @@ const CompetitionResult = ({ item, index }: CompetitionResultProps) => {
             },
          }}
          viewport={{ once: true, margin: VIEWPORT_MARGIN }}
-         style={{ "--result-color": color } as CSSProperties}
       >
          <div
             className={`competition-placement${isRanking ? " competition-placement--rank" : ""}`}

@@ -1,10 +1,8 @@
 import { motion } from "motion/react";
-import { ShieldCheck } from "lucide-react";
 import { fadeInUp, VIEWPORT_MARGIN } from "@utils/animations";
 import type { Certification } from "@/types";
 import { getSectionCopy } from "@data/sections";
 import { fillTemplate } from "@utils/fillTemplate";
-import { BLUE_LIGHT } from "@/constants/theme";
 import useBreakpoint from "@hooks/useBreakpoint";
 import { isCertActive, sortActiveFirst } from "@utils/certStatus";
 import CertBadge from "./CertBadge";
@@ -23,21 +21,17 @@ const CertBadgeShowcase = ({ certifications }: CertBadgeShowcaseProps) => {
 
    return (
       <div>
-         <motion.div
-            className="subsection-heading"
+         <motion.h3
+            className="lh-subhead"
+            style={{ marginBottom: 28 }}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: VIEWPORT_MARGIN }}
             variants={fadeInUp}
          >
-            <ShieldCheck
-               size={22}
-               style={{ color: BLUE_LIGHT }}
-               aria-hidden="true"
-            />
-            <h3>{getSectionCopy("achievements").subsections.certifications}</h3>
+            {getSectionCopy("achievements").subsections.certifications}
             <span
-               className="subsection-count"
+               className="lh-plate lh-tag"
                title={fillTemplate(
                   getSectionCopy("achievements").certifications.active_count,
                   { count: activeCount },
@@ -45,7 +39,7 @@ const CertBadgeShowcase = ({ certifications }: CertBadgeShowcaseProps) => {
             >
                {activeCount}
             </span>
-         </motion.div>
+         </motion.h3>
 
          <div
             style={{
@@ -66,7 +60,6 @@ const CertBadgeShowcase = ({ certifications }: CertBadgeShowcaseProps) => {
                   level={cert.level}
                   expiryDate={cert.expiryDate}
                   size={badgeSize}
-                  floatDelay={i * 0.5}
                   entranceDelay={i * 0.1}
                />
             ))}

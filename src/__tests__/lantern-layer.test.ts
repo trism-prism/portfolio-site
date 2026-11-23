@@ -28,6 +28,7 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/skill/*.tsx",
       "/src/pages/projects/*.tsx",
       "/src/pages/projects/projectConstants.ts",
+      "/src/pages/achievement/*.tsx",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -99,6 +100,14 @@ const ON_LAYER = [
    "src/pages/projects/ContribCard.tsx",
    "src/pages/projects/DiscussionCard.tsx",
    "src/pages/projects/projectConstants.ts",
+   // Achievements (D-29, round 8): still badges, no rail, float or springs (M-4).
+   "src/pages/achievement/Achievement.tsx",
+   "src/pages/achievement/CertBadgeShowcase.tsx",
+   "src/pages/achievement/CertBadge.tsx",
+   "src/pages/achievement/BadgesSection.tsx",
+   "src/pages/achievement/RailBadge.tsx",
+   "src/pages/achievement/CompetitionsSection.tsx",
+   "src/pages/achievement/CompetitionResult.tsx",
 ];
 
 describe("the Lantern layer (D-27)", () => {

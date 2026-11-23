@@ -1,9 +1,7 @@
 import { motion } from "motion/react";
-import { Trophy } from "lucide-react";
 import type { Achievement } from "@/types";
 import { getSectionCopy } from "@data/sections";
 import { fadeInUp, VIEWPORT_MARGIN } from "@utils/animations";
-import { AMBER } from "@/constants/theme";
 import { isPodium } from "./achievementConstants";
 import CompetitionResult from "./CompetitionResult";
 import "./achievements.css";
@@ -26,17 +24,17 @@ const CompetitionsSection = ({ achievements }: CompetitionsSectionProps) => {
 
    return (
       <div className="competition-record">
-         <motion.div
-            className="subsection-heading"
+         <motion.h3
+            className="lh-subhead"
+            style={{ marginBottom: 24 }}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: VIEWPORT_MARGIN }}
             variants={fadeInUp}
          >
-            <Trophy size={22} style={{ color: AMBER }} aria-hidden="true" />
-            <h3>{copy.subsections.competitions}</h3>
-            <span className="subsection-count">{achievements.length}</span>
-         </motion.div>
+            {copy.subsections.competitions}
+            <span className="lh-plate lh-tag">{achievements.length}</span>
+         </motion.h3>
 
          <div
             className={`competition-groups${groups.length === 1 ? " competition-groups--single" : ""}`}

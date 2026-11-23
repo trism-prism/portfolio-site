@@ -44,17 +44,6 @@
    border-bottom: 1px solid var(--color-border);
 }
 
-.competition-result::before {
-   position: absolute;
-   z-index: -1;
-   inset: 0 -12px;
-   border-radius: 4px;
-   background: rgb(var(--ch-white) / 0.025);
-   content: "";
-   opacity: 0;
-   transition: opacity 0.2s ease;
-}
-
 .competition-placement {
    display: flex;
    flex-direction: column;
@@ -63,7 +52,6 @@
    color: var(--result-color);
    font-family: var(--font-mono);
    font-variant-numeric: tabular-nums;
-   transition: transform 0.25s var(--ease-cinematic);
 }
 
 .competition-placement-label {
@@ -122,15 +110,7 @@
    color: var(--color-text-muted);
 }
 
-@media (hover: hover) {
-   .competition-result:hover::before {
-      opacity: 1;
-   }
-
-   html[data-motion="full"] .competition-result:hover .competition-placement {
-      transform: translateX(4px);
-   }
-}
+/* Rows aren't controls, so they don't light or slide on hover (D-29, M-4). */
 
 @media (min-width: 1024px) {
    .competition-groups {

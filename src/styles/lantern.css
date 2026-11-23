@@ -1434,3 +1434,115 @@
 .lh-evidence.project-card-evidence {
    margin: -4px 0 12px;
 }
+
+/* ===== Achievements (achievements.css loads later, so overrides of its
+   one-class rules are scoped under .lh-achievements) ===== */
+
+/* A credential badge: still (no float or spring, M-4); its name brightens
+   on hover and focus. */
+.lh-badge {
+   color: var(--lh-muted);
+}
+
+.lh-badge:focus-visible {
+   outline: 2px solid var(--lh-text);
+   outline-offset: 4px;
+}
+
+.lh-achievements .badge-name__text {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+   transition: color 0.15s ease;
+}
+
+.lh-badge:focus-visible .badge-name__text {
+   color: var(--lh-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-badge:hover .badge-name__text {
+      color: var(--lh-text);
+   }
+}
+
+/* The full-name tip: a flat stone label. */
+.lh-achievements .badge-name__tip {
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel);
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+}
+
+.lh-badge-expiry {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-badge-expiry.is-urgent {
+   color: var(--lh-text);
+}
+
+/* Competitions: stone rules, the placing in Young Serif, sentence case. */
+.lh-achievements .competition-group-title {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+}
+
+.lh-achievements .competition-group-title span {
+   color: var(--lh-muted);
+   font-size: 12px;
+}
+
+.lh-achievements .competition-results {
+   border-top: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-achievements .competition-result {
+   border-bottom: 1px solid var(--lh-line);
+}
+
+.lh-achievements .competition-placement {
+   color: var(--lh-text);
+}
+
+.lh-achievements .competition-placement-label {
+   color: var(--lh-muted);
+   font-size: 12px;
+   letter-spacing: 0;
+   text-transform: none;
+}
+
+.lh-achievements .competition-placement-value {
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+}
+
+.lh-achievements .competition-event-title {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+}
+
+.lh-achievements .competition-event-meta {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-achievements .competition-event-meta > span + span::before {
+   border-radius: 0;
+   background: var(--lh-line-hi);
+}
+
+.lh-achievements .competition-event-type {
+   color: var(--lh-muted);
+}

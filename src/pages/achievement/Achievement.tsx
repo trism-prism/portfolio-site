@@ -29,8 +29,10 @@ const Achievement = () => {
    );
 
    return (
-      <PageSection id="achievements" title={title} subtitle={subtitle}>
+      <PageSection id="achievements" title={title} subtitle={subtitle} lantern>
+         {/* On the Lantern layer (D-29): still badges, stone tags and rules. */}
          <div
+            className="lh-section lh-achievements"
             style={{
                maxWidth: MAX_WIDTH,
                margin: "0 auto",
