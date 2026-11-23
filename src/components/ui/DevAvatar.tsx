@@ -1,15 +1,12 @@
 import { motion } from "motion/react";
 import useMotionPreference from "@hooks/useMotionPreference";
 import AvatarMark from "./AvatarMark";
+import type { CSSProperties } from "react";
 import {
    AVATAR_SIZE,
-   CARD_FILL,
-   GLYPH_COLOR,
    GLYPH_SIZE,
-   HAIRLINE,
    ORBIT_PERIOD,
    ORBIT_RADIUS,
-   TILE_RADIUS,
    TILE_SIZE,
    orbitItems,
    orbitPosition,
@@ -50,7 +47,7 @@ const DevAvatar = () => {
       >
          <AvatarMark />
 
-         {/* Dashed orbit track (same 0.06 hairline as the card borders) */}
+         {/* Dashed orbit track, in the stone line (D-27) */}
          <svg
             style={{ position: "absolute", inset: 0 }}
             width={AVATAR_SIZE}
@@ -62,7 +59,7 @@ const DevAvatar = () => {
                cy={centre}
                r={ORBIT_RADIUS}
                fill="none"
-               stroke={HAIRLINE}
+               className="lh-orbit-track"
                strokeWidth="1"
                strokeDasharray="4 6"
             />
@@ -74,28 +71,26 @@ const DevAvatar = () => {
             animate={reducedMotion ? undefined : TURN}
             transition={SPIN}
          >
-            {orbitItems.map(({ name, Icon, angle }) => {
+            {orbitItems.map(({ name, Icon, angle, color }) => {
                const { x, y } = orbitPosition(angle);
                return (
                   <motion.div
                      key={name}
-                     style={{
-                        position: "absolute",
-                        left: x - TILE_SIZE / 2,
-                        top: y - TILE_SIZE / 2,
-                        width: TILE_SIZE,
-                        height: TILE_SIZE,
-                        borderRadius: TILE_RADIUS,
-                        background: CARD_FILL,
-                        border: `1px solid ${HAIRLINE}`,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                     }}
+                     className="lh-plate lh-orbit-tile"
+                     style={
+                        {
+                           position: "absolute",
+                           left: x - TILE_SIZE / 2,
+                           top: y - TILE_SIZE / 2,
+                           width: TILE_SIZE,
+                           height: TILE_SIZE,
+                           "--brand": color,
+                        } as CSSProperties
+                     }
                      animate={reducedMotion ? undefined : COUNTER_TURN}
                      transition={SPIN}
                   >
-                     <Icon size={GLYPH_SIZE} color={GLYPH_COLOR} />
+                     <Icon size={GLYPH_SIZE} color="currentColor" />
                   </motion.div>
                );
             })}

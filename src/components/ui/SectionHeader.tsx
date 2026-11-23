@@ -9,6 +9,9 @@ interface Props {
    sectionId: ContentSectionId;
    title: string;
    subtitle?: string;
+   /** On the Lantern layer (D-27): a cyan lamp before the eyebrow, the title in
+       the display face, a stone rule (styles in lantern.css). */
+   lantern?: boolean;
 }
 
 // The eyebrow appears first, then the title slides up out of its clip.
@@ -43,14 +46,14 @@ const ruleReveal: Variants = {
    },
 };
 
-const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
+const SectionHeader = ({ sectionId, title, subtitle, lantern = false }: Props) => {
    const sectionIndex = CONTENT_SECTIONS.findIndex(
       ({ id }) => id === sectionId,
    );
 
    return (
       <motion.div
-         className="section-header"
+         className={lantern ? "section-header lh-head" : "section-header"}
          style={{
             maxWidth: MAX_WIDTH,
          }}
@@ -64,6 +67,7 @@ const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
                className="section-header-eyebrow"
                variants={badgeReveal}
             >
+               {lantern && <span aria-hidden="true" className="lh-lamp" />}
                {sectionIndex >= 0 && (
                   <span aria-hidden="true" className="section-header-number">
                      {String(sectionIndex + 1).padStart(2, "0")} /

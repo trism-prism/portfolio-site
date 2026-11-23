@@ -4,7 +4,7 @@ import { getAbout, getAvailability } from "@data/personal";
 import { getCertifications, getCodingPlatformStats } from "@data/achievements";
 import { getSectionCopy } from "@data/sections";
 import { staggerContainer, fadeInLeft, fadeInRight } from "@utils/animations";
-import { GREEN, MONO_FONT, TEXT_PRIMARY, MAX_WIDTH } from "@/constants/theme";
+import { MAX_WIDTH } from "@/constants/theme";
 import DevAvatar from "@components/ui/DevAvatar";
 import useBreakpoint from "@hooks/useBreakpoint";
 import PageSection from "@components/layout/PageSection";
@@ -48,7 +48,7 @@ const About = () => {
    }, [aboutInfo]);
 
    return (
-      <PageSection id="about" title={title} subtitle={subtitle}>
+      <PageSection id="about" title={title} subtitle={subtitle} lantern>
          <div style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}>
             <motion.div
                style={{
@@ -84,51 +84,20 @@ const About = () => {
 
                {/* Right - Bio */}
                <motion.div variants={fadeInRight}>
-                  {/* Status pill */}
-                  <div
-                     style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 8,
-                        padding: "4px 12px",
-                        borderRadius: 16,
-                        background: `${GREEN}08`,
-                        border: `1px solid ${GREEN}20`,
-                        marginBottom: 20,
-                     }}
-                  >
-                     <span
-                        className="animate-glow-pulse"
-                        style={{
-                           width: 7,
-                           height: 7,
-                           borderRadius: "50%",
-                           backgroundColor: GREEN,
-                           flexShrink: 0,
-                        }}
-                     />
-                     <span
-                        style={{
-                           fontFamily: MONO_FONT,
-                           color: GREEN,
-                           fontSize: isMobile ? 11 : 12,
-                           fontWeight: 500,
-                        }}
-                     >
-                        {availability}
-                     </span>
+                  {/* Status: a stone plaque with a steady lamp, as the hero's role (M-4) */}
+                  <div className="lh-plate lh-pill lh-pill-wrap" style={{ marginBottom: 20 }}>
+                     <span aria-hidden="true" className="lh-lamp" />
+                     <span>{availability}</span>
                   </div>
 
                   {/* Greeting */}
                   <CharacterReveal
                      text={aboutInfo.greeting.replace(/^[^\s]+\s/, "")}
                      as="h3"
+                     className="lh-greeting"
                      style={{
-                        fontSize: isMobile ? 22 : 28,
-                        fontWeight: 700,
-                        color: TEXT_PRIMARY,
+                        fontSize: isMobile ? 24 : 30,
                         marginBottom: 16,
-                        lineHeight: 1.2,
                      }}
                   />
 

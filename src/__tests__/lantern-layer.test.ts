@@ -15,6 +15,10 @@ const SOURCES = import.meta.glob<string>(
       "/src/components/layout/AmbientBackground.tsx",
       "/src/components/layout/Navigation/*.tsx",
       "/src/components/ui/MotionPreferenceControl.tsx",
+      "/src/components/ui/SectionHeader.tsx",
+      "/src/components/ui/DevAvatar.tsx",
+      "/src/components/ui/AvatarMark.tsx",
+      "/src/pages/about/*.tsx",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -43,6 +47,12 @@ const ON_LAYER = [
    "src/components/layout/Navigation/DesktopNav.tsx",
    "src/components/ui/MotionPreferenceControl.tsx",
    "src/components/layout/AmbientBackground.tsx",
+   // About, the first section on the layer (D-29).
+   "src/pages/about/About.tsx",
+   "src/pages/about/HighlightCard.tsx",
+   "src/pages/about/QuickFacts.tsx",
+   "src/components/ui/DevAvatar.tsx",
+   "src/components/ui/AvatarMark.tsx",
 ];
 
 describe("the Lantern layer (D-27)", () => {

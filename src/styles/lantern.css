@@ -380,3 +380,140 @@
       --pool-r: 260px;
    }
 }
+
+/* ===== Sections on the layer (one at a time; About first) ===== */
+
+/* --- The section header, opted in per section (PageSection `lantern`) --- */
+.section-header.lh-head .section-header-eyebrow {
+   align-items: center;
+   gap: 10px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   letter-spacing: 0;
+}
+
+.section-header.lh-head .section-header-number {
+   color: var(--lh-text);
+}
+
+.section-header.lh-head h2 {
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+   color: var(--lh-text);
+}
+
+/* Upstream's italic serif accent word reads as plain ink on the layer. */
+.section-header.lh-head .accent-serif {
+   font-family: inherit;
+   font-style: normal;
+   font-weight: inherit;
+   font-size: inherit;
+   letter-spacing: inherit;
+   color: inherit;
+}
+
+.section-header.lh-head .section-header-rule {
+   height: var(--lh-edge);
+   background: var(--lh-line);
+}
+
+/* When the eyebrow wraps (phones), the lamp and number stay on its first line. */
+.section-header.lh-head .section-header-eyebrow {
+   align-items: flex-start;
+   line-height: 20px;
+}
+
+.section-header.lh-head .section-header-eyebrow .lh-lamp {
+   margin-top: 7px;
+}
+
+/* A plaque whose words may wrap: the lamp sits on the first line. */
+.lh-pill.lh-pill-wrap {
+   align-items: flex-start;
+   padding-block: 7px;
+   line-height: 20px;
+   text-align: left;
+   white-space: normal;
+}
+
+.lh-pill.lh-pill-wrap .lh-lamp {
+   margin-top: 7px;
+}
+
+/* --- A panel: the plate primitive as a surface for content, not a control --- */
+.lh-plate.lh-panel {
+   display: flex;
+   align-items: flex-start;
+   justify-content: flex-start;
+   gap: 14px;
+   padding: 14px 16px;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-panel-icon {
+   width: 32px;
+   height: 32px;
+   flex-shrink: 0;
+   color: var(--lh-muted);
+   cursor: default;
+}
+
+.lh-panel-text {
+   margin: 0;
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   line-height: 1.65;
+}
+
+/* --- About --- */
+.lh-greeting {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+   line-height: 1.2;
+}
+
+.lh-facts {
+   border-top: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-fact-icon {
+   color: var(--lh-muted);
+}
+
+/* Sentence case, no small capitals (T-1). */
+.lh-fact-label {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-fact-value {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-weight: 600;
+   line-height: 1.4;
+}
+
+/* The portrait: a stone porthole, its corners stepped like every plate. */
+.lh-disc {
+   --c: 28px;
+}
+
+.lh-disc::before {
+   --f: 27px;
+}
+
+/* The stack ring's tiles: stone, each glyph in its brand colour (as the hero). */
+.lh-orbit-tile {
+   color: var(--brand, var(--lh-muted));
+   cursor: default;
+}
+
+.lh-orbit-track {
+   stroke: var(--lh-line);
+}

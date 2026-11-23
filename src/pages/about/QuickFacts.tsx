@@ -11,14 +11,7 @@ import {
 import { getEducation } from "@data/education";
 import { getSectionCopy } from "@data/sections";
 import { fillTemplate } from "@utils/fillTemplate";
-import {
-   BLUE_LIGHT,
-   DURATION,
-   EASING,
-   TEXT_MUTED,
-   TEXT_PRIMARY,
-   MONO_FONT,
-} from "@/constants/theme";
+import { DURATION, EASING } from "@/constants/theme";
 
 interface Fact {
    Icon: LucideIcon;
@@ -47,6 +40,8 @@ const factItem: Variants = {
 /**
  * Compact facts band under the About bio -- location, role, degree, languages.
  * Replaces the old stat-counter grid, which duplicated the hero stats verbatim.
+ * On the Lantern layer (D-27): a stone rule above, muted icons, mono labels in
+ * sentence case (T-1), values in the body face.
  */
 const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
    const facts = useMemo<Fact[]>(() => {
@@ -86,6 +81,7 @@ const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
 
    return (
       <motion.div
+         className="lh-facts"
          style={{
             display: "grid",
             gridTemplateColumns: isMobile
@@ -94,7 +90,6 @@ const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
             gap: isMobile ? 16 : 24,
             marginTop: isMobile ? 40 : 56,
             paddingTop: isMobile ? 24 : 32,
-            borderTop: "1px dashed rgb(var(--ch-white) / 0.12)",
          }}
          initial="hidden"
          whileInView="visible"
@@ -114,27 +109,9 @@ const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
                   minWidth: 0,
                }}
             >
-               <Icon size={18} style={{ color: BLUE_LIGHT }} />
-               <span
-                  style={{
-                     fontFamily: MONO_FONT,
-                     fontSize: 11,
-                     fontWeight: 600,
-                     letterSpacing: "0.12em",
-                     textTransform: "uppercase",
-                     color: TEXT_MUTED,
-                  }}
-               >
-                  {label}
-               </span>
-               <span
-                  style={{
-                     fontSize: isMobile ? 13 : 14,
-                     fontWeight: 600,
-                     color: TEXT_PRIMARY,
-                     lineHeight: 1.4,
-                  }}
-               >
+               <Icon size={18} className="lh-fact-icon" aria-hidden="true" />
+               <span className="lh-fact-label">{label}</span>
+               <span className="lh-fact-value" style={{ fontSize: isMobile ? 14 : 15 }}>
                   {value}
                </span>
             </motion.div>
