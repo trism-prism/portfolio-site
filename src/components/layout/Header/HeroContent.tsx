@@ -100,6 +100,10 @@ const HeroContent = () => {
              the intro, and never moves. */}
          <HeroLockup />
 
+         {/* The role, tagline and intro. On phones the mascot stands beside
+             them, so this block makes room for it (see .hero-mascot-gutter);
+             elsewhere it lays out as if it weren't there. */}
+         <div className="hero-mascot-gutter">
          {/* Status badge */}
          <motion.div variants={heroLabel}>
             <span className="badge-pill hero-role">
@@ -128,6 +132,7 @@ const HeroContent = () => {
          >
             {intro}
          </motion.p>
+         </div>
 
          {/* LATEST -- derived from data: newest merged PR + newest shipped project.
              Own boundary: a failed chunk omits the line instead of reaching the

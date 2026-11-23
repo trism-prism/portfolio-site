@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { getUiCopy } from "@data/ui";
 import { markIntroActive, markIntroDone } from "@utils/introState";
 import { holdLockup, releaseLockup, whenLockup } from "@utils/lockupBridge";
+import { holdMascot, releaseMascot, whenMascot } from "@utils/heroMascotBridge";
 import useMotionPreference from "@hooks/useMotionPreference";
-import idleSheet from "@assets/mascot/idle.png";
-import sheets from "@assets/mascot/sheets.json";
-import { createLanternIntro, type MascotSheet } from "./intro/lanternIntro";
+import { createLanternIntro } from "./intro/lanternIntro";
 
 /** Every full page load; never on deep links, in the site's Reduced mode, when
     the OS asks for reduced motion, or in tests. */
@@ -19,37 +17,27 @@ const shouldShowIntro = (reducedMotion: boolean) => {
     the intro gives up and simply shows the page. */
 const READY_WITHIN = 1500;
 
-const loadMascot = (): Promise<MascotSheet | null> =>
-   new Promise((resolve) => {
-      const image = new Image();
-      const { frameWidth, frameHeight } = sheets;
-      const { frames, fps } = sheets.loops.idle;
-      image.onload = () => resolve({ image, frameWidth, frameHeight, frames, fps });
-      image.onerror = () => resolve(null);
-      image.src = idleSheet;
-   });
-
-const within = <T,>(p: Promise<T>, ms: number, fallback: T) =>
-   Promise.race([p, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))]);
-
 /**
- * The Lantern Hours intro (style spec D-17, D-20). The name sits on a rainy
- * night with the lantern as the dot of its i; the mascot casts a spark that
- * lights it, and the light warms the name, then spreads until the page is
- * revealed. The name is the hero's own headline, raised above the night
- * while this runs, so nothing moves at the hand-over. About 2.9 s. Any
- * click, tap, key or wheel skips it, and so does the visible skip control.
+ * The Lantern Hours intro (style spec D-17, D-20, D-23). The name sits on a
+ * rainy night with the lantern as the dot of its i; the mascot, at its home
+ * on the hero, casts a spark that strikes and lights it, and the light warms
+ * the name, then spreads until the page is revealed. The name and the mascot
+ * are the hero's own elements, raised above the night while this runs, so
+ * nothing moves at the hand-over. About 3 s. It is short, so there is no
+ * skip control; any click, tap, key or wheel still ends it. If the name's
+ * face or the mascot hasn't loaded in time, the page simply shows.
  * Decorative, so hidden from assistive technology.
  */
 const IntroSplash = () => {
    const { reducedMotion } = useMotionPreference();
    const [visible, setVisible] = useState(() => {
       const show = shouldShowIntro(reducedMotion);
-      // Before the hero renders (earlier sibling), so it starts held back
-      // and its name starts dark.
+      // Before the hero renders (earlier sibling), so it starts held back:
+      // its name dark, its mascot in the night.
       if (show) {
          markIntroActive();
          holdLockup();
+         holdMascot();
       }
       return show;
    });
@@ -58,6 +46,7 @@ const IntroSplash = () => {
    const leave = useCallback(() => {
       document.documentElement.classList.remove("intro-active");
       releaseLockup();
+      releaseMascot();
       markIntroDone();
       setVisible(false);
    }, []);
@@ -74,23 +63,21 @@ const IntroSplash = () => {
       if (!canvas) return;
       let intro: ReturnType<typeof createLanternIntro> = null;
       let cancelled = false;
-      void Promise.all([whenLockup(READY_WITHIN), within(loadMascot(), READY_WITHIN, null)]).then(
-         ([lockup, mascot]) => {
-            if (cancelled) return;
-            // Without the measured name (or a 2D context) there's nothing to
-            // light, so never hold the page back.
-            intro = lockup ? createLanternIntro(canvas, { lockup, mascot, onRevealHero: markIntroDone, onEnd: leave }) : null;
-            if (intro) canvas.parentElement?.classList.add("is-drawing");
-            else leave();
-         },
-      );
+      void Promise.all([whenLockup(READY_WITHIN), whenMascot(READY_WITHIN)]).then(([lockup, mascot]) => {
+         if (cancelled) return;
+         // Without the measured name, the mascot (or a 2D context) there's
+         // nothing to light, so never hold the page back.
+         intro = lockup && mascot ? createLanternIntro(canvas, { lockup, mascot, onRevealHero: markIntroDone, onEnd: leave }) : null;
+         if (intro) canvas.parentElement?.classList.add("is-drawing");
+         else leave();
+      });
       return () => {
          cancelled = true;
          intro?.destroy();
       };
    }, [visible, leave]);
 
-   // Any input skips, from the first frame.
+   // Any input ends it, from the first frame.
    useEffect(() => {
       if (!visible) return;
       const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
@@ -110,6 +97,7 @@ const IntroSplash = () => {
          unmountTimerRef.current = setTimeout(() => {
             document.documentElement.classList.remove("intro-active");
             releaseLockup();
+            releaseMascot();
             markIntroDone();
          }, 0);
       };
@@ -119,10 +107,6 @@ const IntroSplash = () => {
    return (
       <div aria-hidden="true" className="intro-splash">
          <canvas ref={canvasRef} className="intro-canvas" />
-         {/* Any input already skips; this makes it visible. Keyboard users skip with any key. */}
-         <button type="button" tabIndex={-1} className="intro-skip" onClick={leave}>
-            {getUiCopy().intro_skip}
-         </button>
       </div>
    );
 };

@@ -803,7 +803,6 @@ const UI_COPY = {
    new_tab: ["label"],
    profile_label: ["name"],
    skip_link: [],
-   intro_skip: [],
    error: { title: [], body: [], refresh: [], refresh_label: [] },
    section: {
       loading: ["label"],

@@ -5,9 +5,8 @@ import {
    IRON,
    LANTERN_MAP,
    LANTERN_OX,
-   type LanternState,
 } from "@components/lantern/lanternArt";
-import { isLockupHeld, registerLockup, type LockupLight } from "@utils/lockupBridge";
+import { isLockupHeld, registerLockup, type LanternLook, type LockupLight } from "@utils/lockupBridge";
 import { LOCKUP_ART, NAV_BAR_HEIGHT, placeLantern, splitName, type LanternPlacement } from "./lockup";
 
 const FACE = '400 1em "Young Serif"';
@@ -56,7 +55,7 @@ const HeroLockup = () => {
       const g = ctx;
 
       let place: LanternPlacement | null = null;
-      let lantern: LanternState = isLockupHeld() ? "off" : "lit";
+      let lantern: LanternLook = { state: isLockupHeld() ? "off" : "lit" };
       let fontSize = 0;
       let cancelled = false;
       let unregister: (() => void) | null = null;
@@ -66,7 +65,8 @@ const HeroLockup = () => {
          const dpr = window.devicePixelRatio || 1;
          const b = Math.max(1, Math.round(LOCKUP_ART * dpr));
          const cols = LANTERN_MAP[0].length;
-         const rows = place.chainRows + LANTERN_MAP.length;
+         // One spare row below, for the jolt when the spark strikes.
+         const rows = place.chainRows + LANTERN_MAP.length + 1;
          if (canvas.width !== cols * b || canvas.height !== rows * b) {
             canvas.width = cols * b;
             canvas.height = rows * b;
@@ -80,8 +80,9 @@ const HeroLockup = () => {
          };
          // Links alternate by their row on the page, so the intro's stretch above joins in step.
          const row0 = Math.round((root.getBoundingClientRect().top + window.scrollY + place.top) / LOCKUP_ART);
-         for (let y = 0; y < place.chainRows; y++) put(LANTERN_OX, y, (row0 + y) % 2 ? IRON.mid : IRON.dark);
-         drawLanternBody(put, LANTERN_OX, place.chainRows + 13, lantern);
+         const dy = lantern.dy ?? 0;
+         for (let y = 0; y < place.chainRows + dy; y++) put(LANTERN_OX, y, (row0 + y) % 2 ? IRON.mid : IRON.dark);
+         drawLanternBody(put, LANTERN_OX, place.chainRows + 13 + dy, lantern.state, 0, lantern.glass);
       };
 
       const measure = () => {
@@ -101,7 +102,7 @@ const HeroLockup = () => {
             left: `${place.left}px`,
             top: `${place.top}px`,
             width: `${place.width}px`,
-            height: `${place.height}px`,
+            height: `${place.height + LOCKUP_ART}px`,
          });
          draw();
       };
@@ -144,8 +145,8 @@ const HeroLockup = () => {
             },
             box: () => lines.getBoundingClientRect(),
             fontSize: () => fontSize,
-            setLantern: (state) => {
-               lantern = state;
+            setLantern: (look) => {
+               lantern = typeof look === "string" ? { state: look } : look;
                draw();
             },
             setLight,

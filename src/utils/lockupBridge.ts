@@ -1,4 +1,4 @@
-import type { LanternState } from "@components/lantern/lanternArt";
+import type { GlassFlash, LanternState } from "@components/lantern/lanternArt";
 
 /* The hero's name lockup, as the intro sees it (style spec D-20).
 
@@ -15,6 +15,14 @@ export interface LockupLight {
    warmth: number;
 }
 
+/** The lantern as the intro drives it: its state, the glass while the spark
+    strikes it, and how far it has jolted on its chain (art px, up is negative). */
+export interface LanternLook {
+   state: LanternState;
+   glass?: GlassFlash;
+   dy?: number;
+}
+
 export interface LockupHandle {
    /** The lantern glass's centre, in viewport CSS px. */
    glass(): { x: number; y: number };
@@ -25,7 +33,7 @@ export interface LockupHandle {
    box(): DOMRect;
    /** The font size the lockup is set in, in CSS px. */
    fontSize(): number;
-   setLantern(state: LanternState): void;
+   setLantern(look: LanternState | LanternLook): void;
    /** null returns the name to its resting ink. */
    setLight(light: LockupLight | null): void;
 }

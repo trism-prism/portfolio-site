@@ -48,17 +48,29 @@ export const IRON = { dark: "#1d1915", mid: "#3d342b", edge: "#7a6650" } as cons
 
 export type LanternState = "lit" | "dim" | "off";
 
+/** The glass struck by the mascot's spark (intro, round 3): a white flash,
+    then the spark's own three colours in turn before the flame catches. */
+export type GlassFlash = "flash" | "cyan" | "violet" | "amber";
+const GLASS: Record<GlassFlash, Record<string, string>> = {
+   flash: { o: "#f1f8fb", y: "#f1f8fb", l: "#f1f8fb", w: "#f1f8fb" },
+   cyan: { o: "#008ac4", y: "#04c6f3", l: "#04c6f3", w: "#f1f8fb" },
+   violet: { o: "#726bf6", y: "#ac67f4", l: "#d1befb", w: "#f1f8fb" },
+   amber: { o: "#d9802a", y: "#fcb28e", l: "#fdc9c2", w: "#fff1c8" },
+};
+
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const bayer = (x: number, y: number) => (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 
 /** Draws the lantern with its glass centred on (cx, cy). `fade` (0 to 1)
-    dissolves it in ordered-dither steps: at 1 nothing is drawn. */
+    dissolves it in ordered-dither steps: at 1 nothing is drawn. `glass`
+    recolours the glass while the spark strikes it. */
 export const drawLanternBody = (
    put: (x: number, y: number, c: string) => void,
    cx: number,
    cy: number,
    state: LanternState = "lit",
    fade = 0,
+   glass?: GlassFlash,
 ) => {
    const pick = state === "lit" ? 0 : state === "dim" ? 1 : 2;
    const top = cy - LANTERN_OY;
@@ -67,7 +79,7 @@ export const drawLanternBody = (
       for (let x = 0; x < row.length; x++) {
          const ch = row[x];
          if (ch === "." || bayer(left + x, top + y) < fade) continue;
-         put(left + x, top + y, COLOURS[ch][pick]);
+         put(left + x, top + y, (glass && GLASS[glass][ch]) || COLOURS[ch][pick]);
       }
    });
 };

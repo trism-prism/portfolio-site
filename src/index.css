@@ -396,6 +396,49 @@ html.intro-active .hero-lockup-line:not(.is-lighting) {
    color: #1b2030;
 }
 
+/* The mascot home on the hero (intro round 3, HeroMascot.tsx): placed by
+   script, on the 2x grid, raised above the night while the intro runs. */
+.hero-mascot {
+   position: absolute;
+   left: 0;
+   top: 0;
+   z-index: 10;
+   pointer-events: none;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   visibility: hidden;
+}
+
+.hero-mascot[data-ready] {
+   visibility: visible;
+}
+
+html.intro-active .hero-mascot {
+   z-index: 101;
+}
+
+/* The role, tagline and intro lay out as part of the hero column... */
+.hero-mascot-gutter {
+   display: contents;
+}
+
+/* ...except on phones, where the mascot stands beside them: the block
+   leaves it a gutter (its idle frame, 69 art px at 2x, plus a gap). */
+#hero[data-mascot="under"] .hero-mascot-gutter {
+   display: flex;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 1.25rem;
+   width: 100%;
+   min-height: calc(117px * 2);
+   padding-left: calc(69px * 2 + 12px);
+   text-align: left;
+}
+
+#hero[data-mascot="under"] .hero-tagline-current {
+   justify-content: flex-start;
+}
+
 /* ===== Section headings ===== */
 .section-header {
    margin: 0 auto clamp(32px, 4vw, 48px);
@@ -659,9 +702,9 @@ html.intro-active .hero-lockup-line:not(.is-lighting) {
 }
 
 /* ===== Intro (Lantern Hours, style spec D-17) =====
-   One full-viewport canvas on the site's pixel grid (lanternIntro.ts) and a
-   visible skip control. The canvas paints its own night, so nothing here
-   sets a background; the revealed pool shows the real page beneath. */
+   One full-viewport canvas on the site's pixel grid (lanternIntro.ts). It is
+   short, so there is no skip control (round 3); any input still ends it.
+   The canvas paints its own night; the revealed pool shows the page beneath. */
 .intro-splash {
    position: fixed;
    inset: 0;
@@ -680,23 +723,6 @@ html.intro-active .hero-lockup-line:not(.is-lighting) {
    display: block;
    image-rendering: pixelated;
    image-rendering: crisp-edges;
-}
-
-.intro-skip {
-   position: absolute;
-   right: max(16px, env(safe-area-inset-right, 0px));
-   bottom: max(16px, env(safe-area-inset-bottom, 0px));
-   padding: 8px 12px;
-   border: 1px solid rgb(235 228 214 / 0.18);
-   border-radius: 3px;
-   background: rgb(10 15 26 / 0.6);
-   color: #ebe4d6;
-   font: 13px/1 var(--font-mono, ui-monospace, monospace);
-   cursor: pointer;
-}
-
-.intro-skip:hover {
-   border-color: rgb(240 164 58 / 0.6);
 }
 
 /* ===== About portrait (AvatarFace): slow idle float ===== */

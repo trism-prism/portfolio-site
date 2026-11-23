@@ -8,6 +8,7 @@ import useMediaQuery from "@hooks/useMediaQuery";
 import useSectionNavigation from "@hooks/useSectionNavigation";
 import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
 import HeroContent from "./HeroContent";
+import HeroMascot from "./HeroMascot";
 
 const HeroStackField = lazy(() => import("./HeroStackField"));
 const COPY = getUiCopy().hero;
@@ -36,6 +37,11 @@ const Hero = () => {
       >
          {/* Dot texture comes from the site-wide AmbientBackground */}
          <HeroContent />
+
+         {/* The mascot's home: it casts the intro's spark from here and stays
+             (intro round 3). Placed from the name and, on phones, the text
+             block that makes room for it. */}
+         <HeroMascot sectionRef={sectionRef} />
 
          {/* Floating stack field for phones and tablets (StackFieldBackdrop
              owns the flanks from 1280px up): after the copy in DOM order so

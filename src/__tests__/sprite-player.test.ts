@@ -13,9 +13,10 @@ import {
    INTRO,
    INTRO_ART,
    introAt,
-   MASCOT,
-   mascotPlace,
+   mascotPoseAt,
+   sparkPath,
 } from "@components/layout/intro/lanternIntro";
+import { CAST, IDLE, MASCOT_ART, MASCOT_GAP, mascotHome } from "@components/layout/Header/mascotHome";
 import {
    DOT_GAP,
    LOCKUP_ART,
@@ -224,14 +225,13 @@ describe("lantern scene set", () => {
 });
 
 describe("lantern intro", () => {
-   it("forms the spark, flies it to the lantern, then the lantern catches", () => {
+   it("raises the hand, forms the spark, flies it, and it strikes the lantern", () => {
       expect(introAt(0).spark.phase).toBe("none");
-      expect(introAt(0).lantern).toBe("off");
+      expect(introAt(0).lantern.state).toBe("off");
       expect(introAt(INTRO.sparkFrom + 10).spark.phase).toBe("forming");
       expect(introAt(INTRO.sparkLaunch + 10).spark.phase).toBe("flying");
-      expect(introAt(INTRO.sparkTo - 1).lantern).toBe("off");
+      expect(introAt(INTRO.sparkTo - 1).lantern).toEqual({ state: "off" });
       expect(introAt(INTRO.sparkTo + 10).spark.phase).toBe("burst");
-      expect(INTRO.catchAt).toBe(INTRO.sparkTo);
       let last = -1;
       for (let ms = INTRO.sparkLaunch; ms < INTRO.sparkTo; ms += 20) {
          const { t } = introAt(ms).spark;
@@ -240,12 +240,29 @@ describe("lantern intro", () => {
       }
    });
 
+   it("answers the strike before it lights: a jolt and the spark's colours, then the flame (round 3)", () => {
+      const [first] = INTRO.strike;
+      expect(first[0]).toBe(INTRO.sparkTo);
+      expect(INTRO.strike[INTRO.strike.length - 1][1]).toBe(INTRO.catchAt);
+      expect(INTRO.strike.map(([, , g]) => g)).toEqual(["flash", "cyan", "violet", "amber"]);
+      for (const [a, b, glass, dy] of INTRO.strike) {
+         const l = introAt((a + b) / 2).lantern;
+         expect(l).toEqual({ state: "off", glass, dy });
+         // never more than a couple of art px on its chain
+         expect(Math.abs(dy)).toBeLessThanOrEqual(2);
+      }
+      // the strike is brief
+      expect(INTRO.catchAt - INTRO.sparkTo).toBeLessThanOrEqual(260);
+      expect(introAt(INTRO.catchAt + 5).lantern.glass).toBeUndefined();
+   });
+
    it("flickers as it catches, then holds the lantern lit", () => {
       const [[a], [b], [c]] = INTRO.flicker;
-      expect(introAt(a + 5).lantern).toBe("lit");
-      expect(introAt(b + 5).lantern).toBe("off");
-      expect(introAt(c + 5).lantern).toBe("lit");
-      for (let ms = INTRO.flicker[3][1]; ms <= INTRO.end; ms += 50) expect(introAt(ms).lantern).toBe("lit");
+      expect(INTRO.flicker[0][0]).toBe(INTRO.catchAt);
+      expect(introAt(a + 5).lantern.state).toBe("lit");
+      expect(introAt(b + 5).lantern.state).toBe("off");
+      expect(introAt(c + 5).lantern.state).toBe("lit");
+      for (let ms = INTRO.flicker[3][1]; ms <= INTRO.end; ms += 50) expect(introAt(ms).lantern).toEqual({ state: "lit" });
    });
 
    it("warms the name first, then spreads to the page", () => {
@@ -261,7 +278,7 @@ describe("lantern intro", () => {
       expect(introAt(INTRO.settleFrom - 1).warmth).toBe(1);
    });
 
-   it("widens the light steadily and ends at about 2.9 s (D-20)", () => {
+   it("widens the light steadily and ends at about 3 s", () => {
       expect(introAt(INTRO.poolFrom).pool).toBe(0);
       let last = 0;
       for (let ms = INTRO.poolFrom; ms <= INTRO.poolTo; ms += 50) {
@@ -270,16 +287,48 @@ describe("lantern intro", () => {
          last = pool;
       }
       expect(introAt(INTRO.poolTo).pool).toBe(1);
-      expect(INTRO.end).toBeGreaterThanOrEqual(2700);
-      expect(INTRO.end).toBeLessThanOrEqual(3000);
+      expect(INTRO.end).toBeGreaterThanOrEqual(2800);
+      expect(INTRO.end).toBeLessThanOrEqual(3100);
       expect(introAt(INTRO.end).done).toBe(true);
       expect(introAt(INTRO.end - 1).done).toBe(false);
       // the hero's entrance starts while the light is still spreading
       expect(INTRO.heroAt).toBeGreaterThan(INTRO.poolFrom);
       expect(INTRO.heroAt).toBeLessThan(INTRO.poolTo);
-      // a mascot under the name is gone before the light reaches the page
-      expect(MASCOT.nightFadeFrom + MASCOT.fadeMs).toBeLessThanOrEqual(INTRO.poolFrom + 400);
-      expect(MASCOT.nightFadeFrom).toBeGreaterThan(INTRO.flicker[3][1]);
+   });
+
+   it("casts: raises the hand before the spark forms, thrusts as it flies, lowers once the lantern is steady", () => {
+      expect(mascotPoseAt(0)).toEqual({ clip: "idle", frame: 0 });
+      // raising, one frame at a time
+      let last = -1;
+      for (let ms = INTRO.raiseFrom; ms < INTRO.sparkFrom; ms += 10) {
+         const p = mascotPoseAt(ms);
+         expect(p.clip).toBe("cast");
+         expect(p.frame).toBeGreaterThanOrEqual(last);
+         expect(p.frame - last).toBeLessThanOrEqual(1);
+         last = p.frame;
+      }
+      // fully raised when the spark forms
+      expect(mascotPoseAt(INTRO.sparkFrom)).toEqual({ clip: "cast", frame: 5 });
+      expect(mascotPoseAt(INTRO.sparkLaunch + 5)).toEqual({ clip: "cast", frame: 6 });
+      expect(mascotPoseAt(INTRO.sparkTo)).toEqual({ clip: "cast", frame: 7 });
+      expect(mascotPoseAt(INTRO.lowerFrom - 1)).toEqual({ clip: "cast", frame: 7 });
+      expect(INTRO.lowerFrom).toBe(INTRO.flicker[3][1]);
+      // back to idle before the light reaches the page, and it stays
+      const back = INTRO.lowerFrom + (6 * 1000) / CAST.fps;
+      expect(mascotPoseAt(back).clip).toBe("idle");
+      expect(back).toBeLessThan(INTRO.poolTo);
+      for (let ms = back; ms <= INTRO.end + 2000; ms += 100) expect(mascotPoseAt(ms).clip).toBe("idle");
+   });
+
+   it("throws the spark on an arc that bows upward and lands on the glass", () => {
+      const p0 = { x: 190, y: 260 };
+      const p2 = { x: 273, y: 56 };
+      const path = sparkPath(p0, p2);
+      expect(path(0)).toEqual(p0);
+      expect(path(1).x).toBeCloseTo(p2.x);
+      expect(path(1).y).toBeCloseTo(p2.y);
+      // mid-flight it is above the straight line between them
+      expect(path(0.5).y).toBeLessThan((p0.y + p2.y) / 2 + 1);
    });
 
    it("reaches every corner and keeps a soft edge as it grows", () => {
@@ -291,25 +340,48 @@ describe("lantern intro", () => {
       expect(edgeFor(400)).toBeCloseTo(68);
    });
 
-   it("draws on a 2x grid, and the lockup's lantern shares it", () => {
+   it("draws on a 2x grid, and the lockup's lantern and the mascot share it", () => {
       expect(INTRO_ART).toBe(2);
       expect(LOCKUP_ART).toBe(INTRO_ART);
+      expect(MASCOT_ART).toBe(INTRO_ART);
+   });
+});
+
+describe("mascot home", () => {
+   it("stands on the first screen's ground left of the name on wide screens", () => {
+      const vh = 800;
+      const home = mascotHome(1280, vh, { left: 403, top: 112, bottom: 313, width: 468 }, 102, null);
+      expect(home.mode).toBe("beside");
+      expect(home.x + IDLE.w * MASCOT_ART).toBeLessThanOrEqual(403);
+      expect(home.x).toBeGreaterThanOrEqual(16);
+      // feet on the ground, inside the first screen
+      expect(home.y + IDLE.feet * MASCOT_ART).toBeLessThanOrEqual(vh);
+      expect(home.y + IDLE.feet * MASCOT_ART).toBeGreaterThan(vh - 60);
    });
 
-   it("stands the mascot beside the name on wide screens and under it on phones", () => {
-      const desk = mascotPlace(1280, 800, { left: 403, top: 112, bottom: 313, width: 468 }, 102, 69, 117);
-      expect(desk.beside).toBe(true);
-      expect((desk.x + desk.w) * INTRO_ART).toBeLessThanOrEqual(403);
-      const phone = mascotPlace(400, 860, { left: 33, top: 128, bottom: 269, width: 329 }, 72, 69, 117);
-      expect(phone.beside).toBe(false);
-      for (const m of [desk, phone]) {
-         const [vw, vh] = m === desk ? [1280, 800] : [400, 860];
-         expect(m.x * INTRO_ART).toBeGreaterThanOrEqual(16);
-         expect((m.x + m.w) * INTRO_ART).toBeLessThanOrEqual(vw);
-         expect((m.y + 114) * INTRO_ART).toBeLessThanOrEqual(vh);
+   it("stands under the name beside the text on phones, in the gutter the text leaves", () => {
+      const home = mascotHome(400, 860, { left: 33, top: 128, bottom: 269, width: 329 }, 72, { left: 24, top: 290 });
+      expect(home.mode).toBe("under");
+      expect(home).toMatchObject({ x: 24, y: 290 });
+      // the gutter the CSS leaves is the idle frame plus the gap
+      expect(IDLE.w * MASCOT_ART + MASCOT_GAP).toBe(150);
+      expect(home.y).toBeGreaterThan(269);
+   });
+
+   it("sits on whole device pixels", () => {
+      for (const dpr of [1, 1.5, 2]) {
+         const h = mascotHome(1280, 801, { left: 403.3, top: 112, bottom: 313.7, width: 468 }, 102.4, null, dpr);
+         expect(Math.abs(h.x * dpr - Math.round(h.x * dpr))).toBeLessThan(1e-6);
+         expect(Math.abs(h.y * dpr - Math.round(h.y * dpr))).toBeLessThan(1e-6);
       }
-      // feet below the name, head clear of it
-      expect(phone.y * INTRO_ART).toBeGreaterThan(269);
+   });
+
+   it("has a cast frame that holds the idle frame and a raised hand above and right of it", () => {
+      expect(CAST.frameWidth).toBeGreaterThanOrEqual(CAST.idleAt.x + IDLE.w);
+      expect(CAST.frameHeight).toBeGreaterThanOrEqual(CAST.idleAt.y + IDLE.h);
+      expect(CAST.frames).toBe(8);
+      expect(CAST.hand.x).toBeGreaterThan(CAST.idleAt.x + IDLE.w / 2);
+      expect(CAST.hand.y).toBeLessThan(CAST.idleAt.y + IDLE.h * 0.2);
    });
 });
 
