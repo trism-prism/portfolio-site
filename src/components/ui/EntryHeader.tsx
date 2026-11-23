@@ -27,12 +27,16 @@ const META: CSSProperties = {
    whiteSpace: "nowrap",
 };
 
-/** The small label at the end of the name row: employment type, CGPA. */
-export const EntryMeta = ({ children }: { children: ReactNode }) => (
-   <span className="tag tag-purple" style={META}>
-      {children}
-   </span>
-);
+/** The small label at the end of the name row: employment type, CGPA. On
+    the Lantern layer it is a small stone tag. */
+export const EntryMeta = ({ children, lantern = false }: { children: ReactNode; lantern?: boolean }) =>
+   lantern ? (
+      <span className="lh-plate lh-tag">{children}</span>
+   ) : (
+      <span className="tag tag-purple" style={META}>
+         {children}
+      </span>
+   );
 
 interface EntryHeaderProps {
    /** Company, body or school; also picks the logo. */
@@ -46,6 +50,9 @@ interface EntryHeaderProps {
    /** Shown in the tile when the org has no registered logo. */
    fallbackIcon: LucideIcon;
    isMobile: boolean;
+   /** On the Lantern layer (D-29): a stone logo tile, the org in the display
+       face, the role in bone. */
+   lantern?: boolean;
 }
 
 /**
@@ -59,27 +66,36 @@ const EntryHeader = ({
    lines = [],
    fallbackIcon: Fallback,
    isMobile,
+   lantern = false,
 }: Readonly<EntryHeaderProps>) => {
    const indent = isMobile ? 0 : ENTRY_INDENT;
 
    return (
       <>
          <div style={{ display: "flex", alignItems: "center", gap: LOGO_GAP }}>
-            <div style={TILE}>
+            <div
+               className={lantern ? "lh-plate lh-org-tile" : undefined}
+               style={lantern ? { width: LOGO_TILE, height: LOGO_TILE, flexShrink: 0 } : TILE}
+            >
                {getOrgLogo(org, LOGO_SIZE, LOGO_MAX_WIDTH) ?? (
-                  <Fallback size={20} color={SKY} aria-hidden="true" />
+                  <Fallback size={20} color={lantern ? "currentColor" : SKY} aria-hidden="true" />
                )}
             </div>
             <h3
-               style={{
-                  flex: 1,
-                  minWidth: 0,
-                  fontSize: isMobile ? 18 : 20,
-                  fontWeight: 700,
-                  lineHeight: 1.3,
-                  letterSpacing: "-0.02em",
-                  color: TEXT_PRIMARY,
-               }}
+               className={lantern ? "lh-org" : undefined}
+               style={
+                  lantern
+                     ? { flex: 1, minWidth: 0, fontSize: isMobile ? 20 : 23, lineHeight: 1.25 }
+                     : {
+                          flex: 1,
+                          minWidth: 0,
+                          fontSize: isMobile ? 18 : 20,
+                          fontWeight: 700,
+                          lineHeight: 1.3,
+                          letterSpacing: "-0.02em",
+                          color: TEXT_PRIMARY,
+                       }
+               }
             >
                {org}
             </h3>
@@ -101,9 +117,10 @@ const EntryHeader = ({
             }}
          >
             <p
+               className={lantern ? "lh-role" : undefined}
                style={{
-                  color: SKY,
-                  fontWeight: 600,
+                  color: lantern ? undefined : SKY,
+                  fontWeight: lantern ? undefined : 600,
                   fontSize: isMobile ? 14 : 15,
                   lineHeight: 1.45,
                }}
@@ -116,7 +133,14 @@ const EntryHeader = ({
          {lines.map((line) => (
             <p
                key={line}
-               style={{ ...ENTRY_TEXT, marginTop: 8, marginLeft: indent }}
+               className={lantern ? "lh-entry-text" : undefined}
+               style={{
+                  ...ENTRY_TEXT,
+                  color: lantern ? undefined : ENTRY_TEXT.color,
+                  fontSize: lantern ? 15 : ENTRY_TEXT.fontSize,
+                  marginTop: 8,
+                  marginLeft: indent,
+               }}
             >
                {line}
             </p>

@@ -46,11 +46,32 @@ interface TimelineNodeProps {
    color: string;
    /** Flat ring around the node of the currently active entry. */
    ring?: boolean;
+   /** On the Lantern layer (D-29): a small stone plate holding a lamp, cyan
+       while current; steady, with no pulse or ring (M-4). */
+   lantern?: boolean;
 }
 
+const nodeFade: Variants = {
+   hidden: { opacity: 0 },
+   visible: { opacity: 1, transition: { duration: 0.3 } },
+};
+
 /** Timeline marker. Pops in with its card (inherits the card's variant state). */
-export const TimelineNode = ({ color, ring = false }: TimelineNodeProps) => {
+export const TimelineNode = ({ color, ring = false, lantern = false }: TimelineNodeProps) => {
    const { reducedMotion } = useMotionPreference();
+
+   if (lantern) {
+      return (
+         <motion.div
+            aria-hidden
+            variants={reducedMotion ? undefined : nodeFade}
+            className="lh-plate lh-node"
+            style={{ marginTop: NODE_OFFSET, zIndex: 2, flexShrink: 0 }}
+         >
+            <span className={ring ? "lh-node-lamp is-now" : "lh-node-lamp"} />
+         </motion.div>
+      );
+   }
 
    return (
       <motion.div
@@ -87,9 +108,11 @@ interface TimelineSpineProps {
    /** Number of cards rendered as children. */
    count: number;
    children: ReactNode;
+   /** On the Lantern layer: a square stone rail that fills in a lighter stone. */
+   lantern?: boolean;
 }
 
-const DrawnList = ({ accentColor, count, children }: TimelineSpineProps) => {
+const DrawnList = ({ accentColor, count, children, lantern = false }: TimelineSpineProps) => {
    const listRef = useRef<HTMLDivElement>(null);
    const { reducedMotion } = useMotionPreference();
 
@@ -119,22 +142,24 @@ const DrawnList = ({ accentColor, count, children }: TimelineSpineProps) => {
             }}
          >
             <div
+               className={lantern ? "lh-rail" : undefined}
                style={{
                   position: "absolute",
                   left: RAIL_LEFT,
                   top: NODE_CENTRE,
                   bottom: -NODE_CENTRE,
                   width: RAIL_WIDTH,
-                  borderRadius: RAIL_WIDTH,
-                  background: RAIL_BASE,
+                  borderRadius: lantern ? 0 : RAIL_WIDTH,
+                  background: lantern ? undefined : RAIL_BASE,
                }}
             >
                <motion.div
+                  className={lantern ? "lh-rail-fill" : undefined}
                   style={{
                      position: "absolute",
                      inset: 0,
-                     borderRadius: RAIL_WIDTH,
-                     background: `${accentColor}${FILL_ALPHA}`,
+                     borderRadius: lantern ? 0 : RAIL_WIDTH,
+                     background: lantern ? undefined : `${accentColor}${FILL_ALPHA}`,
                      transformOrigin: "top",
                      scaleY,
                   }}
@@ -155,13 +180,14 @@ const TimelineSpine = ({
    accentColor,
    count,
    children,
+   lantern = false,
 }: TimelineSpineProps) => {
    const { isMobile } = useBreakpoint();
 
    if (isMobile || count < 2) return children;
 
    return (
-      <DrawnList accentColor={accentColor} count={count}>
+      <DrawnList accentColor={accentColor} count={count} lantern={lantern}>
          {children}
       </DrawnList>
    );

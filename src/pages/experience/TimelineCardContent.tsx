@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { ArrowRight, Building2, ListChecks } from "lucide-react";
 import type { ProfessionalExperience, PositionOfResponsibility } from "@/types";
 import useBreakpoint from "@hooks/useBreakpoint";
@@ -8,16 +7,22 @@ import { EntryBullets, EntryChipList } from "@components/ui/EntryDetails";
 import TimelineEntry from "@components/ui/TimelineEntry";
 import { getSectionCopy } from "@data/sections";
 import { fillTemplate } from "@utils/fillTemplate";
+import { BLUE_LIGHT } from "@/constants/theme";
 import TimelineCardScene from "./TimelineCardScene";
 
 const COPY = getSectionCopy("experience");
 
 interface TimelineCardContentProps {
    item: ProfessionalExperience | PositionOfResponsibility;
-   accentColor: string;
    isMobile: boolean;
    onClick?: () => void;
 }
+
+/* The role scenes keep upstream's tint: they draw the upstream owner's
+   engagements and are due to be replaced (REPLACE-BEFORE-PUBLIC), so they
+   aren't restyled. Everything else on the card is on the Lantern layer (D-29). */
+const SCENE_TINT = BLUE_LIGHT;
+const LAYER_ACCENT = "var(--lh-lilac)";
 
 /**
  * One role or position on the Experience timeline: the role's scene in the
@@ -26,7 +31,6 @@ interface TimelineCardContentProps {
  */
 const TimelineCardContent = ({
    item,
-   accentColor,
    isMobile,
    onClick,
 }: TimelineCardContentProps) => {
@@ -46,7 +50,8 @@ const TimelineCardContent = ({
          <>
             {duties.length > 0 && (
                <Disclosure
-                  accentColor={accentColor}
+                  accentColor={LAYER_ACCENT}
+                  lantern
                   label={
                      <>
                         <ListChecks size={14} aria-hidden="true" />
@@ -54,15 +59,14 @@ const TimelineCardContent = ({
                      </>
                   }
                >
-                  <EntryBullets items={duties} accentColor={accentColor} />
+                  <EntryBullets items={duties} accentColor={LAYER_ACCENT} lantern />
                </Disclosure>
             )}
             {showDetails && (
                <button
                   type="button"
                   onClick={onClick}
-                  className="text-action"
-                  style={{ "--action-accent": accentColor } as CSSProperties}
+                  className="text-action lh-text-action"
                   aria-label={fillTemplate(COPY.links.details_label, {
                      company: item.company,
                   })}
@@ -82,13 +86,14 @@ const TimelineCardContent = ({
       <TimelineEntry
          date={item.date}
          location={item.location}
-         accentColor={accentColor}
+         accentColor={LAYER_ACCENT}
          isMobile={isMobile}
+         lantern
          media={
             roleScene ? (
                <TimelineCardScene
                   scene={roleScene}
-                  tint={accentColor}
+                  tint={SCENE_TINT}
                   stacked={stacked}
                />
             ) : undefined
@@ -99,6 +104,7 @@ const TimelineCardContent = ({
                   label={COPY.card.skills}
                   items={skills}
                   padded={!stacked}
+                  lantern
                />
             ) : undefined
          }
@@ -107,10 +113,11 @@ const TimelineCardContent = ({
          <EntryHeader
             org={item.company}
             title={item.title}
-            meta={item.position ? <EntryMeta>{item.position}</EntryMeta> : null}
+            meta={item.position ? <EntryMeta lantern>{item.position}</EntryMeta> : null}
             lines={item.summary ? [item.summary] : []}
             fallbackIcon={Building2}
             isMobile={isMobile}
+            lantern
          />
       </TimelineEntry>
    );

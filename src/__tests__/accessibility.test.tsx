@@ -10,7 +10,6 @@ import ProjectCard from "@pages/projects/ProjectCard";
 import type { ProjectWithCategory } from "@pages/projects/projectConstants";
 import TimelineCardContent from "@pages/experience/TimelineCardContent";
 import type { Education, ProfessionalExperience } from "@/types";
-import { BLUE_LIGHT } from "@/constants/theme";
 
 // MotionPreferenceControl reads useBreakpoint, which throws outside its
 // provider, so the harness supplies both application-root providers.
@@ -110,7 +109,6 @@ describe("accessible interactions", () => {
       const { container } = renderWithMotion(
          <TimelineCardContent
             item={experience}
-            accentColor={BLUE_LIGHT}
             isMobile={false}
             onClick={onClick}
          />,

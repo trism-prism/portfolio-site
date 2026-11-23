@@ -6,10 +6,12 @@ import { staggerContainer, fadeInUp } from "@utils/animations";
 import useBreakpoint from "@hooks/useBreakpoint";
 import PageSection from "@components/layout/PageSection";
 import TimelineSpine from "@components/ui/TimelineSpine";
-import { BLUE_LIGHT, SKY, MAX_WIDTH } from "@/constants/theme";
+import { MAX_WIDTH } from "@/constants/theme";
 import type { ProfessionalExperience } from "@/types";
 import TimelineCardContent from "./TimelineCardContent";
 import ExperienceModal from "./ExperienceModal";
+
+const LAYER_ACCENT = "var(--lh-lilac)";
 
 const Experience = () => {
    const experienceArray = getExperience();
@@ -27,18 +29,21 @@ const Experience = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH}
+         lantern
       >
+         {/* On the Lantern layer (D-29): the timeline in stone and the light. */}
+         <div className="lh-section">
          <LayoutGroup>
             <motion.div variants={staggerContainer}>
                <TimelineSpine
-                  accentColor={BLUE_LIGHT}
+                  accentColor={LAYER_ACCENT}
                   count={experienceArray.length}
+                  lantern
                >
                   {experienceArray.map((item) => (
                      <TimelineCardContent
                         key={item.id}
                         item={item}
-                        accentColor={BLUE_LIGHT}
                         isMobile={isMobile}
                         onClick={() => setSelectedExp(item)}
                      />
@@ -50,7 +55,7 @@ const Experience = () => {
          {hasPositions && (
             <>
                <motion.h3
-                  className="dashed-rule"
+                  className="lh-subhead"
                   variants={fadeInUp}
                   style={{ marginTop: 48, marginBottom: 32 }}
                >
@@ -60,14 +65,14 @@ const Experience = () => {
                <LayoutGroup>
                   <motion.div variants={staggerContainer}>
                      <TimelineSpine
-                        accentColor={SKY}
+                        accentColor={LAYER_ACCENT}
                         count={positionsArray.length}
+                        lantern
                      >
                         {positionsArray.map((item) => (
                            <TimelineCardContent
                               key={item.id}
                               item={item}
-                              accentColor={SKY}
                               isMobile={isMobile}
                            />
                         ))}
@@ -77,6 +82,9 @@ const Experience = () => {
             </>
          )}
 
+         </div>
+
+         {/* The details modal moves onto the layer in its own round. */}
          <ExperienceModal
             experience={selectedExp}
             onClose={() => setSelectedExp(null)}

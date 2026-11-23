@@ -517,3 +517,244 @@
 .lh-orbit-track {
    stroke: var(--lh-line);
 }
+
+/* --- A section's own text defaults to the layer's body face --- */
+.lh-section {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+}
+
+/* A subsection heading inside a section: the display face, then a stone rule. */
+.lh-subhead {
+   display: flex;
+   align-items: center;
+   gap: 16px;
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 22px;
+   font-weight: 400;
+   text-align: left;
+}
+
+.lh-subhead::after {
+   content: "";
+   flex: 1;
+   height: var(--lh-edge);
+   background: var(--lh-line);
+}
+
+/* ===== Timelines (Experience first; Education shares them when it moves) ===== */
+
+/* The card: a stone panel that lays out its body and its art or list column. */
+.lh-plate.lh-entry {
+   padding: var(--lh-edge);
+   display: flex;
+   align-items: stretch;
+   justify-content: flex-start;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-entry-side {
+   background: var(--lh-panel-hi);
+}
+
+.lh-entry-side.is-column {
+   border-left: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-entry-side.is-strip {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-entry-start {
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+}
+
+.lh-entry-end,
+.lh-entry-place {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
+.lh-entry-now {
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+}
+
+/* The node on the rail: a small stone plate holding a lamp (cyan while
+   current, stone once past). Steady: no pulse, no ring (M-4). */
+.lh-node {
+   --c: 3px;
+   width: 16px;
+   height: 16px;
+   padding: 0;
+   cursor: default;
+}
+
+.lh-node::before {
+   --f: 2px;
+}
+
+.lh-node-lamp {
+   width: 6px;
+   height: 6px;
+   background: var(--lh-line-hi);
+}
+
+.lh-node-lamp.is-now {
+   background: var(--lh-cyan);
+}
+
+.lh-rail {
+   background: var(--lh-line);
+}
+
+.lh-rail-fill {
+   background: var(--lh-line-hi);
+}
+
+/* The head: org in the display face, role in bone, lines muted. */
+.lh-org-tile {
+   cursor: default;
+   color: var(--lh-muted);
+}
+
+.lh-org {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+}
+
+.lh-role {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-weight: 600;
+}
+
+.lh-entry-text {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+}
+
+/* Small stone tags: skills, coursework, an employment type. */
+.lh-plate.lh-tag {
+   --c: 2px;
+   min-height: 24px;
+   padding: 0 8px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 11px;
+   white-space: nowrap;
+   cursor: default;
+}
+
+.lh-plate.lh-tag::before {
+   --f: 1px;
+   inset: 1px;
+}
+
+.lh-tags {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 6px;
+}
+
+.lh-tags-label {
+   margin-bottom: 10px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-bullets li {
+   display: flex;
+   align-items: flex-start;
+   gap: 10px;
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   line-height: 1.6;
+}
+
+.lh-bullets li::before {
+   content: "";
+   width: 4px;
+   height: 4px;
+   margin-top: 9px;
+   flex-shrink: 0;
+   background: var(--lh-line-hi);
+}
+
+/* The disclosure toggle: a stone action, edged in the light (D-28). */
+.disclosure.lh-disclosure > summary {
+   --c: var(--lh-step);
+   position: relative;
+   isolation: isolate;
+   border: 0;
+   border-radius: 0;
+   background: var(--lh-violet);
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-weight: 650;
+   letter-spacing: 0.01em;
+   clip-path: polygon(
+      var(--c) 0,
+      calc(100% - var(--c)) 0,
+      100% var(--c),
+      100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%,
+      var(--c) 100%,
+      0 calc(100% - var(--c)),
+      0 var(--c)
+   );
+}
+
+.disclosure.lh-disclosure > summary::before {
+   --f: calc(var(--lh-step) - 1px);
+   content: "";
+   position: absolute;
+   inset: var(--lh-edge);
+   z-index: -1;
+   background: var(--lh-panel);
+   clip-path: polygon(
+      var(--f) 0,
+      calc(100% - var(--f)) 0,
+      100% var(--f),
+      100% calc(100% - var(--f)),
+      calc(100% - var(--f)) 100%,
+      var(--f) 100%,
+      0 calc(100% - var(--f)),
+      0 var(--f)
+   );
+}
+
+.disclosure.lh-disclosure .disclosure-label > svg,
+.disclosure.lh-disclosure .disclosure-chevron {
+   color: var(--lh-lilac);
+}
+
+.disclosure.lh-disclosure > summary:focus-visible,
+.disclosure.lh-disclosure[open] > summary {
+   background: var(--lh-lilac);
+   color: var(--lh-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .disclosure.lh-disclosure > summary:hover {
+      background: var(--lh-lilac);
+   }
+}
+
+/* A text action (View details): words in the light, no plate. */
+.text-action.lh-text-action {
+   color: var(--lh-lilac);
+   font-family: var(--lh-body);
+   font-weight: 650;
+}

@@ -37,9 +37,12 @@ interface TimelineEntryProps {
    aside?: ReactNode;
    /** Actions under the head: a disclosure, View details. */
    footer?: ReactNode;
+   /** On the Lantern layer (D-29): a stone panel, mono dates, a lamp node. */
+   lantern?: boolean;
 }
 
 const ACTIVE_LABEL = getSectionCopy("experience").card.active_role;
+const PRESENT_LABEL = getSectionCopy("experience").card.present;
 
 // Every card sits right of the track, so it enters from the track side only.
 const desktopEntry: Variants = {
@@ -110,11 +113,17 @@ const PHONE_DATES: CSSProperties = {
    marginBottom: 14,
 };
 
-const Present = () => (
-   <span style={PRESENT} aria-label={ACTIVE_LABEL}>
-      <PresentIndicator />
-   </span>
-);
+const Present = ({ lantern = false }: { lantern?: boolean }) =>
+   lantern ? (
+      <span className="lh-entry-now" style={{ fontSize: 13 }} aria-label={ACTIVE_LABEL}>
+         <span aria-hidden="true" className="lh-lamp" />
+         <span>{PRESENT_LABEL}</span>
+      </span>
+   ) : (
+      <span style={PRESENT} aria-label={ACTIVE_LABEL}>
+         <PresentIndicator />
+      </span>
+   );
 
 // The card under a mouse pointer gets --mx/--my, which the .entry-card
 // border light follows (timelineEntry.css), as on the project cards.
@@ -147,6 +156,7 @@ const TimelineEntry = ({
    media,
    aside,
    footer,
+   lantern = false,
 }: Readonly<TimelineEntryProps>) => {
    const { isTablet } = useBreakpoint();
    const { start, end } = splitDateRange(shortMonths(date));
@@ -163,21 +173,27 @@ const TimelineEntry = ({
 
    const card = (
       <div
-         className="glass-card entry-card"
-         onPointerMove={trackPointer}
+         className={lantern ? "lh-plate lh-entry" : "glass-card entry-card"}
+         onPointerMove={lantern ? undefined : trackPointer}
          style={
             {
                "--entry-accent": accentColor,
                display: "flex",
                flexDirection: stacked ? "column" : "row",
-               padding: 0,
+               // On the layer the stone edge is the plate's own 2 px padding.
+               padding: lantern ? undefined : 0,
                overflow: "hidden",
                marginBottom: isMobile ? 16 : 24,
             } as CSSProperties
          }
       >
          {stacked && media && (
-            <div style={{ background: fill, borderBottom: edge }}>{media}</div>
+            <div
+               className={lantern ? "lh-entry-side is-strip" : undefined}
+               style={lantern ? undefined : { background: fill, borderBottom: edge }}
+            >
+               {media}
+            </div>
          )}
          <div
             style={{
@@ -188,24 +204,35 @@ const TimelineEntry = ({
          >
             {isMobile && (
                <div style={PHONE_DATES}>
-                  <span style={{ ...START, fontSize: 13, color: accentColor }}>
+                  <span
+                     className={lantern ? "lh-entry-start" : undefined}
+                     style={{ ...START, fontSize: 13, color: lantern ? undefined : accentColor }}
+                  >
                      {start}
                   </span>
                   {(active || end) && (
                      <span
+                        className={lantern ? "lh-entry-end" : undefined}
                         style={{
                            ...END,
+                           color: lantern ? undefined : END.color,
                            display: "inline-flex",
                            alignItems: "center",
                            gap: 6,
                         }}
                      >
-                        -{active ? <Present /> : <span>{end}</span>}
+                        -{active ? <Present lantern={lantern} /> : <span>{end}</span>}
                      </span>
                   )}
                   {place && (
                      <span
-                        style={{ ...PLACE, marginTop: 0, marginLeft: "auto" }}
+                        className={lantern ? "lh-entry-place" : undefined}
+                        style={{
+                           ...PLACE,
+                           color: lantern ? undefined : PLACE.color,
+                           marginTop: 0,
+                           marginLeft: "auto",
+                        }}
                      >
                         <MapPin size={11} style={{ flexShrink: 0 }} />
                         {place}
@@ -230,10 +257,11 @@ const TimelineEntry = ({
          </div>
          {!stacked && side && (
             <div
+               className={lantern ? "lh-entry-side is-column" : undefined}
                style={{
                   flex: `0 0 ${ENTRY_SIDE_WIDTH}`,
-                  background: fill,
-                  borderLeft: edge,
+                  background: lantern ? undefined : fill,
+                  borderLeft: lantern ? undefined : edge,
                   display: "flex",
                   flexDirection: "column",
                }}
@@ -272,10 +300,27 @@ const TimelineEntry = ({
          transition={LAYOUT_TRANSITION}
       >
          <div style={DATE_COLUMN}>
-            <span style={{ ...START, color: accentColor }}>{start}</span>
-            {active ? <Present /> : <span style={END}>{end ?? ""}</span>}
+            <span
+               className={lantern ? "lh-entry-start" : undefined}
+               style={{ ...START, color: lantern ? undefined : accentColor }}
+            >
+               {start}
+            </span>
+            {active ? (
+               <Present lantern={lantern} />
+            ) : (
+               <span
+                  className={lantern ? "lh-entry-end" : undefined}
+                  style={{ ...END, color: lantern ? undefined : END.color }}
+               >
+                  {end ?? ""}
+               </span>
+            )}
             {place && (
-               <span style={PLACE}>
+               <span
+                  className={lantern ? "lh-entry-place" : undefined}
+                  style={{ ...PLACE, color: lantern ? undefined : PLACE.color }}
+               >
                   <MapPin size={12} style={{ flexShrink: 0 }} />
                   {place}
                </span>
@@ -284,7 +329,7 @@ const TimelineEntry = ({
 
          {/* The rail itself is drawn by TimelineSpine. */}
          <div style={TRACK}>
-            <TimelineNode color={active ? GREEN : accentColor} ring={active} />
+            <TimelineNode color={active ? GREEN : accentColor} ring={active} lantern={lantern} />
          </div>
 
          {card}

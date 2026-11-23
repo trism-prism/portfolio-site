@@ -19,6 +19,8 @@ const SOURCES = import.meta.glob<string>(
       "/src/components/ui/DevAvatar.tsx",
       "/src/components/ui/AvatarMark.tsx",
       "/src/pages/about/*.tsx",
+      "/src/pages/experience/Experience.tsx",
+      "/src/pages/experience/TimelineCardContent.tsx",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -53,6 +55,10 @@ const ON_LAYER = [
    "src/pages/about/QuickFacts.tsx",
    "src/components/ui/DevAvatar.tsx",
    "src/components/ui/AvatarMark.tsx",
+   // Experience's timeline (D-29). The shared timeline parts opt in by prop,
+   // so they still hold upstream's look for Education until it moves.
+   "src/pages/experience/Experience.tsx",
+   "src/pages/experience/TimelineCardContent.tsx",
 ];
 
 describe("the Lantern layer (D-27)", () => {
