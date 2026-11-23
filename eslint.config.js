@@ -81,4 +81,18 @@ export default [
          "react-refresh/only-export-components": "off",
       },
    },
+   {
+      // Review capture scripts: CommonJS run by Node, with page.evaluate callbacks that run in the browser.
+      files: ["tools/review/**/*.cjs"],
+      languageOptions: {
+         sourceType: "commonjs",
+         globals: {
+            ...globals.node,
+            ...globals.browser,
+         },
+      },
+      rules: {
+         "@typescript-eslint/no-require-imports": "off",
+      },
+   },
 ];
