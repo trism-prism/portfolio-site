@@ -1,10 +1,10 @@
-/* The hero's mascot, as the intro sees it (intro round 3).
+/* The hero's mascot, as the intro sees it (intro rounds 3 and 4).
 
-   The mascot lives on the hero and never moves: the intro raises it above
-   the night and drives it from here, so it casts the spark from where it
-   stands on the site and is still standing there when the page arrives.
-   The hero registers the handle once its sheets are loaded and it is
-   placed; the intro waits for it. */
+   The mascot lives on the hero: the intro raises it above the night and
+   drives it from here, so it casts the spark from its place on the ground.
+   Then the intro sends it off (depart): it waves, vanishes and reappears
+   sitting on the name's T, on its own clock. The hero registers the handle
+   once its sheets are loaded and it is placed; the intro waits for it. */
 
 export type MascotPose = { clip: "idle" | "cast"; frame: number };
 
@@ -14,9 +14,13 @@ export interface MascotHandle {
    /** Its upper body, in viewport CSS px: the light reaches it here first. */
    chest(): { x: number; y: number };
    setPose(pose: MascotPose): void;
+   /** Under the name (phones): the rest of the hero waits until it has gone. */
+   narrow(): boolean;
+   /** Starts the routine: wave, vanish, reappear on the ledge. Once. */
+   depart(): void;
    /** 0 in the night, 1 lit; between, it crosses in dither steps. */
    setLight(light: number): void;
-   /** Back to rest: lit, playing its idle loop. */
+   /** Back to rest: lit, on the ledge (or still finishing its routine). */
    rest(): void;
 }
 

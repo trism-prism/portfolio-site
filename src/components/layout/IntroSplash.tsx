@@ -3,6 +3,7 @@ import { markIntroActive, markIntroDone } from "@utils/introState";
 import { holdLockup, releaseLockup, whenLockup } from "@utils/lockupBridge";
 import { holdMascot, releaseMascot, whenMascot } from "@utils/heroMascotBridge";
 import useMotionPreference from "@hooks/useMotionPreference";
+import useScrollLock from "@hooks/useScrollLock";
 import { createLanternIntro } from "./intro/lanternIntro";
 
 /** Every full page load; never on deep links, in the site's Reduced mode, when
@@ -23,9 +24,9 @@ const READY_WITHIN = 1500;
  * on the hero, casts a spark that strikes and lights it, and the light warms
  * the name, then spreads until the page is revealed. The name and the mascot
  * are the hero's own elements, raised above the night while this runs, so
- * nothing moves at the hand-over. About 3 s. It is short, so there is no
- * skip control; any click, tap, key or wheel still ends it. If the name's
- * face or the mascot hasn't loaded in time, the page simply shows.
+ * nothing moves at the hand-over. About 3 s. It is short, so nothing skips
+ * it (D-24). If the name's face or the mascot hasn't loaded in time, the
+ * page simply shows.
  * Decorative, so hidden from assistive technology.
  */
 const IntroSplash = () => {
@@ -77,16 +78,12 @@ const IntroSplash = () => {
       };
    }, [visible, leave]);
 
-   // Any input ends it, from the first frame.
-   useEffect(() => {
-      if (!visible) return;
-      const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
-      for (const name of events)
-         globalThis.addEventListener(name, leave, { passive: true });
-      return () => {
-         for (const name of events) globalThis.removeEventListener(name, leave);
-      };
-   }, [visible, leave]);
+   // Nothing ends it early (round 4: it's short enough). The page stays at
+   // its top while it plays, through the overlays' shared lock (Lenis
+   // stopped, the root scroller held): scrolling would carry the name and
+   // the mascot away from the night they're lit in. The root keeps a stable
+   // scrollbar gutter, so the layout never shifts.
+   useScrollLock(visible);
 
    // Never leave the hero held back if the intro unmounts some other way.
    // Deferred a tick, so StrictMode's rehearsal unmount in dev doesn't count.

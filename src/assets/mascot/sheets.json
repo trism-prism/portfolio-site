@@ -19,6 +19,34 @@
         "x": 81,
         "y": 9
       }
+    },
+    "wave": {
+      "frames": 7,
+      "fps": 12,
+      "frameWidth": 104,
+      "frameHeight": 128,
+      "idleAt": {
+        "x": 6,
+        "y": 11
+      }
+    },
+    "seat": {
+      "frames": 8,
+      "fps": 6,
+      "frameWidth": 104,
+      "frameHeight": 128,
+      "idleAt": {
+        "x": 6,
+        "y": 11
+      },
+      "seat": {
+        "x": 56,
+        "y": 89
+      },
+      "edge": {
+        "x": 62,
+        "y": 89
+      }
     }
   }
 }

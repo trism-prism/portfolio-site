@@ -396,8 +396,9 @@ html.intro-active .hero-lockup-line:not(.is-lighting) {
    color: #1b2030;
 }
 
-/* The mascot home on the hero (intro round 3, HeroMascot.tsx): placed by
-   script, on the 2x grid, raised above the night while the intro runs. */
+/* The mascot on the hero (intro rounds 3 and 4, HeroMascot.tsx): placed by
+   script on the ground or on the T, on the 2x grid (1x on phones), raised
+   above the night while the intro runs. */
 .hero-mascot {
    position: absolute;
    left: 0;
@@ -415,28 +416,6 @@ html.intro-active .hero-lockup-line:not(.is-lighting) {
 
 html.intro-active .hero-mascot {
    z-index: 101;
-}
-
-/* The role, tagline and intro lay out as part of the hero column... */
-.hero-mascot-gutter {
-   display: contents;
-}
-
-/* ...except on phones, where the mascot stands beside them: the block
-   leaves it a gutter (its idle frame, 69 art px at 2x, plus a gap). */
-#hero[data-mascot="under"] .hero-mascot-gutter {
-   display: flex;
-   flex-direction: column;
-   align-items: flex-start;
-   gap: 1.25rem;
-   width: 100%;
-   min-height: calc(117px * 2);
-   padding-left: calc(69px * 2 + 12px);
-   text-align: left;
-}
-
-#hero[data-mascot="under"] .hero-tagline-current {
-   justify-content: flex-start;
 }
 
 /* ===== Section headings ===== */
@@ -703,7 +682,7 @@ html.intro-active .hero-mascot {
 
 /* ===== Intro (Lantern Hours, style spec D-17) =====
    One full-viewport canvas on the site's pixel grid (lanternIntro.ts). It is
-   short, so there is no skip control (round 3); any input still ends it.
+   short, so nothing skips it (rounds 3 and 4).
    The canvas paints its own night; the revealed pool shows the page beneath. */
 .intro-splash {
    position: fixed;

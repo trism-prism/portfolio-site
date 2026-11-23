@@ -13,10 +13,26 @@ import {
    INTRO,
    INTRO_ART,
    introAt,
+   BLADE_LEN,
    mascotPoseAt,
-   sparkPath,
+   sparkLine,
 } from "@components/layout/intro/lanternIntro";
-import { CAST, IDLE, MASCOT_ART, MASCOT_GAP, mascotHome } from "@components/layout/Header/mascotHome";
+import {
+   CAST,
+   dissolveAt,
+   IDLE,
+   MASCOT_ART,
+   mascotArt,
+   mascotHome,
+   mascotLedge,
+   ROUTINE,
+   routineAt,
+   routineEnd,
+   SEAT,
+   SEAT_HEIGHT,
+   WAVE,
+   WAVE_ORDER,
+} from "@components/layout/Header/mascotHome";
 import {
    DOT_GAP,
    LOCKUP_ART,
@@ -225,17 +241,27 @@ describe("lantern scene set", () => {
 });
 
 describe("lantern intro", () => {
-   it("raises the hand, forms the spark, flies it, and it strikes the lantern", () => {
+   it("raises the hand, charges the spark, fires it, and it strikes the lantern", () => {
       expect(introAt(0).spark.phase).toBe("none");
       expect(introAt(0).lantern.state).toBe("off");
       expect(introAt(INTRO.sparkFrom + 10).spark.phase).toBe("forming");
       expect(introAt(INTRO.sparkLaunch + 10).spark.phase).toBe("flying");
       expect(introAt(INTRO.sparkTo - 1).lantern).toEqual({ state: "off" });
       expect(introAt(INTRO.sparkTo + 10).spark.phase).toBe("burst");
+      // the charge is long enough to read (round 4: more impact)
+      expect(INTRO.sparkLaunch - INTRO.sparkFrom).toBeGreaterThanOrEqual(180);
+   });
+
+   it("flies like a shot: it gathers speed all the way to the glass (round 4)", () => {
       let last = -1;
+      let step = -1;
       for (let ms = INTRO.sparkLaunch; ms < INTRO.sparkTo; ms += 20) {
          const { t } = introAt(ms).spark;
          expect(t).toBeGreaterThanOrEqual(last);
+         if (last >= 0) {
+            expect(t - last).toBeGreaterThanOrEqual(step - 1e-9);
+            step = t - last;
+         }
          last = t;
       }
    });
@@ -296,7 +322,7 @@ describe("lantern intro", () => {
       expect(INTRO.heroAt).toBeLessThan(INTRO.poolTo);
    });
 
-   it("casts: raises the hand before the spark forms, thrusts as it flies, lowers once the lantern is steady", () => {
+   it("casts: raises the hand before the spark forms, thrusts as it fires, lowers once the lantern is steady", () => {
       expect(mascotPoseAt(0)).toEqual({ clip: "idle", frame: 0 });
       // raising, one frame at a time
       let last = -1;
@@ -313,22 +339,26 @@ describe("lantern intro", () => {
       expect(mascotPoseAt(INTRO.sparkTo)).toEqual({ clip: "cast", frame: 7 });
       expect(mascotPoseAt(INTRO.lowerFrom - 1)).toEqual({ clip: "cast", frame: 7 });
       expect(INTRO.lowerFrom).toBe(INTRO.flicker[3][1]);
-      // back to idle before the light reaches the page, and it stays
-      const back = INTRO.lowerFrom + (6 * 1000) / CAST.fps;
-      expect(mascotPoseAt(back).clip).toBe("idle");
-      expect(back).toBeLessThan(INTRO.poolTo);
-      for (let ms = back; ms <= INTRO.end + 2000; ms += 100) expect(mascotPoseAt(ms).clip).toBe("idle");
+      // the hand is down when the intro sends it off on its routine
+      expect(INTRO.departAt).toBe(INTRO.lowerFrom + (6 * 1000) / CAST.fps);
+      expect(mascotPoseAt(INTRO.departAt).clip).toBe("idle");
    });
 
-   it("throws the spark on an arc that bows upward and lands on the glass", () => {
+   it("fires the spark along a straight line from the hand to the glass (round 4)", () => {
       const p0 = { x: 190, y: 260 };
       const p2 = { x: 273, y: 56 };
-      const path = sparkPath(p0, p2);
-      expect(path(0)).toEqual(p0);
-      expect(path(1).x).toBeCloseTo(p2.x);
-      expect(path(1).y).toBeCloseTo(p2.y);
-      // mid-flight it is above the straight line between them
-      expect(path(0.5).y).toBeLessThan((p0.y + p2.y) / 2 + 1);
+      const line = sparkLine(p0, p2);
+      expect(line(0)).toEqual(p0);
+      expect(line(1).x).toBeCloseTo(p2.x);
+      expect(line(1).y).toBeCloseTo(p2.y);
+      // every point sits on the line between them
+      for (const u of [0.25, 0.5, 0.75]) {
+         const q = line(u);
+         const cross = (p2.x - p0.x) * (q.y - p0.y) - (p2.y - p0.y) * (q.x - p0.x);
+         expect(Math.abs(cross)).toBeLessThan(1e-6);
+      }
+      // a bigger blade than round 3's 13 art px
+      expect(BLADE_LEN).toBeGreaterThanOrEqual(20);
    });
 
    it("reaches every corner and keeps a soft edge as it grows", () => {
@@ -340,18 +370,22 @@ describe("lantern intro", () => {
       expect(edgeFor(400)).toBeCloseTo(68);
    });
 
-   it("draws on a 2x grid, and the lockup's lantern and the mascot share it", () => {
+   it("draws on a 2x grid, and the lockup's lantern and the mascot share it (1x mascot on phones)", () => {
       expect(INTRO_ART).toBe(2);
       expect(LOCKUP_ART).toBe(INTRO_ART);
       expect(MASCOT_ART).toBe(INTRO_ART);
+      expect(mascotArt(1280)).toBe(2);
+      expect(mascotArt(768)).toBe(2);
+      expect(mascotArt(400)).toBe(1);
    });
 });
 
 describe("mascot home", () => {
-   it("stands on the first screen's ground left of the name on wide screens", () => {
+   it("casts from the first screen's ground left of the name on wide screens", () => {
       const vh = 800;
-      const home = mascotHome(1280, vh, { left: 403, top: 112, bottom: 313, width: 468 }, 102, null);
+      const home = mascotHome(1280, vh, { left: 403, top: 112, bottom: 313, width: 468 }, 102);
       expect(home.mode).toBe("beside");
+      expect(home.art).toBe(2);
       expect(home.x + IDLE.w * MASCOT_ART).toBeLessThanOrEqual(403);
       expect(home.x).toBeGreaterThanOrEqual(16);
       // feet on the ground, inside the first screen
@@ -359,20 +393,40 @@ describe("mascot home", () => {
       expect(home.y + IDLE.feet * MASCOT_ART).toBeGreaterThan(vh - 60);
    });
 
-   it("stands under the name beside the text on phones, in the gutter the text leaves", () => {
-      const home = mascotHome(400, 860, { left: 33, top: 128, bottom: 269, width: 329 }, 72, { left: 24, top: 290 });
+   it("keeps its ground spot left of the hero text level with it (round 4)", () => {
+      const vh = 800;
+      const box = { left: 403, top: 208, bottom: 409, width: 468 };
+      // the intro paragraph, level with the ground spot, starts at x 303
+      const avoid = [{ left: 303, top: 540, bottom: 600 }, { left: 560, top: 100, bottom: 120 }];
+      const home = mascotHome(1280, vh, box, 102, 1, avoid);
+      expect(home.mode).toBe("beside");
+      expect(home.x + IDLE.w * MASCOT_ART).toBeLessThanOrEqual(303 - 16);
+      // a block above it doesn't push it
+      const free = mascotHome(1280, vh, box, 102, 1, [{ left: 303, top: 300, bottom: 360 }]);
+      expect(free.x + IDLE.w * MASCOT_ART).toBeGreaterThan(303);
+   });
+
+   it("casts from under the name on phones, at 1x, so it never crowds the text (round 4)", () => {
+      const home = mascotHome(400, 860, { left: 33, top: 136, bottom: 277, width: 329 }, 72);
       expect(home.mode).toBe("under");
-      expect(home).toMatchObject({ x: 24, y: 290 });
-      // the gutter the CSS leaves is the idle frame plus the gap
-      expect(IDLE.w * MASCOT_ART + MASCOT_GAP).toBe(150);
-      expect(home.y).toBeGreaterThan(269);
+      expect(home.art).toBe(1);
+      expect(home.x).toBe(33);
+      expect(home.y).toBeGreaterThan(277);
+      // a quarter of the screen wide at most
+      expect(IDLE.w * home.art).toBeLessThanOrEqual(400 / 4 + 2);
+      // the rest of the hero waits until it has gone
+      expect(INTRO.heroAtUnder).toBeGreaterThan(INTRO.departAt + ROUTINE.waveMs + ROUTINE.pauseMs);
+      expect(INTRO.heroAtUnder).toBeLessThan(INTRO.departAt + ROUTINE.waveMs + ROUTINE.pauseMs + ROUTINE.vanishMs);
+      expect(INTRO.endUnder).toBeGreaterThan(INTRO.heroAtUnder);
    });
 
    it("sits on whole device pixels", () => {
       for (const dpr of [1, 1.5, 2]) {
-         const h = mascotHome(1280, 801, { left: 403.3, top: 112, bottom: 313.7, width: 468 }, 102.4, null, dpr);
+         const h = mascotHome(1280, 801, { left: 403.3, top: 112, bottom: 313.7, width: 468 }, 102.4, dpr);
          expect(Math.abs(h.x * dpr - Math.round(h.x * dpr))).toBeLessThan(1e-6);
          expect(Math.abs(h.y * dpr - Math.round(h.y * dpr))).toBeLessThan(1e-6);
+         const l = mascotLedge({ left: 403.3, right: 482.1, top: 120.4 }, 2, dpr);
+         expect(Math.abs(l.x * dpr - Math.round(l.x * dpr))).toBeLessThan(1e-6);
       }
    });
 
@@ -382,6 +436,59 @@ describe("mascot home", () => {
       expect(CAST.frames).toBe(8);
       expect(CAST.hand.x).toBeGreaterThan(CAST.idleAt.x + IDLE.w / 2);
       expect(CAST.hand.y).toBeLessThan(CAST.idleAt.y + IDLE.h * 0.2);
+      // every clip shares the cast frame
+      for (const c of [WAVE, SEAT]) {
+         expect(c.frameWidth).toBe(CAST.frameWidth);
+         expect(c.frameHeight).toBe(CAST.frameHeight);
+         expect(c.idleAt).toEqual(CAST.idleAt);
+      }
+   });
+
+   it("sits on the T's crossbar, its seat on the bar and its body above it (round 4)", () => {
+      const bar = { left: 403, right: 482, top: 120 };
+      const l = mascotLedge(bar, 2);
+      // the seat rests on the bar's top, part way along it
+      expect(l.y + SEAT.seat.y * 2).toBe(120);
+      const seatX = l.x + SEAT.seat.x * 2;
+      expect(seatX).toBeGreaterThan(bar.left);
+      expect(seatX).toBeLessThan(bar.right);
+      // the hero reserves room above the name for it: 72 art px
+      expect(SEAT_HEIGHT).toBe(72);
+   });
+
+   it("waves, vanishes, then reappears sitting on the ledge and rests there", () => {
+      expect(routineAt(0)).toMatchObject({ place: "ground", clip: "wave", frame: WAVE_ORDER[0] });
+      // the wave swings at least twice
+      expect(WAVE_ORDER.filter((f) => f === 4).length).toBeGreaterThanOrEqual(2);
+      const vanish = ROUTINE.waveMs + ROUTINE.pauseMs;
+      expect(routineAt(vanish + 1).fx.kind).toBe("vanish");
+      expect(routineAt(vanish + 1).place).toBe("ground");
+      expect(routineAt(vanish + ROUTINE.vanishMs + 1)).toMatchObject({ place: "ledge", clip: "seat", fx: { kind: "appear" } });
+      const end = routineEnd;
+      for (let ms = end; ms < end + 3000; ms += 120) {
+         const r = routineAt(ms);
+         expect(r).toMatchObject({ place: "ledge", clip: "seat", fx: { kind: "none" } });
+         expect(r.frame).toBeLessThan(SEAT.frames);
+      }
+      // brief: under 2.2 s from the wave to resting
+      expect(end).toBeLessThan(2200);
+   });
+
+   it("dissolves from the feet up as it vanishes, and settles from the hood down as it appears", () => {
+      let vanishTop = 0;
+      let vanishFeet = 0;
+      let appearTop = 0;
+      let appearFeet = 0;
+      for (let x = 0; x < 40; x++) {
+         vanishTop += dissolveAt(x, 3, 0.05, "vanish");
+         vanishFeet += dissolveAt(x, 120, 0.95, "vanish");
+         appearTop += dissolveAt(x, 3, 0.05, "appear");
+         appearFeet += dissolveAt(x, 120, 0.95, "appear");
+      }
+      // a pixel goes when the vanish passes its threshold: the feet go first
+      expect(vanishFeet).toBeLessThan(vanishTop);
+      // a pixel arrives when the appearance passes it: the hood comes first
+      expect(appearTop).toBeLessThan(appearFeet);
    });
 });
 

@@ -1,14 +1,26 @@
 /* Where the mascot lives on the hero, and how it looks in the night (intro
-   round 3). Pure, so it can be tested.
+   rounds 3 and 4). Pure, so it can be tested.
 
-   Wide screens: on the ground at the bottom of the first screen, left of the
-   name, so its raised hand points up at the lantern. Phones have no room
-   there, so it stands under the name, beside the role, tagline and intro,
-   which make room for it (the gutter). Always on the 2x grid (P-1). */
+   It has two places:
+   - the ground, where it casts the intro's spark. Wide screens: the bottom
+     of the first screen, left of the name, so its raised hand points up at
+     the lantern. Phones: under the name, in the night, before the rest of
+     the hero arrives.
+   - the ledge, where it rests: the top of the T's crossbar. After the cast
+     it waves, vanishes, and reappears sitting there; without the intro it
+     is simply there.
+   On the 2x grid (P-1), except phones, where a 2x mascot is half the screen
+   wide: there it is drawn at 1x (D-24). */
 
 import sheets from "@assets/mascot/sheets.json";
 
 export const MASCOT_ART = 2;
+/** Phones (round 4): half size. */
+export const MASCOT_ART_NARROW = 1;
+/** Below this viewport width the mascot is drawn at 1x. */
+export const NARROW_BELOW = 768;
+export const mascotArt = (vw: number) => (vw < NARROW_BELOW ? MASCOT_ART_NARROW : MASCOT_ART);
+
 export const IDLE = {
    w: sheets.frameWidth,
    h: sheets.frameHeight,
@@ -16,12 +28,18 @@ export const IDLE = {
    fps: sheets.loops.idle.fps,
    feet: 114, // the last opaque row of the idle frames
 };
+/** The clips on the cast frame: every one holds the idle frame at idleAt. */
 export const CAST = sheets.loops.cast;
-/** The gap between the mascot and the text beside it on phones, CSS px. */
-export const MASCOT_GAP = 12;
+export const WAVE = sheets.loops.wave;
+export const SEAT = sheets.loops.seat;
+/** The seated pose's height above the ledge, in art px (hood top to seat). */
+export const SEAT_HEIGHT = SEAT.seat.y - 17;
+/** Where on the crossbar the seat goes, as a share of its width from the left. */
+export const LEDGE_AT = 0.42;
 
 export interface MascotHome {
    mode: "beside" | "under";
+   art: number;
    /** The idle frame's top left, in CSS px from the hero section's top left. */
    x: number;
    y: number;
@@ -31,28 +49,49 @@ const snap = (v: number, dpr: number) => Math.round(v * dpr) / dpr;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /**
- * `box`: the name's two lines; `gutter`: the phone text block's top left;
- * both in CSS px from the section's top left. `vh` is the viewport height:
- * on wide screens the mascot stands on the first screen's ground.
+ * The ground. `box`: the name's two lines; `avoid`: the hero's other
+ * blocks (role, tagline, intro, links, buttons); all in CSS px from the
+ * section's top left. `vh` is the viewport height: on wide screens the
+ * mascot stands on the first screen's ground, left of every block level
+ * with it, so it never stands on the text it waves beside.
  */
 export const mascotHome = (
    vw: number,
    vh: number,
    box: { left: number; top: number; bottom: number; width: number },
    fs: number,
-   gutter: { left: number; top: number } | null,
    dpr = 1,
+   avoid: { left: number; top: number; bottom: number }[] = [],
 ): MascotHome => {
-   const w = IDLE.w * MASCOT_ART;
-   const feet = IDLE.feet * MASCOT_ART;
-   const room = box.left - 0.22 * fs - 16;
-   if (room >= w || !gutter) {
-      const left = clamp(room >= w ? box.left - 0.22 * fs - w : box.left + box.width * 0.08, 16, Math.max(16, vw - w - 16));
-      // Feet near the bottom of the first screen, but never up into the name.
-      const feetY = Math.max(vh - Math.max(24, vh * 0.05), box.bottom + 0.2 * fs + feet);
-      return { mode: "beside", x: snap(left, dpr), y: snap(feetY - feet, dpr) };
+   const art = mascotArt(vw);
+   const w = IDLE.w * art;
+   const h = IDLE.h * art;
+   const feet = IDLE.feet * art;
+   // Feet near the bottom of the first screen, but never up into the name.
+   const feetY = Math.max(vh - Math.max(24, vh * 0.05), box.bottom + 0.2 * fs + feet);
+   const top = feetY - feet;
+   const edge = Math.min(
+      box.left - 0.22 * fs,
+      ...avoid.filter((r) => r.bottom > top && r.top < top + h).map((r) => r.left - 16),
+   );
+   if (art === MASCOT_ART && edge - 16 >= w) {
+      const left = clamp(edge - w, 16, Math.max(16, vw - w - 16));
+      return { mode: "beside", art, x: snap(left, dpr), y: snap(top, dpr) };
    }
-   return { mode: "under", x: snap(gutter.left, dpr), y: snap(gutter.top, dpr) };
+   // Under the name, at its left edge, in the night: the rest of the hero
+   // arrives once it has gone (lanternIntro's heroAtUnder).
+   const underFeet = box.bottom + 0.3 * fs + feet;
+   return { mode: "under", art, x: snap(box.left, dpr), y: snap(underFeet - feet, dpr) };
+};
+
+/**
+ * The ledge: the top of the T's crossbar (`bar`, in CSS px from the
+ * section's top left). Returns the cast frame's top left for the seated
+ * clip, so its seat rests on the bar.
+ */
+export const mascotLedge = (bar: { left: number; right: number; top: number }, art: number, dpr = 1) => {
+   const x = bar.left + (bar.right - bar.left) * LEDGE_AT;
+   return { x: snap(x - SEAT.seat.x * art, dpr), y: snap(bar.top - SEAT.seat.y * art, dpr) };
 };
 
 /* The night on the mascot before the light reaches it: its colours dimmed,
@@ -79,3 +118,57 @@ export const nightCopy = (lit: Uint8ClampedArray, sheetW: number, fw: number, ox
    }
    return dim;
 };
+
+/* The routine after the cast (round 4): it waves to the viewer, vanishes in
+   a fleeting aura of prismatic particles, and reappears sitting on the
+   ledge. Pure, so it can be tested and sought. */
+
+/** The wave clip's frames in play order: raise, two swings, lower. */
+export const WAVE_ORDER = [0, 1, 2, 3, 4, 5, 2, 3, 4, 6];
+export const ROUTINE = {
+   waveMs: (WAVE_ORDER.length * 1000) / WAVE.fps,
+   pauseMs: 160, // a beat at rest before the spell
+   vanishMs: 460,
+   appearMs: 440,
+};
+export const routineEnd = ROUTINE.waveMs + ROUTINE.pauseMs + ROUTINE.vanishMs + ROUTINE.appearMs;
+
+export type RoutineClip = "idle" | "wave" | "seat";
+export interface RoutineFrame {
+   place: "ground" | "ledge";
+   clip: RoutineClip;
+   frame: number;
+   /** The dissolve: vanishing (0 to 1) on the ground, appearing (0 to 1) on the ledge. */
+   fx: { kind: "none" | "vanish" | "appear"; t: number };
+}
+
+/** The routine at `ms` after it starts. */
+export const routineAt = (ms: number): RoutineFrame => {
+   const { waveMs, pauseMs, vanishMs, appearMs } = ROUTINE;
+   if (ms < waveMs) {
+      const i = Math.min(WAVE_ORDER.length - 1, Math.floor((ms * WAVE.fps) / 1000));
+      return { place: "ground", clip: "wave", frame: WAVE_ORDER[i], fx: { kind: "none", t: 0 } };
+   }
+   let t = ms - waveMs;
+   if (t < pauseMs) return { place: "ground", clip: "idle", frame: 0, fx: { kind: "none", t: 0 } };
+   t -= pauseMs;
+   if (t < vanishMs) return { place: "ground", clip: "idle", frame: 0, fx: { kind: "vanish", t: t / vanishMs } };
+   t -= vanishMs;
+   if (t < appearMs) return { place: "ledge", clip: "seat", frame: 0, fx: { kind: "appear", t: t / appearMs } };
+   t -= appearMs;
+   return { place: "ledge", clip: "seat", frame: Math.floor((t * SEAT.fps) / 1000) % SEAT.frames, fx: { kind: "none", t: 0 } };
+};
+
+/** A small seeded hash, 0 to 1. */
+export const hash2 = (x: number, y: number) => {
+   const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+   return v - Math.floor(v);
+};
+
+/**
+ * When a sprite pixel dissolves, 0 to 1: noise, weighted so the vanish
+ * rises from the feet and the appearance settles from the hood down.
+ * `yRel` is the pixel's height in the frame, 0 top to 1 bottom.
+ */
+export const dissolveAt = (x: number, y: number, yRel: number, kind: "vanish" | "appear") =>
+   0.5 * hash2(x, y) + 0.5 * (kind === "vanish" ? 1 - yRel : yRel);

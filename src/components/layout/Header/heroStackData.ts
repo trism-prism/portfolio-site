@@ -27,16 +27,19 @@ export interface HeroStackSlot {
 }
 
 /**
- * Top lane level with the logo, above the badge (268px wide on a phone);
+ * Top lane level with the logo on the right and beside "Morton" on the left
+ * (the mascot sits on the T, round 4), above the badge (268px wide on a phone);
  * bottom lane beside the socials and scroll hint, clear of the fixed motion
  * control at bottom-left. Scrolling slides each tile towards its own edge
  * and drift only moves a tile up and right, so the clearance to the copy
  * never shrinks.
  */
 export const HERO_STACK_SLOTS: readonly HeroStackSlot[] = [
-   { x: 8, y: 12, depth: 6, period: 11, speed: 0.22 },
+   // Left of "Morton", not level with the logo: the mascot sits on the T
+   // there (intro round 4).
+   { x: 9, y: 27, depth: 6, period: 11, speed: 0.22 },
    { x: 92, y: 12, depth: 5, period: 12, speed: 0.18 },
-   { x: 21, y: 14, depth: 9, period: 13, speed: 0.3 },
+   { x: 16, y: 33, depth: 9, period: 13, speed: 0.3 },
    { x: 79, y: 14, depth: 8, period: 10, speed: 0.26 },
    { x: 14, y: 86, depth: 7, period: 14, speed: 0.24 },
    { x: 90, y: 92, depth: 10, period: 9, speed: 0.32 },
