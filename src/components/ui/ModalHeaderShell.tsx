@@ -12,6 +12,9 @@ interface ModalHeaderShellProps {
    isMobile: boolean;
    onClose: () => void;
    closeLabel: string;
+   /** On the Lantern layer (D-29): the panel's fill, a stone rule and a
+       stone close button. */
+   lantern?: boolean;
    children: ReactNode;
 }
 
@@ -31,6 +34,7 @@ const ModalHeaderShell = ({
    isMobile,
    onClose,
    closeLabel,
+   lantern = false,
    children,
 }: ModalHeaderShellProps) => (
    <motion.div
@@ -41,39 +45,54 @@ const ModalHeaderShell = ({
          duration: DURATION.default,
          ease: EASING.cinematic,
       }}
+      className={lantern ? "lh-dialog-head" : undefined}
       style={{
          position: "sticky",
          top: 0,
          zIndex: 10,
          padding: isMobile ? "16px 16px 12px" : "20px 24px 16px",
-         background: "var(--color-bg-card)",
-         borderBottom: `1px solid ${GLASS_BORDER}`,
+         ...(!lantern && {
+            background: "var(--color-bg-card)",
+            borderBottom: `1px solid ${GLASS_BORDER}`,
+         }),
       }}
    >
       <div style={{ position: "relative" }}>
-         <button
-            onClick={onClose}
-            aria-label={closeLabel}
-            style={{
-               position: "absolute",
-               top: 0,
-               right: 0,
-               padding: 8,
-               background: "rgb(var(--ch-white) / 0.06)",
-               border: "1px solid rgb(var(--ch-white) / 0.1)",
-               borderRadius: 10,
-               cursor: "pointer",
-               color: TEXT_SECONDARY,
-               display: "flex",
-               alignItems: "center",
-               justifyContent: "center",
-               flexShrink: 0,
-            }}
-         >
-            <span aria-hidden="true" style={CLOSE_HIT_AREA} />
-            <X size={16} />
-         </button>
-         <div style={{ paddingRight: 44 }}>{children}</div>
+         {lantern ? (
+            <button
+               type="button"
+               onClick={onClose}
+               aria-label={closeLabel}
+               className="lh-plate lh-icon"
+               style={{ position: "absolute", top: 0, right: 0 }}
+            >
+               <X size={18} aria-hidden="true" />
+            </button>
+         ) : (
+            <button
+               onClick={onClose}
+               aria-label={closeLabel}
+               style={{
+                  position: "absolute",
+                  top: 0,
+                  right: 0,
+                  padding: 8,
+                  background: "rgb(var(--ch-white) / 0.06)",
+                  border: "1px solid rgb(var(--ch-white) / 0.1)",
+                  borderRadius: 10,
+                  cursor: "pointer",
+                  color: TEXT_SECONDARY,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+               }}
+            >
+               <span aria-hidden="true" style={CLOSE_HIT_AREA} />
+               <X size={16} />
+            </button>
+         )}
+         <div style={{ paddingRight: lantern ? 56 : 44 }}>{children}</div>
       </div>
    </motion.div>
 );

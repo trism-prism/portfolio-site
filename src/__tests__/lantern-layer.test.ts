@@ -21,6 +21,9 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/about/*.tsx",
       "/src/pages/experience/Experience.tsx",
       "/src/pages/experience/TimelineCardContent.tsx",
+      "/src/pages/experience/ExperienceModal.tsx",
+      "/src/pages/experience/Modal*.tsx",
+      "/src/pages/experience/ProjectSourceLink.tsx",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -59,6 +62,15 @@ const ON_LAYER = [
    // so they still hold upstream's look for Education until it moves.
    "src/pages/experience/Experience.tsx",
    "src/pages/experience/TimelineCardContent.tsx",
+   // Its details window (D-29, round 3). ModalShell, ModalHeaderShell and
+   // CaseStudyBrief opt in by prop, so Projects and the CV viewer keep
+   // upstream's look until they move.
+   "src/pages/experience/ExperienceModal.tsx",
+   "src/pages/experience/ModalHeader.tsx",
+   "src/pages/experience/ModalContent.tsx",
+   "src/pages/experience/ModalProjectCard.tsx",
+   "src/pages/experience/ModalContributions.tsx",
+   "src/pages/experience/ProjectSourceLink.tsx",
 ];
 
 describe("the Lantern layer (D-27)", () => {

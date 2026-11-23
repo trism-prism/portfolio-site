@@ -22,6 +22,9 @@ interface ModalShellProps {
    titleId: string;
    /** Desktop width cap; phones always take the full width. */
    maxWidth?: number;
+   /** On the Lantern layer (D-29): a stone plate on the night's ink, no blur
+       or rounding. Off by default, so each caller moves on its own round. */
+   lantern?: boolean;
    children: ReactNode;
 }
 
@@ -71,6 +74,7 @@ const ModalShell = ({
    isMobile,
    titleId,
    maxWidth = 720,
+   lantern = false,
    children,
 }: ModalShellProps) => {
    const dragControls = useDragControls();
@@ -78,6 +82,8 @@ const ModalShell = ({
    const backdropOpacity = useTransform(sheetY, [0, 300], [1, 0]);
    const [dragDismissed, setDragDismissed] = useState(false);
    const exitCustom: ExitCustom = { isMobile, dragDismissed };
+   // The layer's dim is a class (its colour is a token); upstream's is inline.
+   const backdrop = lantern ? undefined : BACKDROP_STYLE;
 
    const handleDragEnd = (_e: unknown, info: PanInfo) => {
       if (
@@ -102,6 +108,7 @@ const ModalShell = ({
                exit={{ opacity: 0 }}
                transition={{ duration: DURATION.quick }}
                onClick={onClose}
+               className={lantern && !isMobile ? "lh-scrim" : undefined}
                style={{
                   position: "fixed",
                   inset: 0,
@@ -116,17 +123,18 @@ const ModalShell = ({
                      : 20,
                   // Phones paint the dim on a child layer so it can fade
                   // with the drag without fading the sheet along with it.
-                  ...(!isMobile && BACKDROP_STYLE),
+                  ...(!isMobile && backdrop),
                   overscrollBehavior: "contain",
                }}
             >
                {isMobile && (
                   <motion.div
                      aria-hidden="true"
+                     className={lantern ? "lh-scrim" : undefined}
                      style={{
                         position: "absolute",
                         inset: 0,
-                        ...BACKDROP_STYLE,
+                        ...backdrop,
                         opacity: backdropOpacity,
                      }}
                   />
@@ -163,31 +171,57 @@ const ModalShell = ({
                   // outside a data-lenis-prevent element, so the dialog's own
                   // scroll needs it.
                   data-lenis-prevent
-                  style={{
-                     position: "relative",
-                     width: "100%",
-                     maxWidth: isMobile ? "100%" : maxWidth,
-                     maxHeight: isMobile ? "calc(100dvh - 28px)" : "85dvh",
-                     // Phones scroll an inner region so the grab handle
-                     // stays put above the content.
-                     overflowY: isMobile ? "hidden" : "auto",
-                     // Reaching either end of the dialog never chains on
-                     // to the page behind it.
-                     overscrollBehavior: "contain",
-                     ...(isMobile && {
-                        display: "flex",
-                        flexDirection: "column",
-                     }),
-                     // Sheet floats with side gaps now, so square bottom
-                     // corners would read as a rendering bug -- round all four.
-                     borderRadius: 20,
-                     border: "1px solid rgba(255,255,255,0.1)",
-                     background: BG_CARD,
-                     boxShadow: "0 30px 80px rgba(0,0,0,0.6)",
-                     y: sheetY,
-                  }}
+                  className={lantern ? "lh-plate lh-dialog" : undefined}
+                  style={
+                     lantern
+                        ? {
+                             width: "100%",
+                             maxWidth: isMobile ? "100%" : maxWidth,
+                             maxHeight: isMobile
+                                ? "calc(100dvh - 28px)"
+                                : "85dvh",
+                             y: sheetY,
+                          }
+                        : {
+                             position: "relative",
+                             width: "100%",
+                             maxWidth: isMobile ? "100%" : maxWidth,
+                             maxHeight: isMobile
+                                ? "calc(100dvh - 28px)"
+                                : "85dvh",
+                             // Phones scroll an inner region so the grab handle
+                             // stays put above the content.
+                             overflowY: isMobile ? "hidden" : "auto",
+                             // Reaching either end of the dialog never chains on
+                             // to the page behind it.
+                             overscrollBehavior: "contain",
+                             ...(isMobile && {
+                                display: "flex",
+                                flexDirection: "column",
+                             }),
+                             // Sheet floats with side gaps now, so square bottom
+                             // corners would read as a rendering bug -- round all four.
+                             borderRadius: 20,
+                             border: "1px solid rgba(255,255,255,0.1)",
+                             background: BG_CARD,
+                             boxShadow: "0 30px 80px rgba(0,0,0,0.6)",
+                             y: sheetY,
+                          }
+                  }
                >
-                  {isMobile ? (
+                  {lantern ? (
+                     <>
+                        {isMobile && (
+                           <div
+                              aria-hidden="true"
+                              className="sheet-handle"
+                              onPointerDown={(e) => dragControls.start(e)}
+                           />
+                        )}
+                        {/* The plate holds still; its content scrolls. */}
+                        <div className="lh-dialog-scroll">{children}</div>
+                     </>
+                  ) : isMobile ? (
                      <>
                         {/* Drag starts only here so the content keeps its
                             native scroll. */}

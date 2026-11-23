@@ -44,6 +44,7 @@ const ExperienceModal = ({ experience, onClose }: Props) => {
          titleId="experience-modal-title"
          // Wide enough for two engagements side by side (ModalContent).
          maxWidth={MAX_WIDTH_WIDE}
+         lantern
       >
          {experience && (
             <>

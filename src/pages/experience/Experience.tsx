@@ -84,7 +84,7 @@ const Experience = () => {
 
          </div>
 
-         {/* The details modal moves onto the layer in its own round. */}
+         {/* The details window is on the layer too (round 3). */}
          <ExperienceModal
             experience={selectedExp}
             onClose={() => setSelectedExp(null)}

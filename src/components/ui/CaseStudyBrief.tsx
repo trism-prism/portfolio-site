@@ -15,6 +15,9 @@ interface CaseStudyBriefProps {
    accent: string;
    /** Optional row under the four answers, e.g. source and demo links. */
    inspect?: ReactNode;
+   /** On the Lantern layer (D-29): rows split by stone rules, sentence-case
+       labels, the outcome in bone on the raised panel. */
+   lantern?: boolean;
 }
 
 const Row = ({
@@ -37,9 +40,14 @@ const Row = ({
    </div>
 );
 
-const CaseStudyBrief = ({ brief, accent, inspect }: CaseStudyBriefProps) => (
+const CaseStudyBrief = ({
+   brief,
+   accent,
+   inspect,
+   lantern = false,
+}: CaseStudyBriefProps) => (
    <dl
-      className="case-brief"
+      className={lantern ? "case-brief lh-brief" : "case-brief"}
       style={{ "--brief-accent": accent } as CSSProperties}
    >
       <Row icon={<Crosshair size={13} />} label={COPY.problem}>

@@ -758,3 +758,229 @@
    font-family: var(--lh-body);
    font-weight: 650;
 }
+
+/* ===== The details window (ModalShell; Experience first, Projects and the
+   CV viewer keep upstream's until their sections move) ===== */
+
+/* The dim behind it: the night's ink, no blur (C-2). */
+.lh-scrim {
+   background: rgb(13 18 28 / 0.82);
+}
+
+/* The window: one large stone plate. Its face is the plate's own, so the
+   content scrolls inside (.lh-dialog-scroll) and the stepped edge stays put. */
+.lh-plate.lh-dialog {
+   display: flex;
+   flex-direction: column;
+   align-items: stretch;
+   justify-content: flex-start;
+   padding: var(--lh-edge);
+   overflow: hidden;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+   color: var(--lh-text);
+}
+
+.lh-plate.lh-dialog:focus-visible {
+   background: var(--lh-line);
+}
+
+.lh-dialog-scroll {
+   flex: 1;
+   min-height: 0;
+   overflow-y: auto;
+   overscroll-behavior: contain;
+}
+
+/* The grab handle on phones: a short stone bar, square. */
+.lh-dialog .sheet-handle::before {
+   height: 4px;
+   border-radius: 0;
+   background: var(--lh-line-hi);
+}
+
+/* The sticky header: the panel's own fill and a stone rule under it. */
+.lh-dialog-head {
+   background: var(--lh-panel);
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-dialog-title {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+   line-height: 1.25;
+}
+
+.lh-dialog-meta {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+   column-gap: 12px;
+   row-gap: 2px;
+}
+
+.lh-dialog-date {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+/* An engagement: a stone card. The art bleeds to the edge inside it. */
+.lh-plate.lh-card {
+   display: block;
+   padding: var(--lh-edge);
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-plate.lh-card.is-row {
+   display: flex;
+   align-items: stretch;
+}
+
+.lh-card-art {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-card.is-row .lh-card-art {
+   border-bottom: 0;
+   border-right: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-card-name {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 16px;
+   font-weight: 650;
+   line-height: 1.4;
+}
+
+.lh-card-icon {
+   color: var(--lh-muted);
+}
+
+/* The four answers: rows split by stone rules, labels in sentence case (T-1). */
+.case-brief.lh-brief {
+   border: 0;
+   border-top: var(--lh-edge) solid var(--lh-line);
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: transparent;
+   /* The outcome row reaches past the rules (below), so nothing is clipped. */
+   overflow: visible;
+}
+
+.case-brief.lh-brief .case-brief-row {
+   padding: 12px 0;
+   border-top: 1px solid var(--lh-line);
+}
+
+.case-brief.lh-brief .case-brief-row:first-child {
+   border-top: 0;
+}
+
+.case-brief.lh-brief dt {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   letter-spacing: 0;
+   text-transform: none;
+}
+
+.case-brief.lh-brief dt span {
+   color: var(--lh-muted);
+}
+
+.case-brief.lh-brief dd {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 14px;
+}
+
+.case-brief.lh-brief dd ul {
+   list-style: square;
+}
+
+.case-brief.lh-brief dd li::marker {
+   color: var(--lh-line-hi);
+}
+
+/* The outcome reads in bone on the raised panel, with a stone bar. */
+.case-brief.lh-brief .case-brief-row.is-outcome {
+   margin: 0 -12px;
+   padding-right: 12px;
+   padding-left: 10px;
+   background: var(--lh-panel-hi);
+   box-shadow: none;
+   border-left: var(--lh-edge) solid var(--lh-line-hi);
+}
+
+.case-brief.lh-brief .case-brief-row.is-outcome dd {
+   color: var(--lh-text);
+}
+
+/* A source link: a text action in the light, like View details. */
+.lh-source {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   min-height: 36px;
+   color: var(--lh-lilac);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   font-weight: 650;
+   text-decoration: none;
+   text-underline-offset: 5px;
+}
+
+.lh-source:focus-visible {
+   outline: 2px solid var(--lh-text);
+   outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-source:hover {
+      text-decoration: underline;
+   }
+}
+
+/* A group inside the window (contributions, skills): a stone rule, then a
+   sentence-case label. */
+.lh-group {
+   border-top: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-plate.lh-panel.lh-item {
+   align-items: center;
+   gap: 12px;
+   padding: 10px 14px;
+}
+
+.lh-item-icon {
+   width: 30px;
+   height: 30px;
+   flex-shrink: 0;
+   color: var(--lh-muted);
+   cursor: default;
+}
+
+.lh-item-text {
+   flex: 1;
+   min-width: 0;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   line-height: 1.5;
+}
+
+.lh-item-year {
+   flex-shrink: 0;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}

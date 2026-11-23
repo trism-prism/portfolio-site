@@ -1,6 +1,5 @@
 import { motion } from "motion/react";
-import TechTag from "@components/ui/TechTag";
-import { TEXT_MUTED, BLUE_LIGHT, DURATION, EASING } from "@/constants/theme";
+import { DURATION, EASING } from "@/constants/theme";
 import { waveCascadeContainer, waveCascadeItem } from "@utils/animations";
 import type { ProfessionalExperience } from "@/types";
 import { getSectionCopy } from "@data/sections";
@@ -68,7 +67,6 @@ const ModalContent = ({ experience, isMobile }: ModalContentProps) => {
             title={COPY.contributions}
             items={contributions}
             baseDelay={contribDelay}
-            variant="contributions"
             columns={wide ? 2 : 1}
          />
 
@@ -77,7 +75,6 @@ const ModalContent = ({ experience, isMobile }: ModalContentProps) => {
             title={COPY.achievements}
             items={achievements}
             baseDelay={achieveDelay}
-            variant="achievements"
             columns={wide ? 2 : 1}
          />
 
@@ -91,38 +88,24 @@ const ModalContent = ({ experience, isMobile }: ModalContentProps) => {
                   duration: DURATION.default,
                   ease: EASING.cinematic,
                }}
-               style={{
-                  marginTop: 20,
-                  paddingTop: 16,
-                  borderTop: "1px solid rgb(var(--ch-white) / 0.06)",
-               }}
+               className="lh-group"
+               style={{ marginTop: 20, paddingTop: 16 }}
             >
-               <p
-                  style={{
-                     fontSize: 11,
-                     color: TEXT_MUTED,
-                     fontWeight: 600,
-                     textTransform: "uppercase",
-                     letterSpacing: "0.06em",
-                     marginBottom: 8,
-                  }}
-               >
-                  {COPY.skills}
-               </p>
+               <p className="lh-tags-label">{COPY.skills}</p>
                <motion.div
                   variants={waveCascadeContainer}
                   initial="hidden"
                   animate="visible"
-                  style={{
-                     display: "flex",
-                     flexWrap: "wrap",
-                     gap: 4,
-                  }}
+                  className="lh-tags"
                >
                   {allSkills.map((s) => (
-                     <motion.div key={s} variants={waveCascadeItem}>
-                        <TechTag label={s} accent={BLUE_LIGHT} />
-                     </motion.div>
+                     <motion.span
+                        key={s}
+                        variants={waveCascadeItem}
+                        className="lh-plate lh-tag"
+                     >
+                        {s}
+                     </motion.span>
                   ))}
                </motion.div>
             </motion.div>
