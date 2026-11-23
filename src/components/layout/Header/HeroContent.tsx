@@ -2,40 +2,21 @@ import { lazy, Suspense, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowDownRight, Download, FileText } from "lucide-react";
 import {
-   getHeadline,
-   getHeroGreeting,
    getIntro,
-   getName,
    getResumeUrl,
    getRoleLabel,
    getUiCopy,
 } from "@data/copyShell";
-import {
-   BLUE_LIGHT,
-   GREEN,
-   MONO_FONT,
-   TEXT_SECONDARY,
-} from "@/constants/theme";
+import { GREEN, MONO_FONT, TEXT_SECONDARY } from "@/constants/theme";
 import ErrorBoundary from "@components/common/ErrorBoundary";
-import ProximityText from "@components/ui/ProximityText";
-import MakerMark from "@components/ui/MakerMark";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useSectionNavigation from "@hooks/useSectionNavigation";
+import HeroLockup from "./HeroLockup";
 import HeroSocial from "./HeroSocial";
 import HeroTagline from "./HeroTagline";
 import { passThroughTransform } from "@utils/animations";
 import { useIntroDone } from "@utils/introState";
-import {
-   HEADLINE_FIT_STYLE,
-   HEADLINE_MASK_STYLE,
-   heroContainer,
-   heroHeadline,
-   heroHeadlineLine,
-   heroIntro,
-   heroLabel,
-   heroLogo,
-   heroRow,
-} from "./heroMotion";
+import { heroContainer, heroIntro, heroLabel, heroRow } from "./heroMotion";
 
 const HeroLatest = lazy(() => import("./HeroLatest"));
 // Its chunk loads on the first "Read CV" click, then stays mounted so every
@@ -98,11 +79,8 @@ const HeroContent = () => {
    const [cvOpen, setCvOpen] = useState(false);
    const [cvLoaded, setCvLoaded] = useState(false);
 
-   const name = getName();
    const intro = getIntro();
    const roleLabel = getRoleLabel();
-   const headline = getHeadline();
-   const greeting = getHeroGreeting();
 
    const { navigateToSection } = useSectionNavigation();
    const introDone = useIntroDone();
@@ -110,16 +88,17 @@ const HeroContent = () => {
    return (
       <motion.div
          // Reserve separate lanes for the fixed nav and the scroll indicator.
-         className="relative z-10 flex flex-col items-center text-center px-6 pt-24 pb-24 md:pt-20 gap-5 md:gap-6 w-full max-w-4xl mx-auto"
+         // The top lane also leaves room for the lantern hanging over the name.
+         className="hero-content relative z-10 flex flex-col items-center text-center px-6 pt-32 pb-24 md:pt-28 gap-5 md:gap-6 w-full max-w-4xl mx-auto"
          variants={heroContainer}
          initial="hidden"
-         // Held until the intro curtain starts lifting, so it plays in view.
+         // Held until the intro's light reaches the page, so it plays in view.
          animate={introDone ? "visible" : "hidden"}
       >
-         {/* Maker keeps the same footprint as the previous brand tile. */}
-         <motion.div variants={heroLogo}>
-            <MakerMark size="clamp(48px, 8vw, 64px)" animated />
-         </motion.div>
+         {/* The name lockup, with the lantern as the dot of its i (D-20).
+             Not a motion child: it is on screen from the first frame, lit by
+             the intro, and never moves. */}
+         <HeroLockup />
 
          {/* Status badge */}
          <motion.div variants={heroLabel}>
@@ -139,42 +118,6 @@ const HeroContent = () => {
          </motion.div>
 
          <HeroTagline />
-
-         {/* Heading: display face, name in accent, second line dimmed for
-             hierarchy (both lines equally bright read flat). Each line slides
-             up out of its own clipping wrapper; see HEADLINE_MASK_STYLE. Two
-             lines at every width: the second fits the h1, see
-             HEADLINE_FIT_STYLE. */}
-         <motion.h1
-            className="display-heading @container w-full leading-[1.06] text-text-primary"
-            style={{ fontSize: "clamp(2rem, 0.9rem + 3.5vw, 3.75rem)" }}
-            variants={heroHeadline}
-         >
-            <span style={HEADLINE_MASK_STYLE}>
-               <motion.span
-                  className="block text-balance"
-                  variants={heroHeadlineLine}
-               >
-                  {greeting}{" "}
-                  <span
-                     className="font-signature"
-                     style={{ color: BLUE_LIGHT }}
-                  >
-                     {name}
-                  </span>
-                  {"."}
-               </motion.span>
-            </span>
-            <span style={HEADLINE_MASK_STYLE}>
-               <motion.span
-                  className="block text-balance text-text-secondary"
-                  style={HEADLINE_FIT_STYLE}
-                  variants={heroHeadlineLine}
-               >
-                  <ProximityText text={headline} />
-               </motion.span>
-            </span>
-         </motion.h1>
 
          {/* Intro: what he works on, in two sentences. Replaces the old
              cycling role labels, which said nothing specific. */}

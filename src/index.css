@@ -308,6 +308,94 @@ html[data-motion="reduced"] .project-action:active {
    line-height: 1;
 }
 
+/* ===== Hero name lockup (style spec D-20) =====
+   The name in Young Serif, stacked: the first line left, the second 0.82em
+   to its right, with the lantern as the dot of the first i. It never moves.
+   During the intro it sits above the night (z 101 over the splash at 100),
+   which needs the hero column to drop its own stacking context while the
+   intro runs. */
+.hero-lockup {
+   position: relative;
+   display: block;
+   font-family: "Young Serif", Georgia, serif;
+   font-weight: 400;
+   font-size: clamp(3.5rem, 1.6rem + 6vw, 8rem);
+   line-height: 0.98;
+   letter-spacing: 0;
+   color: #ebe4d6;
+   white-space: nowrap;
+}
+
+/* Phones: the name takes the width it has (about 330px of 352 at 400px). */
+@media (max-width: 639px) {
+   .hero-lockup {
+      font-size: min(18vw, 5rem);
+   }
+}
+
+.hero-lockup-lines {
+   display: grid;
+   justify-items: start;
+   text-align: left;
+}
+
+/* The padding keeps every glyph inside its own box, so the lighting
+   gradient (background-clip text) never trims an overshoot; the negative
+   margin gives the space back. */
+.hero-lockup-line {
+   display: block;
+   padding: 0.12em 0.04em;
+   margin: -0.12em -0.04em;
+}
+
+.hero-lockup-last {
+   padding-left: calc(0.82em + 0.04em);
+}
+
+.hero-lockup-line.is-lighting {
+   color: transparent;
+   -webkit-background-clip: text;
+   background-clip: text;
+   background-repeat: no-repeat;
+}
+
+.hero-lockup-i {
+   position: relative;
+}
+
+.hero-lockup-mark {
+   display: inline-block;
+   width: 0;
+   height: 0;
+   vertical-align: baseline;
+}
+
+.hero-lockup-lantern {
+   position: absolute;
+   left: 0;
+   top: 0;
+   pointer-events: none;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+html.intro-active .hero-content {
+   z-index: auto;
+}
+
+html.intro-active .hero-lockup {
+   z-index: 101;
+}
+
+html.intro-active .hero-lockup:not([data-ready]) {
+   visibility: hidden;
+}
+
+/* Unlit until the lantern catches: half seen on the night. */
+html.intro-active .hero-lockup-line:not(.is-lighting) {
+   color: #1b2030;
+}
+
 /* ===== Section headings ===== */
 .section-header {
    margin: 0 auto clamp(32px, 4vw, 48px);
@@ -578,6 +666,12 @@ html[data-motion="reduced"] .project-action:active {
    position: fixed;
    inset: 0;
    z-index: 100;
+   /* Night while the name face loads; the canvas takes over once it draws. */
+   background: #0a0f1a;
+}
+
+.intro-splash.is-drawing {
+   background: transparent;
 }
 
 .intro-canvas {

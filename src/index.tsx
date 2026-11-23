@@ -9,6 +9,9 @@ import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 // Signature face: intro splash, the hero name and the footer wordmark only.
 import "@fontsource/yellowtail/latin-400.css";
+// Display face (style spec D-18): the hero name lockup. The latin subset
+// carries the dotless i the lockup hangs its lantern over (D-20).
+import "@fontsource/young-serif/latin-400.css";
 import App from "./App";
 import "./index.css";
 
