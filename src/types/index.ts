@@ -758,6 +758,8 @@ export interface UiCopy {
       label: string;
       home: string;
       top_label: string;
+      /** The nav mark's initials (placeholder until the real mark). */
+      mark: string;
       navigate_label: string;
       notes: string;
       notes_label: string;

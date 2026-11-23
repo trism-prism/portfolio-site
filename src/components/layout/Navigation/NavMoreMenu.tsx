@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
+import { LANTERN } from "@/constants/lantern";
 import {
    EASING,
    GLASS_BORDER,
@@ -148,7 +149,7 @@ const NavMoreMenu = ({
             onClick={onTriggerClick}
             whileTap={{ scale: 0.97 }}
             animate={{
-               color: activeInMenu || open ? TEXT_PRIMARY : inactiveColor,
+               color: activeInMenu || open ? LANTERN.text : inactiveColor,
             }}
             style={{ ...labelStyle, display: "inline-flex", gap: 4 }}
             aria-expanded={open}

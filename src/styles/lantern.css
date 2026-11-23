@@ -1,0 +1,335 @@
+/* ===== The Lantern Hours chrome layer (style spec D-27: "Stone and brass") =====
+   The approved chrome colours (D-14) and type (D-18), and one primitive for
+   every control: a stone plate with corners stepped on the pixel grid. The
+   brass plate is the one amber action on a screen. Applied first to the hero
+   and the nav; other sections move onto it one at a time.
+
+   Anti-drift (D-27): every colour here is one of the tokens below, and no
+   control has a border-radius: lantern-layer.test.ts fails otherwise. New
+   chrome uses these classes, never its own border, radius or colour. */
+
+:root {
+   /* Chrome colours (D-14). */
+   --lh-bg: #0d121c;
+   --lh-panel: #141b28;
+   --lh-panel-hi: #1a2333;
+   --lh-line: #263045;
+   --lh-line-hi: #3a4864;
+   --lh-text: #ebe4d6;
+   --lh-muted: #8f98aa;
+   --lh-amber: #f0a43a;
+   --lh-amber-hi: #f6b65c;
+   --lh-amber-step: #b8741e;
+   /* The grid: a stepped corner is 2 art px on the 2x grid; a stone edge is 1. */
+   --lh-step: 4px;
+   --lh-edge: 2px;
+   /* Type (D-18). */
+   --lh-display: "Young Serif", Georgia, serif;
+   --lh-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+   --lh-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* --- The plate: stepped corners, a stone edge, a panel face --- */
+.lh-plate,
+.lh-brass {
+   --c: var(--lh-step);
+   position: relative;
+   isolation: isolate;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+   border: 0;
+   border-radius: 0;
+   font-family: var(--lh-body);
+   text-decoration: none;
+   cursor: pointer;
+   clip-path: polygon(
+      var(--c) 0,
+      calc(100% - var(--c)) 0,
+      100% var(--c),
+      100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%,
+      var(--c) 100%,
+      0 calc(100% - var(--c)),
+      0 var(--c)
+   );
+   transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+}
+
+.lh-plate {
+   background: var(--lh-line);
+   color: var(--lh-text);
+}
+
+/* The face, inset by the edge, its corners stepped one pixel less. */
+.lh-plate::before {
+   --f: calc(var(--lh-step) - 1px);
+   content: "";
+   position: absolute;
+   inset: var(--lh-edge);
+   z-index: -1;
+   background: var(--lh-panel);
+   clip-path: polygon(
+      var(--f) 0,
+      calc(100% - var(--f)) 0,
+      100% var(--f),
+      100% calc(100% - var(--f)),
+      calc(100% - var(--f)) 100%,
+      var(--f) 100%,
+      0 calc(100% - var(--f)),
+      0 var(--f)
+   );
+   transition: background-color 0.15s ease;
+}
+
+/* Keyboard focus lights the edge in bone (the clip path would cut an outline off). */
+.lh-plate:focus-visible {
+   outline: none;
+   background: var(--lh-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-plate:is(a, button):hover {
+      background: var(--lh-line-hi);
+      color: var(--lh-text);
+   }
+   .lh-plate:is(a, button):hover::before {
+      background: var(--lh-panel-hi);
+   }
+}
+
+/* --- Brass: the one amber action. A darker step along its base, like a lit plate. --- */
+.lh-brass {
+   background: var(--lh-amber);
+   color: var(--lh-bg);
+   font-weight: 700;
+   box-shadow: inset 0 -4px 0 var(--lh-amber-step);
+}
+
+.lh-brass:focus-visible {
+   outline: none;
+   box-shadow:
+      inset 0 -4px 0 var(--lh-amber-step),
+      inset 0 0 0 2px var(--lh-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-brass:hover {
+      background: var(--lh-amber-hi);
+   }
+}
+
+.lh-brass:active {
+   box-shadow: inset 0 -2px 0 var(--lh-amber-step);
+}
+
+/* --- Sizes --- */
+.lh-btn {
+   min-height: 46px;
+   padding: 0 20px;
+   font-size: 15px;
+   font-weight: 700;
+   line-height: 1;
+   white-space: nowrap;
+}
+
+.lh-chip {
+   min-height: 36px;
+   padding: 0 12px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 400;
+   white-space: nowrap;
+}
+
+.lh-chip kbd {
+   font: inherit;
+}
+
+@media (pointer: coarse) {
+   .lh-chip {
+      min-height: 44px;
+   }
+}
+
+.lh-icon {
+   width: 44px;
+   height: 44px;
+   padding: 0;
+   color: var(--lh-muted);
+}
+
+.lh-plate.lh-chip:is(a, button):hover,
+.lh-plate.lh-icon:is(a, button):hover {
+   color: var(--lh-text);
+}
+
+/* The role: a plaque, not a control. */
+.lh-pill {
+   min-height: 34px;
+   padding: 0 14px;
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+   font-size: 13px;
+   cursor: default;
+}
+
+/* A small steady lamp: status without a pulse (M-4). */
+.lh-lamp {
+   width: 6px;
+   height: 6px;
+   flex-shrink: 0;
+   background: var(--lh-amber);
+}
+
+/* A plain action: words, no plate. */
+.lh-link {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+   min-height: 44px;
+   padding: 0 8px;
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   font-weight: 700;
+   text-decoration: none;
+   transition: color 0.15s ease;
+}
+
+.lh-link:focus-visible {
+   outline: 2px solid var(--lh-text);
+   outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-link:hover {
+      color: var(--lh-text);
+   }
+}
+
+/* --- Hero text --- */
+.lh-tagline {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 18px;
+   font-weight: 700;
+}
+
+.lh-intro {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 16px;
+   line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+   .lh-tagline {
+      font-size: 20px;
+   }
+   .lh-intro {
+      font-size: 17px;
+   }
+}
+
+.lh-latest {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 13px;
+}
+
+.lh-latest a {
+   color: var(--lh-text);
+   text-decoration: underline;
+   text-decoration-color: var(--lh-line-hi);
+   text-underline-offset: 4px;
+   transition: text-decoration-color 0.15s ease;
+}
+
+.lh-latest a:focus-visible {
+   outline: 2px solid var(--lh-text);
+   outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-latest a:hover {
+      text-decoration-color: var(--lh-text);
+   }
+}
+
+.lh-scroll {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+/* --- The nav --- */
+.lh-nav {
+   background: rgb(13 18 28 / 0.5);
+   border-bottom: 1px solid transparent;
+   font-family: var(--lh-body);
+   transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease;
+}
+
+.lh-nav.is-scrolled {
+   background: rgb(13 18 28 / 0.92);
+   border-bottom-color: var(--lh-line);
+}
+
+.lh-mark {
+   width: 44px;
+   height: 44px;
+   padding: 0;
+   font-family: var(--lh-display);
+   font-size: 18px;
+   line-height: 1;
+   color: var(--lh-text);
+}
+
+/* --- The stack glyphs: quiet, one colour (C-2) --- */
+.lh-tile {
+   color: var(--lh-muted);
+   cursor: default;
+}
+
+/* --- The lamplight on the hero's ground (D-27): the lantern's own light in
+   4 px dots on the night, round the glass. Not a glow: dithered dots that
+   thin out with distance (C-2, P-3). --- */
+.lh-pool {
+   --pool-r: 420px;
+   position: absolute;
+   inset: 0;
+   z-index: 0;
+   pointer-events: none;
+   opacity: 0.5;
+   background-image: radial-gradient(circle, var(--lh-amber) 1px, transparent 1.3px);
+   background-size: 4px 4px;
+   -webkit-mask-image: radial-gradient(
+      circle at var(--lamp-x, 50%) var(--lamp-y, 20%),
+      #000 0,
+      rgb(0 0 0 / 0.45) calc(var(--pool-r) * 0.29),
+      rgb(0 0 0 / 0.12) calc(var(--pool-r) * 0.62),
+      transparent var(--pool-r)
+   );
+   mask-image: radial-gradient(
+      circle at var(--lamp-x, 50%) var(--lamp-y, 20%),
+      #000 0,
+      rgb(0 0 0 / 0.45) calc(var(--pool-r) * 0.29),
+      rgb(0 0 0 / 0.12) calc(var(--pool-r) * 0.62),
+      transparent var(--pool-r)
+   );
+}
+
+/* On phones the lantern is smaller and closer to the text: a smaller pool. */
+@media (max-width: 767px) {
+   .lh-pool {
+      --pool-r: 260px;
+   }
+}

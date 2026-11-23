@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { motion } from "motion/react";
-import { EASING, TEXT_PRIMARY } from "@/constants/theme";
+import { EASING } from "@/constants/theme";
+import { LANTERN } from "@/constants/lantern";
 import { NAV_MORE_BLURBS, NAV_PRIMARY_IDS } from "@/constants/sections";
 import { getUiCopy } from "@data/copyShell";
 import { fillTemplate } from "@utils/fillTemplate";
@@ -13,9 +14,10 @@ interface DesktopNavProps {
    onNavigate: (id: string) => void;
 }
 
-// TEXT_SECONDARY at 90%, as a literal: Motion tweens labels to and from it.
-const TEXT_INACTIVE = "rgba(156, 169, 176, 0.9)";
-const LABEL_HOVER = { color: TEXT_PRIMARY };
+// Literals, not var() tokens: Motion tweens labels between them (D-27).
+const TEXT_INACTIVE = LANTERN.muted;
+const LABEL_ACTIVE = LANTERN.text;
+const LABEL_HOVER = { color: LABEL_ACTIVE };
 const LABEL_TRANSITION = {
    color: { duration: 0.2, ease: EASING.brisk },
    scale: { duration: 0.15, ease: EASING.brisk },
@@ -27,20 +29,18 @@ const PILL_TRANSITION = {
    stiffness: 500,
    damping: 40,
 } as const;
+// The active label sits on a stone plate (D-27); the Lantern layer draws it.
 const PILL_STYLE: React.CSSProperties = {
    position: "absolute",
    inset: 0,
-   borderRadius: 8,
-   backgroundColor: "rgb(var(--ch-white) / 0.08)",
 };
 const LABEL_STYLE: React.CSSProperties = {
    position: "relative",
    alignItems: "center",
    padding: "6px 12px",
    minHeight: 44,
-   fontSize: 13,
-   fontWeight: 500,
-   borderRadius: 8,
+   fontSize: 15,
+   fontWeight: 400,
    cursor: "pointer",
    border: "none",
    background: "none",
@@ -50,6 +50,7 @@ const LABEL_STYLE: React.CSSProperties = {
 const Pill = () => (
    <motion.span
       layoutId="nav-active"
+      className="lh-plate"
       transition={PILL_TRANSITION}
       style={PILL_STYLE}
       aria-hidden="true"
@@ -86,7 +87,7 @@ const DesktopNav = ({
                   whileTap={{ scale: 0.97 }}
                   whileHover={LABEL_HOVER}
                   whileFocus={LABEL_HOVER}
-                  animate={{ color: isActive ? TEXT_PRIMARY : TEXT_INACTIVE }}
+                  animate={{ color: isActive ? LABEL_ACTIVE : TEXT_INACTIVE }}
                   transition={LABEL_TRANSITION}
                   style={LABEL_STYLE}
                   aria-current={isActive ? "location" : undefined}

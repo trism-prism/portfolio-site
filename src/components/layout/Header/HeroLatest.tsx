@@ -2,7 +2,6 @@ import { motion } from "motion/react";
 import { getHeroLatest } from "@data/heroLatest";
 import { getUiCopy, newTabLabel } from "@data/copyShell";
 import { fillTemplate } from "@utils/fillTemplate";
-import { MONO_FONT, TEXT_MUTED } from "@/constants/theme";
 import useBreakpoint from "@hooks/useBreakpoint";
 import { heroLatest } from "./heroMotion";
 
@@ -37,6 +36,7 @@ const HeroLatest = () => {
    return (
       <motion.div
          variants={heroLatest}
+         className="lh-latest"
          style={{
             display: "flex",
             flexDirection: isMobile ? "column" : "row",
@@ -45,28 +45,15 @@ const HeroLatest = () => {
             gap: isMobile ? 4 : 14,
          }}
       >
-         <span
-            style={{
-               fontFamily: MONO_FONT,
-               fontSize: 11,
-               fontWeight: 700,
-               letterSpacing: "0.16em",
-               textTransform: "uppercase",
-               color: TEXT_MUTED,
-               flexShrink: 0,
-            }}
-         >
-            {COPY.latest}
-         </span>
+         <span style={{ flexShrink: 0 }}>{COPY.latest}</span>
          <div
             style={{
                display: "flex",
                flexWrap: "wrap",
                alignItems: "center",
                justifyContent: "center",
-               gap: "0 12px",
-               fontSize: 14,
-               lineHeight: 1.6,
+               gap: "0 14px",
+               lineHeight: 1.7,
             }}
          >
             {LATEST.map(({ text, href }) => (

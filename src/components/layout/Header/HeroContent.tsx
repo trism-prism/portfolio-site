@@ -7,7 +7,7 @@ import {
    getRoleLabel,
    getUiCopy,
 } from "@data/copyShell";
-import { GREEN, MONO_FONT, TEXT_SECONDARY } from "@/constants/theme";
+import { MONO_FONT } from "@/constants/theme";
 import ErrorBoundary from "@components/common/ErrorBoundary";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useSectionNavigation from "@hooks/useSectionNavigation";
@@ -39,10 +39,10 @@ const OMIT_LINE = <></>;
    does nothing. Same pattern as DeferredSection's fallback. */
 const CV_LOAD_FAILED = (
    <div role="alert">
-      <p style={{ color: TEXT_SECONDARY }}>{getUiCopy().cv.load_failed}</p>
+      <p className="lh-intro">{getUiCopy().cv.load_failed}</p>
       <button
          type="button"
-         className="btn-outline"
+         className="lh-plate lh-btn"
          onClick={() => globalThis.location.reload()}
          style={{ marginTop: 12 }}
       >
@@ -102,19 +102,10 @@ const HeroContent = () => {
              the intro, and never moves. */}
          <HeroLockup />
 
-         {/* Status badge */}
+         {/* The role, on a stone plaque with a steady lamp (D-27; no pulse, M-4). */}
          <motion.div variants={heroLabel}>
-            <span className="badge-pill hero-role">
-               <span
-                  className="animate-glow-pulse"
-                  style={{
-                     width: 8,
-                     height: 8,
-                     borderRadius: "50%",
-                     background: GREEN,
-                     flexShrink: 0,
-                  }}
-               />
+            <span className="lh-plate lh-pill hero-role">
+               <span className="lh-lamp" aria-hidden="true" />
                <span>{roleLabel}</span>
             </span>
          </motion.div>
@@ -123,11 +114,7 @@ const HeroContent = () => {
 
          {/* Intro: what he works on, in two sentences. Replaces the old
              cycling role labels, which said nothing specific. */}
-         <motion.p
-            className="text-base md:text-lg"
-            style={{ color: TEXT_SECONDARY, maxWidth: 680, lineHeight: 1.6 }}
-            variants={heroIntro}
-         >
+         <motion.p className="lh-intro" style={{ maxWidth: 680 }} variants={heroIntro}>
             {intro}
          </motion.p>
 
@@ -140,7 +127,8 @@ const HeroContent = () => {
             </Suspense>
          </ErrorBoundary>
 
-         {/* CTA buttons. The .btn-* stylesheet owns the hover lift; Motion only
+         {/* CTA buttons (D-27): the brass plate is the screen's one amber
+             action; the CV is a stone plate; the PDF a plain link. Motion only
              writes transform during the press (see passThroughTransform). */}
          <motion.div
             className="hero-actions grid w-full max-w-sm items-center gap-3 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-4"
@@ -148,7 +136,7 @@ const HeroContent = () => {
          >
             <motion.button
                onClick={() => navigateToSection("projects")}
-               className="btn-primary col-span-2 inline-flex items-center justify-center gap-2 text-sm sm:col-span-1"
+               className="lh-brass lh-btn col-span-2 sm:col-span-1"
                whileTap={CTA_TAP}
                transformTemplate={passThroughTransform}
             >
@@ -160,8 +148,7 @@ const HeroContent = () => {
                   setCvLoaded(true);
                   setCvOpen(true);
                }}
-               className="btn-outline inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-semibold"
-               style={{ paddingInline: 16 }}
+               className="lh-plate lh-btn"
                whileTap={CTA_TAP}
                transformTemplate={passThroughTransform}
                aria-haspopup="dialog"
@@ -172,7 +159,7 @@ const HeroContent = () => {
             <motion.a
                href={RESUME_URL}
                download
-               className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
+               className="lh-link"
                whileTap={CTA_TAP}
                transformTemplate={passThroughTransform}
             >

@@ -200,6 +200,8 @@ export default defineConfig(() => ({
       environment: "jsdom",
       globals: true,
       setupFiles: ["./src/__tests__/setup.ts"],
+      // The Lantern layer's drift test reads its CSS as text (lantern-layer.test.ts).
+      css: { include: [/styles\/lantern\.css/] },
       // Several navigation tests wait up to 5 s inside a test, so the 5 s default test limit trips them under load.
       testTimeout: 15000,
    },

@@ -11,6 +11,8 @@ import useMotionPreference from "@hooks/useMotionPreference";
 
 interface SocialTilesProps {
    tileStyle: CSSProperties;
+   /** Optional class for each tile (the hero's Lantern plates). */
+   className?: string;
    /** Hover and keyboard focus share this target. */
    hover: TargetAndTransition;
    tap: TargetAndTransition;
@@ -25,6 +27,7 @@ interface SocialTilesProps {
  */
 const SocialTiles = ({
    tileStyle,
+   className,
    hover,
    tap,
    transition,
@@ -43,6 +46,7 @@ const SocialTiles = ({
             href={profile.link}
             target="_blank"
             rel="noopener noreferrer"
+            className={className}
             style={tileStyle}
             whileHover={hoverTarget}
             whileFocus={hoverTarget}

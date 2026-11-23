@@ -2,14 +2,8 @@ import { memo, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, ScanEye, Search, X } from "lucide-react";
 import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
-import {
-   DURATION,
-   EASING,
-   GLASS_BORDER,
-   TEXT_PRIMARY,
-   TEXT_SECONDARY,
-} from "@/constants/theme";
-import MakerMark from "@components/ui/MakerMark";
+import { DURATION, EASING } from "@/constants/theme";
+import { LANTERN } from "@/constants/lantern";
 import { getUiCopy } from "@data/copyShell";
 import DesktopNav from "./DesktopNav";
 import type { NavSection } from "./Nav";
@@ -32,7 +26,7 @@ const ENTRANCE_TRANSITION = {
    ease: "easeOut" as const,
 };
 const COLOR_TRANSITION = { color: { duration: 0.2, ease: EASING.brisk } };
-const ICON_HOVER = { color: TEXT_PRIMARY };
+const ICON_HOVER = { color: LANTERN.text };
 
 // Both glyphs sit absolutely centred in the 44px hit target so the swap never
 // changes the button's box; only the glyph rotates and fades.
@@ -69,6 +63,7 @@ const NavBar = ({
    return (
       <motion.nav
          layoutRoot
+         className={`lh-nav${scrolled ? " is-scrolled" : ""}`}
          style={{
             position: "fixed",
             top: 0,
@@ -76,13 +71,6 @@ const NavBar = ({
             right: 0,
             zIndex: 50,
             height: 64,
-            backgroundColor: scrolled
-               ? "rgb(var(--ch-bg) / 0.92)"
-               : "rgb(var(--ch-bg) / 0.5)",
-            borderBottom: scrolled
-               ? "1px solid rgb(var(--ch-white) / 0.06)"
-               : "1px solid transparent",
-            transition: "background-color 0.3s, border-color 0.3s",
          }}
          initial={{ y: -80, opacity: 0 }}
          animate={{ y: 0, opacity: 1 }}
@@ -102,23 +90,14 @@ const NavBar = ({
                marginRight: "auto",
             }}
          >
-            {/* Logo mark */}
+            {/* The mark: initials in the name's face on a stone plate (D-27).
+                Placeholder initials until the real mark is decided. */}
             <button
                onClick={() => onNavigate("hero")}
-               style={{
-                  width: 44,
-                  height: 44,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  background: "rgb(var(--ch-white) / 0.06)",
-                  border: `1px solid ${GLASS_BORDER}`,
-                  borderRadius: 10,
-               }}
+               className="lh-plate lh-mark"
                aria-label={COPY.top_label}
             >
-               <MakerMark size={36} />
+               <span aria-hidden="true">{COPY.mark}</span>
             </button>
 
             {/* Desktop nav links + CTA. Contact is the pill, so the link list skips it;
@@ -133,7 +112,7 @@ const NavBar = ({
                   <button
                      type="button"
                      onClick={toggleAnnotations}
-                     className={`palette-trigger annotations-trigger${annotationsOn ? " is-on" : ""}`}
+                     className={`lh-plate lh-chip annotations-trigger${annotationsOn ? " is-on" : ""}`}
                      aria-pressed={annotationsOn}
                      title={COPY.notes_label}
                   >
@@ -143,7 +122,7 @@ const NavBar = ({
                   <button
                      type="button"
                      onClick={onOpenPalette}
-                     className="palette-trigger"
+                     className="lh-plate lh-chip"
                      aria-label={COPY.palette_label}
                      aria-keyshortcuts="Control+K Meta+K"
                   >
@@ -152,8 +131,8 @@ const NavBar = ({
                   </button>
                   <button
                      onClick={() => onNavigate("contact")}
-                     className="btn-pill"
-                     style={{ fontSize: 13, minHeight: 44 }}
+                     className="lh-plate lh-btn"
+                     style={{ minHeight: 44, padding: "0 18px", fontSize: 14 }}
                   >
                      {COPY.contact}
                   </button>
@@ -167,7 +146,7 @@ const NavBar = ({
                   <button
                      type="button"
                      onClick={toggleAnnotations}
-                     className={`palette-trigger palette-trigger-icon annotations-trigger${annotationsOn ? " is-on" : ""}`}
+                     className={`lh-plate lh-icon annotations-trigger${annotationsOn ? " is-on" : ""}`}
                      aria-pressed={annotationsOn}
                      aria-label={COPY.notes_label}
                   >
@@ -176,7 +155,7 @@ const NavBar = ({
                   <button
                      type="button"
                      onClick={onOpenPalette}
-                     className="palette-trigger palette-trigger-icon"
+                     className="lh-plate lh-icon"
                      aria-label={COPY.palette_label}
                   >
                      <Search size={18} aria-hidden="true" />
@@ -188,7 +167,7 @@ const NavBar = ({
                         width: 44,
                         height: 44,
                         borderRadius: 10,
-                        color: TEXT_SECONDARY,
+                        color: LANTERN.muted,
                         cursor: "pointer",
                         background: "none",
                         border: "none",

@@ -4,37 +4,19 @@ import {
    type TargetAndTransition,
    type Transition,
 } from "motion/react";
-import {
-   DURATION,
-   EASING,
-   GLASS_BORDER,
-   TEXT_PRIMARY,
-   TEXT_SECONDARY,
-} from "@/constants/theme";
+import { DURATION, EASING } from "@/constants/theme";
+import { LANTERN } from "@/constants/lantern";
 import SocialTiles from "../SocialTiles";
 import { heroRow } from "./heroMotion";
 
-const TILE_STYLE: CSSProperties = {
-   width: 44,
-   height: 44,
-   borderRadius: 10,
-   border: `1px solid ${GLASS_BORDER}`,
-   // A literal, not a var() token: Motion tweens it to the hover fill.
-   backgroundColor: "rgba(255, 255, 255, 0.04)",
-   display: "flex",
-   alignItems: "center",
-   justifyContent: "center",
-   color: TEXT_SECONDARY,
-};
+/* Stone plates (D-27); the Lantern layer draws the plate. */
+const TILE_STYLE: CSSProperties = { color: LANTERN.muted };
 
 /* Motion owns every hover property here (the old inline CSS transition chased
    its per-frame writes). Hover and keyboard focus share one target. */
 const TILE_HOVER: TargetAndTransition = {
-   y: -3,
-   scale: 1.06,
-   color: TEXT_PRIMARY,
-   borderColor: "rgba(255, 255, 255, 0.2)",
-   backgroundColor: "rgba(255, 255, 255, 0.08)",
+   y: -2,
+   color: LANTERN.text,
 };
 const TILE_TAP: TargetAndTransition = {
    scale: 0.9,
@@ -51,6 +33,7 @@ const HeroSocial = () => (
       variants={heroRow}
    >
       <SocialTiles
+         className="lh-plate lh-icon"
          tileStyle={TILE_STYLE}
          hover={TILE_HOVER}
          tap={TILE_TAP}

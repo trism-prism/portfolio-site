@@ -1,6 +1,5 @@
 import { motion } from "motion/react";
 import { EASING } from "@/constants/theme";
-import { CARD_FILL, HAIRLINE } from "@components/ui/devAvatarData";
 import {
    DRIFT,
    DRIFT_EASE,
@@ -53,16 +52,8 @@ const StackTile = ({
          }}
       >
          <motion.div
-            style={{
-               width: size.tile,
-               height: size.tile,
-               borderRadius: size.radius,
-               background: CARD_FILL,
-               border: `1px solid ${HAIRLINE}`,
-               display: "flex",
-               alignItems: "center",
-               justifyContent: "center",
-            }}
+            className="lh-plate lh-tile"
+            style={{ width: size.tile, height: size.tile }}
             animate={reducedMotion ? undefined : DRIFT}
             transition={{
                duration: period,
@@ -72,7 +63,8 @@ const StackTile = ({
                delay: index * DRIFT_STAGGER,
             }}
          >
-            <Icon size={size.glyph} color={item.color} />
+            {/* One colour (C-2): the glyph in muted bone, not its brand colour. */}
+            <Icon size={size.glyph} color="currentColor" />
          </motion.div>
       </motion.div>
    );

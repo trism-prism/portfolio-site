@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { LANTERN } from "@/constants/lantern";
+
+/* Keeps "Stone and brass" (D-27) from drifting, as Tristan asked when he
+   chose it: one primitive, the approved colours, no rounded corners, and
+   the restyled parts never slide back to upstream's look. */
+
+// The sources themselves, as text (Vite's raw import).
+const SOURCES = import.meta.glob<string>(
+   [
+      "/src/styles/lantern.css",
+      "/src/components/layout/Header/*.tsx",
+      "/src/components/layout/StackTile.tsx",
+      "/src/components/layout/AmbientBackground.tsx",
+      "/src/components/layout/Navigation/*.tsx",
+      "/src/components/ui/MotionPreferenceControl.tsx",
+   ],
+   { query: "?raw", import: "default", eager: true },
+);
+const read = (path: string) => {
+   const src = SOURCES[`/${path}`];
+   if (src === undefined) throw new Error(`not loaded: ${path}`);
+   return src;
+};
+// The layer's rules, without its comments (which name what they forbid).
+const css = read("src/styles/lantern.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const hex = (h: string) => {
+   const v = h.replace("#", "").toLowerCase();
+   return v.length === 3 ? v.split("").map((c) => c + c).join("") : v;
+};
+const tokenHex = new Set(Object.values(LANTERN).map(hex));
+
+/** The parts of the site already on the Lantern layer. */
+const ON_LAYER = [
+   "src/components/layout/Header/Hero.tsx",
+   "src/components/layout/Header/HeroContent.tsx",
+   "src/components/layout/Header/HeroTagline.tsx",
+   "src/components/layout/Header/HeroLatest.tsx",
+   "src/components/layout/Header/HeroSocial.tsx",
+   "src/components/layout/StackTile.tsx",
+   "src/components/layout/Navigation/NavBar.tsx",
+   "src/components/layout/Navigation/DesktopNav.tsx",
+   "src/components/ui/MotionPreferenceControl.tsx",
+   "src/components/layout/AmbientBackground.tsx",
+];
+
+describe("the Lantern layer (D-27)", () => {
+   it("defines each chrome colour once, the same in CSS and in code", () => {
+      const tokens = [...css.matchAll(/--lh-([a-z-]+):\s*(#[0-9a-f]{3,8})/gi)];
+      expect(tokens.length).toBe(Object.keys(LANTERN).length);
+      for (const [, , value] of tokens) expect(tokenHex.has(hex(value))).toBe(true);
+   });
+
+   it("uses only its tokens: no other colour anywhere in the layer", () => {
+      // Outside the token block, every hex is either a token or the mask's black.
+      const start = css.indexOf(".lh-plate,");
+      expect(start).toBeGreaterThan(0);
+      const body = css.slice(start);
+      for (const [h] of body.matchAll(/#[0-9a-f]{3,8}\b/gi)) {
+         expect(tokenHex.has(hex(h)) || hex(h) === "000000", `${h} is not a Lantern token`).toBe(true);
+      }
+      for (const [, r, g, b] of body.matchAll(/rgb\(\s*(\d+)\s+(\d+)\s+(\d+)/g)) {
+         const v = [r, g, b].map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+         expect(tokenHex.has(v) || v === "000000", `rgb(${r} ${g} ${b}) is not a Lantern token`).toBe(true);
+      }
+   });
+
+   it("never rounds a corner: plates are stepped on the pixel grid", () => {
+      for (const [, value] of css.matchAll(/border-radius:\s*([^;]+);/g)) expect(value.trim()).toBe("0");
+      expect(css).toMatch(/--lh-step:\s*4px/);
+      expect(css).toMatch(/clip-path:\s*polygon\(/);
+   });
+
+   it("keeps the restyled hero and nav off upstream's look", () => {
+      for (const file of ON_LAYER) {
+         const src = read(file);
+         for (const banned of ["btn-primary", "btn-outline", "btn-pill", "accent-blue", "GREEN", "animate-glow-pulse", "GLASS_BORDER", "--ch-blue", "--ch-sky"]) {
+            expect(src.includes(banned), `${file} uses ${banned}`).toBe(false);
+         }
+      }
+   });
+
+   it("keeps amber to one brass action per screen in the hero", () => {
+      const hero = read("src/components/layout/Header/HeroContent.tsx");
+      expect(hero.match(/lh-brass/g)?.length).toBe(1);
+      expect(read("src/components/layout/Navigation/NavBar.tsx")).not.toMatch(/lh-brass/);
+   });
+});

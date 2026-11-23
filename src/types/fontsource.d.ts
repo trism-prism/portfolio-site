@@ -3,3 +3,4 @@
 // empty modules to allow `import "@fontsource-variable/inter";`.
 declare module "@fontsource-variable/inter";
 declare module "@fontsource-variable/geist-mono";
+declare module "@fontsource-variable/jetbrains-mono/wght.css";

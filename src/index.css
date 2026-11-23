@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/lantern.css";
 
 /* ===== Minimal Dark Theme (akobir-style) =====
    Near-black canvas, flat surfaces, one blue accent, white pill CTAs.
@@ -525,23 +526,15 @@ html.intro-active .hero-mascot {
    font-weight: 600;
 }
 
+/* The latest items keep a 44px target; their look is the Lantern layer's (.lh-latest). */
 .hero-latest-link {
    display: inline-flex;
    align-items: center;
    min-height: 44px;
-   color: var(--color-text-secondary);
-   text-decoration: underline;
-   text-decoration-color: var(--color-border-hover);
-   text-underline-offset: 4px;
-   transition:
-      color 0.2s ease,
-      text-decoration-color 0.2s ease;
 }
 
-.badge-pill.hero-role {
+.hero-role {
    max-width: 100%;
-   padding: 6px 12px;
-   font-size: 12px;
    text-wrap: balance;
 }
 
@@ -549,17 +542,6 @@ html.intro-active .hero-mascot {
    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
 }
 
-.hero-latest-link:focus-visible {
-   color: var(--color-accent-blue-light);
-   text-decoration-color: currentColor;
-}
-
-@media (hover: hover) {
-   .hero-latest-link:hover {
-      color: var(--color-accent-blue-light);
-      text-decoration-color: currentColor;
-   }
-}
 
 .mobile-nav-link {
    display: flex;

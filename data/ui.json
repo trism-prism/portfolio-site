@@ -18,6 +18,7 @@
       "label": "Primary",
       "home": "Home",
       "top_label": "Scroll to top",
+      "mark": "TM",
       "navigate_label": "Navigate to {label}",
       "notes": "How it's built",
       "notes_label": "How this site is built",

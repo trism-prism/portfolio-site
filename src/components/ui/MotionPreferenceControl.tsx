@@ -1,11 +1,6 @@
 import { motion } from "motion/react";
 import { Accessibility, Sparkles } from "lucide-react";
-import {
-   DURATION,
-   GLASS_BORDER,
-   MONO_FONT,
-   TEXT_PRIMARY,
-} from "@/constants/theme";
+import { DURATION } from "@/constants/theme";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useMotionPreference from "@hooks/useMotionPreference";
 import useScrolledPast from "@hooks/useScrolledPast";
@@ -52,6 +47,8 @@ const MotionPreferenceControl = () => {
          whileTap={{ scale: 0.96 }}
          aria-label={fillTemplate(COPY.label, modeNames)}
          title={fillTemplate(COPY.title, modeNames)}
+         // A stone plate (D-27); the Lantern layer draws it.
+         className="lh-plate lh-chip"
          style={{
             position: "fixed",
             pointerEvents: shown ? "auto" : "none",
@@ -61,21 +58,6 @@ const MotionPreferenceControl = () => {
             minWidth: 44,
             height: 44,
             padding: isMobile ? 0 : "0 14px",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-            borderRadius: 12,
-            border: `1px solid ${GLASS_BORDER}`,
-            background: "var(--color-bg-card)",
-            boxShadow: "0 6px 24px rgb(var(--ch-black) / 0.35)",
-            color: TEXT_PRIMARY,
-            cursor: "pointer",
-            fontFamily: MONO_FONT,
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: "0.04em",
-            textTransform: "uppercase",
          }}
       >
          <PreferenceIcon preference={preference} />
