@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { motion } from "motion/react";
 import { EASING } from "@/constants/theme";
 import {
@@ -53,7 +54,8 @@ const StackTile = ({
       >
          <motion.div
             className="lh-plate lh-tile"
-            style={{ width: size.tile, height: size.tile }}
+            style={{ width: size.tile, height: size.tile, "--brand": item.color } as CSSProperties}
+            data-brand={item.name}
             animate={reducedMotion ? undefined : DRIFT}
             transition={{
                duration: period,
@@ -63,7 +65,8 @@ const StackTile = ({
                delay: index * DRIFT_STAGGER,
             }}
          >
-            {/* One colour (C-2): the glyph in muted bone, not its brand colour. */}
+            {/* One colour (C-2) for now: the glyph in muted bone. `--brand` carries the
+                brand colour for the brand-colour options (O-11). */}
             <Icon size={size.glyph} color="currentColor" />
          </motion.div>
       </motion.div>
