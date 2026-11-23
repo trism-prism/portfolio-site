@@ -1434,3 +1434,21 @@
 .lh-evidence.project-card-evidence {
    margin: -4px 0 12px;
 }
+
+/* The prism light on a project card's edge (round 7, Tristan's note on round
+   6): upstream's pointer light, repurposed. Under a mouse pointer the card's
+   2 px stone edge takes the spark's glass colours in hard bands round the
+   pointer (lilac core, cyan, violet), on the 2 px grid; the face stays stone,
+   so nothing glows past the edge (C-2). Mouse only, never in Reduced. */
+@media (hover: hover) and (pointer: fine) {
+   :root:not([data-motion="reduced"]) .lh-plate.lh-project:hover {
+      background: radial-gradient(
+            circle at var(--mx, -999px) var(--my, -999px),
+            var(--lh-lilac) 0 36px,
+            var(--lh-cyan) 36px 96px,
+            var(--lh-violet) 96px 168px,
+            transparent 168px
+         ),
+         var(--lh-line);
+   }
+}
