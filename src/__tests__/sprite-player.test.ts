@@ -30,6 +30,8 @@ import {
    routineEnd,
    SEAT,
    SEAT_HEIGHT,
+   SEAT_SINK,
+   seatShadow,
    SEAT_WAVE_ORDER,
    SEATWAVE,
    onSprite,
@@ -454,8 +456,19 @@ describe("mascot home", () => {
    it("sits on the T's crossbar, its seat on the bar and its body above it (round 4)", () => {
       const bar = { left: 403, right: 482, top: 120 };
       const l = mascotLedge(bar, 2);
-      // the seat rests on the bar's top, part way along it
-      expect(l.y + SEAT.seat.y * 2).toBe(120);
+      // the seat rests on the bar's top, sunk into it a little (round 6), part way along it
+      expect(l.y + (SEAT.seat.y - SEAT_SINK) * 2).toBe(120);
+      expect(SEAT_SINK).toBeGreaterThanOrEqual(2);
+      // a contact shadow on the bar under the seat, never past the bar's ends
+      const sh = seatShadow((bar.left - l.x) / 2, (bar.right - l.x) / 2);
+      expect(sh.length).toBeGreaterThan(10);
+      for (const [x, y] of sh) {
+         expect(l.x + x * 2).toBeGreaterThanOrEqual(bar.left);
+         expect(l.x + x * 2).toBeLessThanOrEqual(bar.right);
+         expect(y).toBeGreaterThanOrEqual(SEAT.seat.y - SEAT_SINK);
+      }
+      // a short bar: the shadow stops at its end
+      expect(seatShadow(50, 55).every(([x]) => x >= 50 && x < 55)).toBe(true);
       const seatX = l.x + SEAT.seat.x * 2;
       expect(seatX).toBeGreaterThan(bar.left);
       expect(seatX).toBeLessThan(bar.right);

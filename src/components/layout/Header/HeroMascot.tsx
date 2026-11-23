@@ -15,6 +15,7 @@ import {
    WAVE,
    onSprite,
    seatWaveAt,
+   seatShadow,
    dissolveAt,
    hash2,
    mascotHome,
@@ -40,6 +41,8 @@ const PRISM = [
    [0xfc, 0xb2, 0x8e],
    [0xf1, 0xf8, 0xfb],
 ];
+/** The contact shadow's ink, on the cream letter: the night's own ink. */
+const SHADOW_INK = [0x1b, 0x20, 0x30];
 /** How long one particle lives, as a share of the dissolve. */
 const MOTE_LIFE = 0.5;
 
@@ -149,6 +152,7 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
       let home: MascotHome | null = null;
       let ground = { x: 0, y: 0 }; // the cast frame's top left on the ground
       let ledge = { x: 0, y: 0 }; // ...and on the ledge
+      let shadow: [number, number, number][] = []; // the seat's contact shadow on the bar
       let art = 2;
       const held0 = isMascotHeld();
       let held = held0;
@@ -187,6 +191,15 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
          const f = Math.min(pose.frame, Math.floor(s.w / s.fw) - 1);
          const lightNow = place === "ledge" ? 1 : light;
          const motes: [number, number, number, number][] = []; // x, y, colour, fade
+         // On the ledge, a contact shadow on the bar first; the sprite covers its top row.
+         if (place === "ledge" && fx.kind !== "vanish") {
+            const k = fx.kind === "appear" ? fx.t : 1;
+            for (const [x, y, dens] of shadow) {
+               const X = x + PAD.l;
+               const Y = y + PAD.t;
+               if (bayer(X, Y) < dens * k) put(X, Y, SHADOW_INK);
+            }
+         }
          for (let y = 0; y < s.fh; y++) {
             for (let x = 0; x < s.fw; x++) {
                const si = (y * s.w + f * s.fw + x) * 4;
@@ -333,7 +346,9 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
          art = home.art;
          section.dataset.mascot = home.mode;
          ground = { x: home.x - CAST.idleAt.x * art, y: home.y - CAST.idleAt.y * art };
-         ledge = mascotLedge(measureBar(lines, sr), art, dpr);
+         const bar = measureBar(lines, sr);
+         ledge = mascotLedge(bar, art, dpr);
+         shadow = seatShadow((bar.left - ledge.x) / art, (bar.right - ledge.x) / art);
          const b = Math.max(1, Math.round(art * dpr));
          if (canvas.width !== STAGE_W * b) {
             canvas.width = STAGE_W * b;

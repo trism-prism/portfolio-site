@@ -704,6 +704,19 @@ html.intro-active .hero-mascot {
    image-rendering: crisp-edges;
 }
 
+/* The spell in flight (round 6): over the name (101) and the mascot, so it
+   passes in front of the letters on its way to the lantern. */
+.intro-front {
+   position: fixed;
+   left: 0;
+   top: 0;
+   z-index: 102;
+   display: block;
+   pointer-events: none;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
 /* ===== About portrait (AvatarFace): slow idle float ===== */
 .avatar-face {
    animation: avatar-float 4.5s ease-in-out infinite;

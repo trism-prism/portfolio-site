@@ -195,10 +195,22 @@ export const createLanternIntro = (
       mascot,
       onRevealHero,
       onEnd,
-   }: { lockup: LockupHandle; mascot: MascotHandle; onRevealHero: () => void; onEnd: () => void },
+      front,
+   }: {
+      lockup: LockupHandle;
+      mascot: MascotHandle;
+      onRevealHero: () => void;
+      onEnd: () => void;
+      /** Round 6: a layer above the name and the mascot, for the spell in
+          flight, so it passes in front of the letters on its way. */
+      front?: HTMLCanvasElement | null;
+   },
 ): LanternIntro | null => {
    const ctx = canvas.getContext("2d");
    if (!ctx) return null;
+   const fctx = front?.getContext("2d") ?? null;
+   // What px() and disc() draw on: the night, or the front layer.
+   let pen: CanvasRenderingContext2D = ctx;
    let aw = 0;
    let ah = 0;
    let scale = 1;
@@ -218,6 +230,12 @@ export const createLanternIntro = (
       canvas.height = ah * scale;
       canvas.style.width = `${aw * INTRO_ART}px`;
       canvas.style.height = `${ah * INTRO_ART}px`;
+      if (front) {
+         front.width = canvas.width;
+         front.height = canvas.height;
+         front.style.width = canvas.style.width;
+         front.style.height = canvas.style.height;
+      }
       patterns = [0.25, 0.5, 0.75].map((t) => ditherPattern(ctx, t));
       const count = Math.round((aw * ah) / RAIN_AREA);
       drops = Array.from({ length: count }, (_, i) => {
@@ -231,13 +249,13 @@ export const createLanternIntro = (
    size();
 
    const disc = (x: number, y: number, r: number) => {
-      ctx.beginPath();
-      ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
-      ctx.fill();
+      pen.beginPath();
+      pen.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
+      pen.fill();
    };
    const px = (x: number, y: number, c: string) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+      pen.fillStyle = c;
+      pen.fillRect(Math.round(x), Math.round(y), 1, 1);
    };
 
    /** The Prismblade, its tip at (x, y), pointing along (ux, uy), rasterised
@@ -387,6 +405,14 @@ export const createLanternIntro = (
       const p0 = { x: h.x + ux * (BLADE_LEN + 3), y: h.y + uy * (BLADE_LEN + 3) };
       const line = sparkLine(p0, a);
       const sp = f.spark;
+      // The charge and the flight go on the front layer, over the name; the
+      // strike stays behind it, round the lantern (approved in round 4).
+      if (fctx) {
+         fctx.setTransform(scale, 0, 0, scale, 0, 0);
+         fctx.imageSmoothingEnabled = false;
+         fctx.clearRect(0, 0, aw, ah);
+         if (sp.phase === "forming" || sp.phase === "flying") pen = fctx;
+      }
       if (sp.phase === "forming") {
          // The charge-up (round 5), 0.52 s: rings close on the hand, motes
          // spiral in on short streaks, and the blade grows inside a glow that
@@ -451,7 +477,9 @@ export const createLanternIntro = (
          const since = ms - INTRO.sparkLaunch;
          if (since < 90) ring(h.x + ux * 5, h.y + uy * 5, 3 + since / 12, BLADE.white, 1 - since / 90);
          drawBlade(q.x, q.y, ux, uy);
-      } else if (sp.phase === "burst") {
+      }
+      pen = ctx;
+      if (sp.phase === "burst") {
          const t = sp.t;
          const T = (ms - INTRO.sparkTo) / 1000;
          // a flash of light on the night: a white core and a short bloom...

@@ -43,6 +43,7 @@ const IntroSplash = () => {
       return show;
    });
    const canvasRef = useRef<HTMLCanvasElement>(null);
+   const frontRef = useRef<HTMLCanvasElement>(null);
 
    const leave = useCallback(() => {
       document.documentElement.classList.remove("intro-active");
@@ -68,7 +69,7 @@ const IntroSplash = () => {
          if (cancelled) return;
          // Without the measured name, the mascot (or a 2D context) there's
          // nothing to light, so never hold the page back.
-         intro = lockup && mascot ? createLanternIntro(canvas, { lockup, mascot, onRevealHero: markIntroDone, onEnd: leave }) : null;
+         intro = lockup && mascot ? createLanternIntro(canvas, { lockup, mascot, onRevealHero: markIntroDone, onEnd: leave, front: frontRef.current }) : null;
          if (intro) canvas.parentElement?.classList.add("is-drawing");
          else leave();
       });
@@ -101,10 +102,15 @@ const IntroSplash = () => {
    }, []);
 
    if (!visible) return null;
+   // The front layer is outside the splash: the splash is its own stacking
+   // context under the name, and the spell must fly over the letters.
    return (
-      <div aria-hidden="true" className="intro-splash">
-         <canvas ref={canvasRef} className="intro-canvas" />
-      </div>
+      <>
+         <div aria-hidden="true" className="intro-splash">
+            <canvas ref={canvasRef} className="intro-canvas" />
+         </div>
+         <canvas ref={frontRef} aria-hidden="true" className="intro-front" />
+      </>
    );
 };
 

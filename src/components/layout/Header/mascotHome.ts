@@ -34,8 +34,15 @@ export const WAVE = sheets.loops.wave;
 export const SEAT = sheets.loops.seat;
 /** The seated wave, when the pointer is on it (round 5): frame 0 is the seat at rest. */
 export const SEATWAVE = sheets.loops.seatwave;
+/** How far the seat sinks into the bar, in art px (round 6): the coat's hem
+    overlaps the crossbar's top by a pixel, so it reads as resting on it, not
+    hovering over it. */
+export const SEAT_SINK = 3;
 /** The seated pose's height above the ledge, in art px (hood top to seat). */
-export const SEAT_HEIGHT = SEAT.seat.y - 17;
+export const SEAT_HEIGHT = SEAT.seat.y - SEAT_SINK - 17;
+/** The contact shadow under the seat: from this far left of the seat point
+    to the ledge's front edge, in art px. */
+export const SHADOW_BACK = 16;
 /** Where on the crossbar the seat goes, as a share of its width from the left. */
 export const LEDGE_AT = 0.42;
 
@@ -93,7 +100,7 @@ export const mascotHome = (
  */
 export const mascotLedge = (bar: { left: number; right: number; top: number }, art: number, dpr = 1) => {
    const x = bar.left + (bar.right - bar.left) * LEDGE_AT;
-   return { x: snap(x - SEAT.seat.x * art, dpr), y: snap(bar.top - SEAT.seat.y * art, dpr) };
+   return { x: snap(x - SEAT.seat.x * art, dpr), y: snap(bar.top - (SEAT.seat.y - SEAT_SINK) * art, dpr) };
 };
 
 /* The night on the mascot before the light reaches it: its colours dimmed,
@@ -211,4 +218,22 @@ export const onSprite = (
          if (alpha[(Y * sheetW + frame * fw + X) * 4 + 3]) return true;
       }
    return false;
+};
+
+/**
+ * The contact shadow on the crossbar under the seat (round 6), as frame
+ * pixels: [x, y, density] for two rows at the bar's top, densest under the
+ * middle of the seat, clipped to the bar (`barL`, `barR` in frame px).
+ */
+export const seatShadow = (barL: number, barR: number) => {
+   const out: [number, number, number][] = [];
+   const top = SEAT.seat.y - SEAT_SINK;
+   const x0 = SEAT.seat.x - SHADOW_BACK;
+   const x1 = SEAT.edge.x;
+   for (let x = Math.max(x0, Math.ceil(barL)); x < Math.min(x1, Math.floor(barR)); x++) {
+      const k = (x - x0) / (x1 - x0); // 0 at the back, 1 at the front edge
+      const fall = Math.min(1, Math.min(k, 1 - k) * 4); // soft at both ends
+      out.push([x, top, 0.7 * fall], [x, top + 1, 0.35 * fall]);
+   }
+   return out;
 };
