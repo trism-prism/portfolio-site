@@ -89,7 +89,7 @@ const HeroContent = () => {
       <motion.div
          // Reserve separate lanes for the fixed nav and the scroll indicator.
          // The top lane also leaves room for the lantern hanging over the name
-         // and for the mascot sitting on its T (round 4): 72 art px tall above
+         // and for the mascot sitting on its T (round 4): 73 art px tall above
          // its seat, 1x on phones and 2x from md (mascotHome's SEAT_HEIGHT).
          className="hero-content relative z-10 flex flex-col items-center text-center px-6 pt-[8.5rem] pb-24 md:pt-52 gap-5 md:gap-6 w-full max-w-4xl mx-auto"
          variants={heroContainer}

@@ -3,6 +3,7 @@ import idleSrc from "@assets/mascot/idle.png";
 import castSrc from "@assets/mascot/cast.png";
 import waveSrc from "@assets/mascot/wave.png";
 import seatSrc from "@assets/mascot/seat.png";
+import seatWaveSrc from "@assets/mascot/seatwave.png";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { frameAt } from "@components/mascot/spritePlayer";
 import { isMascotHeld, registerMascot, type MascotPose } from "@utils/heroMascotBridge";
@@ -10,7 +11,10 @@ import {
    CAST,
    IDLE,
    SEAT,
+   SEATWAVE,
    WAVE,
+   onSprite,
+   seatWaveAt,
    dissolveAt,
    hash2,
    mascotHome,
@@ -39,7 +43,7 @@ const PRISM = [
 /** How long one particle lives, as a share of the dissolve. */
 const MOTE_LIFE = 0.5;
 
-type Clip = "idle" | "cast" | "wave" | "seat";
+type Clip = "idle" | "cast" | "wave" | "seat" | "seatwave";
 
 const loadImage = (src: string) =>
    new Promise<HTMLImageElement | null>((resolve) => {
@@ -154,6 +158,8 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
       let fx: RoutineFrame["fx"] = { kind: "none", t: 0 };
       let light = held0 ? 0 : 1;
       let routine = -1; // ms into the routine, or -1 before it starts
+      let greet = -1; // ms into the seated wave the pointer started, or -1
+      let over = false; // the pointer is on the mascot
       let onScreen = true;
       let raf = 0;
       let elapsed = 0;
@@ -267,6 +273,19 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
             return;
          }
          elapsed += dt;
+         if (greet >= 0) {
+            greet += dt;
+            const w = seatWaveAt(greet);
+            if (w !== null) {
+               pose = { clip: "seatwave", frame: w };
+               fx = { kind: "none", t: 0 };
+               draw();
+               return;
+            }
+            greet = -1;
+            elapsed = 0;
+            sync();
+         }
          if (place === "ledge") pose = { clip: "seat", frame: frameAt(elapsed, SEAT.fps, SEAT.frames) };
          else pose = { clip: "idle", frame: frameAt(elapsed, IDLE.fps, IDLE.frames) };
          fx = { kind: "none", t: 0 };
@@ -277,7 +296,9 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
       const sync = () => {
          const inRoutine = routine >= 0 && routine < routineEnd;
          const play =
-            !dead && !!sheets && (inRoutine || (!held && onScreen && !document.hidden && !reducedRef.current));
+            !dead &&
+            !!sheets &&
+            (inRoutine || greet >= 0 || (!held && onScreen && !document.hidden && !reducedRef.current));
          if (!play) {
             cancelAnimationFrame(raf);
             raf = 0;
@@ -328,13 +349,13 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
          return { x: cr.left + (x + PAD.l) * art, y: cr.top + (y + PAD.t) * art };
       };
 
-      const srcs = [idleSrc, castSrc, waveSrc, seatSrc];
+      const srcs = [idleSrc, castSrc, waveSrc, seatSrc, seatWaveSrc];
       void Promise.all(srcs.map(loadImage)).then((imgs) => {
          if (dead || imgs.some((i) => !i)) return;
-         const [idleImg, castImg, waveImg, seatImg] = imgs as HTMLImageElement[];
+         const [idleImg, castImg, waveImg, seatImg, seatWaveImg] = imgs as HTMLImageElement[];
          const px = imgs.map((i) => pixels(i as HTMLImageElement));
          if (px.some((p) => !p)) return;
-         const [il, cl, wl, sl] = px as Uint8ClampedArray[];
+         const [il, cl, wl, sl, swl] = px as Uint8ClampedArray[];
          const ix = CAST.idleAt.x;
          const iy = CAST.idleAt.y;
          const onFrame = (lit: Uint8ClampedArray, im: HTMLImageElement, fw: number, fh: number): Sheet => ({
@@ -351,6 +372,7 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
             cast: onFrame(cl, castImg, CAST.frameWidth, CAST.frameHeight),
             wave: onFrame(wl, waveImg, WAVE.frameWidth, WAVE.frameHeight),
             seat: onFrame(sl, seatImg, SEAT.frameWidth, SEAT.frameHeight),
+            seatwave: onFrame(swl, seatWaveImg, SEATWAVE.frameWidth, SEATWAVE.frameHeight),
          };
          // The name's face must be in for the lockup's box and its T to be final.
          const start = () => {
@@ -395,6 +417,36 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
          else start();
       });
 
+      // The pointer on the mascot (round 5): it waves back, once per arrival.
+      // Hit-tested against its own pixels, since the canvas never takes the
+      // pointer (the name and links under it stay clickable). Only at rest
+      // on the ledge, and never in Reduced.
+      const hit = (cx: number, cy: number) => {
+         if (!sheets || place !== "ledge" || pose.clip === "wave") return false;
+         const cr = canvas.getBoundingClientRect();
+         const x = (cx - cr.left) / art - PAD.l;
+         const y = (cy - cr.top) / art - PAD.t;
+         const s = sheets.seat;
+         return onSprite(s.lit, s.w, s.fw, s.fh, 0, x, y);
+      };
+      const greetNow = () => {
+         if (dead || held || reducedRef.current || greet >= 0) return;
+         if (routine >= 0 && routine < routineEnd) return;
+         greet = 0;
+         sync();
+      };
+      const onMove = (e: PointerEvent) => {
+         if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+         const now = hit(e.clientX, e.clientY);
+         if (now && !over) greetNow();
+         over = now;
+      };
+      const onDown = (e: PointerEvent) => {
+         if (e.pointerType === "touch" && hit(e.clientX, e.clientY)) greetNow();
+      };
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerdown", onDown, { passive: true });
+
       const io =
          typeof IntersectionObserver === "function"
             ? new IntersectionObserver(([e]) => {
@@ -414,6 +466,8 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
          io?.disconnect();
          ro?.disconnect();
          window.removeEventListener("resize", onResize);
+         window.removeEventListener("pointermove", onMove);
+         window.removeEventListener("pointerdown", onDown);
          document.removeEventListener("visibilitychange", sync);
          unregister?.();
          delete section.dataset.mascot;

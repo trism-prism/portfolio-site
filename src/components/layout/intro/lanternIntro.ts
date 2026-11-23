@@ -29,36 +29,36 @@ export const INTRO_ART = 2;
 
 export const INTRO = {
    raiseFrom: 100, // the mascot raises its left hand (cast frames 0-5)
-   sparkFrom: 480, // the Prismblade charges at the raised hand: motes spiral in
-   sparkLaunch: 700, // ...and fires, as the hand thrusts (cast frame 6)
-   sparkTo: 1000, // ...flies straight, gathering speed, and strikes the lantern
+   sparkFrom: 480, // the charge-up (round 5): rings close on the raised hand, motes spiral in, the Prismblade grows and pulses
+   sparkLaunch: 1000, // ...and fires, as the hand thrusts (cast frame 6)
+   sparkTo: 1300, // ...flies straight, gathering speed, and strikes the lantern
    // The lantern's answer: a white flash as it jolts up its chain, the
    // spark's three colours in turn as it swings back down, then the flame.
    strike: [
-      [1000, 1040, "flash", -2],
-      [1040, 1100, "cyan", -1],
-      [1100, 1160, "violet", 0],
-      [1160, 1220, "amber", 1],
+      [1300, 1340, "flash", -2],
+      [1340, 1400, "cyan", -1],
+      [1400, 1460, "violet", 0],
+      [1460, 1520, "amber", 1],
    ] as [number, number, GlassFlash, number][],
-   catchAt: 1220, // the lantern catches: a short flicker, then steady
+   catchAt: 1520, // the lantern catches: a short flicker, then steady
    flicker: [
-      [1220, 1280, true],
-      [1280, 1330, false],
-      [1330, 1390, true],
-      [1390, 1440, false],
+      [1520, 1580, true],
+      [1580, 1630, false],
+      [1630, 1690, true],
+      [1690, 1740, false],
    ] as [number, number, boolean][],
-   lowerFrom: 1440, // the lantern is steady: the mascot lowers its hand
-   nameFrom: 1220, // the light reaches across the name
-   nameTo: 1940,
-   poolFrom: 1540, // the light spreads past the name
-   poolTo: 2640, // ...and has reached every corner
-   departAt: 1815, // its hand is down: the mascot's own routine takes over (wave, vanish, the ledge)
-   heroAt: 1770, // the rest of the hero arrives as the light reaches it...
-   heroAtUnder: 3130, // ...except on phones, where it waits until the mascot has gone from under the name
-   settleFrom: 2540, // the warmth on the name settles to its resting ink
-   settleTo: 2980,
-   end: 3020,
-   endUnder: 3170, // phones: the night's canvas stays (clear) until the hero is in
+   lowerFrom: 1740, // the lantern is steady: the mascot lowers its hand
+   nameFrom: 1520, // the light reaches across the name
+   nameTo: 2240,
+   poolFrom: 1840, // the light spreads past the name
+   poolTo: 2940, // ...and has reached every corner
+   departAt: 2115, // its hand is down: the mascot's own routine takes over (wave, vanish, the ledge)
+   heroAt: 2070, // the rest of the hero arrives as the light reaches it...
+   heroAtUnder: 3430, // ...except on phones, where it waits until the mascot has gone from under the name
+   settleFrom: 2840, // the warmth on the name settles to its resting ink
+   settleTo: 3280,
+   end: 3320,
+   endUnder: 3470, // phones: the night's canvas stays (clear) until the hero is in
 } as const;
 
 /** How long the mascot takes to cross from the night to lit, once the
@@ -160,7 +160,7 @@ const BLADE = { cyan: "#04c6f3", deep: "#008ac4", violet: "#ac67f4", amber: "#fc
 const SHARD_COL = [BLADE.cyan, BLADE.violet, BLADE.amber, BLADE.white];
 export const BLADE_LEN = 22; // art px, tail to tip (round 3's was 13)
 const BLADE_HALF = 4; // art px, at its widest
-const CHARGE_MOTES = 12;
+const CHARGE_MOTES = 24;
 const SHARDS = 18;
 
 /** A small seeded hash, so every particle is a pure function of the clock (seekable). */
@@ -388,18 +388,40 @@ export const createLanternIntro = (
       const line = sparkLine(p0, a);
       const sp = f.spark;
       if (sp.phase === "forming") {
-         // motes spiral in from all round and feed the growing blade
-         for (let i = 0; i < CHARGE_MOTES; i++) {
-            const k = clamp(sp.t * 1.25 - hash(i, 1) * 0.25);
-            if (k >= 1) continue;
-            const ang = hash(i, 2) * Math.PI * 2 + k * 2.2;
-            const rad = (1 - k * k) * (16 + hash(i, 3) * 12);
-            px(h.x + ux * 12 + Math.cos(ang) * rad, h.y + uy * 12 + Math.sin(ang) * rad, SHARD_COL[i % 4]);
+         // The charge-up (round 5), 0.52 s: rings close on the hand, motes
+         // spiral in on short streaks, and the blade grows inside a glow that
+         // pulses faster and faster; it trembles just before it fires.
+         const t = sp.t;
+         const c = { x: h.x + ux * 12, y: h.y + uy * 12 };
+         const closing: [number, number, number, string][] = [
+            [0, 0.45, 36, BLADE.cyan],
+            [0.3, 0.75, 30, BLADE.violet],
+            [0.72, 0.97, 22, BLADE.amber],
+         ];
+         for (const [from, to, r0, col] of closing) {
+            if (t < from || t >= to) continue;
+            const k = (t - from) / (to - from);
+            ring(c.x, c.y, 3 + r0 * (1 - k * k), col, 0.35 + 0.6 * k);
          }
-         glow(h.x + ux * 10, h.y + uy * 10, 5 + 8 * sp.t, BLADE.pale, 0.4 * sp.t);
-         const size = 0.45 + 0.55 * easeOut(sp.t);
-         const tip = { x: h.x + ux * (BLADE_LEN * size + 3), y: h.y + uy * (BLADE_LEN * size + 3) };
-         drawBlade(tip.x, tip.y, ux, uy, clamp(sp.t * 1.4), size);
+         for (let i = 0; i < CHARGE_MOTES; i++) {
+            const start = hash(i, 1) * 0.62;
+            const k = (t - start) / 0.36;
+            if (k < 0 || k >= 1) continue;
+            const r0 = 22 + hash(i, 3) * 22;
+            for (const lag of [0, 0.06]) {
+               const kk = Math.max(0, k - lag);
+               const ang = hash(i, 2) * Math.PI * 2 + kk * 3;
+               const rad = r0 * (1 - kk) * (1 - kk);
+               px(c.x + Math.cos(ang) * rad, c.y + Math.sin(ang) * rad, lag ? BLADE.pale : SHARD_COL[i % 4]);
+            }
+         }
+         const pulse = 0.5 + 0.5 * Math.sin(Math.PI * 2 * (2 * t + 3 * t * t));
+         glow(c.x, c.y, 6 + 12 * t, BLADE.pale, (0.25 + 0.5 * t) * (0.55 + 0.45 * pulse));
+         const size = 0.3 + 0.7 * easeOut(clamp(t / 0.8));
+         const jit = t > 0.7 ? (Math.floor(ms / 30) % 2 ? 1 : -1) : 0;
+         const tip = { x: h.x + ux * (BLADE_LEN * size + 3) - uy * jit, y: h.y + uy * (BLADE_LEN * size + 3) + ux * jit };
+         drawBlade(tip.x, tip.y, ux, uy, clamp(t * 2), size);
+         if (t > 0.93) ring(c.x, c.y, 4 + (t - 0.93) * 60, BLADE.white, 1);
       } else if (sp.phase === "flying") {
          const q = line(sp.t);
          const flown = sp.t * Math.hypot(a.x - p0.x, a.y - p0.y);

@@ -40,12 +40,22 @@
         "y": 11
       },
       "seat": {
-        "x": 56,
-        "y": 89
+        "x": 58,
+        "y": 90
       },
       "edge": {
-        "x": 62,
-        "y": 89
+        "x": 63,
+        "y": 90
+      }
+    },
+    "seatwave": {
+      "frames": 8,
+      "fps": 12,
+      "frameWidth": 104,
+      "frameHeight": 128,
+      "idleAt": {
+        "x": 6,
+        "y": 11
       }
     }
   }

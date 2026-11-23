@@ -32,6 +32,8 @@ export const IDLE = {
 export const CAST = sheets.loops.cast;
 export const WAVE = sheets.loops.wave;
 export const SEAT = sheets.loops.seat;
+/** The seated wave, when the pointer is on it (round 5): frame 0 is the seat at rest. */
+export const SEATWAVE = sheets.loops.seatwave;
 /** The seated pose's height above the ledge, in art px (hood top to seat). */
 export const SEAT_HEIGHT = SEAT.seat.y - 17;
 /** Where on the crossbar the seat goes, as a share of its width from the left. */
@@ -172,3 +174,41 @@ export const hash2 = (x: number, y: number) => {
  */
 export const dissolveAt = (x: number, y: number, yRel: number, kind: "vanish" | "appear") =>
    0.5 * hash2(x, y) + 0.5 * (kind === "vanish" ? 1 - yRel : yRel);
+
+/* Round 5: on the ledge it waves back when the pointer comes onto it (or a
+   tap lands on it). One wave per arrival, then back to its rest loop. */
+
+/** The seated wave's frames in play order: raise, two swings, lower. */
+export const SEAT_WAVE_ORDER = [1, 2, 3, 4, 5, 6, 5, 4, 3, 4, 5, 6, 7];
+export const seatWaveMs = (SEAT_WAVE_ORDER.length * 1000) / SEATWAVE.fps;
+
+/** The seated wave's frame at `ms` after the pointer arrived, or null once it's over. */
+export const seatWaveAt = (ms: number) => {
+   if (ms < 0 || ms >= seatWaveMs) return null;
+   return SEAT_WAVE_ORDER[Math.floor((ms * SEATWAVE.fps) / 1000)];
+};
+
+/**
+ * Whether (x, y), in a frame's px, is on the sprite: an opaque pixel within
+ * `slack` px of it, so the edge of the cloak counts. `alpha` is the sheet's
+ * RGBA, `sheetW` its width, `fw` x `fh` one frame, `frame` which one.
+ */
+export const onSprite = (
+   alpha: ArrayLike<number>,
+   sheetW: number,
+   fw: number,
+   fh: number,
+   frame: number,
+   x: number,
+   y: number,
+   slack = 2,
+) => {
+   for (let dy = -slack; dy <= slack; dy++)
+      for (let dx = -slack; dx <= slack; dx++) {
+         const X = Math.floor(x) + dx;
+         const Y = Math.floor(y) + dy;
+         if (X < 0 || Y < 0 || X >= fw || Y >= fh) continue;
+         if (alpha[(Y * sheetW + frame * fw + X) * 4 + 3]) return true;
+      }
+   return false;
+};

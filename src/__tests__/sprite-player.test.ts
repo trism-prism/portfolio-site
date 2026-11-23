@@ -30,6 +30,11 @@ import {
    routineEnd,
    SEAT,
    SEAT_HEIGHT,
+   SEAT_WAVE_ORDER,
+   SEATWAVE,
+   onSprite,
+   seatWaveAt,
+   seatWaveMs,
    WAVE,
    WAVE_ORDER,
 } from "@components/layout/Header/mascotHome";
@@ -248,8 +253,10 @@ describe("lantern intro", () => {
       expect(introAt(INTRO.sparkLaunch + 10).spark.phase).toBe("flying");
       expect(introAt(INTRO.sparkTo - 1).lantern).toEqual({ state: "off" });
       expect(introAt(INTRO.sparkTo + 10).spark.phase).toBe("burst");
-      // the charge is long enough to read (round 4: more impact)
-      expect(INTRO.sparkLaunch - INTRO.sparkFrom).toBeGreaterThanOrEqual(180);
+      // a charge-up you can see before it fires (round 5): about half a second
+      expect(INTRO.sparkLaunch - INTRO.sparkFrom).toBeGreaterThanOrEqual(450);
+      // and the hand is fully raised before it starts
+      expect(INTRO.sparkFrom).toBeGreaterThanOrEqual(INTRO.raiseFrom + (6 * 1000) / CAST.fps);
    });
 
    it("flies like a shot: it gathers speed all the way to the glass (round 4)", () => {
@@ -304,7 +311,7 @@ describe("lantern intro", () => {
       expect(introAt(INTRO.settleFrom - 1).warmth).toBe(1);
    });
 
-   it("widens the light steadily and ends at about 3 s", () => {
+   it("widens the light steadily and ends at about 3.3 s", () => {
       expect(introAt(INTRO.poolFrom).pool).toBe(0);
       let last = 0;
       for (let ms = INTRO.poolFrom; ms <= INTRO.poolTo; ms += 50) {
@@ -314,7 +321,7 @@ describe("lantern intro", () => {
       }
       expect(introAt(INTRO.poolTo).pool).toBe(1);
       expect(INTRO.end).toBeGreaterThanOrEqual(2800);
-      expect(INTRO.end).toBeLessThanOrEqual(3100);
+      expect(INTRO.end).toBeLessThanOrEqual(3400);
       expect(introAt(INTRO.end).done).toBe(true);
       expect(introAt(INTRO.end - 1).done).toBe(false);
       // the hero's entrance starts while the light is still spreading
@@ -452,8 +459,9 @@ describe("mascot home", () => {
       const seatX = l.x + SEAT.seat.x * 2;
       expect(seatX).toBeGreaterThan(bar.left);
       expect(seatX).toBeLessThan(bar.right);
-      // the hero reserves room above the name for it: 72 art px
-      expect(SEAT_HEIGHT).toBe(72);
+      // the hero reserves room above the name for it: about 150 CSS px at 2x
+      // between the nav and the T (pt-52 less the nav), so at most 74 art px
+      expect(SEAT_HEIGHT).toBeLessThanOrEqual(74);
    });
 
    it("waves, vanishes, then reappears sitting on the ledge and rests there", () => {
@@ -472,6 +480,32 @@ describe("mascot home", () => {
       }
       // brief: under 2.2 s from the wave to resting
       expect(end).toBeLessThan(2200);
+   });
+
+   it("waves back once when the pointer arrives on the ledge, then rests (round 5)", () => {
+      expect(SEATWAVE.frameWidth).toBe(CAST.frameWidth);
+      expect(seatWaveAt(-1)).toBeNull();
+      expect(seatWaveAt(0)).toBe(SEAT_WAVE_ORDER[0]);
+      // it raises the hand first and lowers it last; frame 0 (the seat at rest) never plays in it
+      expect(SEAT_WAVE_ORDER[0]).toBe(1);
+      expect(SEAT_WAVE_ORDER[SEAT_WAVE_ORDER.length - 1]).toBe(SEATWAVE.frames - 1);
+      expect(SEAT_WAVE_ORDER).not.toContain(0);
+      // two swings, about a second
+      expect(SEAT_WAVE_ORDER.filter((f) => f === 6).length).toBeGreaterThanOrEqual(2);
+      expect(seatWaveMs).toBeGreaterThan(800);
+      expect(seatWaveMs).toBeLessThan(1400);
+      expect(seatWaveAt(seatWaveMs)).toBeNull();
+   });
+
+   it("knows when the pointer is on the sprite, with a little slack at its edge", () => {
+      // a 4 x 2 sheet of two 2 x 2 frames: frame 1 has one opaque pixel at (1, 1)
+      const a = new Uint8Array(4 * 2 * 4);
+      a[(1 * 4 + 2 + 1) * 4 + 3] = 255;
+      expect(onSprite(a, 4, 2, 2, 1, 1, 1, 0)).toBe(true);
+      expect(onSprite(a, 4, 2, 2, 0, 1, 1, 0)).toBe(false);
+      expect(onSprite(a, 4, 2, 2, 1, 0, 0, 0)).toBe(false);
+      expect(onSprite(a, 4, 2, 2, 1, 0, 0, 1)).toBe(true);
+      expect(onSprite(a, 4, 2, 2, 1, -5, -5, 2)).toBe(false);
    });
 
    it("dissolves from the feet up as it vanishes, and settles from the hood down as it appears", () => {
