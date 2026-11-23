@@ -2,11 +2,13 @@ import { motion } from "motion/react";
 import { getEducation } from "@data/education";
 import { getSectionCopy } from "@data/sections";
 import { staggerContainer } from "@utils/animations";
-import { BLUE_LIGHT, MAX_WIDTH } from "@/constants/theme";
+import { MAX_WIDTH } from "@/constants/theme";
 import useBreakpoint from "@hooks/useBreakpoint";
 import PageSection from "@components/layout/PageSection";
 import TimelineSpine from "@components/ui/TimelineSpine";
 import EducationCardContent from "./EducationCardContent";
+
+const LAYER_ACCENT = "var(--lh-lilac)";
 
 const Education = () => {
    const education = getEducation();
@@ -19,14 +21,20 @@ const Education = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH}
+         lantern
       >
-         <motion.div variants={staggerContainer}>
-            <TimelineSpine accentColor={BLUE_LIGHT} count={education.length}>
+         {/* On the Lantern layer (D-29): the same timeline parts as Experience. */}
+         <motion.div variants={staggerContainer} className="lh-section">
+            <TimelineSpine
+               accentColor={LAYER_ACCENT}
+               count={education.length}
+               lantern
+            >
                {education.map((item) => (
                   <EducationCardContent
                      key={item.id}
                      item={item}
-                     accentColor={BLUE_LIGHT}
+                     accentColor={LAYER_ACCENT}
                      isMobile={isMobile}
                   />
                ))}

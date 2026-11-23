@@ -1,5 +1,4 @@
 import { Trophy } from "lucide-react";
-import { BLUE_LIGHT } from "@/constants/theme";
 import type { Education } from "@/types";
 import Disclosure from "@components/ui/Disclosure";
 import { EntryBullets } from "@components/ui/EntryDetails";
@@ -13,10 +12,13 @@ interface ExpandableExtrasProps {
    accentColor?: string;
 }
 
-/** A degree's achievements in a native disclosure, collapsed by default. */
+const LAYER_ACCENT = "var(--lh-lilac)";
+
+/** A degree's achievements in a native disclosure, collapsed by default. On
+    the Lantern layer (D-29): the stone toggle edged in violet, as Experience. */
 const ExpandableExtras = ({
    item,
-   accentColor = BLUE_LIGHT,
+   accentColor = LAYER_ACCENT,
 }: ExpandableExtrasProps) => {
    const achievements = item.achievements ?? [];
    if (achievements.length === 0) return null;
@@ -24,6 +26,7 @@ const ExpandableExtras = ({
    return (
       <Disclosure
          accentColor={accentColor}
+         lantern
          label={
             <>
                <Trophy size={14} aria-hidden="true" />
@@ -36,7 +39,7 @@ const ExpandableExtras = ({
             </>
          }
       >
-         <EntryBullets items={achievements} accentColor={accentColor} />
+         <EntryBullets items={achievements} accentColor={accentColor} lantern />
       </Disclosure>
    );
 };

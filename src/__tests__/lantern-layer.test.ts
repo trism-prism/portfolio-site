@@ -24,6 +24,7 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/experience/ExperienceModal.tsx",
       "/src/pages/experience/Modal*.tsx",
       "/src/pages/experience/ProjectSourceLink.tsx",
+      "/src/pages/education/*.tsx",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -71,6 +72,10 @@ const ON_LAYER = [
    "src/pages/experience/ModalProjectCard.tsx",
    "src/pages/experience/ModalContributions.tsx",
    "src/pages/experience/ProjectSourceLink.tsx",
+   // Education (D-29, round 4), on the same timeline parts.
+   "src/pages/education/Education.tsx",
+   "src/pages/education/EducationCardContent.tsx",
+   "src/pages/education/ExpandableExtras.tsx",
 ];
 
 describe("the Lantern layer (D-27)", () => {
