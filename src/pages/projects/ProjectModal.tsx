@@ -41,7 +41,6 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
    const colors = project
       ? getCategoryColors(project.category)
       : getCategoryColors("Others");
-   const isFeatured = project?.category === "Featured";
 
    return (
       <ModalShell
@@ -50,17 +49,13 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
          dialogRef={dialogRef}
          isMobile={isMobile}
          titleId="project-modal-title"
+         lantern
       >
+         {/* On the Lantern layer (D-29): the stone window approved for
+             Experience; the category shows in its colour on the header tag
+             and the cover's signal (C-5), with no gradient bar. */}
          {project && (
             <>
-               {/* Category accent bar */}
-               <div
-                  style={{
-                     height: isFeatured ? 4 : 3,
-                     background: colors.gradient,
-                     borderRadius: "20px 20px 0 0",
-                  }}
-               />
                <ProjectModalHeader
                   project={project}
                   colors={colors}
@@ -68,7 +63,9 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                   onClose={onClose}
                />
                {/* Same animated cover scene as the card */}
-               <ProjectCover projectId={project.id} accent={colors.accent} />
+               <div className="lh-card-art">
+                  <ProjectCover projectId={project.id} accent={colors.accent} />
+               </div>
                <ProjectModalBody
                   project={project}
                   colors={colors}

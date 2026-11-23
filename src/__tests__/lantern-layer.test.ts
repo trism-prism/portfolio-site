@@ -26,6 +26,8 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/experience/ProjectSourceLink.tsx",
       "/src/pages/education/*.tsx",
       "/src/pages/skill/*.tsx",
+      "/src/pages/projects/*.tsx",
+      "/src/pages/projects/projectConstants.ts",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -83,6 +85,20 @@ const ON_LAYER = [
    "src/pages/skill/SkillTagGroup.tsx",
    "src/pages/skill/SkillChip.tsx",
    "src/pages/skill/SecondarySkills.tsx",
+   // Projects (D-29, round 6); the covers and the demos keep their own art.
+   "src/pages/projects/Projects.tsx",
+   "src/pages/projects/ProjectGrid.tsx",
+   "src/pages/projects/ProjectCard.tsx",
+   "src/pages/projects/ProjectCardHeader.tsx",
+   "src/pages/projects/ProjectLink.tsx",
+   "src/pages/projects/ProjectModal.tsx",
+   "src/pages/projects/ProjectModalHeader.tsx",
+   "src/pages/projects/ProjectModalBody.tsx",
+   "src/pages/projects/OpenSourceBanner.tsx",
+   "src/pages/projects/ContribSection.tsx",
+   "src/pages/projects/ContribCard.tsx",
+   "src/pages/projects/DiscussionCard.tsx",
+   "src/pages/projects/projectConstants.ts",
 ];
 
 describe("the Lantern layer (D-27)", () => {

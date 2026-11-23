@@ -3,20 +3,13 @@ import { motion } from "motion/react";
 import { ExternalLink, Sparkles, Check, Play } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import ErrorBoundary from "@components/common/ErrorBoundary";
-import TechTag from "@components/ui/TechTag";
 import GlossText from "@components/ui/GlossText";
 import CaseStudyBrief from "@components/ui/CaseStudyBrief";
 import { getSectionCopy } from "@data/sections";
 import { getUiCopy, newTabLabel } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
 import { hasProjectUrl } from "@utils/projectMetadata";
-import {
-   TEXT_SECONDARY,
-   TEXT_MUTED,
-   MONO_FONT,
-   DURATION,
-   EASING,
-} from "@/constants/theme";
+import { DURATION, EASING } from "@/constants/theme";
 import type { CategoryColors, ProjectWithCategory } from "./projectConstants";
 import { getProjectDemo } from "./demos/demoRegistry";
 
@@ -35,21 +28,16 @@ const fadeInUpProps = (delay: number) => ({
    transition: { delay, duration: DURATION.default, ease: EASING.cinematic },
 });
 
-const sectionLabelStyle: React.CSSProperties = {
-   fontSize: 11,
-   color: TEXT_MUTED,
-   fontWeight: 600,
-   textTransform: "uppercase",
-   letterSpacing: "0.06em",
-   marginBottom: 8,
-};
+// The brief's accent on the layer: the light, not the category (C-2).
+const LAYER_ACCENT = "var(--lh-lilac)";
 
 interface ModalLinkProps {
    href: string;
    ariaLabel: string;
    icon: ComponentType<{ size?: number }>;
    label: string;
-   /** "primary" = solid blue (Live Demo), "outline" = soft white (Source). */
+   /** "primary" = the stone action edged in violet (Live Demo), "outline" =
+       a text action in the light (Source). */
    kind: "primary" | "outline";
 }
 
@@ -64,15 +52,9 @@ const ModalLink = ({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={kind === "primary" ? "btn-primary" : "btn-outline"}
-      style={{
-         display: "inline-flex",
-         alignItems: "center",
-         gap: 8,
-         padding: "10px 18px",
-         fontSize: 13,
-         textDecoration: "none",
-      }}
+      className={
+         kind === "primary" ? "lh-plate lh-btn lh-btn-sm" : "lh-card-link"
+      }
       aria-label={newTabLabel(ariaLabel)}
    >
       <Icon size={15} />
@@ -88,7 +70,7 @@ interface SectionProps {
 
 const Section = ({ delay, label, children }: SectionProps) => (
    <motion.div {...fadeInUpProps(delay)}>
-      {label && <p style={sectionLabelStyle}>{label}</p>}
+      {label && <p className="lh-tags-label lh-inline-icon">{label}</p>}
       {children}
    </motion.div>
 );
@@ -138,6 +120,7 @@ const ProjectModalBody = ({
 
    return (
       <div
+         className="lh-section"
          style={{
             padding: isMobile ? "16px 14px 24px" : "20px 24px 28px",
             display: "flex",
@@ -148,11 +131,8 @@ const ProjectModalBody = ({
          {/* Description */}
          <motion.p
             {...fadeInUpProps(0.18)}
-            style={{
-               color: TEXT_SECONDARY,
-               fontSize: isMobile ? 13 : 14,
-               lineHeight: 1.7,
-            }}
+            className="lh-entry-text"
+            style={{ fontSize: isMobile ? 14 : 15, lineHeight: 1.7 }}
          >
             <GlossText text={project.description} />
          </motion.p>
@@ -161,8 +141,9 @@ const ProjectModalBody = ({
             <Section delay={0.21} label={modalCopy.glance}>
                <CaseStudyBrief
                   brief={brief}
-                  accent={colors.accent}
+                  accent={LAYER_ACCENT}
                   inspect={links || undefined}
+                  lantern
                />
             </Section>
          ) : (
@@ -172,14 +153,11 @@ const ProjectModalBody = ({
          {/* Tech stack */}
          {project.tools_tech.length > 0 && (
             <Section delay={0.24} label={modalCopy.tech}>
-               <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+               <div className="lh-tags">
                   {project.tools_tech.map((t) => (
-                     <TechTag
-                        key={t}
-                        label={t}
-                        accent={colors.accent}
-                        size={11}
-                     />
+                     <span key={t} className="lh-plate lh-tag">
+                        {t}
+                     </span>
                   ))}
                </div>
             </Section>
@@ -190,16 +168,10 @@ const ProjectModalBody = ({
             <Section
                delay={0.27}
                label={
-                  <span
-                     style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                     }}
-                  >
-                     <Play size={12} style={{ color: colors.accent }} />
+                  <>
+                     <Play size={12} aria-hidden="true" />
                      {demo.label}
-                  </span>
+                  </>
                }
             >
                {/* Own boundary: a failed demo chunk leaves a frame of the
@@ -216,17 +188,16 @@ const ProjectModalBody = ({
                            alignItems: "center",
                            justifyContent: "center",
                            gap: 12,
-                           color: TEXT_SECONDARY,
-                           fontSize: isMobile ? 12 : 13,
+                           fontSize: 14,
                            textAlign: "center",
                         }}
+                        className="lh-entry-text"
                      >
                         <span>{DEMO_COPY.unavailable}</span>
                         <button
                            type="button"
-                           className="btn-outline"
+                           className="lh-plate lh-btn"
                            onClick={() => globalThis.location.reload()}
-                           style={{ minHeight: 44 }}
                         >
                            {COMMON_COPY.reload}
                         </button>
@@ -252,46 +223,16 @@ const ProjectModalBody = ({
             <Section
                delay={0.3}
                label={
-                  <span
-                     style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                     }}
-                  >
-                     <Sparkles size={12} style={{ color: colors.accent }} />
+                  <>
+                     <Sparkles size={12} aria-hidden="true" />
                      {modalCopy.features}
-                  </span>
+                  </>
                }
             >
-               <ul
-                  style={{
-                     display: "flex",
-                     flexDirection: "column",
-                     gap: 8,
-                  }}
-               >
+               <ul className="lh-features">
                   {features.map((f) => (
-                     <li
-                        key={f}
-                        style={{
-                           display: "flex",
-                           alignItems: "flex-start",
-                           gap: 10,
-                           color: TEXT_SECONDARY,
-                           fontSize: isMobile ? 12 : 13,
-                           lineHeight: 1.6,
-                        }}
-                     >
-                        <Check
-                           aria-hidden="true"
-                           size={14}
-                           style={{
-                              color: colors.accent,
-                              marginTop: 3,
-                              flexShrink: 0,
-                           }}
-                        />
+                     <li key={f}>
+                        <Check aria-hidden="true" size={14} />
                         <span style={{ flex: 1 }}>{f}</span>
                      </li>
                   ))}
@@ -302,20 +243,9 @@ const ProjectModalBody = ({
          {/* Contributors (collab projects) */}
          {contributors.length > 0 && (
             <Section delay={0.36} label={modalCopy.contributors}>
-               <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+               <div className="lh-tags">
                   {contributors.map((c) => (
-                     <span
-                        key={c}
-                        style={{
-                           fontFamily: MONO_FONT,
-                           fontSize: 11,
-                           padding: "3px 8px",
-                           borderRadius: 6,
-                           background: "rgb(var(--ch-white) / 0.03)",
-                           color: TEXT_SECONDARY,
-                           border: "1px solid rgb(var(--ch-white) / 0.06)",
-                        }}
-                     >
+                     <span key={c} className="lh-plate lh-tag">
                         {c}
                      </span>
                   ))}

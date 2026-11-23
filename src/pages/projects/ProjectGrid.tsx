@@ -1,4 +1,4 @@
-import { memo, type PointerEvent } from "react";
+import { memo } from "react";
 import { AnimatePresence } from "motion/react";
 import type { ProjectWithCategory } from "./projectConstants";
 import ProjectCard from "./ProjectCard";
@@ -10,19 +10,6 @@ interface ProjectGridProps {
    hasFiltered: boolean;
    onOpenProject: (project: ProjectWithCategory) => void;
 }
-
-// One delegated listener for the whole grid: the card under a mouse pointer gets
-// --mx/--my, which the .project-card::before border light follows (CSS).
-const trackPointer = (event: PointerEvent<HTMLDivElement>) => {
-   if (event.pointerType !== "mouse") return;
-   const card = (event.target as HTMLElement).closest<HTMLElement>(
-      ".project-card",
-   );
-   if (!card) return;
-   const box = card.getBoundingClientRect();
-   card.style.setProperty("--mx", `${event.clientX - box.left}px`);
-   card.style.setProperty("--my", `${event.clientY - box.top}px`);
-};
 
 /**
  * Responsive card grid: 1 column on phones, 2 on tablet, 3 on wide desktop.
@@ -44,11 +31,9 @@ const ProjectGrid = ({
    const layoutKey = `${spotlightProjectId}:${ids}`;
 
    return (
-      <div
-         className="project-grid"
-         id="project-results"
-         onPointerMove={trackPointer}
-      >
+      // On the Lantern layer (D-29) the cards are stone plates: no pointer
+      // light on their borders (C-2).
+      <div className="project-grid" id="project-results">
          <AnimatePresence mode="popLayout">
             {projects.map((project, idx) => (
                <ProjectCard

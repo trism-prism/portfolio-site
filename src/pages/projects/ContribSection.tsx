@@ -1,6 +1,5 @@
-import type { ComponentType, CSSProperties, ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { motion } from "motion/react";
-import { MONO_FONT } from "@/constants/theme";
 import {
    staggerContainer,
    staggerItem,
@@ -8,43 +7,26 @@ import {
 } from "@utils/animations";
 
 interface ContribSectionProps<T extends { url: string }> {
-   icon: ComponentType<{ size?: number; style?: CSSProperties }>;
+   icon: ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
    /** The whole heading text, count included. */
    label: string;
-   color: string;
    items: T[];
    renderItem: (item: T) => ReactNode;
 }
 
+/* On the Lantern layer (D-29): a muted icon and a sentence-case mono label;
+   the statuses no longer take their own colours (C-2). */
 const ContribSection = <T extends { url: string }>({
    icon: Icon,
    label,
-   color,
    items,
    renderItem,
 }: ContribSectionProps<T>) => (
    <>
-      <div
-         style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            marginBottom: 12,
-         }}
-      >
-         <Icon size={14} style={{ color }} />
-         <span
-            style={{
-               fontSize: 12,
-               fontWeight: 700,
-               color,
-               fontFamily: MONO_FONT,
-               letterSpacing: "0.03em",
-            }}
-         >
-            {label}
-         </span>
-      </div>
+      <p className="lh-contrib-label">
+         <Icon size={14} aria-hidden />
+         {label}
+      </p>
       <motion.div
          className="contribution-grid"
          variants={staggerContainer}

@@ -22,37 +22,45 @@ interface EvidenceBadgesProps {
 }
 
 /**
- * Small pills: the project status (Active / Beta / Complete, with its
- * version), then proof (Published on aws-samples / Live / Open source).
+ * Small stone tags (D-29): the project status (Active / Beta / Complete, with
+ * its version), then proof (Published on aws-samples / Live / Open source).
+ * Each carries a steady square lamp: cyan for Active and Live, a hollow stone
+ * one otherwise. No pulse (M-4).
  */
 export const EvidenceBadges = ({ project, className }: EvidenceBadgesProps) => {
    const badges = getEvidence(project);
+   const lit = project.status === "active";
 
    return (
       <ul
-         className={
-            className ? `evidence-badges ${className}` : "evidence-badges"
-         }
+         className={className ? `lh-evidence ${className}` : "lh-evidence"}
          aria-label={COPY.evidence_label}
       >
-         <li
-            className={`evidence-badge evidence-badge--status-${project.status}`}
-         >
-            <span className="evidence-dot" aria-hidden="true" />
+         <li className="lh-plate lh-tag">
+            <span
+               className={lit ? "lh-evidence-lamp is-lit" : "lh-evidence-lamp"}
+               aria-hidden="true"
+            />
             {STATUS_LABEL[project.status]}
             {project.version && (
                <>
                   {" "}
-                  <span className="evidence-version">v{project.version}</span>
+                  <span className="lh-evidence-version">
+                     v{project.version}
+                  </span>
                </>
             )}
          </li>
          {badges.map((b) => (
-            <li
-               key={b.kind}
-               className={`evidence-badge evidence-badge--${b.kind}`}
-            >
-               <span className="evidence-dot" aria-hidden="true" />
+            <li key={b.kind} className="lh-plate lh-tag">
+               <span
+                  className={
+                     b.kind === "live"
+                        ? "lh-evidence-lamp is-lit"
+                        : "lh-evidence-lamp is-solid"
+                  }
+                  aria-hidden="true"
+               />
                {b.label}
             </li>
          ))}

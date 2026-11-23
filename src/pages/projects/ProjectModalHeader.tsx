@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
    Calendar,
    Check,
@@ -10,12 +11,7 @@ import {
 import ModalHeaderShell from "@components/ui/ModalHeaderShell";
 import useCopyFeedback from "@hooks/useCopyFeedback";
 import useMediaQuery from "@hooks/useMediaQuery";
-import {
-   TEXT_PRIMARY,
-   TEXT_MUTED,
-   MEDIA_QUERIES,
-   MONO_FONT,
-} from "@/constants/theme";
+import { MEDIA_QUERIES } from "@/constants/theme";
 import { getSectionCopy } from "@data/sections";
 import {
    filterLabel,
@@ -40,15 +36,15 @@ const COPY_FEEDBACK = {
    failed: { Icon: CircleAlert, text: COPY.copy_failed },
 } as const;
 
-// On touch, grows the 24px button's hit area to 44px without changing how it
-// looks (as ModalHeaderShell does for close): inset counts from the 22px
-// padding box, which the button's relative position makes the containing block.
-const COPY_HIT_AREA: React.CSSProperties = {
+// On touch, grows the button's hit area to 44px without changing how it
+// looks (as ModalHeaderShell does for close).
+const COPY_HIT_AREA: CSSProperties = {
    position: "absolute",
-   inset: "-11px 0",
+   inset: "-10px 0",
 };
 
-/** Copies a link that reopens exactly this project's details. */
+/** Copies a link that reopens exactly this project's details: a text action
+    in the light (D-29). */
 const CopyLinkButton = ({ title }: { title: string }) => {
    const coarsePointer = useMediaQuery(MEDIA_QUERIES.coarse);
    const link = useCopyFeedback();
@@ -57,17 +53,19 @@ const CopyLinkButton = ({ title }: { title: string }) => {
       <button
          type="button"
          onClick={() => void link.copy(projectShareUrl(projectSlug(title)))}
-         className="project-copy-link"
-         style={{ position: "relative" }}
+         className="lh-card-link lh-copy-link"
          aria-live="polite"
       >
          {coarsePointer && <span aria-hidden="true" style={COPY_HIT_AREA} />}
-         <Icon size={11} aria-hidden="true" />
+         <Icon size={14} aria-hidden="true" />
          {text}
       </button>
    );
 };
 
+/* On the Lantern layer (D-29): the title in Young Serif, its icon and
+   category tag in the category's colour (C-5), the date and team in mono,
+   the evidence as stone tags. */
 const ProjectModalHeader = ({
    project,
    colors,
@@ -82,25 +80,30 @@ const ProjectModalHeader = ({
          isMobile={isMobile}
          onClose={onClose}
          closeLabel={COPY.close}
+         lantern
       >
          <div
-            style={{
-               display: "flex",
-               alignItems: "center",
-               gap: 8,
-               marginBottom: 4,
-            }}
+            style={
+               {
+                  "--project-accent": colors.accent,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  marginBottom: 8,
+               } as CSSProperties
+            }
          >
-            <IconComponent
-               size={isMobile ? 16 : 18}
-               style={{ color: colors.accent, flexShrink: 0 }}
-            />
+            <span
+               className="lh-project-icon"
+               style={{ display: "inline-flex" }}
+            >
+               <IconComponent size={isMobile ? 18 : 20} aria-hidden="true" />
+            </span>
             <h2
                id="project-modal-title"
+               className="lh-dialog-title"
                style={{
-                  fontSize: isMobile ? 15 : 18,
-                  fontWeight: 700,
-                  color: TEXT_PRIMARY,
+                  fontSize: isMobile ? 20 : 23,
                   flex: 1,
                   minWidth: 0,
                   overflow: "hidden",
@@ -113,54 +116,28 @@ const ProjectModalHeader = ({
          </div>
 
          <div
-            style={{
-               display: "flex",
-               alignItems: "center",
-               gap: 12,
-               flexWrap: "wrap",
-            }}
-         >
-            <span
-               style={{
-                  display: "inline-flex",
+            style={
+               {
+                  "--project-accent": colors.accent,
+                  display: "flex",
                   alignItems: "center",
-                  gap: 4,
-                  fontSize: isMobile ? 11 : 12,
-                  color: colors.accent,
-                  fontFamily: MONO_FONT,
-               }}
-            >
-               <Calendar size={11} style={{ flexShrink: 0 }} />
+                  columnGap: 12,
+                  rowGap: 6,
+                  flexWrap: "wrap",
+               } as CSSProperties
+            }
+         >
+            <span className="lh-dialog-date lh-inline-icon">
+               <Calendar size={12} aria-hidden="true" />
                {project.date}
             </span>
             {project.team && (
-               <span
-                  style={{
-                     display: "inline-flex",
-                     alignItems: "center",
-                     gap: 4,
-                     fontSize: isMobile ? 11 : 12,
-                     color: TEXT_MUTED,
-                     fontFamily: MONO_FONT,
-                  }}
-               >
-                  <Users size={11} style={{ flexShrink: 0 }} />
+               <span className="lh-dialog-date lh-inline-icon">
+                  <Users size={12} aria-hidden="true" />
                   {project.team}
                </span>
             )}
-            <span
-               style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                  color: colors.accent,
-                  padding: "2px 8px",
-                  borderRadius: 6,
-                  background: `${colors.bgAlpha}0.1)`,
-                  border: `1px solid ${colors.borderAlpha}0.2)`,
-               }}
-            >
+            <span className="lh-plate lh-tag lh-category-tag">
                {filterLabel(project.category)}
             </span>
             <EvidenceBadges project={project} />

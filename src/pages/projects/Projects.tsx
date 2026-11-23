@@ -19,14 +19,7 @@ import {
    getSpotlightProjectId,
 } from "@data/projects";
 import { getSectionCopy } from "@data/sections";
-import {
-   BLUE,
-   DURATION,
-   EASING,
-   MONO_FONT,
-   TEXT_SECONDARY,
-   MAX_WIDTH,
-} from "@/constants/theme";
+import { DURATION, EASING, MAX_WIDTH } from "@/constants/theme";
 import PageSection from "@components/layout/PageSection";
 import useMotionPreference from "@hooks/useMotionPreference";
 import useSectionNavigation from "@hooks/useSectionNavigation";
@@ -62,39 +55,6 @@ const filterChipVariants: Variants = {
       transition: { duration: DURATION.default, ease: EASING.cinematic },
    },
 };
-
-const CHIP_RADIUS = 12;
-const ACTIVE_LABEL = "rgb(var(--ch-white))";
-
-// Every chip shares this geometry; only the sliding pill marks the active one,
-// so the bar never reflows when the selection changes.
-const CHIP_STYLE: CSSProperties = {
-   position: "relative",
-   display: "inline-flex",
-   alignItems: "center",
-   gap: 8,
-   padding: "8px 12px",
-   minHeight: 44,
-   borderRadius: CHIP_RADIUS,
-   fontSize: 13,
-   fontFamily: MONO_FONT,
-   fontWeight: 500,
-   cursor: "pointer",
-   border: "1px solid rgb(var(--ch-white) / 0.06)",
-   background: "rgb(var(--ch-white) / 0.03)",
-   transition: "color 0.2s ease",
-};
-
-// The pill covers the 1px border so the active chip reads as a solid fill.
-const PILL_STYLE: CSSProperties = {
-   position: "absolute",
-   inset: -1,
-   borderRadius: CHIP_RADIUS,
-   background: BLUE,
-};
-
-const PILL_SPRING = { type: "spring", stiffness: 500, damping: 40 } as const;
-const TAP = { scale: 0.97 };
 
 // The chip group is a fieldset for its group semantics; this drops the
 // browser's fieldset frame so it lays out exactly like the old div.
@@ -248,8 +208,13 @@ const Projects = () => {
    );
 
    return (
-      <PageSection id="projects" title={title} subtitle={subtitle}>
-         <div style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}>
+      <PageSection id="projects" title={title} subtitle={subtitle} lantern>
+         {/* On the Lantern layer (D-29): stone chips and field, stone cards,
+             the covers tinted by the Lantern category set (C-5). */}
+         <div
+            className="lh-section lh-projects"
+            style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}
+         >
             <motion.div
                className="project-toolbar"
                variants={filterBarVariants}
@@ -268,12 +233,8 @@ const Projects = () => {
                            key={filter}
                            type="button"
                            onClick={() => handleFilterChange(filter)}
-                           style={{
-                              ...CHIP_STYLE,
-                              color: isActive ? ACTIVE_LABEL : TEXT_SECONDARY,
-                           }}
+                           className="lh-plate lh-chip lh-filter"
                            variants={filterChipVariants}
-                           whileTap={TAP}
                            aria-pressed={isActive}
                            aria-controls="project-results"
                            aria-label={fillTemplate(
@@ -283,41 +244,16 @@ const Projects = () => {
                               { filter: label, count },
                            )}
                         >
-                           {isActive && (
-                              <motion.span
-                                 layoutId="project-filter"
-                                 aria-hidden="true"
-                                 style={PILL_STYLE}
-                                 transition={PILL_SPRING}
-                              />
-                           )}
-                           <span style={{ position: "relative" }}>{label}</span>
-                           <span
-                              aria-hidden="true"
-                              style={{
-                                 position: "relative",
-                                 fontFamily: MONO_FONT,
-                                 fontSize: 11,
-                                 fontWeight: 600,
-                                 opacity: 0.65,
-                                 padding: "1px 6px",
-                                 borderRadius: 6,
-                                 background: isActive
-                                    ? "rgb(var(--ch-black) / 0.18)"
-                                    : "rgb(var(--ch-white) / 0.06)",
-                                 transition: "background-color 0.2s ease",
-                                 // Use tabular digits so 1-digit and 2-digit counts
-                                 // don't shift the button width during filter swaps.
-                                 fontVariantNumeric: "tabular-nums",
-                              }}
-                           >
+                           <span>{label}</span>
+                           {/* Tabular digits, so a count never shifts the chip. */}
+                           <span aria-hidden="true" className="lh-filter-count">
                               {count}
                            </span>
                         </motion.button>
                      );
                   })}
                </fieldset>
-               <div className="project-search">
+               <div className="lh-plate lh-field">
                   <Search size={18} aria-hidden="true" />
                   <input
                      ref={searchRef}
@@ -343,7 +279,7 @@ const Projects = () => {
                   {query && (
                      <button
                         type="button"
-                        className="project-action"
+                        className="lh-field-clear"
                         aria-label={search.clear}
                         onClick={clearSearch}
                      >
@@ -382,7 +318,7 @@ const Projects = () => {
                   </p>
                   <button
                      type="button"
-                     className="btn-outline"
+                     className="lh-plate lh-btn"
                      onClick={() => {
                         handleFilterChange("All");
                         clearSearch();

@@ -12,7 +12,6 @@ import { getSectionCopy } from "@data/sections";
 import { VIEWPORT_MARGIN } from "@utils/animations";
 import { fillTemplate } from "@utils/fillTemplate";
 import { hasProjectUrl } from "@utils/projectMetadata";
-import useMotionPreference from "@hooks/useMotionPreference";
 import usePauseOffscreen from "@hooks/usePauseOffscreen";
 import {
    getCategoryColors,
@@ -38,19 +37,13 @@ interface ProjectCardProps {
 const MAX_VISIBLE_TAGS = 5;
 const LINK_LABELS = getSectionCopy("projects").links;
 
-// Hover lift. Keyboard focus lifts the card in CSS (projects.css): the card
-// itself is not focusable, so a whileFocus target here would never fire.
-const CARD_LIFT = {
-   y: -6,
-   transition: { duration: DURATION.quick, ease: EASING.brisk },
-};
-
-// Survivors glide to their new grid slot on a spring. Position only: the card
-// is never scaled, so the 16:10 cover and the text keep their boxes mid-flight.
-const LAYOUT_SPRING: Transition = {
-   type: "spring",
-   stiffness: 300,
-   damping: 30,
+// Survivors glide to their new grid slot. Position only: the card is never
+// scaled, so the 16:10 cover and the text keep their boxes mid-flight. On the
+// Lantern layer it settles without overshoot (M-4), and the card doesn't lift
+// on hover: its actions are the controls, not the card.
+const LAYOUT_GLIDE: Transition = {
+   duration: 0.32,
+   ease: EASING.brisk,
 };
 
 // Roughly one viewport of cards; the stagger restarts per row so a row that
@@ -79,9 +72,8 @@ const ProjectCard = ({
    onOpen,
    ref,
 }: ProjectCardProps) => {
-   const { reducedMotion } = useMotionPreference();
    // The card keeps the ref popLayout hands it and also watches its own
-   // visibility, so the status-dot pulse stops while the card is off screen.
+   // visibility, so its cover's loop stops while the card is off screen.
    const rootRef = useRef<HTMLDivElement>(null);
    const composedRef = useComposedRefs(rootRef, ref);
    usePauseOffscreen(rootRef);
@@ -99,7 +91,6 @@ const ProjectCard = ({
 
    const visibleTags = data.tools_tech.slice(0, MAX_VISIBLE_TAGS);
    const hiddenTagCount = data.tools_tech.length - visibleTags.length;
-   const lift = reducedMotion ? undefined : CARD_LIFT;
    const entrance = entering ? ENTER : REVEAL;
    const delay = Math.min(
       (index % CARDS_PER_VIEWPORT) * entrance.step,
@@ -109,7 +100,7 @@ const ProjectCard = ({
    return (
       <motion.div
          ref={composedRef}
-         className={`glass-card project-card${spotlight ? " project-card--spotlight" : ""}`}
+         className={`lh-plate lh-project${spotlight ? " project-card--spotlight" : ""}`}
          style={{ "--project-accent": colors.accent } as CSSProperties}
          layout="position"
          layoutDependency={layoutKey}
@@ -130,9 +121,8 @@ const ProjectCard = ({
          transition={{
             duration: DURATION.quick,
             ease: EASING.brisk,
-            layout: LAYOUT_SPRING,
+            layout: LAYOUT_GLIDE,
          }}
-         whileHover={lift}
       >
          {/* Media: animated cover scene */}
          <ProjectCover projectId={data.id} accent={colors.accent} />
@@ -151,12 +141,15 @@ const ProjectCard = ({
             {/* Tech tags */}
             <div className="project-card-tags">
                {visibleTags.map((tool) => (
-                  <span key={`${data.id}-tool-${tool}`}>{tool}</span>
+                  <span
+                     key={`${data.id}-tool-${tool}`}
+                     className="lh-plate lh-tag"
+                  >
+                     {tool}
+                  </span>
                ))}
                {hiddenTagCount > 0 && (
-                  <span className="project-card-more-tags">
-                     +{hiddenTagCount}
-                  </span>
+                  <span className="lh-plate lh-tag">+{hiddenTagCount}</span>
                )}
             </div>
 
@@ -167,7 +160,7 @@ const ProjectCard = ({
                      <button
                         type="button"
                         onClick={() => onOpen?.(data)}
-                        className="project-action project-action--primary"
+                        className="lh-plate lh-btn lh-btn-sm"
                         aria-label={fillTemplate(LINK_LABELS.details_label, {
                            title: data.title,
                         })}
@@ -188,7 +181,6 @@ const ProjectCard = ({
                            title: data.title,
                         })}
                         icon={FaGithub}
-                        accentColor={colors.accent}
                      />
                   )}
                   {hasLive && (
@@ -199,7 +191,6 @@ const ProjectCard = ({
                            title: data.title,
                         })}
                         icon={ExternalLink}
-                        accentColor={colors.accent}
                      />
                   )}
                </div>

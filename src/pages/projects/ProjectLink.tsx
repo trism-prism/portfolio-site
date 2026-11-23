@@ -1,5 +1,4 @@
-import type { ComponentType, CSSProperties } from "react";
-import { BLUE_LIGHT } from "@/constants/theme";
+import type { ComponentType } from "react";
 import { newTabLabel } from "@data/ui";
 
 interface ProjectLinkProps {
@@ -7,26 +6,24 @@ interface ProjectLinkProps {
    label: string;
    ariaLabel: string;
    icon: ComponentType<{ size?: number }>;
-   accentColor?: string;
 }
 
+/** A card's source or live link: a text action in the light (D-29). */
 const ProjectLink = ({
    href,
    label,
    ariaLabel,
    icon: Icon,
-   accentColor = BLUE_LIGHT,
 }: ProjectLinkProps) => (
    <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
-      className="project-action"
-      style={{ "--project-accent": accentColor } as CSSProperties}
+      className="lh-card-link"
       aria-label={newTabLabel(ariaLabel)}
    >
-      <span aria-hidden="true">
+      <span aria-hidden="true" style={{ display: "inline-flex" }}>
          <Icon size={16} />
       </span>
       {label}

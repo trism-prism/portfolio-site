@@ -9,7 +9,6 @@ import type {
    OpenSourceContribution,
    CommunityDiscussion,
 } from "@/types";
-import { AMBER, BLUE_LIGHT, GREEN, SKY } from "@/constants/theme";
 
 /* Chip order. These are ids: each one's on-screen label is
    projects.filters in data/sections.json. */
@@ -31,39 +30,16 @@ export const filterLabel = (filter: ProjectFilter): string =>
    FILTER_LABELS[filter];
 
 export interface CategoryColors {
+   /** The category's colour: its label, and its cover's signal (K-2). */
    accent: string;
-   gradient: string;
-   /** Colour function open at its alpha slot: append e.g. `0.1)`. */
-   bgAlpha: string;
-   borderAlpha: string;
 }
 
-// Each gradient runs from the accent token to one deeper step of its own hue.
+// The Lantern set (style spec C-5, D-15), each 5.8:1 or better on the night.
 const CATEGORY_COLORS: Record<string, CategoryColors> = {
-   Featured: {
-      accent: BLUE_LIGHT,
-      gradient: `linear-gradient(to right, ${BLUE_LIGHT}, #3b82f6)`,
-      bgAlpha: "rgb(var(--ch-blue-light) / ",
-      borderAlpha: "rgb(var(--ch-blue-light) / ",
-   },
-   Community: {
-      accent: GREEN,
-      gradient: `linear-gradient(to right, ${GREEN}, #16a34a)`,
-      bgAlpha: "rgb(var(--ch-green) / ",
-      borderAlpha: "rgb(var(--ch-green) / ",
-   },
-   Collab: {
-      accent: SKY,
-      gradient: `linear-gradient(to right, ${SKY}, #0ea5e9)`,
-      bgAlpha: "rgb(var(--ch-sky) / ",
-      borderAlpha: "rgb(var(--ch-sky) / ",
-   },
-   Others: {
-      accent: AMBER,
-      gradient: `linear-gradient(to right, ${AMBER}, #d97706)`,
-      bgAlpha: "rgb(var(--ch-amber) / ",
-      borderAlpha: "rgb(var(--ch-amber) / ",
-   },
+   Featured: { accent: "#f0a43a" }, // amber
+   Community: { accent: "#93b06c" }, // moss
+   Collab: { accent: "#7fa3d4" }, // window blue
+   Others: { accent: "#c87d5c" }, // brick
 };
 
 /** Resolve a category string to its palette, falling back to "Others". */

@@ -1,7 +1,6 @@
 import { memo } from "react";
 import { motion } from "motion/react";
 import {
-   GitPullRequest,
    GitMerge,
    CircleDot,
    GitPullRequestClosed,
@@ -10,14 +9,7 @@ import {
 } from "lucide-react";
 import { getSectionCopy } from "@data/sections";
 import type { CommunityDiscussion, OpenSourceContribution } from "@/types";
-import {
-   BLUE_LIGHT,
-   GREEN,
-   ORANGE,
-   SKY,
-   DURATION,
-   EASING,
-} from "@/constants/theme";
+import { DURATION, EASING } from "@/constants/theme";
 import { fillTemplate } from "@utils/fillTemplate";
 import {
    OPEN_SOURCE_CONTRIBUTIONS,
@@ -38,17 +30,9 @@ const renderDiscussion = (discussion: CommunityDiscussion) => (
    <DiscussionCard discussion={discussion} />
 );
 
-/** Hairline between two groups; `marginTop` is set on all but the first. */
+/** A stone rule between two groups; `marginTop` is set on all but the first. */
 const Divider = ({ marginTop }: { marginTop?: number }) => (
-   <div
-      style={{
-         height: 1,
-         background:
-            "linear-gradient(to right, transparent, rgb(var(--ch-white) / 0.06), transparent)",
-         marginBottom: 16,
-         marginTop,
-      }}
-   />
+   <div className="lh-rule" style={{ marginBottom: 16, marginTop }} />
 );
 
 const OpenSourceBanner = () => {
@@ -74,50 +58,21 @@ const OpenSourceBanner = () => {
          viewport={{ once: true, margin: "0px 0px -100px 0px" }}
          transition={{ duration: DURATION.slow, ease: EASING.standard }}
       >
-         <div className="subsection-heading">
-            <GitPullRequest
-               size={22}
-               style={{ color: GREEN }}
-               aria-hidden="true"
-            />
-            <h3>{COPY.subsections.open_source}</h3>
-            <span className="subsection-count">
+         {/* On the Lantern layer (D-29): the subheading in Young Serif with
+             its count on a stone tag, and one stone panel for the lists. */}
+         <h3 className="lh-subhead" style={{ marginBottom: 24 }}>
+            {COPY.subsections.open_source}
+            <span className="lh-plate lh-tag">
                {OPEN_SOURCE_CONTRIBUTIONS.length + COMMUNITY_DISCUSSIONS.length}
             </span>
-         </div>
+         </h3>
 
-         <div
-            className="glass-card"
-            style={{
-               padding: 16,
-               border: "1px solid rgb(var(--ch-green) / 0.2)",
-               position: "relative",
-               overflow: "hidden",
-            }}
-         >
-            <div
-               style={{
-                  position: "absolute",
-                  inset: 0,
-                  borderRadius: "inherit",
-                  padding: 1,
-                  background:
-                     "linear-gradient(135deg, rgb(var(--ch-sky) / 0.3), rgb(var(--ch-green) / 0.3), rgb(var(--ch-blue-light) / 0.3))",
-                  mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                  maskComposite: "exclude",
-                  WebkitMask:
-                     "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                  WebkitMaskComposite: "xor",
-                  pointerEvents: "none",
-               }}
-            />
-
+         <div className="lh-plate lh-box">
             {merged.length > 0 && (
                <div style={{ marginBottom: open.length > 0 ? 20 : 0 }}>
                   <ContribSection
                      icon={GitMerge}
                      label={countLabel(COPY.open_source.merged, merged.length)}
-                     color={SKY}
                      items={merged}
                      renderItem={renderContrib}
                   />
@@ -130,7 +85,6 @@ const OpenSourceBanner = () => {
                   <ContribSection
                      icon={CircleDot}
                      label={countLabel(COPY.open_source.open, open.length)}
-                     color={GREEN}
                      items={open}
                      renderItem={renderContrib}
                   />
@@ -143,7 +97,6 @@ const OpenSourceBanner = () => {
                   <ContribSection
                      icon={GitPullRequestClosed}
                      label={countLabel(COPY.open_source.closed, closed.length)}
-                     color={ORANGE}
                      items={closed}
                      renderItem={renderContrib}
                   />
@@ -158,7 +111,6 @@ const OpenSourceBanner = () => {
                      label={fillTemplate(COPY.open_source.accepted, {
                         count: acceptedDiscussions.length,
                      })}
-                     color={BLUE_LIGHT}
                      items={acceptedDiscussions}
                      renderItem={renderDiscussion}
                   />
@@ -173,7 +125,6 @@ const OpenSourceBanner = () => {
                      label={fillTemplate(COPY.open_source.helpful, {
                         count: helpfulDiscussions.length,
                      })}
-                     color={SKY}
                      items={helpfulDiscussions}
                      renderItem={renderDiscussion}
                   />
