@@ -1,70 +1,38 @@
 import type { CSSProperties } from "react";
-import {
-   motion,
-   type TargetAndTransition,
-   type Transition,
-   type Variants,
-} from "motion/react";
-import { TEXT_PRIMARY } from "@/constants/theme";
+import { motion, type Variants } from "motion/react";
 import { getSkillIcon } from "@utils/skillIcons";
 import { CHIP_SIZES } from "./skillChipStyles";
-
-// At rest the chip is flat: the hairline and fill are fully transparent; the
-// lift (skillChipStyles) fades them in. Motion owns every property (no CSS
-// :hover), and its hover gesture ignores touch pointers, so a tap on a phone
-// never leaves a sticky state.
-const TRANSPARENT = "rgba(255, 255, 255, 0)";
-const CHIP_TRANSITION: Transition = {
-   scale: { type: "spring", stiffness: 500, damping: 28 },
-   borderColor: { duration: 0.2 },
-   backgroundColor: { duration: 0.2 },
-};
-
-const CHIP_BASE: CSSProperties = {
-   display: "inline-flex",
-   alignItems: "center",
-   flexShrink: 0,
-   whiteSpace: "nowrap",
-   fontWeight: 600,
-   color: TEXT_PRIMARY,
-   cursor: "default",
-   borderWidth: 1,
-   borderStyle: "solid",
-   borderColor: TRANSPARENT,
-   backgroundColor: TRANSPARENT,
-   borderRadius: 10,
-};
 
 interface SkillChipProps {
    name: string;
    small?: boolean;
-   /** Lift on hover; undefined where the pointer cannot hover or in Reduced. */
-   hover?: TargetAndTransition;
-   focus?: TargetAndTransition;
+   /** Phones: the small chip's spacing and size, keeping its own colour. */
+   dense?: boolean;
    variants?: Variants;
    custom?: number;
 }
 
 /**
- * Icon + bold name (akobir tech-stack style, no box at rest). Brand glyphs
- * carry their official colour; the label stays white.
+ * Icon and name, with no box. Brand glyphs carry their official colour (T1,
+ * as the hero's stack tiles); the name is bone in the body face. On the
+ * Lantern layer (D-29) a chip is not a control, so it doesn't lift or spring
+ * on hover (M-4).
  */
 const SkillChip = ({
    name,
    small = false,
-   hover,
-   focus,
+   dense = false,
    variants,
    custom,
 }: Readonly<SkillChipProps>) => {
-   const size = small ? CHIP_SIZES.small : CHIP_SIZES.regular;
+   const size = small || dense ? CHIP_SIZES.small : CHIP_SIZES.regular;
    const icon = getSkillIcon(name);
    const style: CSSProperties = {
-      ...CHIP_BASE,
       padding: size.padding,
       gap: size.gap,
       fontSize: size.fontSize,
    };
+   const className = small ? "lh-skill is-small" : "lh-skill";
    const content = (
       <>
          {icon && (
@@ -78,17 +46,17 @@ const SkillChip = ({
          {name}
       </>
    );
-   // With no hover, focus or variant target nothing animates, so a static chip
-   // skips the Motion wrapper and renders a plain span.
-   if (!hover && !focus && !variants)
-      return <span style={style}>{content}</span>;
+   if (!variants)
+      return (
+         <span className={className} style={style}>
+            {content}
+         </span>
+      );
    return (
       <motion.span
          custom={custom}
          variants={variants}
-         whileHover={hover}
-         whileFocus={focus}
-         transition={CHIP_TRANSITION}
+         className={className}
          style={style}
       >
          {content}

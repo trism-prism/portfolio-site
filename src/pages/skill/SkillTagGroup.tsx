@@ -1,9 +1,8 @@
 import type { Variants } from "motion/react";
-import useMediaQuery from "@hooks/useMediaQuery";
-import useMotionPreference from "@hooks/useMotionPreference";
-import { DURATION, EASING, MEDIA_QUERIES } from "@/constants/theme";
+import useBreakpoint from "@hooks/useBreakpoint";
+import { DURATION, EASING } from "@/constants/theme";
 import SkillChip from "./SkillChip";
-import { CHIP_LIFT, CHIP_SIZES } from "./skillChipStyles";
+import { CHIP_SIZES } from "./skillChipStyles";
 
 interface SkillTagGroupProps {
    items: string[];
@@ -30,17 +29,15 @@ const chipVariants: Variants = {
 };
 
 /**
- * Wrapped, centred chips: the secondary categories, and every category in
- * Reduced mode. Inherits hidden/visible from the category above, so the wave
- * fires once in view.
+ * Wrapped, centred chips: every category, in Full and Reduced alike (on the
+ * Lantern layer the rails are gone: M-4 has no marquees). Inherits
+ * hidden/visible from the category above, so the wave fires once in view.
  */
 const SkillTagGroup = ({ items, small = false }: SkillTagGroupProps) => {
-   const { reducedMotion } = useMotionPreference();
-   const canHover = useMediaQuery(MEDIA_QUERIES.hover);
-   const size = small ? CHIP_SIZES.small : CHIP_SIZES.regular;
-   // Hover only where the primary pointer can hover; focus keeps keyboard parity.
-   const hover = canHover && !reducedMotion ? CHIP_LIFT : undefined;
-   const focus = reducedMotion ? undefined : CHIP_LIFT;
+   // Phones take the small spacing: with no rails, every chip wraps, and the
+   // regular gaps made the section several screens long.
+   const { isMobile } = useBreakpoint();
+   const size = small || isMobile ? CHIP_SIZES.small : CHIP_SIZES.regular;
 
    return (
       <div
@@ -57,8 +54,7 @@ const SkillTagGroup = ({ items, small = false }: SkillTagGroupProps) => {
                key={skill}
                name={skill}
                small={small}
-               hover={hover}
-               focus={focus}
+               dense={isMobile}
                variants={chipVariants}
                custom={index}
             />

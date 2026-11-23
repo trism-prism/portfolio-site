@@ -984,3 +984,67 @@
    font-family: var(--lh-mono);
    font-size: 12px;
 }
+
+/* ===== Skills ===== */
+
+/* A category's rule: stone on both sides of the label, its glyph still on a
+   small stone tile (no breathing, M-4). */
+.lh-rule-head {
+   display: flex;
+   align-items: center;
+   gap: 14px;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 16px;
+   font-weight: 650;
+   letter-spacing: 0.01em;
+   text-align: center;
+}
+
+.lh-rule-head.is-small {
+   color: var(--lh-muted);
+   font-size: 15px;
+}
+
+.lh-rule-head::before,
+.lh-rule-head::after {
+   content: "";
+   flex: 1;
+   height: var(--lh-edge);
+   background: var(--lh-line);
+}
+
+.lh-plate.lh-rule-glyph {
+   --c: 3px;
+   width: 30px;
+   height: 30px;
+   flex-shrink: 0;
+   color: var(--lh-muted);
+   cursor: default;
+}
+
+.lh-plate.lh-rule-glyph::before {
+   --f: 2px;
+}
+
+.lh-rule-head.is-small .lh-rule-glyph {
+   width: 26px;
+   height: 26px;
+}
+
+/* A skill: its brand glyph and its name in bone, no box (not a control). */
+.lh-skill {
+   display: inline-flex;
+   align-items: center;
+   flex-shrink: 0;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-weight: 600;
+   white-space: nowrap;
+   cursor: default;
+}
+
+.lh-skill.is-small {
+   color: var(--lh-muted);
+   font-weight: 500;
+}

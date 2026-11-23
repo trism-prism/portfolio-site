@@ -25,6 +25,7 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/experience/Modal*.tsx",
       "/src/pages/experience/ProjectSourceLink.tsx",
       "/src/pages/education/*.tsx",
+      "/src/pages/skill/*.tsx",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -76,6 +77,12 @@ const ON_LAYER = [
    "src/pages/education/Education.tsx",
    "src/pages/education/EducationCardContent.tsx",
    "src/pages/education/ExpandableExtras.tsx",
+   // Skills (D-29, round 5): still, wrapped rows; no rails or breathing (M-4).
+   "src/pages/skill/Skill.tsx",
+   "src/pages/skill/SkillCategory.tsx",
+   "src/pages/skill/SkillTagGroup.tsx",
+   "src/pages/skill/SkillChip.tsx",
+   "src/pages/skill/SecondarySkills.tsx",
 ];
 
 describe("the Lantern layer (D-27)", () => {

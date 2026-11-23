@@ -9,14 +9,10 @@ interface CategoryEntry {
 
 interface SecondarySkillsProps {
    categories: CategoryEntry[];
-   /** Rails above these rows, so their directions keep alternating. */
-   railOffset: number;
 }
 
-// Secondary rows reveal and run as rails like the primary ones, with the
-// small chips, but their glyphs hold still: the breathing primary glyphs are
-// the section's whole glyph loop budget.
-const SecondarySkills = ({ categories, railOffset }: SecondarySkillsProps) => {
+// The secondary rows: the same rule and wrapped group, with the small chips.
+const SecondarySkills = ({ categories }: SecondarySkillsProps) => {
    if (categories.length === 0) return null;
 
    return (
@@ -25,19 +21,16 @@ const SecondarySkills = ({ categories, railOffset }: SecondarySkillsProps) => {
             marginTop: 56,
             display: "flex",
             flexDirection: "column",
-            gap: 48,
+            gap: 40,
          }}
       >
-         {categories.map(({ key, label, glyph, items }, index) => (
+         {categories.map(({ key, label, glyph, items }) => (
             <SkillCategory
                key={key}
                label={label}
                glyph={glyph}
                items={items}
-               index={index}
                small
-               rails={1}
-               railOffset={railOffset + index}
             />
          ))}
       </div>

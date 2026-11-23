@@ -20,25 +20,19 @@ import PageSection from "@components/layout/PageSection";
 import SkillCategory, { type CategoryGlyph } from "./SkillCategory";
 import SecondarySkills from "./SecondarySkills";
 
-interface CategoryConfig {
-   glyph: CategoryGlyph;
-   /** Rails the category spreads over in Full mode; AWS is long enough for two. */
-   rails: number;
-}
-
 // Display order leads with the strongest positioning (DevOps/MLOps @ AWS),
 // mirroring the hero badge -- not alphabetical, not stack-conventional. Every
 // AWS service sits in the one AWS category. Labels live in skills.json
 // `categories`, shared with the machine view.
-const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
-   aws: { glyph: Cloud, rails: 2 },
-   devops: { glyph: Workflow, rails: 1 },
-   ai_ml: { glyph: Brain, rails: 1 },
-   ai_tools: { glyph: Bot, rails: 1 },
-   languages: { glyph: Braces, rails: 1 },
-   backend: { glyph: Database, rails: 1 },
-   frontend: { glyph: PanelsTopLeft, rails: 1 },
-   tools_platforms: { glyph: Wrench, rails: 1 },
+const CATEGORY_GLYPHS: Record<string, CategoryGlyph> = {
+   aws: Cloud,
+   devops: Workflow,
+   ai_ml: Brain,
+   ai_tools: Bot,
+   languages: Braces,
+   backend: Database,
+   frontend: PanelsTopLeft,
+   tools_platforms: Wrench,
 };
 
 // Only the glyph is configured; labels come from skills.json too.
@@ -52,23 +46,18 @@ const Skill = () => {
    const skills: SkillsData = getSkills();
    const { title, subtitle } = getSectionCopy("skills");
 
-   const primaryCategories = useMemo(() => {
-      let railOffset = 0;
-      return Object.entries(CATEGORY_CONFIG)
-         .filter(([key]) => key in skills)
-         .map(([key, { glyph, rails }]) => {
-            const category = {
+   const primaryCategories = useMemo(
+      () =>
+         Object.entries(CATEGORY_GLYPHS)
+            .filter(([key]) => key in skills)
+            .map(([key, glyph]) => ({
                key,
                label: getSkillCategoryLabel(key as SkillCategoryKey),
                glyph,
-               rails,
-               railOffset,
                items: skills[key as keyof SkillsData],
-            };
-            railOffset += rails;
-            return category;
-         });
-   }, [skills]);
+            })),
+      [skills],
+   );
 
    const secondaryCategories = useMemo(
       () =>
@@ -84,32 +73,24 @@ const Skill = () => {
    );
 
    return (
-      <PageSection id="skills" title={title} subtitle={subtitle}>
-         <div style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 48 }}>
-               {primaryCategories.map(
-                  ({ key, label, glyph, items, rails, railOffset }, index) => (
-                     <SkillCategory
-                        key={key}
-                        label={label}
-                        glyph={glyph}
-                        items={items}
-                        index={index}
-                        rails={rails}
-                        railOffset={railOffset}
-                        breathe
-                     />
-                  ),
-               )}
+      <PageSection id="skills" title={title} subtitle={subtitle} lantern>
+         {/* On the Lantern layer (D-29): still, wrapped rows under stone rules. */}
+         <div
+            className="lh-section"
+            style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}
+         >
+            <div style={{ display: "flex", flexDirection: "column", gap: 44 }}>
+               {primaryCategories.map(({ key, label, glyph, items }) => (
+                  <SkillCategory
+                     key={key}
+                     label={label}
+                     glyph={glyph}
+                     items={items}
+                  />
+               ))}
             </div>
 
-            <SecondarySkills
-               categories={secondaryCategories}
-               railOffset={primaryCategories.reduce(
-                  (sum, { rails }) => sum + rails,
-                  0,
-               )}
-            />
+            <SecondarySkills categories={secondaryCategories} />
          </div>
       </PageSection>
    );
