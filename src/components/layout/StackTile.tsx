@@ -65,8 +65,7 @@ const StackTile = ({
                delay: index * DRIFT_STAGGER,
             }}
          >
-            {/* One colour (C-2) for now: the glyph in muted bone. `--brand` carries the
-                brand colour for the brand-colour options (O-11). */}
+            {/* The glyph in its brand colour on stone (D-28): `.lh-tile` reads `--brand`. */}
             <Icon size={size.glyph} color="currentColor" />
          </motion.div>
       </motion.div>

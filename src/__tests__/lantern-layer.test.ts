@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { LANTERN } from "@/constants/lantern";
 
-/* Keeps "Stone and brass" (D-27) from drifting, as Tristan asked when he
-   chose it: one primitive, the approved colours, no rounded corners, and
-   the restyled parts never slide back to upstream's look. */
+/* Keeps "Stone and brass" (D-27), lit by Facet's magic (D-28), from
+   drifting, as Tristan asked when he chose it: one primitive, the approved
+   colours, no rounded corners, one prismatic action, and the restyled parts
+   never slide back to upstream's look. */
 
 // The sources themselves, as text (Vite's raw import).
 const SOURCES = import.meta.glob<string>(
@@ -74,15 +75,16 @@ describe("the Lantern layer (D-27)", () => {
    it("keeps the restyled hero and nav off upstream's look", () => {
       for (const file of ON_LAYER) {
          const src = read(file);
-         for (const banned of ["btn-primary", "btn-outline", "btn-pill", "accent-blue", "GREEN", "animate-glow-pulse", "GLASS_BORDER", "--ch-blue", "--ch-sky"]) {
+         for (const banned of ["btn-primary", "btn-outline", "btn-pill", "accent-blue", "GREEN", "animate-glow-pulse", "GLASS_BORDER", "--ch-blue", "--ch-sky", "lh-brass"]) {
             expect(src.includes(banned), `${file} uses ${banned}`).toBe(false);
          }
       }
    });
 
-   it("keeps amber to one brass action per screen in the hero", () => {
+   it("keeps one prismatic action per screen in the hero, and none in the nav", () => {
       const hero = read("src/components/layout/Header/HeroContent.tsx");
-      expect(hero.match(/lh-brass/g)?.length).toBe(1);
-      expect(read("src/components/layout/Navigation/NavBar.tsx")).not.toMatch(/lh-brass/);
+      expect(hero.match(/lh-prism(?![-\w])/g)?.length).toBe(1);
+      expect(hero.match(/<PrismField/g)?.length).toBe(1);
+      expect(read("src/components/layout/Navigation/NavBar.tsx")).not.toMatch(/lh-prism|PrismField/);
    });
 });

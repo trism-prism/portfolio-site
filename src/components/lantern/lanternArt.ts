@@ -49,13 +49,17 @@ export const IRON = { dark: "#1d1915", mid: "#3d342b", edge: "#7a6650" } as cons
 export type LanternState = "lit" | "dim" | "off";
 
 /** The glass struck by the mascot's spark (intro, round 3): a white flash,
-    then the spark's own three colours in turn before the flame catches. */
-export type GlassFlash = "flash" | "cyan" | "violet" | "amber";
+    then the spark's own three colours in turn before the flame catches.
+    `prism` is the hero's lantern once lit (D-28): the spell's light, violet
+    rim, cyan flame, lilac and white core. The footer scene keeps its warm
+    lamplight. */
+export type GlassFlash = "flash" | "cyan" | "violet" | "amber" | "prism";
 const GLASS: Record<GlassFlash, Record<string, string>> = {
    flash: { o: "#f1f8fb", y: "#f1f8fb", l: "#f1f8fb", w: "#f1f8fb" },
    cyan: { o: "#008ac4", y: "#04c6f3", l: "#04c6f3", w: "#f1f8fb" },
    violet: { o: "#726bf6", y: "#ac67f4", l: "#d1befb", w: "#f1f8fb" },
    amber: { o: "#d9802a", y: "#fcb28e", l: "#fdc9c2", w: "#fff1c8" },
+   prism: { o: "#726bf6", y: "#04c6f3", l: "#d1befb", w: "#f1f8fb" },
 };
 
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];

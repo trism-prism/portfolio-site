@@ -67,9 +67,11 @@ export const MASCOT_LIGHT_MS = 100;
 
 const NIGHT = "#0a0f1a";
 const RAIN = "#2a3854";
-const RAIN_WARM = "#5a4630";
-const WARM_FAR = "#14120f";
-const WARM_NEAR = "#2b2115";
+// The night and rain near the light take its prism colours (D-28): cyan
+// near the glass, violet further out.
+const RAIN_WARM = "#2f5d73";
+const WARM_FAR = "#121431";
+const WARM_NEAR = "#0b2532";
 const EDGE = 0.17; // the dithered edge's width, as a share of the pool's radius
 const MIN_EDGE = 5; // art px
 const RAIN_SPEED = [19, 30]; // art px per second (38–60 CSS px/s, spec §7)

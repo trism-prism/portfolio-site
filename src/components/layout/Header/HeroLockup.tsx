@@ -12,7 +12,7 @@ import { LOCKUP_ART, NAV_BAR_HEIGHT, placeLantern, splitName, type LanternPlacem
 const FACE = '400 1em "Young Serif"';
 const INK = "#ebe4d6"; // spec text
 const UNLIT = "#1b2030"; // the name before the lantern catches: half seen on the night
-const WARM = [255, 220, 160] as const; // the lantern's warmth on the nearest letters
+const WARM = [196, 238, 252] as const; // the lantern's light on the nearest letters: its cyan flame (D-28)
 
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const mix = (a: readonly number[], b: readonly number[], t: number) =>
@@ -82,7 +82,9 @@ const HeroLockup = () => {
          const row0 = Math.round((root.getBoundingClientRect().top + window.scrollY + place.top) / LOCKUP_ART);
          const dy = lantern.dy ?? 0;
          for (let y = 0; y < place.chainRows + dy; y++) put(LANTERN_OX, y, (row0 + y) % 2 ? IRON.mid : IRON.dark);
-         drawLanternBody(put, LANTERN_OX, place.chainRows + 13 + dy, lantern.state, 0, lantern.glass);
+         // Lit, the hero's lantern burns with the spell's prism light (D-28).
+         const glass = lantern.glass ?? (lantern.state === "lit" ? "prism" : undefined);
+         drawLanternBody(put, LANTERN_OX, place.chainRows + 13 + dy, lantern.state, 0, glass);
       };
 
       const measure = () => {

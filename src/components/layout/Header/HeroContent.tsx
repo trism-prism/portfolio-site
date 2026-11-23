@@ -9,6 +9,7 @@ import {
 } from "@data/copyShell";
 import { MONO_FONT } from "@/constants/theme";
 import ErrorBoundary from "@components/common/ErrorBoundary";
+import PrismField from "@components/ui/PrismField";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useSectionNavigation from "@hooks/useSectionNavigation";
 import HeroLockup from "./HeroLockup";
@@ -127,19 +128,21 @@ const HeroContent = () => {
             </Suspense>
          </ErrorBoundary>
 
-         {/* CTA buttons (D-27): the brass plate is the screen's one amber
-             action; the CV is a stone plate; the PDF a plain link. Motion only
-             writes transform during the press (see passThroughTransform). */}
+         {/* CTA buttons (D-27, D-28): the prism plate is the screen's one
+             prismatic action; the CV is a stone plate edged in the light; the
+             PDF a plain link. Motion only writes transform during the press
+             (see passThroughTransform). */}
          <motion.div
             className="hero-actions grid w-full max-w-sm items-center gap-3 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-4"
             variants={heroRow}
          >
             <motion.button
                onClick={() => navigateToSection("projects")}
-               className="lh-brass lh-btn col-span-2 sm:col-span-1"
+               className="lh-prism lh-btn col-span-2 sm:col-span-1"
                whileTap={CTA_TAP}
                transformTemplate={passThroughTransform}
             >
+               <PrismField />
                {COPY.projects_cta}
                <ArrowDownRight size={16} aria-hidden="true" />
             </motion.button>
