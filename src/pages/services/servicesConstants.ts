@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ServiceKey } from "@/types";
+import { LANTERN } from "@/constants/lantern";
 
 /** Title icon per stable services.json `key`. */
 export const SERVICE_ICONS: Record<ServiceKey, LucideIcon> = {
@@ -21,11 +22,10 @@ export const SERVICE_ICONS: Record<ServiceKey, LucideIcon> = {
    "full-stack": Code,
 };
 
-/* The scenes' signal colour, one for all seven: window blue from the Lantern
-   set (C-5, D-15), the calmest tone near upstream's blues, so each scene keeps
-   its read. The set's other tones mean project categories, so they aren't
-   cycled here. */
-export const SCENE_SIGNAL = "#7fa3d4";
+/* The scenes' signal colour, one for all seven: the light's lilac (the
+   colour of the actions), chosen by Tristan in round 9 over window blue and
+   stone only. The scenes add alpha as a hex suffix, so it stays a literal. */
+export const SCENE_SIGNAL = LANTERN.lilac;
 
 /* Every animation draws on an 80 px canvas. It scales 2.3x in the 200 px art
    column on desktop and 2x in the phone strip, which is sized to show the
