@@ -441,6 +441,10 @@ const PLATFORM_COPY = {
          contributions_none: [],
          contributions_one: ["count"],
          contributions_many: ["count"],
+         active_days: [],
+         best_day: [],
+         best_day_on: ["date"],
+         busiest_month: [],
       },
    },
    leetcode: {

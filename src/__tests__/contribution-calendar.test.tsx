@@ -1,5 +1,13 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+   fireEvent,
+   render,
+   screen,
+   waitFor,
+   within,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { MEDIA_QUERIES } from "@/constants/theme";
+import { BreakpointProvider } from "@hooks/BreakpointProvider";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import ContributionCalendar from "@pages/stats/ContributionCalendar";
 import { fitWeeks } from "@pages/stats/calendarData";
@@ -29,9 +37,11 @@ vi.mock("@pages/stats/calendarData", async (importOriginal) => {
 
 const renderYear = (username: string) => {
    return render(
-      <MotionPreferenceProvider>
-         <ContributionCalendar username={username} />
-      </MotionPreferenceProvider>,
+      <BreakpointProvider>
+         <MotionPreferenceProvider>
+            <ContributionCalendar username={username} />
+         </MotionPreferenceProvider>
+      </BreakpointProvider>,
    );
 };
 
@@ -99,4 +109,26 @@ it("draws only the weeks that fit on a narrow card, and the picker keeps the yea
    expect(cells[cells.length - 1].hasAttribute("data-today")).toBe(true);
    expect(within(picker).getAllByRole("option")).toHaveLength(365);
    expect(container.querySelector(".cal-scroller")).toBeNull();
+});
+
+it("shows four number tiles on a phone instead of the heatmap (round 18, B)", async () => {
+   const media = globalThis.matchMedia("");
+   globalThis.matchMedia = (query) => ({
+      ...media,
+      media: query,
+      matches: query === MEDIA_QUERIES.mobile || query === MEDIA_QUERIES.tablet,
+   });
+   const { container } = renderYear("calendar-phone");
+   const terms = await screen.findAllByRole("term");
+   expect(terms.map((term) => term.textContent)).toEqual([
+      "Current streak",
+      "Active days",
+      expect.stringMatching(/^Best day/),
+      "Busiest month",
+   ]);
+   await waitFor(() =>
+      expect(screen.getAllByRole("definition")[1].textContent).toMatch(/^\d/),
+   );
+   expect(container.querySelector(".cal-grid")).toBeNull();
+   expect(screen.queryByRole("combobox")).toBeNull();
 });

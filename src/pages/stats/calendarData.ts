@@ -31,6 +31,12 @@ interface MonthLabel {
 
 export interface CalendarSummary {
    currentStreak: number;
+   /** Days with at least one contribution. */
+   activeDays: number;
+   /** The day with the most contributions (the latest on a tie). */
+   bestDay: ContributionDay | null;
+   /** The calendar month with the most contributions, as "Nov 2026". */
+   busiestMonth: string | null;
 }
 
 interface CalendarModel {
@@ -85,6 +91,11 @@ const DATE_FORMAT = new Intl.DateTimeFormat(LOCALE, {
 });
 const MONTH_FORMAT = new Intl.DateTimeFormat(LOCALE, {
    month: "short",
+   timeZone: "UTC",
+});
+const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat(LOCALE, {
+   month: "short",
+   year: "numeric",
    timeZone: "UTC",
 });
 
@@ -149,13 +160,77 @@ const currentStreak = (days: readonly ContributionDay[]): number => {
    return streak;
 };
 
-/** What the heatmap adds to the synced headline numbers. The streak follows
- *  calendar dates, so a missing date breaks it. */
+const bestDayOf = (days: readonly ContributionDay[]): ContributionDay | null =>
+   days.reduce<ContributionDay | null>(
+      (best, day) =>
+         day.count > 0 && (!best || day.count >= best.count) ? day : best,
+      null,
+   );
+
+/** The month with the most contributions; a year can hold the same month
+ *  twice (Nov to Nov), so it is named with its year. */
+const busiestMonthOf = (days: readonly ContributionDay[]): string | null => {
+   const totals = new Map<string, number>();
+   for (const { date, count } of days) {
+      const month = date.slice(0, 7);
+      totals.set(month, (totals.get(month) ?? 0) + count);
+   }
+   let best: string | null = null;
+   let most = 0;
+   for (const [month, total] of totals) {
+      if (total > most) {
+         best = month;
+         most = total;
+      }
+   }
+   return best && MONTH_YEAR_FORMAT.format(toUtc(`${best}-01`));
+};
+
+/** What the heatmap adds to the synced headline numbers (which already carry
+ *  the total and the longest streak). The streak follows calendar dates, so a
+ *  missing date breaks it. */
 export const summarize = (
    days: readonly ContributionDay[],
 ): CalendarSummary => ({
    currentStreak: currentStreak(days),
+   activeDays: days.filter((day) => day.count > 0).length,
+   bestDay: bestDayOf(days),
+   busiestMonth: busiestMonthOf(days),
 });
+
+export interface CalendarTile {
+   label: string;
+   /** Undefined while the days load. */
+   value?: string;
+}
+
+/** The phone view's four tiles (round 18, B): what the heatmap adds to the
+ *  card's headline, as numbers. */
+export const formatTiles = (summary?: CalendarSummary): CalendarTile[] => {
+   const best = summary?.bestDay;
+   return [
+      {
+         label: CALENDAR_COPY.current,
+         value: summary && formatDays(summary.currentStreak),
+      },
+      {
+         label: CALENDAR_COPY.active_days,
+         value: summary && formatCount(summary.activeDays),
+      },
+      {
+         label: best
+            ? fillTemplate(CALENDAR_COPY.best_day_on, {
+                 date: formatCalendarDate(best.date),
+              })
+            : CALENDAR_COPY.best_day,
+         value: summary && formatCount(best?.count ?? 0),
+      },
+      {
+         label: CALENDAR_COPY.busiest_month,
+         value: summary && (summary.busiestMonth ?? "–"),
+      },
+   ];
+};
 
 /** A month is labelled over the first column whose first day falls in it,
  *  skipping a label that would crowd its neighbour or run off the end. */

@@ -4,6 +4,7 @@ import {
    buildCalendar,
    describeCalendar,
    formatDayTip,
+   formatTiles,
    parseContributions,
    summarize,
    type ContributionDay,
@@ -57,7 +58,12 @@ describe("contribution calendar helpers", () => {
    });
 
    it("handles empty data", () => {
-      expect(summarize([])).toEqual({ currentStreak: 0 });
+      expect(summarize([])).toEqual({
+         currentStreak: 0,
+         activeDays: 0,
+         bestDay: null,
+         busiestMonth: null,
+      });
       expect(bucketLevels([])).toEqual([]);
       const model = buildCalendar([]);
       expect(model.cells).toEqual([]);
@@ -86,12 +92,38 @@ describe("contribution calendar helpers", () => {
       expect(formatDayTip({ date: "2026-09-29", count: 0 })).toBe(
          "No contributions on Sep 29, 2026",
       );
-      expect(describeCalendar({ currentStreak: 1 })).toBe(
+      const quiet = { activeDays: 0, bestDay: null, busiestMonth: null };
+      expect(describeCalendar({ currentStreak: 1, ...quiet })).toBe(
          "Daily GitHub contributions over the last year. Current streak 1 day.",
       );
-      expect(describeCalendar({ currentStreak: 0 })).toBe(
+      expect(describeCalendar({ currentStreak: 0, ...quiet })).toBe(
          "Daily GitHub contributions over the last year. Current streak 0 days.",
       );
+   });
+
+   it("sums up the year for the phone tiles: active days, best day, busiest month", () => {
+      // Jan 30 to Feb 3: January holds 2 + 9 = 11, February 4 + 4 + 0 = 8.
+      const year = days("2026-01-30", [2, 9, 4, 4, 0]);
+      const summary = summarize(year);
+      expect(summary.activeDays).toBe(4);
+      expect(summary.bestDay).toEqual({ date: "2026-01-31", count: 9 });
+      expect(summary.busiestMonth).toBe("Jan 2026");
+      // A quiet last day doesn't end the streak (today isn't over).
+      expect(summary.currentStreak).toBe(4);
+      expect(formatTiles(summary)).toEqual([
+         { label: "Current streak", value: "4 days" },
+         { label: "Active days", value: "4" },
+         { label: "Best day, Jan 31, 2026", value: "9" },
+         { label: "Busiest month", value: "Jan 2026" },
+      ]);
+      // While loading: the labels alone, no values.
+      expect(formatTiles().map((tile) => tile.value)).toEqual([
+         undefined,
+         undefined,
+         undefined,
+         undefined,
+      ]);
+      expect(formatTiles()[2].label).toBe("Best day");
    });
 
    it("parses the API payload and rejects anything else", () => {

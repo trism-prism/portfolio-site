@@ -151,7 +151,11 @@
                "tip": "{what} on {when}",
                "contributions_none": "No contributions",
                "contributions_one": "{count} contribution",
-               "contributions_many": "{count} contributions"
+               "contributions_many": "{count} contributions",
+               "active_days": "Active days",
+               "best_day": "Best day",
+               "best_day_on": "Best day, {date}",
+               "busiest_month": "Busiest month"
             }
          },
          "leetcode": {

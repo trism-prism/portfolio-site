@@ -80,7 +80,11 @@ export const Metrics = ({ items }: Readonly<MetricsProps>) => {
       <dl
          style={{
             display: "grid",
-            gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
+            // Phones: columns sized to their words, so a label wraps only
+            // between words and never splits one ("Contribution / s").
+            gridTemplateColumns: isMobile
+               ? `repeat(${items.length}, auto)`
+               : `repeat(${items.length}, minmax(0, 1fr))`,
             gap: 12,
             margin: 0,
          }}
@@ -103,7 +107,7 @@ export const Metrics = ({ items }: Readonly<MetricsProps>) => {
                      letterSpacing: isMobile
                         ? "0.02em"
                         : CAPTION_STYLE.letterSpacing,
-                     overflowWrap: "break-word",
+                     overflowWrap: "normal",
                   }}
                >
                   {item.label}

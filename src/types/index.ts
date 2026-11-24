@@ -250,6 +250,11 @@ interface CalendarCopy {
    contributions_none: string;
    contributions_one: string;
    contributions_many: string;
+   /** The phone view's tiles (round 18, B). */
+   active_days: string;
+   best_day: string;
+   best_day_on: string;
+   busiest_month: string;
 }
 
 /** GitHub card copy; `{days}` and `{date}` are filled from the weekly sync. */

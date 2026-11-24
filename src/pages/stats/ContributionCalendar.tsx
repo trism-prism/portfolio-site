@@ -8,6 +8,7 @@ import {
    type CSSProperties,
 } from "react";
 import { useInView } from "motion/react";
+import useBreakpoint from "@hooks/useBreakpoint";
 import useMotionPreference from "@hooks/useMotionPreference";
 import {
    CALENDAR_COPY,
@@ -20,6 +21,7 @@ import {
    formatContributions,
    formatDayTip,
    formatDays,
+   formatTiles,
    loadContributions,
    readCachedContributions,
    type CalendarCell,
@@ -93,14 +95,16 @@ interface ContributionCalendarProps {
 }
 
 /** A year of GitHub contributions as a 53-week heatmap. Cells fill the width
- *  and never drop below a tappable minimum; where a year doesn't fit (phones)
- *  the heatmap shows the newest weeks that do, since the site never scrolls
- *  sideways (S-6). The day picker still reaches the whole year. Data loads
- *  live; on any failure the heatmap stays out of the card. */
+ *  and never drop below a tappable minimum; where a year doesn't fit (tablet
+ *  widths) the heatmap shows the newest weeks that do, since the site never
+ *  scrolls sideways (S-6). On phones it is four number tiles instead, no
+ *  chart (round 18, B). Data loads live; on any failure the heatmap stays out
+ *  of the card. */
 const ContributionCalendar = ({
    username,
 }: Readonly<ContributionCalendarProps>) => {
    const { reducedMotion } = useMotionPreference();
+   const { isMobile } = useBreakpoint();
    const [state, setState] = useState<Contributions>(() =>
       initialState(username),
    );
@@ -145,7 +149,7 @@ const ContributionCalendar = ({
       const observer = new ResizeObserver(measure);
       observer.observe(body);
       return () => observer.disconnect();
-   }, []);
+   }, [isMobile]);
 
    // Hover shows the tip on fine pointers; on touch a tap opens it and a
    // second tap on the same day closes it.
@@ -177,7 +181,7 @@ const ContributionCalendar = ({
          grid.removeEventListener("pointerleave", onLeave);
          grid.removeEventListener("click", onClick);
       };
-   }, [model]);
+   }, [model, isMobile]);
 
    // A tap anywhere outside the grid closes an open tip.
    useEffect(() => {
@@ -221,7 +225,7 @@ const ContributionCalendar = ({
       return () => {
          delete cell.dataset.selected;
       };
-   }, [selectedIndex, model]);
+   }, [selectedIndex, model, isMobile]);
 
    const totalWeeks = model?.weeks ?? SKELETON_WEEKS;
    const shownWeeks = fitWeeks(bodyWidth, totalWeeks);
@@ -263,6 +267,30 @@ const ContributionCalendar = ({
    if (state.status === "error" || model?.cells.length === 0) return null;
 
    const summary = model?.summary;
+
+   // Phones: the year as four numbers, no chart (round 18, B). The headline
+   // above already carries the total and the longest streak.
+   if (isMobile) {
+      return (
+         <div ref={rootRef} className="cal" aria-busy={!model}>
+            <dl className="cal-tiles">
+               {formatTiles(summary).map((tile) => (
+                  <div key={tile.label} className="lh-plate lh-stat cal-tile">
+                     <dt className="lh-stat-note">{tile.label}</dt>
+                     <dd className="lh-stat-value">
+                        {tile.value ? (
+                           <span>{tile.value}</span>
+                        ) : (
+                           <span className="skeleton cal-fact-skeleton" />
+                        )}
+                     </dd>
+                  </div>
+               ))}
+            </dl>
+         </div>
+      );
+   }
+
    const activeCell = active === null ? undefined : model?.cells[active];
    const selected = model?.cells[selectedIndex ?? model.cells.length - 1];
    const bodyStyle = { "--weeks": shownWeeks } as CSSProperties;

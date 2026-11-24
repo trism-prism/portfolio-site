@@ -266,3 +266,28 @@
       opacity: 0;
    }
 }
+
+/* --- Phones: the year as four number tiles, no chart (round 18, B) --- */
+.cal-tiles {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: 8px;
+   margin: 0;
+}
+
+/* The value reads first, over its label (dt stays first for screen readers). */
+.lh-plate.lh-stat.cal-tile {
+   flex-direction: column-reverse;
+   justify-content: flex-end;
+   gap: 4px;
+   padding: 12px;
+}
+
+.cal-tile :is(dt, dd) {
+   margin: 0;
+}
+
+.cal-tile .lh-stat-value {
+   font-size: 24px;
+   line-height: 1.15;
+}
