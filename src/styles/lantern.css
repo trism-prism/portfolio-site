@@ -1733,27 +1733,16 @@
    font-weight: 650;
 }
 
-/* The contribution calendar: square cells in lilac strengths (no GitHub
-   greens, C-2), no loading pulse (M-4), a flat stone tip and picker. */
+/* The contribution calendar: square cells, empty days in stone, active days
+   in GitHub's own greens from calendar.css (Tristan's round 10 pick: the
+   convention people recognise), no loading pulse (M-4), a flat stone tip and
+   picker. */
 .lh-stats :is(.cal-cell, .cal-swatch) {
    border-radius: 0;
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="0"] {
    background: var(--lh-line);
-}
-
-.lh-stats :is(.cal-cell, .cal-swatch)[data-level="1"] {
-   background: color-mix(in srgb, var(--lh-lilac) 25%, var(--lh-panel));
-}
-
-.lh-stats :is(.cal-cell, .cal-swatch)[data-level="2"] {
-   background: color-mix(in srgb, var(--lh-lilac) 45%, var(--lh-panel));
-}
-
-.lh-stats :is(.cal-cell, .cal-swatch)[data-level="3"] {
-   background: color-mix(in srgb, var(--lh-lilac) 70%, var(--lh-panel));
-}
-
-.lh-stats :is(.cal-cell, .cal-swatch)[data-level="4"] {
-   background: var(--lh-lilac);
 }
 
 .lh-stats .cal-cell:is([data-today], [data-active]) {
