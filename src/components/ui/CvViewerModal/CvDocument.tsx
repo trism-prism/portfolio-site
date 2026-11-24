@@ -212,12 +212,15 @@ const CvToolbar = ({
          >
             <ExternalLink size={14} />
          </a>
+         {/* Phones: the download arrow alone; it says download, and the PDF
+             chip beside it already says PDF (round 20). */}
          <a
             href={RESUME_DOWNLOAD_URL}
-            className="lh-plate lh-btn lh-btn-sm"
+            className={`lh-plate lh-btn lh-btn-sm${isMobile ? " lh-cv-download-icon" : ""}`}
+            aria-label={isMobile ? COPY.download : undefined}
          >
-            <Download size={14} aria-hidden="true" />
-            {isMobile ? COPY.download_short : COPY.download}
+            <Download size={isMobile ? 16 : 14} aria-hidden="true" />
+            {!isMobile && COPY.download}
          </a>
       </div>
    </div>

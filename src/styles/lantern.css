@@ -2385,6 +2385,12 @@
    text-align: center;
 }
 
+/* Phones: Download as a square stone action, the arrow alone. */
+.lh-plate.lh-btn.lh-cv-download-icon {
+   width: 44px;
+   padding: 0;
+}
+
 .lh-plate.lh-icon.lh-cv-tool:disabled {
    color: var(--lh-line-hi);
    cursor: default;

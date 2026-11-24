@@ -961,7 +961,6 @@ const UI_COPY = {
       zoom_in: [],
       open_pdf: [],
       download: [],
-      download_short: [],
       page_alt: ["page", "pages"],
       sheet_label: ["name"],
    },

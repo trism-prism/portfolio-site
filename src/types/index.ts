@@ -879,7 +879,6 @@ export interface UiCopy {
       zoom_in: string;
       open_pdf: string;
       download: string;
-      download_short: string;
       page_alt: string;
       sheet_label: string;
       load_failed: string;
