@@ -38,6 +38,7 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/contact/*.tsx",
       "/src/pages/contact/contactConstants.ts",
       "/src/components/ui/Toast.tsx",
+      "/src/components/ui/CommandPalette/CommandPalette.tsx",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -64,6 +65,9 @@ const ON_LAYER = [
    "src/components/layout/StackTile.tsx",
    "src/components/layout/Navigation/NavBar.tsx",
    "src/components/layout/Navigation/DesktopNav.tsx",
+   "src/components/layout/Navigation/NavMoreMenu.tsx",
+   "src/components/layout/Navigation/MobileMenu.tsx",
+   "src/components/ui/CommandPalette/CommandPalette.tsx",
    "src/components/ui/MotionPreferenceControl.tsx",
    "src/components/layout/AmbientBackground.tsx",
    // About, the first section on the layer (D-29).

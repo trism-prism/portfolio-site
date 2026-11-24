@@ -106,8 +106,9 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          open={open}
          onOpenChange={setPaletteOpen}
          label={COPY.label}
-         overlayClassName="palette-overlay"
-         contentClassName="palette"
+         // On the Lantern layer (D-29): a stone plate over the night's ink.
+         overlayClassName="palette-overlay lh-scrim"
+         contentClassName="palette lh-plate lh-palette"
          loop
       >
          <div className="palette-prompt">

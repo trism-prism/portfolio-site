@@ -2122,6 +2122,176 @@
    }
 }
 
+/* ===== Shared chrome: the More menu, the mobile menu, the command palette
+   (index.css and command-palette.css own their one-class rules, so the
+   overrides here add a layer class) ===== */
+
+/* The More panel: a stone plate holding a plain list. */
+.lh-plate.lh-menu {
+   display: block;
+   padding: 6px;
+   text-align: left;
+   white-space: normal;
+   list-style: none;
+   cursor: default;
+}
+
+.lh-menu .nav-more-item {
+   border-radius: 0;
+   transition: background-color 0.15s ease;
+}
+
+.lh-menu .nav-more-item:active {
+   transform: none;
+}
+
+.lh-menu .nav-more-item.is-active {
+   background: var(--lh-panel-hi);
+}
+
+.lh-menu .nav-more-item:focus-visible {
+   outline: 2px solid var(--lh-text);
+   outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-menu .nav-more-item:hover {
+      background: var(--lh-panel-hi);
+   }
+}
+
+.lh-menu .nav-more-item__label {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   font-weight: 650;
+}
+
+.lh-menu .nav-more-item__blurb {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 13px;
+}
+
+/* The mobile menu: the night behind a stone edge, rows in stone. */
+.lh-mobile-menu {
+   border-left: var(--lh-edge) solid var(--lh-line);
+   background: var(--lh-bg);
+}
+
+.lh-mobile-menu .mobile-nav-link {
+   border-radius: 0;
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 16px;
+   font-weight: 600;
+}
+
+.lh-mobile-menu .mobile-nav-link:focus-visible {
+   background: var(--lh-panel);
+   color: var(--lh-text);
+   outline: 2px solid var(--lh-text);
+   outline-offset: -2px;
+}
+
+.lh-mobile-menu .mobile-nav-link[aria-current="location"] {
+   background: var(--lh-panel);
+   color: var(--lh-text);
+}
+
+@media (hover: hover) {
+   .lh-mobile-menu .mobile-nav-link:hover {
+      background: var(--lh-panel);
+      color: var(--lh-text);
+   }
+}
+
+.lh-mobile-menu .mobile-nav-number {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+/* The current section's number is cyan, as the timeline's current node. */
+.lh-mobile-menu .mobile-nav-link[aria-current="location"] .mobile-nav-number {
+   color: var(--lh-cyan);
+}
+
+.lh-mobile-menu .mobile-nav-link > .action-arrow {
+   color: var(--lh-lilac);
+   transform: none;
+}
+
+/* The command palette: a stone plate kept fixed in place, over the ink. */
+.lh-scrim.palette-overlay {
+   background: rgb(13 18 28 / 0.82);
+   backdrop-filter: none;
+}
+
+.lh-plate.lh-palette {
+   position: fixed;
+   display: block;
+   padding: var(--lh-edge);
+   border: 0;
+   border-radius: 0;
+   background: var(--lh-line);
+   box-shadow: none;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-palette .palette-prompt {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+   color: var(--lh-lilac);
+}
+
+.lh-palette .palette-input {
+   color: var(--lh-text);
+}
+
+.lh-palette .palette-input::placeholder {
+   color: var(--lh-muted);
+}
+
+.lh-palette .palette-kbd {
+   border: 0;
+   border-radius: 0;
+   background: var(--lh-panel-hi);
+   color: var(--lh-muted);
+}
+
+.lh-palette .palette-group [cmdk-group-heading] {
+   color: var(--lh-muted);
+   font-size: 12px;
+   letter-spacing: 0;
+   text-transform: none;
+}
+
+.lh-palette .palette-item {
+   border-radius: 0;
+}
+
+.lh-palette .palette-item[data-selected="true"] {
+   background: var(--lh-panel-hi);
+}
+
+.lh-palette .palette-item[data-selected="true"] .palette-command {
+   color: var(--lh-lilac);
+}
+
+.lh-palette :is(.palette-icon, .palette-hint, .palette-empty) {
+   color: var(--lh-muted);
+}
+
+.lh-palette .palette-command {
+   color: var(--lh-text);
+}
+
+.lh-palette .palette-hint {
+   font-family: var(--lh-body);
+}
+
 /* "Show all" under the learning grid on phones. */
 .lh-badges-more {
    display: flex;

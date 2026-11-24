@@ -1,7 +1,7 @@
 import { memo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight, X } from "lucide-react";
-import { TEXT_SECONDARY, GLASS_BORDER, DURATION } from "@/constants/theme";
+import { DURATION, EASING } from "@/constants/theme";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
 import { getUiCopy } from "@data/copyShell";
@@ -60,13 +60,10 @@ const MobileMenu = ({
                exit={{ opacity: 0 }}
                transition={{ duration: DURATION.quick }}
             >
-               {/* Backdrop */}
+               {/* Backdrop: the night's ink, as the project window's (D-29) */}
                <motion.div
-                  style={{
-                     position: "absolute",
-                     inset: 0,
-                     backgroundColor: "rgb(var(--ch-black) / 0.55)",
-                  }}
+                  className="lh-scrim"
+                  style={{ position: "absolute", inset: 0 }}
                   onClick={onClose}
                />
 
@@ -79,6 +76,7 @@ const MobileMenu = ({
                   aria-label={COPY.menu_label}
                   tabIndex={-1}
                   data-lenis-prevent
+                  className="lh-mobile-menu"
                   style={{
                      position: "absolute",
                      top: 64,
@@ -87,18 +85,12 @@ const MobileMenu = ({
                      width: "min(288px, 85vw)",
                      overflowY: "auto",
                      overscrollBehavior: "contain",
-                     backgroundColor: "rgb(var(--ch-bg) / 0.97)",
-                     borderLeft: `1px solid ${GLASS_BORDER}`,
-                     boxShadow: "-10px 0 40px rgb(var(--ch-black) / 0.3)",
                   }}
                   initial={{ x: "100%" }}
                   animate={{ x: 0 }}
                   exit={{ x: "100%" }}
-                  transition={{
-                     type: "spring",
-                     stiffness: 300,
-                     damping: 30,
-                  }}
+                  // Slides in and settles, no spring (M-4).
+                  transition={{ duration: 0.26, ease: EASING.cinematic }}
                >
                   <div
                      style={{
@@ -112,19 +104,8 @@ const MobileMenu = ({
                         type="button"
                         onClick={onClose}
                         aria-label={COPY.menu_dismiss}
-                        style={{
-                           width: 44,
-                           height: 44,
-                           alignSelf: "flex-end",
-                           display: "inline-flex",
-                           alignItems: "center",
-                           justifyContent: "center",
-                           color: TEXT_SECONDARY,
-                           background: "transparent",
-                           border: "none",
-                           borderRadius: 10,
-                           cursor: "pointer",
-                        }}
+                        className="lh-plate lh-icon"
+                        style={{ alignSelf: "flex-end", marginBottom: 6 }}
                      >
                         <X size={20} />
                      </button>
@@ -154,8 +135,8 @@ const MobileMenu = ({
                               type="button"
                               onClick={() => onNavigate(section.id)}
                               className="mobile-nav-link"
-                              initial={{ opacity: 0, x: 20 }}
-                              animate={{ opacity: 1, x: 0 }}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
                               transition={{ delay: index * 0.03 }}
                               aria-current={isActive ? "location" : undefined}
                               aria-label={fillTemplate(COPY.navigate_label, {

@@ -2,12 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { LANTERN } from "@/constants/lantern";
-import {
-   EASING,
-   GLASS_BORDER,
-   TEXT_PRIMARY,
-   TEXT_SECONDARY,
-} from "@/constants/theme";
+import { EASING } from "@/constants/theme";
 import { getUiCopy } from "@data/copyShell";
 
 interface MoreSection {
@@ -30,22 +25,17 @@ interface NavMoreMenuProps {
 // trigger to the panel never drops the menu.
 const CLOSE_DELAY_MS = 140;
 const PANEL_TRANSITION = { duration: 0.16, ease: EASING.brisk };
-const PANEL_HIDDEN = { opacity: 0, y: -6, scale: 0.97 };
-const PANEL_SHOWN = { opacity: 1, y: 0, scale: 1 };
+const PANEL_HIDDEN = { opacity: 0, y: -4 };
+const PANEL_SHOWN = { opacity: 1, y: 0 };
 const CHEVRON_TRANSITION = { duration: 0.18, ease: EASING.brisk };
 
+/* On the Lantern layer (D-29) the panel is a stone plate (.lh-menu) with no
+   shadow or rounding; it fades down a little rather than growing. */
 const PANEL_STYLE: React.CSSProperties = {
    position: "absolute",
    top: "calc(100% + 8px)",
    right: 0,
    width: 280,
-   padding: 6,
-   borderRadius: 14,
-   background: "rgb(var(--ch-card) / 0.98)",
-   border: `1px solid ${GLASS_BORDER}`,
-   boxShadow: "0 16px 40px rgb(var(--ch-black) / 0.45)",
-   transformOrigin: "top right",
-   listStyle: "none",
    margin: 0,
 };
 
@@ -147,7 +137,6 @@ const NavMoreMenu = ({
             ref={triggerRef}
             type="button"
             onClick={onTriggerClick}
-            whileTap={{ scale: 0.97 }}
             animate={{
                color: activeInMenu || open ? LANTERN.text : inactiveColor,
             }}
@@ -171,6 +160,7 @@ const NavMoreMenu = ({
             {open && (
                <motion.ul
                   id={panelId}
+                  className="lh-plate lh-menu"
                   style={PANEL_STYLE}
                   initial={PANEL_HIDDEN}
                   animate={PANEL_SHOWN}
@@ -187,17 +177,11 @@ const NavMoreMenu = ({
                               onClick={() => pick(section.id)}
                               aria-current={isActive ? "location" : undefined}
                            >
-                              <span
-                                 className="nav-more-item__label"
-                                 style={{ color: TEXT_PRIMARY }}
-                              >
+                              <span className="nav-more-item__label">
                                  {section.label}
                               </span>
                               {section.blurb && (
-                                 <span
-                                    className="nav-more-item__blurb"
-                                    style={{ color: TEXT_SECONDARY }}
-                                 >
+                                 <span className="nav-more-item__blurb">
                                     {section.blurb}
                                  </span>
                               )}
