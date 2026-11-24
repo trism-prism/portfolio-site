@@ -44,7 +44,10 @@ const Hero = () => {
          lockup = handle;
          place();
       });
-      const ro = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
+      const ro =
+         typeof ResizeObserver === "function"
+            ? new ResizeObserver(place)
+            : null;
       ro?.observe(section);
       window.addEventListener("resize", place);
       return () => {

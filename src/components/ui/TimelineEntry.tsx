@@ -92,7 +92,11 @@ const PHONE_DATES: CSSProperties = {
 
 /** "Present" with a steady cyan lamp (no pulse, M-4). */
 const Present = () => (
-   <span className="lh-entry-now" style={{ fontSize: 13 }} aria-label={ACTIVE_LABEL}>
+   <span
+      className="lh-entry-now"
+      style={{ fontSize: 13 }}
+      aria-label={ACTIVE_LABEL}
+   >
       <span aria-hidden="true" className="lh-lamp" />
       <span>{PRESENT_LABEL}</span>
    </span>
@@ -152,7 +156,10 @@ const TimelineEntry = ({
          >
             {isMobile && (
                <div style={PHONE_DATES}>
-                  <span className="lh-entry-start" style={{ ...START, fontSize: 13 }}>
+                  <span
+                     className="lh-entry-start"
+                     style={{ ...START, fontSize: 13 }}
+                  >
                      {start}
                   </span>
                   {(active || end) && (

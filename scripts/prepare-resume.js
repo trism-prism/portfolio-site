@@ -15,6 +15,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pdf } from "pdf-to-img";
 import sharp from "sharp";
+import { writeJson } from "./lib/write-json.js";
 
 const VERSION = "placeholder";
 const PUBLIC_DIR = path.resolve(import.meta.dirname, "../public");
@@ -169,12 +170,12 @@ if (pageNum === 0 || width === 0 || height === 0) {
    throw new Error("Resume renderer produced no valid pages");
 }
 
-await writeFile(
-   path.join(PAGES_DIR, "manifest.json"),
-   JSON.stringify({ pages: pageNum, width, height, version: VERSION }) + "\n",
-);
-await writeFile(
-   path.join(PAGES_DIR, "cv.json"),
-   JSON.stringify(CV, null, 2) + "\n",
-);
+// Prettier-formatted, so the generated files pass the formatting gate as is.
+await writeJson(path.join(PAGES_DIR, "manifest.json"), {
+   pages: pageNum,
+   width,
+   height,
+   version: VERSION,
+});
+await writeJson(path.join(PAGES_DIR, "cv.json"), CV);
 console.log(`Done: ${pageNum} page(s), ${width}x${height}`);

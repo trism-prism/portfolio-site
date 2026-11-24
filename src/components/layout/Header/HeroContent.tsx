@@ -115,7 +115,11 @@ const HeroContent = () => {
 
          {/* Intro: what he works on, in two sentences. Replaces the old
              cycling role labels, which said nothing specific. */}
-         <motion.p className="lh-intro" style={{ maxWidth: 680 }} variants={heroIntro}>
+         <motion.p
+            className="lh-intro"
+            style={{ maxWidth: 680 }}
+            variants={heroIntro}
+         >
             {intro}
          </motion.p>
 

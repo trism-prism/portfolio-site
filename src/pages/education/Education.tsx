@@ -24,9 +24,7 @@ const Education = () => {
       >
          {/* On the Lantern layer (D-29): the same timeline parts as Experience. */}
          <motion.div variants={staggerContainer} className="lh-section">
-            <TimelineSpine
-               count={education.length}
-            >
+            <TimelineSpine count={education.length}>
                {education.map((item) => (
                   <EducationCardContent
                      key={item.id}

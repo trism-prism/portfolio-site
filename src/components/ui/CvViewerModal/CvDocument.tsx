@@ -189,11 +189,7 @@ const CvToolbar = ({
                </button>
             </fieldset>
          )}
-         {!isMobile && (
-            <span className="lh-cv-status">
-               {statusLabel}
-            </span>
-         )}
+         {!isMobile && <span className="lh-cv-status">{statusLabel}</span>}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
          {view === "pages" && (

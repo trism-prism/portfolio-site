@@ -1,9 +1,4 @@
-import {
-   fireEvent,
-   render,
-   screen,
-   waitFor,
-} from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MEDIA_QUERIES } from "@/constants/theme";
 import { BreakpointProvider } from "@hooks/BreakpointProvider";

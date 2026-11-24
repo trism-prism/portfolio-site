@@ -73,7 +73,10 @@ interface List {
 const words = (text: string) => text.split(/\s+/).filter(Boolean);
 
 const wordsOf = (text: string) =>
-   text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+   text
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean);
 
 /** How well an entry matches: every typed word must start a word of its
  *  name or keywords (no scattered letters, so "rss" finds the RSS feed and
@@ -189,7 +192,9 @@ const CommandPalette = ({ open }: { open: boolean }) => {
             id: "motion",
             // The motion switch's own name ("Reduced motion"), for the mode
             // it switches to.
-            label: fillTemplate(UI.motion.button, { mode: UI.motion.modes[nextMode] }),
+            label: fillTemplate(UI.motion.button, {
+               mode: UI.motion.modes[nextMode],
+            }),
             detail: fillTemplate(ROWS.motion.detail, {
                mode: UI.motion.modes[preference].toLowerCase(),
             }),
@@ -202,7 +207,9 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          {
             id: "notes",
             label: ROWS.notes.label,
-            detail: annotationsOn ? ROWS.notes.detail_hide : ROWS.notes.detail_show,
+            detail: annotationsOn
+               ? ROWS.notes.detail_hide
+               : ROWS.notes.detail_show,
             keywords: words(ROWS.notes.keywords),
             onSelect: () => {
                toggleAnnotations();
@@ -242,7 +249,11 @@ const CommandPalette = ({ open }: { open: boolean }) => {
 
       return [
          { id: "go", heading: COPY.groups.go, entries: sections },
-         { id: "shortcuts", heading: COPY.groups.shortcuts, entries: shortcuts },
+         {
+            id: "shortcuts",
+            heading: COPY.groups.shortcuts,
+            entries: shortcuts,
+         },
          { id: "settings", heading: COPY.groups.settings, entries: settings },
          { id: "feeds", heading: COPY.groups.feeds, entries: feeds },
          { id: "projects", heading: COPY.groups.projects, entries: projects },
@@ -269,7 +280,9 @@ const CommandPalette = ({ open }: { open: boolean }) => {
       [lists, search, searching],
    );
 
-   const shown = searching ? found.flatMap((list) => list.entries) : active.entries;
+   const shown = searching
+      ? found.flatMap((list) => list.entries)
+      : active.entries;
    const chosen = shown.find((entry) => entry.id === selected) ?? shown[0];
 
    // A new search or list starts at the top, where its first entry is chosen.
@@ -302,7 +315,8 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          (item) => item.getAttribute("data-value") === chosen?.id,
       );
       const twoColumns = items.some(
-         (item) => item.offsetWidth > 0 && item.offsetLeft !== items[0].offsetLeft,
+         (item) =>
+            item.offsetWidth > 0 && item.offsetLeft !== items[0].offsetLeft,
       );
       if (twoColumns && at >= 0) {
          const rows = Math.ceil(items.length / 2);
@@ -366,7 +380,10 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                               inputRef.current?.focus();
                            }}
                         >
-                           <span className="lh-window-pointer" aria-hidden="true" />
+                           <span
+                              className="lh-window-pointer"
+                              aria-hidden="true"
+                           />
                            {list.heading}
                         </button>
                      );
@@ -380,41 +397,50 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   {searching && found.length === 0 && (
                      <div className="palette-empty">{COPY.empty}</div>
                   )}
-                  {searching
-                     ? found.map((list) => (
-                          <Command.Group
-                             key={list.id}
-                             heading={list.heading}
-                             className="palette-group lh-window-group"
-                          >
-                             <div
-                                className="palette-grid"
-                                data-many={list.entries.length > GRID_FROM || undefined}
-                                style={rowsFor(list.entries.length)}
-                             >
-                                {list.entries.map((entry) => (
-                                   <EntryRow key={entry.id} entry={entry} />
-                                ))}
-                             </div>
-                          </Command.Group>
-                       ))
-                     : (
-                          <div
-                             className="palette-grid"
-                             data-many={active.entries.length > GRID_FROM || undefined}
-                             style={rowsFor(active.entries.length)}
-                          >
-                             {active.entries.map((entry) => (
-                                <EntryRow key={entry.id} entry={entry} />
-                             ))}
-                          </div>
-                       )}
+                  {searching ? (
+                     found.map((list) => (
+                        <Command.Group
+                           key={list.id}
+                           heading={list.heading}
+                           className="palette-group lh-window-group"
+                        >
+                           <div
+                              className="palette-grid"
+                              data-many={
+                                 list.entries.length > GRID_FROM || undefined
+                              }
+                              style={rowsFor(list.entries.length)}
+                           >
+                              {list.entries.map((entry) => (
+                                 <EntryRow key={entry.id} entry={entry} />
+                              ))}
+                           </div>
+                        </Command.Group>
+                     ))
+                  ) : (
+                     <div
+                        className="palette-grid"
+                        data-many={
+                           active.entries.length > GRID_FROM || undefined
+                        }
+                        style={rowsFor(active.entries.length)}
+                     >
+                        {active.entries.map((entry) => (
+                           <EntryRow key={entry.id} entry={entry} />
+                        ))}
+                     </div>
+                  )}
                </Command.List>
             </div>
-            <div id="palette-detail" className="palette-detail lh-window-detail">
+            <div
+               id="palette-detail"
+               className="palette-detail lh-window-detail"
+            >
                {chosen && (
                   <>
-                     <span className="lh-window-detail-title">{chosen.label}</span>
+                     <span className="lh-window-detail-title">
+                        {chosen.label}
+                     </span>
                      <span>{chosen.detail}</span>
                   </>
                )}

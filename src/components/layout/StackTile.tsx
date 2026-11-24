@@ -54,7 +54,13 @@ const StackTile = ({
       >
          <motion.div
             className="lh-plate lh-tile"
-            style={{ width: size.tile, height: size.tile, "--brand": item.color } as CSSProperties}
+            style={
+               {
+                  width: size.tile,
+                  height: size.tile,
+                  "--brand": item.color,
+               } as CSSProperties
+            }
             data-brand={item.name}
             animate={reducedMotion ? undefined : DRIFT}
             transition={{

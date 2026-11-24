@@ -6,7 +6,11 @@ import seatSrc from "@assets/mascot/seat.png";
 import seatWaveSrc from "@assets/mascot/seatwave.png";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { frameAt } from "@components/mascot/spritePlayer";
-import { isMascotHeld, registerMascot, type MascotPose } from "@utils/heroMascotBridge";
+import {
+   isMascotHeld,
+   registerMascot,
+   type MascotPose,
+} from "@utils/heroMascotBridge";
 import {
    CAST,
    IDLE,
@@ -28,7 +32,8 @@ import {
 } from "./mascotHome";
 
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const bayer = (x: number, y: number) => (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
+const bayer = (x: number, y: number) =>
+   (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 
 /** Room around the cast frame for the spell's particles, in art px. */
 const PAD = { l: 16, r: 16, t: 44, b: 8 };
@@ -83,7 +88,11 @@ const measureBar = (lines: HTMLElement, sr: DOMRect) => {
    let node = walker.nextNode();
    while (node && !node.textContent?.trim()) node = walker.nextNode();
    const lr = lines.getBoundingClientRect();
-   const fallback = { left: lr.left - sr.left, right: lr.left - sr.left + lr.height * 0.4, top: lr.top - sr.top };
+   const fallback = {
+      left: lr.left - sr.left,
+      right: lr.left - sr.left + lr.height * 0.4,
+      top: lr.top - sr.top,
+   };
    if (!node?.textContent || !node.parentElement) return fallback;
    const i = node.textContent.search(/\S/);
    const range = document.createRange();
@@ -115,7 +124,11 @@ const measureBar = (lines: HTMLElement, sr: DOMRect) => {
  * spell's particles, on the 2x grid (1x on phones), moved between its two
  * places.
  */
-const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> }) => {
+const HeroMascot = ({
+   sectionRef,
+}: {
+   sectionRef: RefObject<HTMLElement | null>;
+}) => {
    const canvasRef = useRef<HTMLCanvasElement>(null);
    const { reducedMotion } = useMotionPreference();
    const reducedRef = useRef(reducedMotion);
@@ -158,7 +171,9 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
       let held = held0;
       // Without the intro it starts on the ledge; with it, on the ground in the night.
       let place: RoutineFrame["place"] = held0 ? "ground" : "ledge";
-      let pose: { clip: Clip; frame: number } = held0 ? { clip: "idle", frame: 0 } : { clip: "seat", frame: 0 };
+      let pose: { clip: Clip; frame: number } = held0
+         ? { clip: "idle", frame: 0 }
+         : { clip: "seat", frame: 0 };
       let fx: RoutineFrame["fx"] = { kind: "none", t: 0 };
       let light = held0 ? 0 : 1;
       let routine = -1; // ms into the routine, or -1 before it starts
@@ -207,15 +222,33 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
                const X = x + s.ox + PAD.l;
                const Y = y + s.oy + PAD.t;
                if (fx.kind !== "none") {
-                  const th = dissolveAt(X, Y, (y + s.oy) / CAST.frameHeight, fx.kind);
+                  const th = dissolveAt(
+                     X,
+                     Y,
+                     (y + s.oy) / CAST.frameHeight,
+                     fx.kind,
+                  );
                   const gone = fx.kind === "vanish" ? th <= fx.t : th > fx.t;
                   // one pixel in five leaves (or arrives) as a particle
                   if (hash2(X * 3 + 1, Y * 5 + 2) < 0.2) {
-                     const age = fx.kind === "vanish" ? (fx.t - th) / MOTE_LIFE : (th - fx.t) / MOTE_LIFE;
+                     const age =
+                        fx.kind === "vanish"
+                           ? (fx.t - th) / MOTE_LIFE
+                           : (th - fx.t) / MOTE_LIFE;
                      if (age > 0 && age < 1) {
-                        const drift = (hash2(X, Y + 9) - 0.5) * (fx.kind === "vanish" ? 12 : 18);
-                        const rise = fx.kind === "vanish" ? 16 + hash2(X + 4, Y) * 26 : 10 + hash2(X + 4, Y) * 20;
-                        motes.push([X + drift * age, Y - rise * age, (X + Y) & 3, age]);
+                        const drift =
+                           (hash2(X, Y + 9) - 0.5) *
+                           (fx.kind === "vanish" ? 12 : 18);
+                        const rise =
+                           fx.kind === "vanish"
+                              ? 16 + hash2(X + 4, Y) * 26
+                              : 10 + hash2(X + 4, Y) * 20;
+                        motes.push([
+                           X + drift * age,
+                           Y - rise * age,
+                           (X + Y) & 3,
+                           age,
+                        ]);
                      }
                   }
                   if (gone) continue;
@@ -232,13 +265,27 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
          // The aura: a dithered prismatic outline as the spell takes it, and
          // as it settles on the ledge.
          const aura =
-            fx.kind === "vanish" ? Math.max(0, 1 - fx.t / 0.4) * 0.75 : fx.kind === "appear" ? Math.max(0, Math.sin(Math.PI * fx.t)) * 0.6 : 0;
+            fx.kind === "vanish"
+               ? Math.max(0, 1 - fx.t / 0.4) * 0.75
+               : fx.kind === "appear"
+                 ? Math.max(0, Math.sin(Math.PI * fx.t)) * 0.6
+                 : 0;
          if (aura > 0) {
             for (let Y = 1; Y < STAGE_H - 1; Y++)
                for (let X = 1; X < STAGE_W - 1; X++) {
                   const i = Y * STAGE_W + X;
-                  if (seen[i] || !(seen[i - 1] || seen[i + 1] || seen[i - STAGE_W] || seen[i + STAGE_W])) continue;
-                  if (bayer(X, Y) < aura) put(X, Y, PRISM[((X >> 1) + (Y >> 1)) & 3]);
+                  if (
+                     seen[i] ||
+                     !(
+                        seen[i - 1] ||
+                        seen[i + 1] ||
+                        seen[i - STAGE_W] ||
+                        seen[i + STAGE_W]
+                     )
+                  )
+                     continue;
+                  if (bayer(X, Y) < aura)
+                     put(X, Y, PRISM[((X >> 1) + (Y >> 1)) & 3]);
                }
          }
          for (const [mx, my, c, age] of motes) {
@@ -299,8 +346,16 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
             elapsed = 0;
             sync();
          }
-         if (place === "ledge") pose = { clip: "seat", frame: frameAt(elapsed, SEAT.fps, SEAT.frames) };
-         else pose = { clip: "idle", frame: frameAt(elapsed, IDLE.fps, IDLE.frames) };
+         if (place === "ledge")
+            pose = {
+               clip: "seat",
+               frame: frameAt(elapsed, SEAT.fps, SEAT.frames),
+            };
+         else
+            pose = {
+               clip: "idle",
+               frame: frameAt(elapsed, IDLE.fps, IDLE.frames),
+            };
          fx = { kind: "none", t: 0 };
          draw();
       };
@@ -311,12 +366,17 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
          const play =
             !dead &&
             !!sheets &&
-            (inRoutine || greet >= 0 || (!held && onScreen && !document.hidden && !reducedRef.current));
+            (inRoutine ||
+               greet >= 0 ||
+               (!held && onScreen && !document.hidden && !reducedRef.current));
          if (!play) {
             cancelAnimationFrame(raf);
             raf = 0;
             if (!held && !inRoutine && reducedRef.current) {
-               pose = place === "ledge" ? { clip: "seat", frame: 0 } : { clip: "idle", frame: 0 };
+               pose =
+                  place === "ledge"
+                     ? { clip: "seat", frame: 0 }
+                     : { clip: "idle", frame: 0 };
                draw();
             }
             return;
@@ -333,22 +393,46 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
          if (!lines || !lockup) return;
          const sr = section.getBoundingClientRect();
          const lr = lines.getBoundingClientRect();
-         const box = { left: lr.left - sr.left, top: lr.top - sr.top, bottom: lr.bottom - sr.top, width: lr.width };
+         const box = {
+            left: lr.left - sr.left,
+            top: lr.top - sr.top,
+            bottom: lr.bottom - sr.top,
+            width: lr.width,
+         };
          const fs = parseFloat(getComputedStyle(lockup).fontSize);
          const dpr = window.devicePixelRatio || 1;
          // The hero's other blocks, so the ground spot keeps clear of them.
-         const avoid = Array.from(lockup.closest(".hero-content")?.children ?? [])
+         const avoid = Array.from(
+            lockup.closest(".hero-content")?.children ?? [],
+         )
             .filter((el) => !el.contains(lockup))
             .map((el) => el.getBoundingClientRect())
             .filter((r) => r.width && r.height)
-            .map((r) => ({ left: r.left - sr.left, top: r.top - sr.top, bottom: r.bottom - sr.top }));
-         home = mascotHome(window.innerWidth, window.innerHeight, box, fs, dpr, avoid);
+            .map((r) => ({
+               left: r.left - sr.left,
+               top: r.top - sr.top,
+               bottom: r.bottom - sr.top,
+            }));
+         home = mascotHome(
+            window.innerWidth,
+            window.innerHeight,
+            box,
+            fs,
+            dpr,
+            avoid,
+         );
          art = home.art;
          section.dataset.mascot = home.mode;
-         ground = { x: home.x - CAST.idleAt.x * art, y: home.y - CAST.idleAt.y * art };
+         ground = {
+            x: home.x - CAST.idleAt.x * art,
+            y: home.y - CAST.idleAt.y * art,
+         };
          const bar = measureBar(lines, sr);
          ledge = mascotLedge(bar, art, dpr);
-         shadow = seatShadow((bar.left - ledge.x) / art, (bar.right - ledge.x) / art);
+         shadow = seatShadow(
+            (bar.left - ledge.x) / art,
+            (bar.right - ledge.x) / art,
+         );
          const b = Math.max(1, Math.round(art * dpr));
          if (canvas.width !== STAGE_W * b) {
             canvas.width = STAGE_W * b;
@@ -361,19 +445,28 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
 
       const toViewport = (x: number, y: number) => {
          const cr = canvas.getBoundingClientRect();
-         return { x: cr.left + (x + PAD.l) * art, y: cr.top + (y + PAD.t) * art };
+         return {
+            x: cr.left + (x + PAD.l) * art,
+            y: cr.top + (y + PAD.t) * art,
+         };
       };
 
       const srcs = [idleSrc, castSrc, waveSrc, seatSrc, seatWaveSrc];
       void Promise.all(srcs.map(loadImage)).then((imgs) => {
          if (dead || imgs.some((i) => !i)) return;
-         const [idleImg, castImg, waveImg, seatImg, seatWaveImg] = imgs as HTMLImageElement[];
+         const [idleImg, castImg, waveImg, seatImg, seatWaveImg] =
+            imgs as HTMLImageElement[];
          const px = imgs.map((i) => pixels(i as HTMLImageElement));
          if (px.some((p) => !p)) return;
          const [il, cl, wl, sl, swl] = px as Uint8ClampedArray[];
          const ix = CAST.idleAt.x;
          const iy = CAST.idleAt.y;
-         const onFrame = (lit: Uint8ClampedArray, im: HTMLImageElement, fw: number, fh: number): Sheet => ({
+         const onFrame = (
+            lit: Uint8ClampedArray,
+            im: HTMLImageElement,
+            fw: number,
+            fh: number,
+         ): Sheet => ({
             lit,
             dim: nightCopy(lit, im.width, fw, ix, iy),
             w: im.width,
@@ -383,11 +476,24 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
             oy: 0,
          });
          sheets = {
-            idle: { lit: il, dim: nightCopy(il, idleImg.width, IDLE.w, 0, 0), w: idleImg.width, fw: IDLE.w, fh: IDLE.h, ox: ix, oy: iy },
+            idle: {
+               lit: il,
+               dim: nightCopy(il, idleImg.width, IDLE.w, 0, 0),
+               w: idleImg.width,
+               fw: IDLE.w,
+               fh: IDLE.h,
+               ox: ix,
+               oy: iy,
+            },
             cast: onFrame(cl, castImg, CAST.frameWidth, CAST.frameHeight),
             wave: onFrame(wl, waveImg, WAVE.frameWidth, WAVE.frameHeight),
             seat: onFrame(sl, seatImg, SEAT.frameWidth, SEAT.frameHeight),
-            seatwave: onFrame(swl, seatWaveImg, SEATWAVE.frameWidth, SEATWAVE.frameHeight),
+            seatwave: onFrame(
+               swl,
+               seatWaveImg,
+               SEATWAVE.frameWidth,
+               SEATWAVE.frameHeight,
+            ),
          };
          // The name's face must be in for the lockup's box and its T to be final.
          const start = () => {
@@ -396,7 +502,11 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
             canvas.dataset.ready = "";
             unregister = registerMascot({
                hand: () => toViewport(CAST.hand.x, CAST.hand.y),
-               chest: () => toViewport(CAST.idleAt.x + IDLE.w / 2, CAST.idleAt.y + IDLE.h * 0.3),
+               chest: () =>
+                  toViewport(
+                     CAST.idleAt.x + IDLE.w / 2,
+                     CAST.idleAt.y + IDLE.h * 0.3,
+                  ),
                narrow: () => home?.mode === "under",
                setPose: (next: MascotPose) => {
                   if (routine >= 0) return;
@@ -420,7 +530,12 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
                   if (routine < 0) {
                      routine = routineEnd;
                      elapsed = 0;
-                     apply({ place: "ledge", clip: "seat", frame: 0, fx: { kind: "none", t: 0 } });
+                     apply({
+                        place: "ledge",
+                        clip: "seat",
+                        frame: 0,
+                        fx: { kind: "none", t: 0 },
+                     });
                   }
                   sync();
                },
@@ -428,7 +543,8 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
             sync();
          };
          const fonts = document.fonts;
-         if (fonts?.load) fonts.load('400 1em "Young Serif"').then(start, start);
+         if (fonts?.load)
+            fonts.load('400 1em "Young Serif"').then(start, start);
          else start();
       });
 
@@ -470,7 +586,10 @@ const HeroMascot = ({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> 
               })
             : null;
       io?.observe(canvas);
-      const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => sheets && measure()) : null;
+      const ro =
+         typeof ResizeObserver === "function"
+            ? new ResizeObserver(() => sheets && measure())
+            : null;
       ro?.observe(section);
       const onResize = () => sheets && measure();
       window.addEventListener("resize", onResize);

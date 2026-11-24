@@ -4,7 +4,12 @@ import type { LucideIcon } from "lucide-react";
 import GlossText from "@components/ui/GlossText";
 import { DURATION, EASING } from "@/constants/theme";
 
-const HIGHLIGHT_ICONS: LucideIcon[] = [Briefcase, GraduationCap, Rocket, Trophy];
+const HIGHLIGHT_ICONS: LucideIcon[] = [
+   Briefcase,
+   GraduationCap,
+   Rocket,
+   Trophy,
+];
 
 interface HighlightCardProps {
    text: string;
@@ -37,7 +42,10 @@ const HighlightCard = ({ text, index, isMobile }: HighlightCardProps) => {
          <span aria-hidden="true" className="lh-plate lh-panel-icon">
             <Icon size={16} />
          </span>
-         <p className="lh-panel-text" style={isMobile ? { fontSize: 14 } : undefined}>
+         <p
+            className="lh-panel-text"
+            style={isMobile ? { fontSize: 14 } : undefined}
+         >
             <GlossText text={cleanText} />
          </p>
       </motion.div>

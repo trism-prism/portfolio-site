@@ -6,11 +6,18 @@
    or better (C-3), so the label never needs its own plate. */
 
 /** The spark's glass colours (lanternArt.ts), in the order the field cycles them. */
-export const PRISM_RAMP = ["#d1befb", "#04c6f3", "#f1f8fb", "#ac67f4", "#fcb28e"] as const;
+export const PRISM_RAMP = [
+   "#d1befb",
+   "#04c6f3",
+   "#f1f8fb",
+   "#ac67f4",
+   "#fcb28e",
+] as const;
 const WHITE: Rgb = [241, 248, 251];
 
 type Rgb = [number, number, number];
-const toRgb = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
+const toRgb = (h: string): Rgb =>
+   [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
 const RAMP = PRISM_RAMP.map(toRgb);
 
 const fract = (x: number) => x - Math.floor(x);
@@ -22,7 +29,11 @@ const smoothstep = (a: number, b: number, x: number) => {
 
 /** Integer hash to [0, 1). */
 const hash = (x: number, y: number, seed: number) => {
-   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 2147483647)) | 0;
+   let h =
+      (Math.imul(x, 374761393) +
+         Math.imul(y, 668265263) +
+         Math.imul(seed, 2147483647)) |
+      0;
    h = Math.imul(h ^ (h >>> 13), 1274126177);
    h ^= h >>> 16;
    return (h >>> 0) / 4294967296;
@@ -41,7 +52,9 @@ const noise = (x: number, y: number, seed: number) => {
 };
 
 const fbm = (x: number, y: number, seed: number) =>
-   noise(x, y, seed) * 0.57 + noise(x * 2.03 + 17.1, y * 2.03 - 9.4, seed) * 0.29 + noise(x * 4.1 - 3.3, y * 4.1 + 5.8, seed) * 0.14;
+   noise(x, y, seed) * 0.57 +
+   noise(x * 2.03 + 17.1, y * 2.03 - 9.4, seed) * 0.29 +
+   noise(x * 4.1 - 3.3, y * 4.1 + 5.8, seed) * 0.14;
 
 /** The cyclic ramp at position h (any real number). */
 export const rampAt = (h: number): Rgb => {
@@ -50,7 +63,11 @@ export const rampAt = (h: number): Rgb => {
    const t = smooth(p - i);
    const a = RAMP[i];
    const b = RAMP[(i + 1) % RAMP.length];
-   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+   return [
+      a[0] + (b[0] - a[0]) * t,
+      a[1] + (b[1] - a[1]) * t,
+      a[2] + (b[2] - a[2]) * t,
+   ];
 };
 
 /** Glints: one may start in each slot; each lives GLINT_LIFE seconds. */
@@ -81,8 +98,16 @@ export const paintPrismField = (
          const px = (x + 0.5) * cell;
          // Domain warp: the light folds through itself as it drifts.
          const qx = fbm(px * s + 0.05 * t, py * s * 1.7 - 0.03 * t, seed);
-         const qy = fbm(px * s + 5.2 - 0.04 * t, py * s * 1.7 + 1.3 + 0.045 * t, seed + 1);
-         const v = fbm(px * s * 1.25 + 2.4 * qx + 0.02 * t, py * s * 2 + 2.4 * qy - 0.015 * t, seed + 2);
+         const qy = fbm(
+            px * s + 5.2 - 0.04 * t,
+            py * s * 1.7 + 1.3 + 0.045 * t,
+            seed + 1,
+         );
+         const v = fbm(
+            px * s * 1.25 + 2.4 * qx + 0.02 * t,
+            py * s * 2 + 2.4 * qy - 0.015 * t,
+            seed + 2,
+         );
          const c = rampAt(v * 1.5 + t * 0.012);
          // Threads: thin bright seams that form and fade as the field moves.
          const seam = 1 - Math.abs(2 * fract(v * 4.5 - t * 0.07) - 1);
@@ -107,7 +132,8 @@ export const paintPrismField = (
       const put = (x: number, y: number, a: number) => {
          if (x < 0 || y < 0 || x >= cols || y >= rows) return;
          const o = (y * cols + x) * 4;
-         for (let i = 0; i < 3; i++) data[o + i] += (WHITE[i] - data[o + i]) * a;
+         for (let i = 0; i < 3; i++)
+            data[o + i] += (WHITE[i] - data[o + i]) * a;
       };
       put(gx, gy, amp);
       for (let d = 1; d <= arm; d++) {

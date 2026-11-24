@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+   useCallback,
+   useEffect,
+   useLayoutEffect,
+   useRef,
+   useState,
+} from "react";
 import { markIntroActive, markIntroDone } from "@utils/introState";
 import { holdLockup, releaseLockup, whenLockup } from "@utils/lockupBridge";
 import { holdMascot, releaseMascot, whenMascot } from "@utils/heroMascotBridge";
@@ -10,7 +16,8 @@ import { createLanternIntro } from "./intro/lanternIntro";
     the OS asks for reduced motion, or in tests. */
 const shouldShowIntro = (reducedMotion: boolean) => {
    if (reducedMotion || import.meta.env.MODE === "test") return false;
-   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+      return false;
    return !globalThis.location?.hash;
 };
 
@@ -65,11 +72,23 @@ const IntroSplash = () => {
       if (!canvas) return;
       let intro: ReturnType<typeof createLanternIntro> = null;
       let cancelled = false;
-      void Promise.all([whenLockup(READY_WITHIN), whenMascot(READY_WITHIN)]).then(([lockup, mascot]) => {
+      void Promise.all([
+         whenLockup(READY_WITHIN),
+         whenMascot(READY_WITHIN),
+      ]).then(([lockup, mascot]) => {
          if (cancelled) return;
          // Without the measured name, the mascot (or a 2D context) there's
          // nothing to light, so never hold the page back.
-         intro = lockup && mascot ? createLanternIntro(canvas, { lockup, mascot, onRevealHero: markIntroDone, onEnd: leave, front: frontRef.current }) : null;
+         intro =
+            lockup && mascot
+               ? createLanternIntro(canvas, {
+                    lockup,
+                    mascot,
+                    onRevealHero: markIntroDone,
+                    onEnd: leave,
+                    front: frontRef.current,
+                 })
+               : null;
          if (intro) canvas.parentElement?.classList.add("is-drawing");
          else leave();
       });

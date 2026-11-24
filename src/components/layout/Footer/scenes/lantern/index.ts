@@ -18,11 +18,24 @@
    follows. Weather and the draught run only while visible and not Reduced;
    Reduced is one composed still. */
 
-import { backingScale, createSpritePlayer } from "@components/mascot/spritePlayer";
+import {
+   backingScale,
+   createSpritePlayer,
+} from "@components/mascot/spritePlayer";
 import idleSheet from "@assets/mascot/idle.png";
 import sheets from "@assets/mascot/sheets.json";
 import type { FooterSceneMount } from "../types";
-import { ambientAt, ART, bayer, composeLit, drawLantern, levelAt, noise, paintSet, type SceneSet } from "./paint";
+import {
+   ambientAt,
+   ART,
+   bayer,
+   composeLit,
+   drawLantern,
+   levelAt,
+   noise,
+   paintSet,
+   type SceneSet,
+} from "./paint";
 import "./lantern.css";
 
 const POOL = 72; // the lantern's pool radius, art pixels
@@ -38,7 +51,8 @@ interface Drop {
    v: number;
 }
 
-const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const rgb = (c: string) =>
+   [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 
 export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    let reduced = ctx.reduced;
@@ -64,7 +78,13 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
 
    const { frameWidth, frameHeight, loops } = sheets;
    const player = createSpritePlayer(
-      { src: idleSheet, frameWidth, frameHeight, frames: loops.idle.frames, fps: loops.idle.fps },
+      {
+         src: idleSheet,
+         frameWidth,
+         frameHeight,
+         frames: loops.idle.frames,
+         fps: loops.idle.fps,
+      },
       { scale: ART },
    );
    player.setReduced(reduced);
@@ -121,9 +141,21 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
             for (let k = 0; k < 4; k++) {
                const yy = y + k;
                const xx = d.x + Math.floor(yy * 0.08);
-               if (yy < 0 || yy >= h || xx < 0 || xx >= w || !opening[yy * w + xx]) continue;
+               if (
+                  yy < 0 ||
+                  yy >= h ||
+                  xx < 0 ||
+                  xx >= w ||
+                  !opening[yy * w + xx]
+               )
+                  continue;
                const lvl = levelAt(xx, yy, lantern.x, lantern.y, POOL);
-               dot(xx, yy, lvl <= 1 ? RAIN[0] : lvl <= 3 ? RAIN[1] : RAIN[2], ambientAt(layout, xx, yy));
+               dot(
+                  xx,
+                  yy,
+                  lvl <= 1 ? RAIN[0] : lvl <= 3 ? RAIN[1] : RAIN[2],
+                  ambientAt(layout, xx, yy),
+               );
             }
          }
       }
@@ -132,14 +164,23 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
          const top = mug.y - 1 - Math.floor(phase * 12);
          for (let k = 0; k < 4; k++) {
             const yy = top - k;
-            const xx = mug.x + 1 + s + Math.round(Math.sin(yy * 0.5 + s * 2 + (reduced ? 0 : t * 0.45)) * 1.3);
-            if (phase < 0.85 && bayer(xx, yy) < 0.85 - phase * 0.6) dot(xx, yy, "#8f98aa");
+            const xx =
+               mug.x +
+               1 +
+               s +
+               Math.round(
+                  Math.sin(yy * 0.5 + s * 2 + (reduced ? 0 : t * 0.45)) * 1.3,
+               );
+            if (phase < 0.85 && bayer(xx, yy) < 0.85 - phase * 0.6)
+               dot(xx, yy, "#8f98aa");
          }
       }
    };
 
    const dimAt = (now: number) =>
-      !reduced && noise(Math.floor(now / 1000), 0, 9) < 0.04 && now % 1000 < 200;
+      !reduced &&
+      noise(Math.floor(now / 1000), 0, 9) < 0.04 &&
+      now % 1000 < 200;
 
    const build = (cssW: number, cssH: number) => {
       const w = Math.ceil(cssW / ART);
@@ -163,11 +204,14 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       figure.style.top = `${f.y * ART}px`;
       let open = 0;
       for (const v of set.opening) open += v;
-      drops = Array.from({ length: Math.round(open * RAIN_DENSITY) }, (_, i) => ({
-         x: Math.floor(noise(i, 1, 7) * w),
-         y0: noise(i, 2, 7) * h,
-         v: RAIN_SPEED[0] + noise(i, 3, 7) * (RAIN_SPEED[1] - RAIN_SPEED[0]),
-      }));
+      drops = Array.from(
+         { length: Math.round(open * RAIN_DENSITY) },
+         (_, i) => ({
+            x: Math.floor(noise(i, 1, 7) * w),
+            y0: noise(i, 2, 7) * h,
+            v: RAIN_SPEED[0] + noise(i, 3, 7) * (RAIN_SPEED[1] - RAIN_SPEED[0]),
+         }),
+      );
       const now = performance.now();
       paintSetLayer(dimAt(now));
       paintWeather(now);

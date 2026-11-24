@@ -65,7 +65,12 @@ const read = (path: string) => {
 const css = read("src/styles/lantern.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const hex = (h: string) => {
    const v = h.replace("#", "").toLowerCase();
-   return v.length === 3 ? v.split("").map((c) => c + c).join("") : v;
+   return v.length === 3
+      ? v
+           .split("")
+           .map((c) => c + c)
+           .join("")
+      : v;
 };
 const tokenHex = new Set(Object.values(LANTERN).map(hex));
 
@@ -181,7 +186,8 @@ describe("the Lantern layer (D-27)", () => {
    it("defines each chrome colour once, the same in CSS and in code", () => {
       const tokens = [...css.matchAll(/--lh-([a-z-]+):\s*(#[0-9a-f]{3,8})/gi)];
       expect(tokens.length).toBe(Object.keys(LANTERN).length);
-      for (const [, , value] of tokens) expect(tokenHex.has(hex(value))).toBe(true);
+      for (const [, , value] of tokens)
+         expect(tokenHex.has(hex(value))).toBe(true);
    });
 
    it("uses only its tokens: no other colour anywhere in the layer", () => {
@@ -190,16 +196,27 @@ describe("the Lantern layer (D-27)", () => {
       expect(start).toBeGreaterThan(0);
       const body = css.slice(start);
       for (const [h] of body.matchAll(/#[0-9a-f]{3,8}\b/gi)) {
-         expect(tokenHex.has(hex(h)) || hex(h) === "000000", `${h} is not a Lantern token`).toBe(true);
+         expect(
+            tokenHex.has(hex(h)) || hex(h) === "000000",
+            `${h} is not a Lantern token`,
+         ).toBe(true);
       }
-      for (const [, r, g, b] of body.matchAll(/rgb\(\s*(\d+)\s+(\d+)\s+(\d+)/g)) {
-         const v = [r, g, b].map((n) => Number(n).toString(16).padStart(2, "0")).join("");
-         expect(tokenHex.has(v) || v === "000000", `rgb(${r} ${g} ${b}) is not a Lantern token`).toBe(true);
+      for (const [, r, g, b] of body.matchAll(
+         /rgb\(\s*(\d+)\s+(\d+)\s+(\d+)/g,
+      )) {
+         const v = [r, g, b]
+            .map((n) => Number(n).toString(16).padStart(2, "0"))
+            .join("");
+         expect(
+            tokenHex.has(v) || v === "000000",
+            `rgb(${r} ${g} ${b}) is not a Lantern token`,
+         ).toBe(true);
       }
    });
 
    it("never rounds a corner: plates are stepped on the pixel grid", () => {
-      for (const [, value] of css.matchAll(/border-radius:\s*([^;]+);/g)) expect(value.trim()).toBe("0");
+      for (const [, value] of css.matchAll(/border-radius:\s*([^;]+);/g))
+         expect(value.trim()).toBe("0");
       expect(css).toMatch(/--lh-step:\s*4px/);
       expect(css).toMatch(/clip-path:\s*polygon\(/);
    });
@@ -207,7 +224,18 @@ describe("the Lantern layer (D-27)", () => {
    it("keeps the restyled hero and nav off upstream's look", () => {
       for (const file of ON_LAYER) {
          const src = read(file);
-         for (const banned of ["btn-primary", "btn-outline", "btn-pill", "accent-blue", "GREEN", "animate-glow-pulse", "GLASS_BORDER", "--ch-blue", "--ch-sky", "lh-brass"]) {
+         for (const banned of [
+            "btn-primary",
+            "btn-outline",
+            "btn-pill",
+            "accent-blue",
+            "GREEN",
+            "animate-glow-pulse",
+            "GLASS_BORDER",
+            "--ch-blue",
+            "--ch-sky",
+            "lh-brass",
+         ]) {
             expect(src.includes(banned), `${file} uses ${banned}`).toBe(false);
          }
       }
@@ -217,6 +245,8 @@ describe("the Lantern layer (D-27)", () => {
       const hero = read("src/components/layout/Header/HeroContent.tsx");
       expect(hero.match(/lh-prism(?![-\w])/g)?.length).toBe(1);
       expect(hero.match(/<PrismField/g)?.length).toBe(1);
-      expect(read("src/components/layout/Navigation/NavBar.tsx")).not.toMatch(/lh-prism|PrismField/);
+      expect(read("src/components/layout/Navigation/NavBar.tsx")).not.toMatch(
+         /lh-prism|PrismField/,
+      );
    });
 });

@@ -69,7 +69,6 @@ const Footer = () => {
       [],
    );
 
-
    // Matches the last ten keys rather than stepping an index, so a near miss
    // such as a third ArrowUp still completes, and B/A match in any case.
    useEffect(() => {

@@ -19,7 +19,8 @@ export const MASCOT_ART = 2;
 export const MASCOT_ART_NARROW = 1;
 /** Below this viewport width the mascot is drawn at 1x. */
 export const NARROW_BELOW = 768;
-export const mascotArt = (vw: number) => (vw < NARROW_BELOW ? MASCOT_ART_NARROW : MASCOT_ART);
+export const mascotArt = (vw: number) =>
+   vw < NARROW_BELOW ? MASCOT_ART_NARROW : MASCOT_ART;
 
 export const IDLE = {
    w: sheets.frameWidth,
@@ -77,11 +78,16 @@ export const mascotHome = (
    const h = IDLE.h * art;
    const feet = IDLE.feet * art;
    // Feet near the bottom of the first screen, but never up into the name.
-   const feetY = Math.max(vh - Math.max(24, vh * 0.05), box.bottom + 0.2 * fs + feet);
+   const feetY = Math.max(
+      vh - Math.max(24, vh * 0.05),
+      box.bottom + 0.2 * fs + feet,
+   );
    const top = feetY - feet;
    const edge = Math.min(
       box.left - 0.22 * fs,
-      ...avoid.filter((r) => r.bottom > top && r.top < top + h).map((r) => r.left - 16),
+      ...avoid
+         .filter((r) => r.bottom > top && r.top < top + h)
+         .map((r) => r.left - 16),
    );
    if (art === MASCOT_ART && edge - 16 >= w) {
       const left = clamp(edge - w, 16, Math.max(16, vw - w - 16));
@@ -90,7 +96,12 @@ export const mascotHome = (
    // Under the name, at its left edge, in the night: the rest of the hero
    // arrives once it has gone (lanternIntro's heroAtUnder).
    const underFeet = box.bottom + 0.3 * fs + feet;
-   return { mode: "under", art, x: snap(box.left, dpr), y: snap(underFeet - feet, dpr) };
+   return {
+      mode: "under",
+      art,
+      x: snap(box.left, dpr),
+      y: snap(underFeet - feet, dpr),
+   };
 };
 
 /**
@@ -98,9 +109,16 @@ export const mascotHome = (
  * section's top left). Returns the cast frame's top left for the seated
  * clip, so its seat rests on the bar.
  */
-export const mascotLedge = (bar: { left: number; right: number; top: number }, art: number, dpr = 1) => {
+export const mascotLedge = (
+   bar: { left: number; right: number; top: number },
+   art: number,
+   dpr = 1,
+) => {
    const x = bar.left + (bar.right - bar.left) * LEDGE_AT;
-   return { x: snap(x - SEAT.seat.x * art, dpr), y: snap(bar.top - (SEAT.seat.y - SEAT_SINK) * art, dpr) };
+   return {
+      x: snap(x - SEAT.seat.x * art, dpr),
+      y: snap(bar.top - (SEAT.seat.y - SEAT_SINK) * art, dpr),
+   };
 };
 
 /* The night on the mascot before the light reaches it: its colours dimmed,
@@ -109,19 +127,40 @@ export const DIM = [0.36, 0.4, 0.5];
 /** The blade, in idle frame coordinates. */
 export const BLADE_BOX = { x0: 23, x1: 31, y0: 72, y1: 108 };
 export const BLADE_COLOURS = new Set(
-   ["04c6f3", "008ac4", "ac67f4", "726bf6", "d1befb", "ea86e0", "f1f8fb", "fcb28e", "fdc9c2"].map((h) => parseInt(h, 16)),
+   [
+      "04c6f3",
+      "008ac4",
+      "ac67f4",
+      "726bf6",
+      "d1befb",
+      "ea86e0",
+      "f1f8fb",
+      "fcb28e",
+      "fdc9c2",
+   ].map((h) => parseInt(h, 16)),
 );
 
 /** A dimmed copy of a sheet's pixels; `ox, oy` is the idle frame's top left
     inside each of the sheet's frames. */
-export const nightCopy = (lit: Uint8ClampedArray, sheetW: number, fw: number, ox: number, oy: number) => {
+export const nightCopy = (
+   lit: Uint8ClampedArray,
+   sheetW: number,
+   fw: number,
+   ox: number,
+   oy: number,
+) => {
    const dim = new Uint8ClampedArray(lit);
    for (let i = 0; i < lit.length; i += 4) {
       const p = i / 4;
-      const fx = (p % sheetW) % fw - ox;
+      const fx = ((p % sheetW) % fw) - ox;
       const fy = Math.floor(p / sheetW) - oy;
       const rgb = (lit[i] << 16) | (lit[i + 1] << 8) | lit[i + 2];
-      const blade = fx >= BLADE_BOX.x0 && fx <= BLADE_BOX.x1 && fy >= BLADE_BOX.y0 && fy <= BLADE_BOX.y1 && BLADE_COLOURS.has(rgb);
+      const blade =
+         fx >= BLADE_BOX.x0 &&
+         fx <= BLADE_BOX.x1 &&
+         fy >= BLADE_BOX.y0 &&
+         fy <= BLADE_BOX.y1 &&
+         BLADE_COLOURS.has(rgb);
       if (blade) continue;
       for (let k = 0; k < 3; k++) dim[i + k] = Math.round(lit[i + k] * DIM[k]);
    }
@@ -140,7 +179,8 @@ export const ROUTINE = {
    vanishMs: 460,
    appearMs: 440,
 };
-export const routineEnd = ROUTINE.waveMs + ROUTINE.pauseMs + ROUTINE.vanishMs + ROUTINE.appearMs;
+export const routineEnd =
+   ROUTINE.waveMs + ROUTINE.pauseMs + ROUTINE.vanishMs + ROUTINE.appearMs;
 
 export type RoutineClip = "idle" | "wave" | "seat";
 export interface RoutineFrame {
@@ -155,17 +195,48 @@ export interface RoutineFrame {
 export const routineAt = (ms: number): RoutineFrame => {
    const { waveMs, pauseMs, vanishMs, appearMs } = ROUTINE;
    if (ms < waveMs) {
-      const i = Math.min(WAVE_ORDER.length - 1, Math.floor((ms * WAVE.fps) / 1000));
-      return { place: "ground", clip: "wave", frame: WAVE_ORDER[i], fx: { kind: "none", t: 0 } };
+      const i = Math.min(
+         WAVE_ORDER.length - 1,
+         Math.floor((ms * WAVE.fps) / 1000),
+      );
+      return {
+         place: "ground",
+         clip: "wave",
+         frame: WAVE_ORDER[i],
+         fx: { kind: "none", t: 0 },
+      };
    }
    let t = ms - waveMs;
-   if (t < pauseMs) return { place: "ground", clip: "idle", frame: 0, fx: { kind: "none", t: 0 } };
+   if (t < pauseMs)
+      return {
+         place: "ground",
+         clip: "idle",
+         frame: 0,
+         fx: { kind: "none", t: 0 },
+      };
    t -= pauseMs;
-   if (t < vanishMs) return { place: "ground", clip: "idle", frame: 0, fx: { kind: "vanish", t: t / vanishMs } };
+   if (t < vanishMs)
+      return {
+         place: "ground",
+         clip: "idle",
+         frame: 0,
+         fx: { kind: "vanish", t: t / vanishMs },
+      };
    t -= vanishMs;
-   if (t < appearMs) return { place: "ledge", clip: "seat", frame: 0, fx: { kind: "appear", t: t / appearMs } };
+   if (t < appearMs)
+      return {
+         place: "ledge",
+         clip: "seat",
+         frame: 0,
+         fx: { kind: "appear", t: t / appearMs },
+      };
    t -= appearMs;
-   return { place: "ledge", clip: "seat", frame: Math.floor((t * SEAT.fps) / 1000) % SEAT.frames, fx: { kind: "none", t: 0 } };
+   return {
+      place: "ledge",
+      clip: "seat",
+      frame: Math.floor((t * SEAT.fps) / 1000) % SEAT.frames,
+      fx: { kind: "none", t: 0 },
+   };
 };
 
 /** A small seeded hash, 0 to 1. */
@@ -179,8 +250,12 @@ export const hash2 = (x: number, y: number) => {
  * rises from the feet and the appearance settles from the hood down.
  * `yRel` is the pixel's height in the frame, 0 top to 1 bottom.
  */
-export const dissolveAt = (x: number, y: number, yRel: number, kind: "vanish" | "appear") =>
-   0.5 * hash2(x, y) + 0.5 * (kind === "vanish" ? 1 - yRel : yRel);
+export const dissolveAt = (
+   x: number,
+   y: number,
+   yRel: number,
+   kind: "vanish" | "appear",
+) => 0.5 * hash2(x, y) + 0.5 * (kind === "vanish" ? 1 - yRel : yRel);
 
 /* Round 5: on the ledge it waves back when the pointer comes onto it (or a
    tap lands on it). One wave per arrival, then back to its rest loop. */
@@ -230,7 +305,11 @@ export const seatShadow = (barL: number, barR: number) => {
    const top = SEAT.seat.y - SEAT_SINK;
    const x0 = SEAT.seat.x - SHADOW_BACK;
    const x1 = SEAT.edge.x;
-   for (let x = Math.max(x0, Math.ceil(barL)); x < Math.min(x1, Math.floor(barR)); x++) {
+   for (
+      let x = Math.max(x0, Math.ceil(barL));
+      x < Math.min(x1, Math.floor(barR));
+      x++
+   ) {
       const k = (x - x0) / (x1 - x0); // 0 at the back, 1 at the front edge
       const fall = Math.min(1, Math.min(k, 1 - k) * 4); // soft at both ends
       out.push([x, top, 0.7 * fall], [x, top + 1, 0.35 * fall]);

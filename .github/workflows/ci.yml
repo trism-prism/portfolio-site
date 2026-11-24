@@ -1,0 +1,71 @@
+name: CI
+
+# The site's gates, the same as upstream's CI/CD (portfolio-react 83b9cab,
+# .github/workflows/ci-cd.yml) and in the same order: formatting, lint, types,
+# data validation, the test suite, the dependency audit, the production build.
+# scripts/check.ps1 runs the same steps locally; gates-parity.test.ts fails if
+# the two lists drift apart (docs/redesign/GATES.md).
+#
+# Production is the Vercel project that deploys main, so this workflow builds
+# but never deploys. Merges to main should wait for the `ci` check (a branch
+# protection rule, set by the repo owner at launch).
+
+on:
+   push:
+      branches: [main]
+   pull_request:
+      branches: [main]
+   # The weekly data sync dispatches this on its branch, so its PR always
+   # carries a `ci` check (see sync-live-data.yml).
+   workflow_dispatch:
+
+permissions: {}
+
+jobs:
+   ci:
+      concurrency:
+         group: "ci-${{ github.ref }}"
+         # A newer PR push supersedes the old run; runs on main queue instead.
+         cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      permissions:
+         contents: read
+      runs-on: ubuntu-latest
+      timeout-minutes: 20
+      steps:
+         - name: Checkout code
+           uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+           with:
+              persist-credentials: false
+
+         - name: Setup pnpm
+           uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+         - name: Setup Node.js
+           uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+           with:
+              node-version: 26
+              cache: pnpm
+
+         - name: Install dependencies
+           run: pnpm install --frozen-lockfile
+
+         - name: Check formatting
+           run: pnpm format:check
+
+         - name: Lint code and scripts
+           run: pnpm lint
+
+         - name: Type-check
+           run: pnpm type-check
+
+         - name: Validate portfolio data
+           run: pnpm validate:data
+
+         - name: Run tests
+           run: pnpm test
+
+         - name: Security audit
+           run: pnpm exec node scripts/audit-dependencies.js
+
+         - name: Build with Vite
+           run: pnpm build

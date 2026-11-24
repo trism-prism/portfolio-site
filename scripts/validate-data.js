@@ -797,7 +797,6 @@ for (const [type, copy] of requireKeyedEntries(
    requireCopy(copy, `sections.news.types.${type}`, { chip: [], label: [] });
 }
 
-
 // Site chrome copy (data/ui.json): field -> the placeholders it may use.
 const UI_COPY = {
    common: { reload: [] },

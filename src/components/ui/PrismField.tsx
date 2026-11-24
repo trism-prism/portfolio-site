@@ -40,7 +40,9 @@ const PrismField = () => {
 
       const paint = (t: number) => {
          if (!image) return;
-         paintPrismField(image.data, image.width, image.height, t, { cell: CELL });
+         paintPrismField(image.data, image.width, image.height, t, {
+            cell: CELL,
+         });
          g.putImageData(image, 0, 0);
       };
       const size = () => {
@@ -54,7 +56,11 @@ const PrismField = () => {
             canvas.style.height = `${rows * CELL}px`;
             image = g.createImageData(cols, rows);
          }
-         paint(reducedMotion ? REST_T : REST_T + (performance.now() - start) / 1000);
+         paint(
+            reducedMotion
+               ? REST_T
+               : REST_T + (performance.now() - start) / 1000,
+         );
       };
       const tick = (now: number) => {
          frame = 0;

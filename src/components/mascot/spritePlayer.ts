@@ -73,7 +73,17 @@ export const createSpritePlayer = (
       shown = frame;
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, frame * fw, 0, fw, fh, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(
+         img,
+         frame * fw,
+         0,
+         fw,
+         fh,
+         0,
+         0,
+         canvas.width,
+         canvas.height,
+      );
    };
    const current = () => (reduced ? restFrame : frameAt(elapsed, fps, frames));
 

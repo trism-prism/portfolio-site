@@ -30,51 +30,46 @@ const Experience = () => {
       >
          {/* On the Lantern layer (D-29): the timeline in stone and the light. */}
          <div className="lh-section">
-         <LayoutGroup>
-            <motion.div variants={staggerContainer}>
-               <TimelineSpine
-                  count={experienceArray.length}
-               >
-                  {experienceArray.map((item) => (
-                     <TimelineCardContent
-                        key={item.id}
-                        item={item}
-                        isMobile={isMobile}
-                        onClick={() => setSelectedExp(item)}
-                     />
-                  ))}
-               </TimelineSpine>
-            </motion.div>
-         </LayoutGroup>
+            <LayoutGroup>
+               <motion.div variants={staggerContainer}>
+                  <TimelineSpine count={experienceArray.length}>
+                     {experienceArray.map((item) => (
+                        <TimelineCardContent
+                           key={item.id}
+                           item={item}
+                           isMobile={isMobile}
+                           onClick={() => setSelectedExp(item)}
+                        />
+                     ))}
+                  </TimelineSpine>
+               </motion.div>
+            </LayoutGroup>
 
-         {hasPositions && (
-            <>
-               <motion.h3
-                  className="lh-subhead"
-                  variants={fadeInUp}
-                  style={{ marginTop: 48, marginBottom: 32 }}
-               >
-                  {subsections.positions}
-               </motion.h3>
+            {hasPositions && (
+               <>
+                  <motion.h3
+                     className="lh-subhead"
+                     variants={fadeInUp}
+                     style={{ marginTop: 48, marginBottom: 32 }}
+                  >
+                     {subsections.positions}
+                  </motion.h3>
 
-               <LayoutGroup>
-                  <motion.div variants={staggerContainer}>
-                     <TimelineSpine
-                        count={positionsArray.length}
-                     >
-                        {positionsArray.map((item) => (
-                           <TimelineCardContent
-                              key={item.id}
-                              item={item}
-                              isMobile={isMobile}
-                           />
-                        ))}
-                     </TimelineSpine>
-                  </motion.div>
-               </LayoutGroup>
-            </>
-         )}
-
+                  <LayoutGroup>
+                     <motion.div variants={staggerContainer}>
+                        <TimelineSpine count={positionsArray.length}>
+                           {positionsArray.map((item) => (
+                              <TimelineCardContent
+                                 key={item.id}
+                                 item={item}
+                                 isMobile={isMobile}
+                              />
+                           ))}
+                        </TimelineSpine>
+                     </motion.div>
+                  </LayoutGroup>
+               </>
+            )}
          </div>
 
          {/* The details window is on the layer too (round 3). */}

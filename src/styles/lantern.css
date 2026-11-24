@@ -29,8 +29,11 @@
    --lh-edge: 2px;
    /* Type (D-18). */
    --lh-display: "Young Serif", Georgia, serif;
-   --lh-body: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif;
-   --lh-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+   --lh-body:
+      "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next",
+      system-ui, sans-serif;
+   --lh-mono:
+      "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* --- The plate: stepped corners, a stone edge, a panel face --- */
@@ -366,8 +369,12 @@
          rgb(0 0 0 / 0.12) calc(var(--pool-r) * 0.62),
          transparent var(--pool-r)
       );
-   -webkit-mask-size: 4px 4px, 100% 100%;
-   mask-size: 4px 4px, 100% 100%;
+   -webkit-mask-size:
+      4px 4px,
+      100% 100%;
+   mask-size:
+      4px 4px,
+      100% 100%;
    -webkit-mask-repeat: repeat, no-repeat;
    mask-repeat: repeat, no-repeat;
    -webkit-mask-composite: source-in;
@@ -2307,8 +2314,16 @@
 .lh-window-entry[data-selected="true"] .lh-window-pointer {
    visibility: visible;
    background:
-      repeating-linear-gradient(45deg, rgb(241 248 251 / 0.3) 0 10px, transparent 10px 20px),
-      repeating-linear-gradient(-45deg, rgb(241 248 251 / 0.16) 0 10px, transparent 10px 20px),
+      repeating-linear-gradient(
+         45deg,
+         rgb(241 248 251 / 0.3) 0 10px,
+         transparent 10px 20px
+      ),
+      repeating-linear-gradient(
+         -45deg,
+         rgb(241 248 251 / 0.16) 0 10px,
+         transparent 10px 20px
+      ),
       linear-gradient(
          90deg,
          var(--lh-cyan) 0 16.66%,
@@ -2318,14 +2333,20 @@
          var(--lh-white) 66.66% 83.33%,
          var(--lh-cyan) 83.33% 100%
       );
-   background-size: auto, auto, 240px 100%;
+   background-size:
+      auto,
+      auto,
+      240px 100%;
    animation: lh-prism-drift 18s linear infinite;
 }
 
 /* The bands drift slowly; Reduced holds them still (index.css). */
 @keyframes lh-prism-drift {
    to {
-      background-position: 0 0, 0 0, 240px 0;
+      background-position:
+         0 0,
+         0 0,
+         240px 0;
    }
 }
 

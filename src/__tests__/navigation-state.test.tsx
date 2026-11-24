@@ -227,9 +227,7 @@ describe("navigation and persistent UI state", () => {
       expect(
          screen.getByRole("dialog", { name: "Navigation menu" }),
       ).toBeTruthy();
-      fireEvent.click(
-         screen.getByRole("button", { name: "Search the site" }),
-      );
+      fireEvent.click(screen.getByRole("button", { name: "Search the site" }));
       // The search is a lazy chunk; its first load in a busy run can pass 1 s.
       fireEvent.click(
          await screen.findByRole(

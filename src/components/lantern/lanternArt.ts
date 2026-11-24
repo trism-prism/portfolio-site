@@ -44,7 +44,11 @@ const COLOURS: Record<string, [string, string, string]> = {
    l: ["#ffd98a", "#f0b85c", "#3a2d1f"],
    w: ["#fff1c8", "#ffd98a", "#40311f"],
 };
-export const IRON = { dark: "#1d1915", mid: "#3d342b", edge: "#7a6650" } as const;
+export const IRON = {
+   dark: "#1d1915",
+   mid: "#3d342b",
+   edge: "#7a6650",
+} as const;
 
 export type LanternState = "lit" | "dim" | "off";
 
@@ -63,7 +67,8 @@ const GLASS: Record<GlassFlash, Record<string, string>> = {
 };
 
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const bayer = (x: number, y: number) => (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
+const bayer = (x: number, y: number) =>
+   (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 
 /** Draws the lantern with its glass centred on (cx, cy). `fade` (0 to 1)
     dissolves it in ordered-dither steps: at 1 nothing is drawn. `glass`
@@ -83,7 +88,11 @@ export const drawLanternBody = (
       for (let x = 0; x < row.length; x++) {
          const ch = row[x];
          if (ch === "." || bayer(left + x, top + y) < fade) continue;
-         put(left + x, top + y, (glass && GLASS[glass][ch]) || COLOURS[ch][pick]);
+         put(
+            left + x,
+            top + y,
+            (glass && GLASS[glass][ch]) || COLOURS[ch][pick],
+         );
       }
    });
 };

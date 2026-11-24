@@ -81,7 +81,8 @@ const NAME_INK_AT = 0.7; // HeroLockup's gradient is solid ink from here out to 
 const BURST_MS = 460; // the impact: flash, shock rings and shards
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeInOut = (x: number) =>
+   x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 /** The flight gathers speed: a shot, not a throw. */
 const easeInFlight = (x: number) => Math.pow(x, 1.8);
@@ -94,13 +95,23 @@ const RAISE_FRAMES = 6; // cast frames 0-5 raise the hand; 6 thrusts; 7 holds
 export const mascotPoseAt = (ms: number): MascotPose => {
    if (ms < INTRO.raiseFrom) return { clip: "idle", frame: 0 };
    const up = Math.floor((ms - INTRO.raiseFrom) / CAST_STEP);
-   if (up < RAISE_FRAMES && ms < INTRO.sparkLaunch) return { clip: "cast", frame: up };
+   if (up < RAISE_FRAMES && ms < INTRO.sparkLaunch)
+      return { clip: "cast", frame: up };
    if (ms < INTRO.sparkLaunch) return { clip: "cast", frame: RAISE_FRAMES - 1 };
-   if (ms < INTRO.sparkLaunch + 2 * CAST_STEP) return { clip: "cast", frame: 6 };
+   if (ms < INTRO.sparkLaunch + 2 * CAST_STEP)
+      return { clip: "cast", frame: 6 };
    if (ms < INTRO.lowerFrom) return { clip: "cast", frame: 7 };
    const down = Math.floor((ms - INTRO.lowerFrom) / CAST_STEP);
-   if (down < RAISE_FRAMES) return { clip: "cast", frame: RAISE_FRAMES - 1 - down };
-   return { clip: "idle", frame: frameAt(ms - INTRO.lowerFrom - RAISE_FRAMES * CAST_STEP, IDLE.fps, IDLE.frames) };
+   if (down < RAISE_FRAMES)
+      return { clip: "cast", frame: RAISE_FRAMES - 1 - down };
+   return {
+      clip: "idle",
+      frame: frameAt(
+         ms - INTRO.lowerFrom - RAISE_FRAMES * CAST_STEP,
+         IDLE.fps,
+         IDLE.frames,
+      ),
+   };
 };
 
 export interface IntroFrame {
@@ -122,43 +133,77 @@ export const introAt = (ms: number): IntroFrame => {
    let lit = ms >= INTRO.catchAt;
    for (const [a, b, on] of INTRO.flicker) if (ms >= a && ms < b) lit = on;
    let lantern: LanternLook = { state: lit ? "lit" : "off" };
-   for (const [a, b, glass, dy] of INTRO.strike) if (ms >= a && ms < b) lantern = { state: "off", glass, dy };
+   for (const [a, b, glass, dy] of INTRO.strike)
+      if (ms >= a && ms < b) lantern = { state: "off", glass, dy };
    let spark: IntroFrame["spark"] = { phase: "none", t: 0 };
    if (ms >= INTRO.sparkFrom && ms < INTRO.sparkLaunch)
-      spark = { phase: "forming", t: (ms - INTRO.sparkFrom) / (INTRO.sparkLaunch - INTRO.sparkFrom) };
+      spark = {
+         phase: "forming",
+         t: (ms - INTRO.sparkFrom) / (INTRO.sparkLaunch - INTRO.sparkFrom),
+      };
    else if (ms >= INTRO.sparkLaunch && ms < INTRO.sparkTo)
-      spark = { phase: "flying", t: easeInFlight((ms - INTRO.sparkLaunch) / (INTRO.sparkTo - INTRO.sparkLaunch)) };
-   else if (ms >= INTRO.sparkTo && ms < INTRO.sparkTo + BURST_MS) spark = { phase: "burst", t: (ms - INTRO.sparkTo) / BURST_MS };
-   const settle = clamp((ms - INTRO.settleFrom) / (INTRO.settleTo - INTRO.settleFrom));
+      spark = {
+         phase: "flying",
+         t: easeInFlight(
+            (ms - INTRO.sparkLaunch) / (INTRO.sparkTo - INTRO.sparkLaunch),
+         ),
+      };
+   else if (ms >= INTRO.sparkTo && ms < INTRO.sparkTo + BURST_MS)
+      spark = { phase: "burst", t: (ms - INTRO.sparkTo) / BURST_MS };
+   const settle = clamp(
+      (ms - INTRO.settleFrom) / (INTRO.settleTo - INTRO.settleFrom),
+   );
    return {
       lantern,
       spark,
       pose: mascotPoseAt(ms),
-      name: lit ? easeOut(clamp((ms - INTRO.nameFrom) / (INTRO.nameTo - INTRO.nameFrom))) : 0,
+      name: lit
+         ? easeOut(
+              clamp((ms - INTRO.nameFrom) / (INTRO.nameTo - INTRO.nameFrom)),
+           )
+         : 0,
       warmth: lit ? 1 - easeInOut(settle) : 0,
-      pool: easeInOut(clamp((ms - INTRO.poolFrom) / (INTRO.poolTo - INTRO.poolFrom))),
+      pool: easeInOut(
+         clamp((ms - INTRO.poolFrom) / (INTRO.poolTo - INTRO.poolFrom)),
+      ),
       done: ms >= INTRO.end,
    };
 };
 
 /** The pool's full radius: every corner fully revealed. */
 export const fullRadius = (aw: number, ah: number, ax: number, ay: number) =>
-   Math.ceil(Math.max(Math.hypot(ax, ay), Math.hypot(aw - ax, ay), Math.hypot(ax, ah - ay), Math.hypot(aw - ax, ah - ay))) + 2;
+   Math.ceil(
+      Math.max(
+         Math.hypot(ax, ay),
+         Math.hypot(aw - ax, ay),
+         Math.hypot(ax, ah - ay),
+         Math.hypot(aw - ax, ah - ay),
+      ),
+   ) + 2;
 
 /** The dithered edge's width at pool radius `r`. */
 export const edgeFor = (r: number) => Math.max(MIN_EDGE, r * EDGE);
 
 /** The spark's line from the hand to the glass: straight (round 4), so it
     reads as aimed. Art px. */
-export const sparkLine = (p0: { x: number; y: number }, p2: { x: number; y: number }) => (u: number) => ({
-   x: p0.x + (p2.x - p0.x) * u,
-   y: p0.y + (p2.y - p0.y) * u,
-});
+export const sparkLine =
+   (p0: { x: number; y: number }, p2: { x: number; y: number }) =>
+   (u: number) => ({
+      x: p0.x + (p2.x - p0.x) * u,
+      y: p0.y + (p2.y - p0.y) * u,
+   });
 
 /** The Prismblade, a floating crystal blade like the sword (canon): cyan
     base, violet middle, amber tip, a pale energy line, and a cyan glow.
     Drawn in code, rasterised along its line of flight. */
-const BLADE = { cyan: "#04c6f3", deep: "#008ac4", violet: "#ac67f4", amber: "#fcb28e", pale: "#d1befb", white: "#f1f8fb" };
+const BLADE = {
+   cyan: "#04c6f3",
+   deep: "#008ac4",
+   violet: "#ac67f4",
+   amber: "#fcb28e",
+   pale: "#d1befb",
+   white: "#f1f8fb",
+};
 const SHARD_COL = [BLADE.cyan, BLADE.violet, BLADE.amber, BLADE.white];
 export const BLADE_LEN = 22; // art px, tail to tip (round 3's was 13)
 const BLADE_HALF = 4; // art px, at its widest
@@ -172,7 +217,8 @@ const hash = (i: number, k: number) => {
 };
 
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const bayer = (x: number, y: number) => (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
+const bayer = (x: number, y: number) =>
+   (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 
 /** A 4 x 4 pattern, opaque where the Bayer threshold is under `t`. */
 const ditherPattern = (ctx: CanvasRenderingContext2D, t: number) => {
@@ -182,7 +228,8 @@ const ditherPattern = (ctx: CanvasRenderingContext2D, t: number) => {
    const x = c.getContext("2d");
    if (!x) return null;
    x.fillStyle = "#000";
-   for (let i = 0; i < 16; i++) if ((B4[i] + 0.5) / 16 < t) x.fillRect(i % 4, Math.floor(i / 4), 1, 1);
+   for (let i = 0; i < 16; i++)
+      if ((B4[i] + 0.5) / 16 < t) x.fillRect(i % 4, Math.floor(i / 4), 1, 1);
    return ctx.createPattern(c, "repeat");
 };
 
@@ -227,7 +274,10 @@ export const createLanternIntro = (
       aw = Math.ceil(w / INTRO_ART);
       ah = Math.ceil(h / INTRO_ART);
       // whole device pixels per art pixel
-      scale = Math.max(1, Math.round(INTRO_ART * (window.devicePixelRatio || 1)));
+      scale = Math.max(
+         1,
+         Math.round(INTRO_ART * (window.devicePixelRatio || 1)),
+      );
       canvas.width = aw * scale;
       canvas.height = ah * scale;
       canvas.style.width = `${aw * INTRO_ART}px`;
@@ -245,7 +295,11 @@ export const createLanternIntro = (
             const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
             return s - Math.floor(s);
          };
-         return { x: Math.floor(n(1) * aw), y0: n(2) * ah, v: RAIN_SPEED[0] + n(3) * (RAIN_SPEED[1] - RAIN_SPEED[0]) };
+         return {
+            x: Math.floor(n(1) * aw),
+            y0: n(2) * ah,
+            v: RAIN_SPEED[0] + n(3) * (RAIN_SPEED[1] - RAIN_SPEED[0]),
+         };
       });
    };
    size();
@@ -262,7 +316,14 @@ export const createLanternIntro = (
 
    /** The Prismblade, its tip at (x, y), pointing along (ux, uy), rasterised
        on the art grid; `form` dissolves it in, `size` grows it as it charges. */
-   const drawBlade = (x: number, y: number, ux: number, uy: number, form = 1, size = 1) => {
+   const drawBlade = (
+      x: number,
+      y: number,
+      ux: number,
+      uy: number,
+      form = 1,
+      size = 1,
+   ) => {
       const len = BLADE_LEN * size;
       const half = Math.max(1, BLADE_HALF * size);
       const reach = Math.ceil(len + half + 3);
@@ -279,12 +340,24 @@ export const createLanternIntro = (
             const v = rx * -uy + ry * ux;
             if (u < -0.02 || u > 1.08) continue;
             // a long lozenge, widest a third of the way back from the tip
-            const w = u < 0.32 ? half * (u / 0.32) : half * (1 - (u - 0.32) / 0.76);
+            const w =
+               u < 0.32 ? half * (u / 0.32) : half * (1 - (u - 0.32) / 0.76);
             const av = Math.abs(v);
             let c: string | null = null;
             if (av <= w) {
-               if (av < 0.75 && u < 0.85) c = u < 0.2 ? BLADE.white : BLADE.pale;
-               else c = u < 0.14 ? BLADE.white : u < 0.36 ? BLADE.amber : u < 0.68 ? BLADE.violet : u < 0.92 ? BLADE.cyan : BLADE.deep;
+               if (av < 0.75 && u < 0.85)
+                  c = u < 0.2 ? BLADE.white : BLADE.pale;
+               else
+                  c =
+                     u < 0.14
+                        ? BLADE.white
+                        : u < 0.36
+                          ? BLADE.amber
+                          : u < 0.68
+                            ? BLADE.violet
+                            : u < 0.92
+                              ? BLADE.cyan
+                              : BLADE.deep;
             } else if (av <= w + 1.6 && bayer(X, Y) < 0.5) c = BLADE.cyan; // the glow
             if (!c || bayer(X, Y) >= form) continue;
             px(X, Y, c);
@@ -304,7 +377,13 @@ export const createLanternIntro = (
    };
 
    /** A dithered disc of light, densest at its centre, for flashes. */
-   const glow = (x: number, y: number, r: number, c: string, density: number) => {
+   const glow = (
+      x: number,
+      y: number,
+      r: number,
+      c: string,
+      density: number,
+   ) => {
       const R = Math.ceil(r);
       for (let dy = -R; dy <= R; dy++)
          for (let dx = -R; dx <= R; dx++) {
@@ -338,7 +417,10 @@ export const createLanternIntro = (
             [box.right, box.bottom],
          ].map(([x, y]) => Math.hypot(x - g.x, y - g.y)),
       );
-      lockup.setLight({ radius: (f.name * reach * 1.08) / NAME_INK_AT, warmth: f.warmth * 0.85 });
+      lockup.setLight({
+         radius: (f.name * reach * 1.08) / NAME_INK_AT,
+         warmth: f.warmth * 0.85,
+      });
 
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.imageSmoothingEnabled = false;
@@ -368,10 +450,12 @@ export const createLanternIntro = (
       // Rain, only where the night is left, warm where the light catches it.
       ctx.globalCompositeOperation = "source-atop";
       const t = ms / 1000;
-      const warmTo = f.pool > 0 ? r + e * 2.4 : f.lantern.state === "lit" ? 26 : 0;
+      const warmTo =
+         f.pool > 0 ? r + e * 2.4 : f.lantern.state === "lit" ? 26 : 0;
       for (const d of drops) {
          const y = Math.floor((d.y0 + d.v * t) % (ah + 6)) - 3;
-         ctx.fillStyle = Math.hypot(d.x - a.x, y + 2 - a.y) < warmTo ? RAIN_WARM : RAIN;
+         ctx.fillStyle =
+            Math.hypot(d.x - a.x, y + 2 - a.y) < warmTo ? RAIN_WARM : RAIN;
          ctx.fillRect(d.x, y, 1, 4);
       }
       // The chain above the lockup's own stretch (which hangs from the nav
@@ -392,8 +476,15 @@ export const createLanternIntro = (
       const chest = mascot.chest();
       const c = { x: chest.x / INTRO_ART, y: chest.y / INTRO_ART };
       if (ms < mascotLitAt) mascotLitAt = -1; // a review seek back in time
-      if (mascotLitAt < 0 && f.pool > 0 && r + e * 2.4 >= Math.hypot(c.x - a.x, c.y - a.y)) mascotLitAt = ms;
-      mascot.setLight(mascotLitAt < 0 ? 0 : clamp((ms - mascotLitAt) / MASCOT_LIGHT_MS));
+      if (
+         mascotLitAt < 0 &&
+         f.pool > 0 &&
+         r + e * 2.4 >= Math.hypot(c.x - a.x, c.y - a.y)
+      )
+         mascotLitAt = ms;
+      mascot.setLight(
+         mascotLitAt < 0 ? 0 : clamp((ms - mascotLitAt) / MASCOT_LIGHT_MS),
+      );
 
       // The Prismblade (round 4): charges at the raised hand, fires along a
       // straight line, gathering speed with a trail, and strikes the glass
@@ -404,7 +495,10 @@ export const createLanternIntro = (
       const ux = (a.x - h.x) / span;
       const uy = (a.y - h.y) / span;
       // the blade's tip at launch: a blade's length past the hand, on the line
-      const p0 = { x: h.x + ux * (BLADE_LEN + 3), y: h.y + uy * (BLADE_LEN + 3) };
+      const p0 = {
+         x: h.x + ux * (BLADE_LEN + 3),
+         y: h.y + uy * (BLADE_LEN + 3),
+      };
       const line = sparkLine(p0, a);
       const sp = f.spark;
       // The charge and the flight go on the front layer, over the name; the
@@ -440,14 +534,27 @@ export const createLanternIntro = (
                const kk = Math.max(0, k - lag);
                const ang = hash(i, 2) * Math.PI * 2 + kk * 3;
                const rad = r0 * (1 - kk) * (1 - kk);
-               px(c.x + Math.cos(ang) * rad, c.y + Math.sin(ang) * rad, lag ? BLADE.pale : SHARD_COL[i % 4]);
+               px(
+                  c.x + Math.cos(ang) * rad,
+                  c.y + Math.sin(ang) * rad,
+                  lag ? BLADE.pale : SHARD_COL[i % 4],
+               );
             }
          }
          const pulse = 0.5 + 0.5 * Math.sin(Math.PI * 2 * (2 * t + 3 * t * t));
-         glow(c.x, c.y, 6 + 12 * t, BLADE.pale, (0.25 + 0.5 * t) * (0.55 + 0.45 * pulse));
+         glow(
+            c.x,
+            c.y,
+            6 + 12 * t,
+            BLADE.pale,
+            (0.25 + 0.5 * t) * (0.55 + 0.45 * pulse),
+         );
          const size = 0.3 + 0.7 * easeOut(clamp(t / 0.8));
          const jit = t > 0.7 ? (Math.floor(ms / 30) % 2 ? 1 : -1) : 0;
-         const tip = { x: h.x + ux * (BLADE_LEN * size + 3) - uy * jit, y: h.y + uy * (BLADE_LEN * size + 3) + ux * jit };
+         const tip = {
+            x: h.x + ux * (BLADE_LEN * size + 3) - uy * jit,
+            y: h.y + uy * (BLADE_LEN * size + 3) + ux * jit,
+         };
          drawBlade(tip.x, tip.y, ux, uy, clamp(t * 2), size);
          if (t > 0.93) ring(c.x, c.y, 4 + (t - 0.93) * 60, BLADE.white, 1);
       } else if (sp.phase === "flying") {
@@ -456,7 +563,11 @@ export const createLanternIntro = (
          // the trail: a cyan core and two side streaks, longer as it speeds up
          const tail = Math.min(flown + 6, 10 + 50 * sp.t);
          const back = { x: q.x - ux * BLADE_LEN, y: q.y - uy * BLADE_LEN };
-         const streaks: [number, string, number][] = [[0, BLADE.cyan, 1], [-2, BLADE.violet, 0.6], [2, BLADE.amber, 0.6]];
+         const streaks: [number, string, number][] = [
+            [0, BLADE.cyan, 1],
+            [-2, BLADE.violet, 0.6],
+            [2, BLADE.amber, 0.6],
+         ];
          for (let s = 0; s < tail; s++) {
             const k = s / Math.max(1, tail);
             for (const [off, c, share] of streaks) {
@@ -473,11 +584,22 @@ export const createLanternIntro = (
             if (age > 1) continue;
             const o = line(born);
             const side = hash(i, 5) < 0.5 ? -1 : 1;
-            px(o.x - ux * BLADE_LEN - uy * side * age * 7, o.y - uy * BLADE_LEN + ux * side * age * 7 + age * 3, SHARD_COL[i % 4]);
+            px(
+               o.x - ux * BLADE_LEN - uy * side * age * 7,
+               o.y - uy * BLADE_LEN + ux * side * age * 7 + age * 3,
+               SHARD_COL[i % 4],
+            );
          }
          // the launch flash at the hand
          const since = ms - INTRO.sparkLaunch;
-         if (since < 90) ring(h.x + ux * 5, h.y + uy * 5, 3 + since / 12, BLADE.white, 1 - since / 90);
+         if (since < 90)
+            ring(
+               h.x + ux * 5,
+               h.y + uy * 5,
+               3 + since / 12,
+               BLADE.white,
+               1 - since / 90,
+            );
          drawBlade(q.x, q.y, ux, uy);
       }
       pen = ctx;
@@ -489,10 +611,24 @@ export const createLanternIntro = (
             ctx.fillStyle = BLADE.white;
             disc(a.x, a.y, 4);
          }
-         if (t < 0.22) glow(a.x, a.y, 16 + 50 * t, BLADE.white, 0.95 * (1 - t / 0.22));
+         if (t < 0.22)
+            glow(a.x, a.y, 16 + 50 * t, BLADE.white, 0.95 * (1 - t / 0.22));
          // ...a shock ring, and a slower second one...
-         ring(a.x, a.y, 4 + easeOut(t) * 44, t < 0.3 ? BLADE.white : BLADE.cyan, 1 - t);
-         if (t > 0.12) ring(a.x, a.y, 3 + easeOut((t - 0.12) / 0.88) * 28, BLADE.violet, 0.8 * (1 - t));
+         ring(
+            a.x,
+            a.y,
+            4 + easeOut(t) * 44,
+            t < 0.3 ? BLADE.white : BLADE.cyan,
+            1 - t,
+         );
+         if (t > 0.12)
+            ring(
+               a.x,
+               a.y,
+               3 + easeOut((t - 0.12) / 0.88) * 28,
+               BLADE.violet,
+               0.8 * (1 - t),
+            );
          // ...and shards of the blade, thrown out and falling.
          for (let i = 0; i < SHARDS; i++) {
             const ang = (i / SHARDS) * Math.PI * 2 + hash(i, 6) * 0.5;
@@ -543,7 +679,10 @@ export const createLanternIntro = (
    window.addEventListener("resize", size);
    // Dev only, for headless review captures: the intro's own clock, and a
    // seek that stops the clock and draws the frame at `ms` exactly.
-   type ReviewHooks = Window & { __introClock?: () => number; __introSeek?: (ms: number) => void };
+   type ReviewHooks = Window & {
+      __introClock?: () => number;
+      __introSeek?: (ms: number) => void;
+   };
    if (import.meta.env.DEV) {
       (window as ReviewHooks).__introClock = () => last;
       (window as ReviewHooks).__introSeek = (ms: number) => {

@@ -2,7 +2,11 @@
    its two lines, where the dotless i is, and how the lantern hangs over it.
    Kept free of the DOM so it can be tested. */
 
-import { LANTERN_MAP, LANTERN_OX, LANTERN_OY } from "@components/lantern/lanternArt";
+import {
+   LANTERN_MAP,
+   LANTERN_OX,
+   LANTERN_OY,
+} from "@components/lantern/lanternArt";
 
 /** The lockup's lantern is drawn on the intro's 2x grid (D-19, D-20), so the
     mark in the hero and the lantern in the intro are the same picture. */
@@ -39,7 +43,12 @@ export const splitName = (name: string): LockupParts => {
    const last = words.slice(1).join(" ");
    const at = first.indexOf("i");
    if (at < 0) return { before: first, i: "", after: "", last };
-   return { before: first.slice(0, at), i: "ı", after: first.slice(at + 1), last };
+   return {
+      before: first.slice(0, at),
+      i: "ı",
+      after: first.slice(at + 1),
+      last,
+   };
 };
 
 export interface LanternPlacement {

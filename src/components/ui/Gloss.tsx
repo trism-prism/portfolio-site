@@ -158,9 +158,7 @@ const Gloss = ({ term, definition, children }: GlossProps) => {
                      }}
                   >
                      <span className="gloss-card-term">{term}</span>
-                     <span className="gloss-card-body">
-                        {definition}
-                     </span>
+                     <span className="gloss-card-body">{definition}</span>
                   </motion.div>
                )}
             </AnimatePresence>,

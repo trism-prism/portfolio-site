@@ -131,11 +131,7 @@ const TimelineSpine = ({ count, children }: TimelineSpineProps) => {
 
    if (isMobile || count < 2) return children;
 
-   return (
-      <DrawnList count={count}>
-         {children}
-      </DrawnList>
-   );
+   return <DrawnList count={count}>{children}</DrawnList>;
 };
 
 export default TimelineSpine;

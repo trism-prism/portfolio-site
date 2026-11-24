@@ -85,7 +85,10 @@ const About = () => {
                {/* Right - Bio */}
                <motion.div variants={fadeInRight}>
                   {/* Status: a stone plaque with a steady lamp, as the hero's role (M-4) */}
-                  <div className="lh-plate lh-pill lh-pill-wrap" style={{ marginBottom: 20 }}>
+                  <div
+                     className="lh-plate lh-pill lh-pill-wrap"
+                     style={{ marginBottom: 20 }}
+                  >
                      <span aria-hidden="true" className="lh-lamp" />
                      <span>{availability}</span>
                   </div>

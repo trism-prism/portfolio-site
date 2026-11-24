@@ -39,11 +39,7 @@ const Row = ({
    </div>
 );
 
-const CaseStudyBrief = ({
-   brief,
-   accent,
-   inspect,
-}: CaseStudyBriefProps) => (
+const CaseStudyBrief = ({ brief, accent, inspect }: CaseStudyBriefProps) => (
    <dl
       className="case-brief lh-brief"
       style={{ "--brief-accent": accent } as CSSProperties}

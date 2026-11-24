@@ -111,7 +111,10 @@ const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
             >
                <Icon size={18} className="lh-fact-icon" aria-hidden="true" />
                <span className="lh-fact-label">{label}</span>
-               <span className="lh-fact-value" style={{ fontSize: isMobile ? 14 : 15 }}>
+               <span
+                  className="lh-fact-value"
+                  style={{ fontSize: isMobile ? 14 : 15 }}
+               >
                   {value}
                </span>
             </motion.div>

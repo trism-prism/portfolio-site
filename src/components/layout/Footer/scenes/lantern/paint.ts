@@ -18,7 +18,11 @@
 
    Pure and deterministic: the same size always paints the same picture. */
 
-import { drawLanternBody, IRON, LANTERN_OY } from "@components/lantern/lanternArt";
+import {
+   drawLanternBody,
+   IRON,
+   LANTERN_OY,
+} from "@components/lantern/lanternArt";
 
 export const ART = 1;
 
@@ -54,7 +58,12 @@ export const layoutFor = (w: number, h: number): Layout => {
    const fx = cx - 50;
    const pier = fx + BAY / 2;
    const benchFeet = floor + 9;
-   const bench = { x0: pier - 34, x1: pier + 42, seat: benchFeet - 28, feet: benchFeet };
+   const bench = {
+      x0: pier - 34,
+      x1: pier + 42,
+      seat: benchFeet - 28,
+      feet: benchFeet,
+   };
    return {
       w,
       h,
@@ -146,7 +155,8 @@ export const paintSet = (w: number, h: number): SceneSet => {
 
    const sill = floor - 8; // openings stop at the wall's plinth
    const openingOf = (x: number) => fx + Math.round((x - fx) / BAY) * BAY;
-   const archDist = (x: number, y: number, oc: number) => Math.hypot(x - oc, spring - y);
+   const archDist = (x: number, y: number, oc: number) =>
+      Math.hypot(x - oc, spring - y);
    const inOpening = (x: number, y: number) => {
       if (y >= sill) return false;
       const oc = openingOf(x);
@@ -172,7 +182,11 @@ export const paintSet = (w: number, h: number): SceneSet => {
             if (rowEdges.has(y)) c = C.slabEdge;
             if (jointX) c = C.slabJoint;
             // wet: the night in each opening reflects straight below it
-            if (!jointX && Math.abs(dx) < OPEN_R - 6 && noise(x, y, 3) < 0.2 * (1 - (y - floor) / (h - floor)))
+            if (
+               !jointX &&
+               Math.abs(dx) < OPEN_R - 6 &&
+               noise(x, y, 3) < 0.2 * (1 - (y - floor) / (h - floor))
+            )
                c = C.wetSky;
             put(x, y, c);
          } else if (inOpening(x, y)) {
@@ -180,7 +194,8 @@ export const paintSet = (w: number, h: number): SceneSet => {
             // thickness shows as a reveal on the far side and a soffit band.
             const t = y / floor;
             const band = t + (bayer(x, y) - 0.5) * 0.12;
-            let c: string = band < 0.4 ? C.sky[0] : band < 0.7 ? C.sky[1] : C.sky[2];
+            let c: string =
+               band < 0.4 ? C.sky[0] : band < 0.7 ? C.sky[1] : C.sky[2];
             let lit = 0;
             const balTop = sill - 26;
             if (y >= balTop) {
@@ -189,7 +204,12 @@ export const paintSet = (w: number, h: number): SceneSet => {
                else if (mod(dx, 9) < 3 || y >= sill - 4) c = C.balustrade;
             }
             const rw = Math.min(9, 2 + Math.round(Math.abs(oc - vp.x) * 0.04));
-            const farSide = oc < vp.x ? dx < -OPEN_R + rw : oc > vp.x ? dx > OPEN_R - rw : false;
+            const farSide =
+               oc < vp.x
+                  ? dx < -OPEN_R + rw
+                  : oc > vp.x
+                    ? dx > OPEN_R - rw
+                    : false;
             if (farSide) {
                c = C.reveal;
                lit = 1;
@@ -206,13 +226,25 @@ export const paintSet = (w: number, h: number): SceneSet => {
             const off = (course % 2) * 8;
             const jy = y % 8 === 7;
             const jx = mod(x + off, 16) === 15;
-            let c: string = C.stone[Math.floor(noise(Math.floor((x + off) / 16) * 31 + course * 17, 0, 1) * 3)];
+            let c: string =
+               C.stone[
+                  Math.floor(
+                     noise(
+                        Math.floor((x + off) / 16) * 31 + course * 17,
+                        0,
+                        1,
+                     ) * 3,
+                  )
+               ];
             if (jy || jx) c = C.joint;
             // Voussoirs: a ring around each arch with radial joints.
             const ad = archDist(x, y, oc);
             if (y < spring && ad < OPEN_R + 9 && Math.abs(dx) < OPEN_R + 9) {
                const seg = (Math.atan2(spring - y, dx) / Math.PI) * 11;
-               c = seg - Math.floor(seg) < 0.12 || ad > OPEN_R + 8 ? C.ringJoint : C.ring[Math.floor(seg) % 2];
+               c =
+                  seg - Math.floor(seg) < 0.12 || ad > OPEN_R + 8
+                     ? C.ringJoint
+                     : C.ring[Math.floor(seg) % 2];
             }
             // Piers: pilasters with a lit left edge and a shadowed right edge.
             if (pierX <= PIER_W / 2 && y >= spring) {
@@ -222,10 +254,16 @@ export const paintSet = (w: number, h: number): SceneSet => {
             }
             // Impost blocks where the arches spring.
             if (pierX <= PIER_W / 2 + 4 && y >= spring - 6 && y < spring)
-               c = y === spring - 6 ? C.blockTop : y === spring - 1 ? C.blockUnder : C.block;
+               c =
+                  y === spring - 6
+                     ? C.blockTop
+                     : y === spring - 1
+                       ? C.blockUnder
+                       : C.block;
             // The wall's plinth, and each pier's base block standing proud of it.
             if (y >= floor - 8) c = y === floor - 8 ? C.blockTop : C.plinth;
-            if (pierX <= PIER_W / 2 + 3 && y >= floor - 12) c = y === floor - 12 ? C.blockTop : C.block;
+            if (pierX <= PIER_W / 2 + 3 && y >= floor - 12)
+               c = y === floor - 12 ? C.blockTop : C.block;
             put(x, y, c);
          }
       }
@@ -246,10 +284,17 @@ export const paintSet = (w: number, h: number): SceneSet => {
       }
    }
    for (let y = 0; y < 6; y++) {
-      for (let x = 0; x < 5; x++) put(mug.x + x, mug.y + y, x === 4 ? C.mugShade : C.mug);
+      for (let x = 0; x < 5; x++)
+         put(mug.x + x, mug.y + y, x === 4 ? C.mugShade : C.mug);
    }
    for (let x = 1; x <= 3; x++) put(mug.x + x, mug.y, C.coffee);
-   for (const [x, y] of [[5, 1], [6, 2], [6, 3], [5, 4]]) put(mug.x + x, mug.y + y, C.mugShade);
+   for (const [x, y] of [
+      [5, 1],
+      [6, 2],
+      [6, 3],
+      [5, 4],
+   ])
+      put(mug.x + x, mug.y + y, C.mugShade);
 
    return { layout, base, lightable, opening };
 };
@@ -290,7 +335,13 @@ const POOL_DROP = 52; // the pool's centre sits this far below the glass
 /** Light level by distance: 0 = the heart of the pool ... NIGHT = unlit.
     Dithered edges. The pool hangs below the lantern (its cap shades the wall
     above), so it reaches the floor and never rings the figure's head. */
-export const levelAt = (x: number, y: number, lx: number, ly: number, radius: number) => {
+export const levelAt = (
+   x: number,
+   y: number,
+   lx: number,
+   ly: number,
+   radius: number,
+) => {
    if (radius <= 0) return NIGHT;
    const dx = x - lx;
    const below = y - (ly + POOL_DROP);
@@ -315,18 +366,26 @@ export const ambientAt = (layout: Layout, x: number, y: number) => {
    const d = Math.sqrt(dx * dx + dy * dy) - AMBIENT_FROM;
    if (d <= 0) return 1;
    const step = d / AMBIENT_STEP + (bayer(x, y) - 0.5);
-   return AMBIENT[Math.max(0, Math.min(AMBIENT.length - 1, Math.floor(step) + 1))];
+   return AMBIENT[
+      Math.max(0, Math.min(AMBIENT.length - 1, Math.floor(step) + 1))
+   ];
 };
 
 /** The set with the lantern's pool at `radius`, into `out` (RGBA, same size). */
-export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray) => {
+export const composeLit = (
+   set: SceneSet,
+   radius: number,
+   out: Uint8ClampedArray,
+) => {
    const { base, lightable, layout } = set;
    const { w, h, lantern } = layout;
    for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
          const p = y * w + x;
          const i = p * 4;
-         const lvl = lightable[p] ? levelAt(x, y, lantern.x, lantern.y, radius) : NIGHT;
+         const lvl = lightable[p]
+            ? levelAt(x, y, lantern.x, lantern.y, radius)
+            : NIGHT;
          if (lvl === NIGHT) {
             const k = ambientAt(layout, x, y);
             out[i] = base[i] * k;
@@ -384,7 +443,8 @@ export const drawLantern = (
    );
    // Chain: alternating links from the bracket's arm down to the finial.
    const arm = top - 6;
-   for (let y = arm + 2; y < top; y++) put(lantern.x, y, y % 2 ? IRON.mid : IRON.dark);
+   for (let y = arm + 2; y < top; y++)
+      put(lantern.x, y, y % 2 ? IRON.mid : IRON.dark);
    // Bracket: an iron arm from a wall plate on the pier, a scroll beneath it.
    const face = pier - PIER_W / 2;
    for (let x = lantern.x - 2; x <= face + 1; x++) {

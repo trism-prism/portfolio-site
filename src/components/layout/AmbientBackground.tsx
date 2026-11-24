@@ -23,10 +23,13 @@ const AmbientBackground = () => (
          style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: "radial-gradient(circle, rgb(143 152 170 / 0.16) 1px, transparent 1.4px)",
+            backgroundImage:
+               "radial-gradient(circle, rgb(143 152 170 / 0.16) 1px, transparent 1.4px)",
             backgroundSize: "24px 24px",
-            maskImage: "radial-gradient(ellipse 90% 70% at 50% 30%, black 20%, transparent 80%)",
-            WebkitMaskImage: "radial-gradient(ellipse 90% 70% at 50% 30%, black 20%, transparent 80%)",
+            maskImage:
+               "radial-gradient(ellipse 90% 70% at 50% 30%, black 20%, transparent 80%)",
+            WebkitMaskImage:
+               "radial-gradient(ellipse 90% 70% at 50% 30%, black 20%, transparent 80%)",
          }}
       />
    </div>

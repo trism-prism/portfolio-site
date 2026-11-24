@@ -1,62 +1,62 @@
 {
-  "frameWidth": 69,
-  "frameHeight": 117,
-  "loops": {
-    "idle": {
-      "frames": 24,
-      "fps": 6
-    },
-    "cast": {
-      "frames": 8,
-      "fps": 16,
-      "frameWidth": 104,
-      "frameHeight": 128,
-      "idleAt": {
-        "x": 6,
-        "y": 11
+   "frameWidth": 69,
+   "frameHeight": 117,
+   "loops": {
+      "idle": {
+         "frames": 24,
+         "fps": 6
       },
-      "hand": {
-        "x": 81,
-        "y": 9
-      }
-    },
-    "wave": {
-      "frames": 7,
-      "fps": 12,
-      "frameWidth": 104,
-      "frameHeight": 128,
-      "idleAt": {
-        "x": 6,
-        "y": 11
-      }
-    },
-    "seat": {
-      "frames": 8,
-      "fps": 6,
-      "frameWidth": 104,
-      "frameHeight": 128,
-      "idleAt": {
-        "x": 6,
-        "y": 11
+      "cast": {
+         "frames": 8,
+         "fps": 16,
+         "frameWidth": 104,
+         "frameHeight": 128,
+         "idleAt": {
+            "x": 6,
+            "y": 11
+         },
+         "hand": {
+            "x": 81,
+            "y": 9
+         }
+      },
+      "wave": {
+         "frames": 7,
+         "fps": 12,
+         "frameWidth": 104,
+         "frameHeight": 128,
+         "idleAt": {
+            "x": 6,
+            "y": 11
+         }
       },
       "seat": {
-        "x": 58,
-        "y": 90
+         "frames": 8,
+         "fps": 6,
+         "frameWidth": 104,
+         "frameHeight": 128,
+         "idleAt": {
+            "x": 6,
+            "y": 11
+         },
+         "seat": {
+            "x": 58,
+            "y": 90
+         },
+         "edge": {
+            "x": 63,
+            "y": 90
+         }
       },
-      "edge": {
-        "x": 63,
-        "y": 90
+      "seatwave": {
+         "frames": 8,
+         "fps": 12,
+         "frameWidth": 104,
+         "frameHeight": 128,
+         "idleAt": {
+            "x": 6,
+            "y": 11
+         }
       }
-    },
-    "seatwave": {
-      "frames": 8,
-      "fps": 12,
-      "frameWidth": 104,
-      "frameHeight": 128,
-      "idleAt": {
-        "x": 6,
-        "y": 11
-      }
-    }
-  }
+   }
 }

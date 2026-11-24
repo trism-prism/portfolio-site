@@ -42,7 +42,9 @@ const ORBIT_STEP = 360 / ORBIT_SKILLS.length;
 export const orbitItems: OrbitItem[] = ORBIT_SKILLS.flatMap((name, index) => {
    const skill = getSkillIcon(name);
    if (!skill) return [];
-   return [{ name, Icon: skill.Icon, angle: index * ORBIT_STEP, color: skill.color }];
+   return [
+      { name, Icon: skill.Icon, angle: index * ORBIT_STEP, color: skill.color },
+   ];
 });
 
 /**

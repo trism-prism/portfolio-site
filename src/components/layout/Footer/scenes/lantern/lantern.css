@@ -8,8 +8,20 @@
    overflow: hidden;
    background: #0a0f1a;
    mask-image:
-      linear-gradient(180deg, transparent 0%, #000 16%, #000 95%, transparent 100%),
-      linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      linear-gradient(
+         180deg,
+         transparent 0%,
+         #000 16%,
+         #000 95%,
+         transparent 100%
+      ),
+      linear-gradient(
+         90deg,
+         transparent 0%,
+         #000 6%,
+         #000 94%,
+         transparent 100%
+      );
    mask-composite: intersect;
 }
 
@@ -36,6 +48,12 @@
 
 @media (max-width: 640px) {
    .ln-scene {
-      mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 95%, transparent 100%);
+      mask-image: linear-gradient(
+         180deg,
+         transparent 0%,
+         #000 16%,
+         #000 95%,
+         transparent 100%
+      );
    }
 }

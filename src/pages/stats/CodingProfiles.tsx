@@ -109,9 +109,7 @@ const CodingProfiles = ({ githubUsername }: Readonly<CodingProfilesProps>) => {
                            className="lh-card-icon"
                            aria-hidden="true"
                         />
-                        <span className="lh-profile-label">
-                           {config.label}
-                        </span>
+                        <span className="lh-profile-label">{config.label}</span>
                         <span
                            className="lh-profile-figure"
                            style={{ fontSize: isMobile ? 20 : 26 }}

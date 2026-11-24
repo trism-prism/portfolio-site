@@ -461,7 +461,6 @@ html.intro-active .hero-mascot {
    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
 }
 
-
 .mobile-nav-link {
    display: flex;
    align-items: center;

@@ -92,9 +92,7 @@ const NewsRow = ({
          {body}
       </a>
    ) : (
-      <div className={className}>
-         {body}
-      </div>
+      <div className={className}>{body}</div>
    );
 };
 
