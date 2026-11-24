@@ -825,7 +825,6 @@ const UI_COPY = {
       menu_open: [],
       menu_close: [],
       menu_label: [],
-      menu_dismiss: [],
    },
    hero: {
       projects_cta: [],

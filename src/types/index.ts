@@ -771,7 +771,6 @@ export interface UiCopy {
       menu_open: string;
       menu_close: string;
       menu_label: string;
-      menu_dismiss: string;
    };
    hero: {
       projects_cta: string;

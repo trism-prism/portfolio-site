@@ -1,6 +1,6 @@
 import { memo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { DURATION, EASING } from "@/constants/theme";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
@@ -96,19 +96,13 @@ const MobileMenu = ({
                      style={{
                         display: "flex",
                         flexDirection: "column",
-                        padding: "24px 12px",
+                        // The nav's own button closes the menu (round 14:
+                        // no second close in the panel), so the rows start
+                        // at the top.
+                        padding: "12px 12px 24px",
                         gap: 2,
                      }}
                   >
-                     <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label={COPY.menu_dismiss}
-                        className="lh-plate lh-icon"
-                        style={{ alignSelf: "flex-end", marginBottom: 6 }}
-                     >
-                        <X size={20} />
-                     </button>
                      <button
                         type="button"
                         onClick={() => onNavigate("hero")}
