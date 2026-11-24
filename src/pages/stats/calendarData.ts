@@ -58,6 +58,22 @@ export const LEVELS: readonly Level[] = [0, 1, 2, 3, 4];
 /** Columns a month label needs before the next one (or the grid end). */
 const LABEL_SPAN = 3;
 const DAYS_PER_WEEK = 7;
+
+/** The grid's measures in CSS px, as calendar.css draws them. */
+export const CALENDAR_GRID = { labels: 30, gap: 3, minCell: 11 } as const;
+
+/**
+ * How many of the newest weeks fit a heatmap `width` px wide with every cell
+ * at least the tappable minimum. The site never scrolls sideways (S-6), so a
+ * narrow card shows fewer weeks instead. An unmeasured width shows them all.
+ */
+export const fitWeeks = (width: number, weeks: number): number => {
+   if (!(width > 0)) return weeks;
+   const { labels, gap, minCell } = CALENDAR_GRID;
+   // 1px spare, as in calendar.css, so rounding never tips the grid over.
+   const fit = Math.floor((width - labels - 1 + gap) / (minCell + gap));
+   return Math.max(1, Math.min(weeks, fit));
+};
 const DAY_MS = 86_400_000;
 const LOCALE = "en-US";
 

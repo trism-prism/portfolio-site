@@ -15,6 +15,7 @@ import {
    LEVELS,
    buildCalendar,
    describeCalendar,
+   fitWeeks,
    formatCalendarDate,
    formatContributions,
    formatDayTip,
@@ -33,7 +34,8 @@ type Contributions = LoadState<ContributionDay[]>;
 /** pending: loaded but not yet on screen; wave: revealing; static: Reduced. */
 type Reveal = "pending" | "wave" | "static";
 
-// The skeleton draws a full year so the card keeps its size when data lands.
+// The skeleton draws a full year (or as much as fits) so the card keeps its
+// size when data lands.
 const SKELETON_WEEKS = 53;
 const SKELETON_KEYS = Array.from(
    { length: SKELETON_WEEKS * 7 },
@@ -60,10 +62,15 @@ const cellIndex = (target: EventTarget | null): number | null => {
 };
 
 // --col/--row drive the diagonal reveal delay; the first cell starts on its
-// weekday row and the rest flow down the columns after it.
-const cellStyle = (cell: CalendarCell, lead: number): CSSProperties =>
+// weekday row and the rest flow down the columns after it. `first` is the
+// oldest week shown; a trimmed grid starts on a whole week, so needs no lead.
+const cellStyle = (
+   cell: CalendarCell,
+   lead: number,
+   first: number,
+): CSSProperties =>
    ({
-      "--col": cell.col,
+      "--col": cell.col - first,
       "--row": cell.row,
       gridRowStart: cell.index === 0 && lead > 0 ? lead + 1 : undefined,
    }) as CSSProperties;
@@ -86,9 +93,10 @@ interface ContributionCalendarProps {
 }
 
 /** A year of GitHub contributions as a 53-week heatmap. Cells fill the width
- *  on desktop and keep a tappable minimum on phones, where the grid scrolls
- *  inside the card starting at the newest week. Data loads live; on any
- *  failure the heatmap stays out of the card. */
+ *  and never drop below a tappable minimum; where a year doesn't fit (phones)
+ *  the heatmap shows the newest weeks that do, since the site never scrolls
+ *  sideways (S-6). The day picker still reaches the whole year. Data loads
+ *  live; on any failure the heatmap stays out of the card. */
 const ContributionCalendar = ({
    username,
 }: Readonly<ContributionCalendarProps>) => {
@@ -100,7 +108,8 @@ const ContributionCalendar = ({
    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
    const pickerId = useId();
    const rootRef = useRef<HTMLDivElement>(null);
-   const scrollerRef = useRef<HTMLDivElement>(null);
+   const bodyRef = useRef<HTMLDivElement>(null);
+   const [bodyWidth, setBodyWidth] = useState(0);
    const gridRef = useRef<HTMLDivElement>(null);
    const tipRef = useRef<HTMLDivElement>(null);
    const inView = useInView(rootRef, { once: true, amount: 0.3 });
@@ -127,29 +136,16 @@ const ContributionCalendar = ({
       [state],
    );
 
-   // Start at the newest week, and fade whichever edge has more to scroll.
+   // Measure the heatmap so it shows only the weeks that fit.
    useLayoutEffect(() => {
-      const scroller = scrollerRef.current;
-      if (!scroller) return;
-      const syncFades = () => {
-         const end = scroller.scrollWidth - scroller.clientWidth - 1;
-         scroller.toggleAttribute("data-fade-start", scroller.scrollLeft > 1);
-         scroller.toggleAttribute("data-fade-end", scroller.scrollLeft < end);
-      };
-      const onScroll = () => {
-         syncFades();
-         setActive(null);
-      };
-      scroller.scrollLeft = scroller.scrollWidth;
-      syncFades();
-      scroller.addEventListener("scroll", onScroll, { passive: true });
-      const observer = new ResizeObserver(syncFades);
-      observer.observe(scroller);
-      return () => {
-         scroller.removeEventListener("scroll", onScroll);
-         observer.disconnect();
-      };
-   }, [model]);
+      const body = bodyRef.current;
+      if (!body) return;
+      const measure = () => setBodyWidth(body.clientWidth);
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(body);
+      return () => observer.disconnect();
+   }, []);
 
    // Hover shows the tip on fine pointers; on touch a tap opens it and a
    // second tap on the same day closes it.
@@ -227,20 +223,26 @@ const ContributionCalendar = ({
       };
    }, [selectedIndex, model]);
 
+   const totalWeeks = model?.weeks ?? SKELETON_WEEKS;
+   const shownWeeks = fitWeeks(bodyWidth, totalWeeks);
+   const first = totalWeeks - shownWeeks;
+
    const cells = useMemo(() => {
       if (!model) return null;
       const lastIndex = model.cells.length - 1;
-      return model.cells.map((cell) => (
-         <span
-            key={cell.date}
-            className="cal-cell"
-            data-i={cell.index}
-            data-level={cell.level}
-            data-today={cell.index === lastIndex || undefined}
-            style={cellStyle(cell, model.lead)}
-         />
-      ));
-   }, [model]);
+      return model.cells
+         .filter((cell) => cell.col >= first)
+         .map((cell) => (
+            <span
+               key={cell.date}
+               className="cal-cell"
+               data-i={cell.index}
+               data-level={cell.level}
+               data-today={cell.index === lastIndex || undefined}
+               style={cellStyle(cell, model.lead, first)}
+            />
+         ));
+   }, [model, first]);
 
    const dateOptions = useMemo(
       () =>
@@ -254,31 +256,21 @@ const ContributionCalendar = ({
       [model],
    );
 
-   const selectDay = (index: number) => {
-      setSelectedIndex(index);
-      const scroller = scrollerRef.current;
-      const cell = gridRef.current?.children.item(index);
-      if (!scroller || !cell) return;
-      // Center the chosen day inside the horizontal scroller. Keep the date
-      // picker focused and the document at the visitor's reading position.
-      const view = scroller.getBoundingClientRect();
-      const day = cell.getBoundingClientRect();
-      scroller.scrollLeft +=
-         day.left - view.left + (day.width - view.width) / 2;
-   };
+   // A day older than the weeks shown still reads out its count; only the
+   // shown ones are marked in the heatmap.
+   const selectDay = (index: number) => setSelectedIndex(index);
 
    if (state.status === "error" || model?.cells.length === 0) return null;
 
    const summary = model?.summary;
    const activeCell = active === null ? undefined : model?.cells[active];
    const selected = model?.cells[selectedIndex ?? model.cells.length - 1];
-   const bodyStyle = {
-      "--weeks": model?.weeks ?? SKELETON_WEEKS,
-   } as CSSProperties;
+   const bodyStyle = { "--weeks": shownWeeks } as CSSProperties;
 
    return (
       <div ref={rootRef} className="cal" aria-busy={!model}>
          <div
+            ref={bodyRef}
             className="cal-body"
             role="img"
             aria-label={
@@ -293,13 +285,18 @@ const ContributionCalendar = ({
                   </span>
                ))}
             </div>
-            <div ref={scrollerRef} className="cal-scroller">
+            <div className="cal-weeks">
                <div className="cal-months" aria-hidden="true">
-                  {model?.months.map(({ col, label }) => (
-                     <span key={col} style={{ gridColumnStart: col + 1 }}>
-                        {label}
-                     </span>
-                  ))}
+                  {model?.months
+                     .filter(({ col }) => col >= first)
+                     .map(({ col, label }) => (
+                        <span
+                           key={col}
+                           style={{ gridColumnStart: col - first + 1 }}
+                        >
+                           {label}
+                        </span>
+                     ))}
                </div>
                <div
                   ref={gridRef}
@@ -309,7 +306,7 @@ const ContributionCalendar = ({
                   aria-hidden="true"
                >
                   {cells ??
-                     SKELETON_KEYS.map((key) => (
+                     SKELETON_KEYS.slice(0, shownWeeks * 7).map((key) => (
                         <span key={key} className="cal-cell" />
                      ))}
                </div>

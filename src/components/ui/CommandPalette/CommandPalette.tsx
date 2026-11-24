@@ -38,6 +38,9 @@ const EMAIL_LABEL: Record<CopyState, string> = {
    failed: ROWS.email.failed,
 };
 
+/** Lists longer than this take two columns where they fit. */
+const GRID_FROM = 6;
+
 const close = () => setPaletteOpen(false);
 
 // Build-time files from scripts/machine-view.js, served beside index.html.
@@ -277,12 +280,46 @@ const CommandPalette = ({ open }: { open: boolean }) => {
       setSelected(lists[next].entries[0].id);
    };
 
+   // Long lists lay their entries out in two columns, left to right then top
+   // to bottom, where the entries column is wide enough (command-palette.css).
+   const many = shown.length > GRID_FROM;
+
+   const choose = (item: Element | undefined) => {
+      const id = item?.getAttribute("data-value");
+      if (!id) return;
+      setSelected(id);
+      item?.scrollIntoView({ block: "nearest" });
+   };
+
+   /* While browsing, the arrows move like a game menu: in two columns ↑/↓
+      step a row and ←/→ step across, then on to the next list past the edge;
+      in one column ←/→ switch lists. While typing, ←/→ stay with the caret
+      and ↑/↓ follow the results in reading order (cmdk's own). */
    const onKeyDown = (event: KeyboardEvent) => {
       if (searching) return;
-      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-         event.preventDefault();
-         showList(listIndex + (event.key === "ArrowRight" ? 1 : -1));
+      const { key } = event;
+      if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(key)) {
+         return;
       }
+      const items = [
+         ...(entriesRef.current?.querySelectorAll("[cmdk-item]") ?? []),
+      ];
+      const at = items.findIndex(
+         (item) => item.getAttribute("data-value") === chosen?.id,
+      );
+      const [a, b] = items as HTMLElement[];
+      const columns =
+         a && b && a.offsetWidth > 0 && a.offsetTop === b.offsetTop ? 2 : 1;
+      if (columns === 1 && (key === "ArrowDown" || key === "ArrowUp")) return;
+      event.preventDefault();
+      if (key === "ArrowDown") return choose(items[at + 2] ?? items.at(-1));
+      if (key === "ArrowUp") return choose(items[at - 2] ?? items[0]);
+      const right = key === "ArrowRight";
+      if (columns === 2) {
+         if (right && at % 2 === 0 && items[at + 1]) return choose(items[at + 1]);
+         if (!right && at % 2 === 1) return choose(items[at - 1]);
+      }
+      showList(listIndex + (right ? 1 : -1));
    };
 
    return (
@@ -343,6 +380,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                <Command.List
                   ref={entriesRef}
                   className="palette-list lh-window-entries"
+                  data-many={many || undefined}
                   data-lenis-prevent
                >
                   <Command.Empty className="palette-empty">

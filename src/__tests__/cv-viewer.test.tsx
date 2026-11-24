@@ -20,16 +20,20 @@ function renderViewer(web: Response, pages: Response) {
 
 afterEach(() => vi.restoreAllMocks());
 
-it("lets the PDF page grow beyond the viewer at both zoom-in steps", async () => {
+it("zooms the PDF page up to the viewer's full width and no further (S-6)", async () => {
    renderViewer(Response.json(cv), Response.json(manifest));
    fireEvent.click(screen.getByRole("button", { name: copy.view_pages }));
    const page = await screen.findByRole("img");
-   const zoomIn = screen.getByRole("button", { name: copy.zoom_in });
-   for (const width of ["125%", "150%"]) {
-      fireEvent.click(zoomIn);
-      expect(page.style.width).toBe(width);
-      expect(page.style.maxWidth).toBe("none");
-   }
+   expect(page.style.width).toBe("80%");
+   const zoomIn = screen.getByRole<HTMLButtonElement>("button", {
+      name: copy.zoom_in,
+   });
+   fireEvent.click(zoomIn);
+   expect(page.style.width).toBe("100%");
+   expect(zoomIn.disabled).toBe(true);
+   fireEvent.click(screen.getByRole("button", { name: copy.zoom_out }));
+   fireEvent.click(screen.getByRole("button", { name: copy.zoom_out }));
+   expect(page.style.width).toBe("60%");
 });
 
 it("returns to the working web CV when a PDF page image fails", async () => {

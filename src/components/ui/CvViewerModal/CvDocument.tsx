@@ -38,7 +38,11 @@ const RESUME_PDF = `${BASE}resume.pdf`;
 const RESUME_DOWNLOAD_URL = getResumeUrl();
 const COPY = getUiCopy().cv;
 
-const ZOOM_STEPS = [0.75, 1, 1.25, 1.5];
+/* Page width as a share of the viewer. Zoom tops out at the full width: the
+   site never scrolls sideways (S-6), and "Open the PDF" reads it larger. */
+const ZOOM_STEPS = [0.6, 0.8, 1];
+const ZOOM_DESK = 1;
+const ZOOM_PHONE = 2;
 
 type View = "web" | "pages";
 
@@ -310,11 +314,12 @@ const CvPages = ({
 }: CvPagesProps) => (
    <div
       style={{
-         overflow: "auto",
+         overflowX: "hidden",
+         overflowY: "auto",
          padding: isMobile ? 10 : 16,
          display: "flex",
          flexDirection: "column",
-         alignItems: zoom > 1 ? "flex-start" : "center",
+         alignItems: "center",
          gap: 12,
          background: BG_PRIMARY,
       }}
@@ -335,7 +340,6 @@ const CvPages = ({
                  onError={onError}
                  style={{
                     width: `${zoom * 100}%`,
-                    maxWidth: zoom > 1 ? "none" : 860,
                     height: "auto",
                     borderRadius: 6,
                     boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
@@ -361,7 +365,7 @@ const CvPages = ({
 const CvDocument = ({ isMobile, unavailable }: CvDocumentProps) => {
    const { manifest, cv, failPages } = useCvSources();
    const [view, setView] = useState<View>("web");
-   const [zoomIdx, setZoomIdx] = useState(1);
+   const [zoomIdx, setZoomIdx] = useState(isMobile ? ZOOM_PHONE : ZOOM_DESK);
 
    const cvMissing = cv.status === "error";
    const pagesMissing = manifest.status === "error";

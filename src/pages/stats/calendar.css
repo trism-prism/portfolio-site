@@ -1,7 +1,8 @@
 /* ===== Stats: GitHub contribution heatmap (ContributionCalendar.tsx) =====
-   Lives inside the GitHub card. Cells size to fill the card on desktop; on
-   phones they keep a tappable minimum and the grid scrolls inside the card
-   while the day labels, facts line and legend stay put. */
+   Lives inside the GitHub card. Cells size to fill the card and never drop
+   below a tappable minimum; where a year doesn't fit, the component draws
+   only the newest weeks that do (fitWeeks), since nothing on the site scrolls
+   sideways (S-6). */
 
 .cal {
    position: relative;
@@ -11,7 +12,7 @@
    min-width: 0;
 }
 
-/* --- Grid: day labels stay fixed, months and cells scroll together --- */
+/* --- Grid: day labels on the left, months over the cells --- */
 .cal-body {
    --gap: 3px;
    --labels-w: 30px;
@@ -58,33 +59,10 @@
    align-self: center;
 }
 
-.cal-scroller {
-   --fade-start: 0px;
-   --fade-end: 0px;
+.cal-weeks {
    flex: 1;
    min-width: 0;
-   overflow-x: auto;
-   overscroll-behavior-x: contain;
-   scrollbar-width: none;
-   mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 var(--fade-start),
-      #000 calc(100% - var(--fade-end)),
-      transparent
-   );
-}
-
-.cal-scroller::-webkit-scrollbar {
-   display: none;
-}
-
-.cal-scroller[data-fade-start] {
-   --fade-start: 28px;
-}
-
-.cal-scroller[data-fade-end] {
-   --fade-end: 28px;
+   overflow-x: clip;
 }
 
 .cal-months {

@@ -2,8 +2,12 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import ContributionCalendar from "@pages/stats/ContributionCalendar";
+import { fitWeeks } from "@pages/stats/calendarData";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+   vi.unstubAllGlobals();
+   vi.restoreAllMocks();
+});
 
 // The component loads its days through loadContributions; the test feeds it a
 // fixed year so the dates below do not move with the clock.
@@ -44,22 +48,13 @@ it("lets a keyboard visitor choose a day, read its count and reveal it in the he
    expect(picker.selectedOptions[0]).toBe(options[0]);
    expect(count.textContent).toBe("No contributions");
 
-   const scroller = container.querySelector<HTMLElement>(".cal-scroller")!;
    const firstDay = container.querySelector<HTMLElement>('[data-i="0"]')!;
-   scroller.scrollLeft = 200;
-   vi.spyOn(scroller, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(100, 0, 160, 120),
-   );
-   vi.spyOn(firstDay, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(-100, 20, 11, 11),
-   );
    picker.focus();
    // Native keyboard selection raises change on the same single tab stop.
    fireEvent.change(picker, { target: { value: "0" } });
    expect(document.activeElement).toBe(picker);
    expect(count.textContent).toBe("No contributions");
    expect(firstDay.hasAttribute("data-selected")).toBe(true);
-   expect(scroller.scrollLeft).toBeLessThan(200);
 
    fireEvent.change(picker, { target: { value: "1" } });
    expect(count.textContent).toBe("1 contribution");
@@ -71,8 +66,6 @@ it("keeps hover and touch tips independent of the selected day", async () => {
    await screen.findByRole("combobox");
    const day = container.querySelector<HTMLElement>('[data-i="3"]')!;
    const grid = container.querySelector<HTMLElement>(".cal-grid")!;
-   const scroller = container.querySelector<HTMLElement>(".cal-scroller")!;
-   scroller.scrollLeft = 42;
 
    fireEvent.pointerMove(day, { pointerType: "mouse" });
    const tip = "3 contributions on Nov 22, 2025";
@@ -86,5 +79,24 @@ it("keeps hover and touch tips independent of the selected day", async () => {
    fireEvent.click(day);
    expect(screen.queryByText(tip)).toBeNull();
    expect(screen.getByRole("status").textContent).toBe("No contributions");
-   expect(scroller.scrollLeft).toBe(42);
+});
+
+it("fits the newest weeks to the width instead of scrolling sideways", () => {
+   expect(fitWeeks(0, 53)).toBe(53); // unmeasured: the whole year
+   expect(fitWeeks(1000, 53)).toBe(53);
+   // 30px of day labels, then 11px cells with 3px gaps (and 1px spare).
+   expect(fitWeeks(300, 53)).toBe(19);
+   expect(fitWeeks(20, 53)).toBe(1);
+});
+
+it("draws only the weeks that fit on a narrow card, and the picker keeps the year", async () => {
+   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(300);
+   const { container } = renderYear("calendar-narrow");
+   const picker = await screen.findByRole("combobox");
+   const cells = container.querySelectorAll<HTMLElement>(".cal-grid .cal-cell");
+   expect(cells.length).toBeGreaterThan(18 * 7 - 7);
+   expect(cells.length).toBeLessThanOrEqual(19 * 7);
+   expect(cells[cells.length - 1].hasAttribute("data-today")).toBe(true);
+   expect(within(picker).getAllByRole("option")).toHaveLength(365);
+   expect(container.querySelector(".cal-scroller")).toBeNull();
 });

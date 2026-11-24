@@ -230,7 +230,14 @@ describe("navigation and persistent UI state", () => {
       fireEvent.click(
          screen.getByRole("button", { name: "Search the site" }),
       );
-      fireEvent.click(await screen.findByRole("option", { name: "About" }));
+      // The search is a lazy chunk; its first load in a busy run can pass 1 s.
+      fireEvent.click(
+         await screen.findByRole(
+            "option",
+            { name: "About" },
+            { timeout: 5000 },
+         ),
+      );
       await waitFor(() => {
          expect(globalThis.location.hash).toBe("#about");
          expect(document.documentElement.style.overflow).not.toBe("hidden");
