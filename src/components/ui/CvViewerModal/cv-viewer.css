@@ -1,66 +1,36 @@
-/* CV web view: the parsed resume set as a white sheet, like the PDF.
+/* CV web view: the parsed resume set as a white sheet, like the PDF: the
+   document stays paper on the Lantern layer, squared on a stone edge.
    Imported by CvDocument.tsx (view toggle) and CvWeb.tsx (sheet), so it
    ships in the lazy CV chunk. */
+/* The toolbar and the view toggle: layout only; the stone chips, icon
+   buttons and Download are the Lantern layer's (lantern.css, "The CV
+   viewer"), all 44px on touch. */
+.cv-toolbar {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+}
+
 .cv-view-toggle {
    display: inline-flex;
-   padding: 2px;
-   border: 1px solid rgb(255 255 255 / 0.08);
-   border-radius: 9px;
-   background: rgb(255 255 255 / 0.03);
+   gap: 6px;
+   margin: 0;
+   padding: 0;
+   border: 0;
 }
 
 .cv-view-toggle button {
-   display: inline-flex;
-   align-items: center;
    gap: 6px;
-   min-height: 32px;
-   padding: 0 10px;
-   border: 0;
-   border-radius: 7px;
-   background: transparent;
-   color: var(--color-text-secondary);
-   font-size: 12px;
-   font-weight: 600;
-   cursor: pointer;
-   transition:
-      background 0.2s ease,
-      color 0.2s ease;
-}
-
-.cv-view-toggle button[aria-pressed="true"] {
-   background: rgb(255 255 255 / 0.1);
-   color: var(--color-text-primary);
-}
-
-/* Touch: an invisible strip grows each 32px button to a 44px tap target
-   without changing how it looks (50% is half the button height). */
-@media (pointer: coarse) {
-   .cv-view-toggle button {
-      position: relative;
-   }
-
-   .cv-view-toggle button::before {
-      content: "";
-      position: absolute;
-      inset: min(0px, calc(50% - 22px)) 0;
-   }
-
-   /* The toolbar's zoom, open-PDF and Download controls are real 44px boxes. */
-   .cv-toolbar :is(.btn-outline, .btn-primary) {
-      align-items: center;
-      justify-content: center;
-      min-width: 44px;
-      min-height: 44px;
-   }
+   padding: 0 12px;
 }
 
 .cv-sheet {
    max-width: 860px;
    margin: 0 auto;
    padding: 36px 44px 40px;
-   border-radius: 6px;
    background: #fff;
-   box-shadow: 0 8px 32px rgb(0 0 0 / 0.5);
    color: #111;
    font-family: Carlito, Calibri, "Segoe UI", var(--font-sans), sans-serif;
    font-size: 13.5px;

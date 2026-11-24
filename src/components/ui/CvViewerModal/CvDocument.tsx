@@ -17,17 +17,14 @@ import {
 import { getResumeUrl } from "@data/personal";
 import { getUiCopy } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
-import {
-   BG_PRIMARY,
-   MONO_FONT,
-   TEXT_MUTED,
-   TEXT_SECONDARY,
-} from "@/constants/theme";
 import { LOADING, type LoadState } from "@/types/loadState";
 import CvWeb from "./CvWeb";
 import type { CvJson } from "./cvTypes";
 import "./cv-viewer.css";
 
+// On the Lantern layer (D-29, round 20): stone chips for the view, stone
+// icon buttons, the violet-edged stone action for Download; the CV itself
+// stays paper (the web sheet and the PDF pages), squared on a stone edge.
 // Both views come from scripts/prepare-resume.js at deploy time: cv.json is
 // the parsed .tex (web view), page-N.webp the rendered PDF pages. No
 // client-side PDF machinery, no blur.
@@ -127,24 +124,12 @@ const ZoomControls = ({ isMobile, zoomIdx, setZoomIdx }: ZoomControlsProps) => (
          onClick={() => setZoomIdx((i) => Math.max(0, i - 1))}
          disabled={zoomIdx === 0}
          aria-label={COPY.zoom_out}
-         className="btn-outline"
-         style={{
-            padding: "6px 10px",
-            opacity: zoomIdx === 0 ? 0.4 : 1,
-         }}
+         className="lh-plate lh-icon lh-cv-tool"
       >
          <ZoomOut size={14} />
       </button>
       {!isMobile && (
-         <span
-            style={{
-               fontFamily: MONO_FONT,
-               fontSize: 11,
-               color: TEXT_SECONDARY,
-               minWidth: 38,
-               textAlign: "center",
-            }}
-         >
+         <span className="lh-cv-zoom">
             {Math.round(ZOOM_STEPS[zoomIdx] * 100)}%
          </span>
       )}
@@ -154,11 +139,7 @@ const ZoomControls = ({ isMobile, zoomIdx, setZoomIdx }: ZoomControlsProps) => (
          }
          disabled={zoomIdx === ZOOM_STEPS.length - 1}
          aria-label={COPY.zoom_in}
-         className="btn-outline"
-         style={{
-            padding: "6px 10px",
-            opacity: zoomIdx === ZOOM_STEPS.length - 1 ? 0.4 : 1,
-         }}
+         className="lh-plate lh-icon lh-cv-tool"
       >
          <ZoomIn size={14} />
       </button>
@@ -182,22 +163,15 @@ const CvToolbar = ({
    setZoomIdx,
 }: CvToolbarProps) => (
    <div
-      className="cv-toolbar"
-      style={{
-         display: "flex",
-         flexWrap: "wrap",
-         alignItems: "center",
-         justifyContent: "space-between",
-         gap: 8,
-         padding: isMobile ? "10px 14px" : "10px 20px",
-         borderBottom: "1px solid rgba(255,255,255,0.06)",
-      }}
+      className="cv-toolbar lh-cv-toolbar"
+      style={{ padding: isMobile ? "10px 14px" : "10px 20px" }}
    >
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
          {showToggle && (
             <fieldset className="cv-view-toggle" aria-label={COPY.view_label}>
                <button
                   type="button"
+                  className="lh-plate lh-filter"
                   aria-pressed={view === "web"}
                   onClick={() => onViewChange("web")}
                >
@@ -206,6 +180,7 @@ const CvToolbar = ({
                </button>
                <button
                   type="button"
+                  className="lh-plate lh-filter"
                   aria-pressed={view === "pages"}
                   onClick={() => onViewChange("pages")}
                >
@@ -215,13 +190,7 @@ const CvToolbar = ({
             </fieldset>
          )}
          {!isMobile && (
-            <span
-               style={{
-                  fontFamily: MONO_FONT,
-                  fontSize: 11,
-                  color: TEXT_MUTED,
-               }}
-            >
+            <span className="lh-cv-status">
                {statusLabel}
             </span>
          )}
@@ -239,26 +208,13 @@ const CvToolbar = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={COPY.open_pdf}
-            className="btn-outline"
-            style={{
-               display: "inline-flex",
-               padding: "6px 10px",
-               textDecoration: "none",
-            }}
+            className="lh-plate lh-icon lh-cv-tool"
          >
             <ExternalLink size={14} />
          </a>
          <a
             href={RESUME_DOWNLOAD_URL}
-            className="btn-primary"
-            style={{
-               display: "inline-flex",
-               alignItems: "center",
-               gap: 6,
-               padding: "6px 12px",
-               fontSize: 12,
-               textDecoration: "none",
-            }}
+            className="lh-plate lh-btn lh-btn-sm"
          >
             <Download size={14} aria-hidden="true" />
             {isMobile ? COPY.download_short : COPY.download}
@@ -277,7 +233,6 @@ const CvWebView = ({ cv, aspect, isMobile }: CvWebViewProps) => (
    <div
       style={{
          padding: isMobile ? 10 : 20,
-         background: BG_PRIMARY,
       }}
    >
       {cv ? (
@@ -290,7 +245,6 @@ const CvWebView = ({ cv, aspect, isMobile }: CvWebViewProps) => (
                maxWidth: 860,
                margin: "0 auto",
                aspectRatio: String(aspect),
-               borderRadius: 6,
             }}
          />
       )}
@@ -321,7 +275,6 @@ const CvPages = ({
          flexDirection: "column",
          alignItems: "center",
          gap: 12,
-         background: BG_PRIMARY,
       }}
    >
       {manifest
@@ -338,11 +291,10 @@ const CvPages = ({
                  loading={i === 0 ? "eager" : "lazy"}
                  decoding="async"
                  onError={onError}
+                 className="lh-cv-page"
                  style={{
                     width: `${zoom * 100}%`,
                     height: "auto",
-                    borderRadius: 6,
-                    boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
                     flexShrink: 0,
                  }}
               />
@@ -355,7 +307,6 @@ const CvPages = ({
                     width: "100%",
                     maxWidth: 860,
                     aspectRatio: String(aspect),
-                    borderRadius: 6,
                  }}
               />
            ))}

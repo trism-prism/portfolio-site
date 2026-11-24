@@ -2365,6 +2365,48 @@
    font-family: var(--lh-mono);
 }
 
+/* ===== The CV viewer (round 20): the details window's plate and header;
+   the toolbar's view toggle as stone chips, its tools as stone icon buttons,
+   Download the violet-edged stone action. The CV is paper (the web sheet
+   and the PDF pages), squared on a stone edge, as the document it is. ===== */
+.lh-cv-toolbar {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-cv-status,
+.lh-cv-zoom {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-cv-zoom {
+   min-width: 40px;
+   text-align: center;
+}
+
+.lh-plate.lh-icon.lh-cv-tool:disabled {
+   color: var(--lh-line-hi);
+   cursor: default;
+}
+
+.lh-dialog .cv-sheet,
+.lh-cv-page {
+   border: var(--lh-edge) solid var(--lh-line-hi);
+}
+
+.lh-cv-unavailable {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 16px;
+   padding: 48px 24px;
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   text-align: center;
+}
+
 /* "Show all" under the learning grid on phones. */
 .lh-badges-more {
    display: flex;

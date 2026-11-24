@@ -8,7 +8,6 @@ import ModalShell from "@components/ui/ModalShell";
 import ModalHeaderShell from "@components/ui/ModalHeaderShell";
 import { getResumeUrl } from "@data/personal";
 import { getUiCopy } from "@data/ui";
-import { BLUE_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY } from "@/constants/theme";
 
 // Kept lazy so the viewer code stays out of the initial bundle; the page
 // images themselves only load when the modal opens.
@@ -19,31 +18,10 @@ const COPY = getUiCopy().cv;
    ErrorBoundary below, which also keeps the root boundary from blanking the
    page) or both document views failed. The download link stays. */
 const CV_UNAVAILABLE = (
-   <div
-      style={{
-         padding: "48px 24px",
-         textAlign: "center",
-         color: TEXT_SECONDARY,
-         fontSize: 14,
-         display: "flex",
-         flexDirection: "column",
-         alignItems: "center",
-         gap: 16,
-      }}
-   >
+   <div className="lh-cv-unavailable">
       <p>{COPY.unavailable}</p>
-      <a
-         href={getResumeUrl()}
-         className="btn-primary"
-         style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            fontSize: 13,
-            textDecoration: "none",
-         }}
-      >
-         <Download size={15} />
+      <a href={getResumeUrl()} className="lh-plate lh-btn lh-btn-sm">
+         <Download size={15} aria-hidden="true" />
          {COPY.download_instead}
       </a>
    </div>
@@ -83,24 +61,30 @@ const CvViewerModal = ({ isOpen, onClose }: CvViewerModalProps) => {
          dialogRef={dialogRef}
          isMobile={isMobile}
          titleId="cv-viewer-title"
+         // On the Lantern layer (D-29, round 20).
+         lantern
       >
          <ModalHeaderShell
             isMobile={isMobile}
             onClose={onClose}
             closeLabel={COPY.close}
+            lantern
          >
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-               <FileText
-                  size={isMobile ? 16 : 18}
-                  style={{ color: BLUE_LIGHT, flexShrink: 0 }}
-               />
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+               <span
+                  className="lh-plate lh-org-tile"
+                  style={{
+                     width: isMobile ? 36 : 40,
+                     height: isMobile ? 36 : 40,
+                     flexShrink: 0,
+                  }}
+               >
+                  <FileText size={isMobile ? 16 : 18} aria-hidden="true" />
+               </span>
                <h2
                   id="cv-viewer-title"
-                  style={{
-                     fontSize: isMobile ? 15 : 18,
-                     fontWeight: 700,
-                     color: TEXT_PRIMARY,
-                  }}
+                  className="lh-dialog-title"
+                  style={{ fontSize: isMobile ? 20 : 23 }}
                >
                   {COPY.title}
                </h2>
@@ -116,7 +100,6 @@ const CvViewerModal = ({ isOpen, onClose }: CvViewerModalProps) => {
                         style={{
                            margin: 16,
                            height: 420,
-                           borderRadius: 8,
                         }}
                      />
                   }
