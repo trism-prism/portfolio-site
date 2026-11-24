@@ -1526,6 +1526,94 @@
    letter-spacing: -0.01em;
 }
 
+/* ===== Services (services.css loads later, so overrides of its one-class
+   rules are scoped under .lh-services) ===== */
+
+/* A focus area: a stone plate, its scene behind a stone rule (beside the copy
+   on wider screens, above it on phones). Not a control: no lift or light. */
+.lh-plate.lh-service {
+   display: flex;
+   align-items: stretch;
+   justify-content: flex-start;
+   gap: 0;
+   height: 100%;
+   min-width: 0;
+   padding: var(--lh-edge);
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-plate.lh-service.is-stacked {
+   flex-direction: column;
+}
+
+.lh-service-art {
+   position: relative;
+   display: flex;
+   flex-shrink: 0;
+   align-items: center;
+   justify-content: center;
+   overflow: hidden;
+   border-right: var(--lh-edge) solid var(--lh-line);
+   background: var(--lh-bg);
+}
+
+.lh-service.is-stacked .lh-service-art {
+   border-right: 0;
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-service-body {
+   display: flex;
+   flex: 1;
+   flex-direction: column;
+   min-width: 0;
+   padding: 20px 22px;
+}
+
+.lh-service-title {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   margin-bottom: 14px;
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 20px;
+   font-weight: 400;
+   line-height: 1.3;
+   letter-spacing: -0.01em;
+}
+
+.lh-services .lh-service-list {
+   gap: 8px;
+}
+
+.lh-service-list li {
+   display: flex;
+   align-items: flex-start;
+   gap: 10px;
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   line-height: 1.55;
+}
+
+/* A square stone marker, as the layer's other lists. */
+.lh-service-marker {
+   width: 4px;
+   height: 4px;
+   flex-shrink: 0;
+   margin-top: 10px;
+   background: var(--lh-muted);
+}
+
+.lh-card-link.lh-service-ask {
+   align-self: flex-start;
+   margin-top: 14px;
+   margin-left: -6px;
+}
+
 /* "Show all" under the learning grid on phones. */
 .lh-badges-more {
    display: flex;

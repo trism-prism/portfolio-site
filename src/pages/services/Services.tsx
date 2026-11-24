@@ -12,17 +12,18 @@ const Services = () => {
    const { title, subtitle } = getSectionCopy("services");
 
    return (
-      <PageSection id="services" title={title} subtitle={subtitle}>
+      <PageSection id="services" title={title} subtitle={subtitle} lantern>
+         {/* On the Lantern layer (D-29): stone cards, scenes kept as drawn. */}
          <motion.div
-            className="service-grid"
+            className="service-grid lh-section lh-services"
             style={{
                maxWidth: MAX_WIDTH,
                margin: "0 auto",
             }}
             variants={staggerContainer}
          >
-            {services.map((service, i) => (
-               <ServiceCard key={service.id} service={service} index={i} />
+            {services.map((service) => (
+               <ServiceCard key={service.id} service={service} />
             ))}
          </motion.div>
       </PageSection>

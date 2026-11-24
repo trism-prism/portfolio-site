@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ServiceKey } from "@/types";
-import { BLUE_LIGHT, BLUE_PALE, SKY } from "@/constants/theme";
 
 /** Title icon per stable services.json `key`. */
 export const SERVICE_ICONS: Record<ServiceKey, LucideIcon> = {
@@ -22,21 +21,11 @@ export const SERVICE_ICONS: Record<ServiceKey, LucideIcon> = {
    "full-stack": Code,
 };
 
-interface AccentColor {
-   iconBg: string;
-   icon: string;
-   dot: string;
-}
-
-/* One accent per card, blue family only. Three tones cycle so no two
-   neighbours match, side by side or stacked: the full-width lead card above
-   three rows of two on desktop, and the single phone column. */
-const TONES = [BLUE_LIGHT, SKY, BLUE_PALE];
-
-export const accentFor = (index: number): AccentColor => {
-   const tone = TONES[index % TONES.length];
-   return { iconBg: `${tone}1a`, icon: tone, dot: tone };
-};
+/* The scenes' signal colour, one for all seven: window blue from the Lantern
+   set (C-5, D-15), the calmest tone near upstream's blues, so each scene keeps
+   its read. The set's other tones mean project categories, so they aren't
+   cycled here. */
+export const SCENE_SIGNAL = "#7fa3d4";
 
 /* Every animation draws on an 80 px canvas. It scales 2.3x in the 200 px art
    column on desktop and 2x in the phone strip, which is sized to show the

@@ -29,6 +29,8 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/projects/*.tsx",
       "/src/pages/projects/projectConstants.ts",
       "/src/pages/achievement/*.tsx",
+      "/src/pages/services/*.tsx",
+      "/src/pages/services/servicesConstants.ts",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -108,6 +110,9 @@ const ON_LAYER = [
    "src/pages/achievement/RailBadge.tsx",
    "src/pages/achievement/CompetitionsSection.tsx",
    "src/pages/achievement/CompetitionResult.tsx",
+   "src/pages/services/Services.tsx",
+   "src/pages/services/ServiceCard.tsx",
+   "src/pages/services/servicesConstants.ts",
 ];
 
 describe("the Lantern layer (D-27)", () => {
