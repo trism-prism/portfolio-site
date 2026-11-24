@@ -5,20 +5,15 @@
    component, so a visitor switching scenes never re-renders the shell, and
    each scene ships as its own lazy chunk (registry.ts).
 
-   The shell owns everything around the stage: the scene switcher, the end
-   line, the email control, the social links and the legal lines. A scene
-   never reaches outside the element it is given. */
+   The shell owns everything around the stage: the end line, the email
+   control, the social links and the legal lines. A scene never reaches
+   outside the element it is given. The lantern is the only scene (round
+   21); the contract stays so another can join later. */
 
 import type { FooterScenesCopy } from "@/types";
 
-/** Scene ids, in switcher order. The first one is the default. */
-export const FOOTER_SCENE_IDS = [
-   "lantern",
-   "rooftop",
-   "street",
-   "pictionary",
-   "carousel",
-] as const;
+/** Scene ids. The first one is the one shown. */
+export const FOOTER_SCENE_IDS = ["lantern"] as const;
 export type FooterSceneId = (typeof FOOTER_SCENE_IDS)[number];
 
 /** What the shell hands a scene when it mounts. */
@@ -106,7 +101,7 @@ export type FooterSceneMount<Id extends FooterSceneId = FooterSceneId> = (
    ctx: FooterSceneContext<Id>,
 ) => FooterSceneHandle;
 
-/** A scene module's shape: `export const mount: FooterSceneMount<"rooftop">`. */
+/** A scene module's shape: `export const mount: FooterSceneMount<"lantern">`. */
 export interface FooterSceneModule<Id extends FooterSceneId = FooterSceneId> {
    mount: FooterSceneMount<Id>;
 }

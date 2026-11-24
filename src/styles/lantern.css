@@ -2413,65 +2413,15 @@
    text-align: center;
 }
 
-/* ===== The footer (round 21; footer.css, variant-switcher.css and
-   slide-to-contact.css own their one-class rules, so these carry
-   .lh-footer). The scenes keep their art; around them: ===== */
+/* ===== The footer (round 21; footer.css and slide-to-contact.css own
+   their one-class rules, so these carry .lh-footer). The lantern scene
+   keeps its art; around it: ===== */
 
-/* The scene switcher: its name in sentence-case mono (T-1), square stone
-   arrows, square marks, the chosen one in the light's lilac, no spring. */
-.lh-footer .variant-switcher-name {
-   color: var(--lh-muted);
-   font-family: var(--lh-mono);
-   font-size: 12px;
-   letter-spacing: 0;
-   text-transform: none;
-}
-
-.lh-footer .variant-switcher-arrow,
-.lh-footer .variant-switcher-arrow svg {
-   border-color: var(--lh-line);
-   border-radius: 0;
-   color: var(--lh-muted);
-}
-
-.lh-footer .variant-switcher-arrow {
-   border-width: var(--lh-edge);
-}
-
-.lh-footer .variant-switcher-dot span {
-   border-radius: 0;
-   background: var(--lh-line-hi);
-   transition: background-color 0.15s ease;
-}
-
-.lh-footer .variant-switcher-dot[aria-pressed="true"] span {
-   background: var(--lh-lilac);
-   transform: none;
-}
-
-@media (hover: hover) {
-   .lh-footer .variant-switcher-arrow:hover {
-      border-color: var(--lh-line-hi);
-      color: var(--lh-text);
-   }
-
-   .lh-footer .variant-switcher-dot:hover span {
-      background: var(--lh-muted);
-   }
-
-   .lh-footer .variant-switcher-dot[aria-pressed="true"]:hover span {
-      background: var(--lh-lilac);
-   }
-}
-
-@media (pointer: coarse) {
-   .lh-footer .variant-switcher-arrow svg {
-      border-width: var(--lh-edge);
-   }
-}
-
-/* The end line in Young Serif; the accent word in plain ink, as in the
-   section headers (C-2), under its hand-drawn line in the light's lilac. */
+/* The end line in Young Serif. Its point, "email", is set like the hero's
+   main action (round 21): the button face at 650, lit by the prism, its
+   colours drifting slowly through the letters (C-1's second exception: the
+   footer is a screen of its own, far from the hero; still in Reduced). The
+   hand-drawn line under it stays lilac. */
 .lh-footer .footer-end-line {
    color: var(--lh-text);
    font-family: var(--lh-display);
@@ -2480,10 +2430,45 @@
 }
 
 .lh-footer .footer-accent {
-   color: inherit;
-   font-family: inherit;
+   font-family: var(--lh-body);
    font-style: normal;
-   font-weight: inherit;
+   font-weight: 650;
+   letter-spacing: 0.01em;
+   color: var(--lh-lilac);
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+   .lh-footer .footer-accent {
+      /* A soft blend, as the hero's opal field: no hard band cuts a letter.
+         The run repeats seamlessly (cyan at both ends) over four times the
+         word's width, so a few of its colours show at once. */
+      background: linear-gradient(
+         90deg,
+         var(--lh-cyan),
+         var(--lh-lilac),
+         var(--lh-violet),
+         var(--lh-peach),
+         var(--lh-white),
+         var(--lh-cyan)
+      );
+      background-size: 400% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: lh-prism-text-drift 18s linear infinite;
+   }
+}
+
+@keyframes lh-prism-text-drift {
+   to {
+      background-position: 400% 0;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .lh-footer .footer-accent {
+      animation: none;
+   }
 }
 
 .lh-footer .footer-uline path {

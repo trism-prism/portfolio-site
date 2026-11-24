@@ -2,15 +2,13 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { motion } from "motion/react";
 import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
 import useBreakpoint from "@hooks/useBreakpoint";
-import useStoredChoice from "@hooks/useStoredChoice";
 import { LOADING, type LoadState } from "@/types/loadState";
 import { getContactOptions } from "@data/contact";
 import { getName } from "@data/personal";
 import { getUiCopy } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
 import { segments } from "@utils/accentSegments";
-import VariantSwitcher from "@components/ui/VariantSwitcher";
-import FooterStage, { type SceneStep } from "./FooterStage";
+import FooterStage from "./FooterStage";
 import FooterCredit from "./FooterCredit";
 import FooterSocial from "./FooterSocial";
 import HoldToCopy from "./HoldToCopy";
@@ -24,12 +22,8 @@ import "./footer.css";
 
 const COPY = getUiCopy().footer;
 const CURRENT_YEAR = new Date().getFullYear();
-const SCENE_KEY = "portfolio-footer-scene";
-const SCENE_OPTIONS = FOOTER_SCENE_IDS.map((id) => ({
-   id,
-   name: COPY.scenes[id].name,
-}));
-const showScene = (scene: string) => fillTemplate(COPY.scene_show, { scene });
+// The lantern alone (round 21): the other scenes and the switcher are gone.
+const SCENE: FooterSceneId = FOOTER_SCENE_IDS[0];
 
 const KONAMI: string[] = [
    "ArrowUp",
@@ -47,16 +41,10 @@ const KONAMI_CODE = KONAMI.join(" ");
 // Pressed on their own for a capital B or A; they are not part of the code.
 const MODIFIER_KEYS = new Set(["shift", "capslock"]);
 
-/* The end of the page: a scene the visitor can switch, the end line, the
-   email control with the social icons, and the legal lines. */
+/* The end of the page: the lantern scene, the end line, the email control
+   with the social icons, and the legal lines. */
 const Footer = () => {
    const [easterEgg, setEasterEgg] = useState(false);
-   const [scene, setScene] = useStoredChoice(
-      SCENE_KEY,
-      FOOTER_SCENE_IDS,
-      FOOTER_SCENE_IDS[0],
-   );
-   const [step, setStep] = useState<SceneStep>(1);
    const [load, setLoad] = useState<LoadState<FooterSceneId>>(LOADING);
    const bodyRef = useRef<HTMLDivElement>(null);
    const emailRef = useRef<HTMLDivElement>(null);
@@ -81,15 +69,6 @@ const Footer = () => {
       [],
    );
 
-   const choose = (next: FooterSceneId, direction: SceneStep) => {
-      setStep(direction);
-      setScene(next);
-   };
-   const stepScene = (direction: SceneStep) => {
-      const at = FOOTER_SCENE_IDS.indexOf(scene);
-      const count = FOOTER_SCENE_IDS.length;
-      choose(FOOTER_SCENE_IDS[(at + direction + count) % count], direction);
-   };
 
    // Matches the last ten keys rather than stepping an index, so a near miss
    // such as a third ArrowUp still completes, and B/A match in any case.
@@ -115,32 +94,18 @@ const Footer = () => {
          // switcher, the end line, the email control and the legal lines
          // under .lh-footer.
          className="footer lh-footer"
-         data-footer-scene={scene}
+         data-footer-scene={SCENE}
          data-scene-ready={
-            load.status === "ready" && load.data === scene ? "" : undefined
+            load.status === "ready" && load.data === SCENE ? "" : undefined
          }
       >
          <FooterStage
-            scene={scene}
-            step={step}
-            onStep={stepScene}
+            scene={SCENE}
             onLoad={setLoad}
             emailRef={emailRef}
             underlineRef={underlineRef}
             sceneEmailRef={sceneEmailRef}
          />
-         <div className="footer-bar">
-            <VariantSwitcher
-               options={SCENE_OPTIONS}
-               value={scene}
-               onChange={choose}
-               label={COPY.scene_label}
-               previousLabel={COPY.scene_previous}
-               nextLabel={COPY.scene_next}
-               optionLabel={showScene}
-            />
-         </div>
-
          <div ref={bodyRef} className="footer-body">
             {/* AccentText's markup, plus the accent word's hand-drawn
                 underline that a scene's landing draws (FooterStage). */}

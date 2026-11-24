@@ -1175,12 +1175,12 @@ html[data-motion="reduced"] .avatar-face {
    until its lazy chunk arrives, so a deep link to the last section lands
    where it will stay. */
 .footer-placeholder {
-   min-height: 628px;
+   min-height: 612px;
 }
 
 @media (min-width: 768px) {
    .footer-placeholder {
-      min-height: 561px;
+      min-height: 525px;
    }
 }
 

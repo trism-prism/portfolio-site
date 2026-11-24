@@ -52,9 +52,6 @@ const LINE_SHOWN = "inset(0 0 0 0)";
 const PAINT_FPS = 60;
 const paintSteps = (ms: number) =>
    `steps(${Math.max(1, Math.round((ms * PAINT_FPS) / 1000))}, end)`;
-// A clearly sideways swipe: this far across, and mostly across.
-const SWIPE_PX = 48;
-const SWIPE_SLOPE = 1.5;
 
 export type SceneStep = 1 | -1;
 
@@ -451,10 +448,6 @@ const createStage = (stage: HTMLElement, options: StageOptions) => {
 
 interface FooterStageProps {
    scene: FooterSceneId;
-   /** The direction of the last change, for the swap's slide. */
-   step: SceneStep;
-   /** A sideways swipe on the stage (touch). */
-   onStep: (step: SceneStep) => void;
    onLoad: (state: LoadState<FooterSceneId>) => void;
    /** Holds the email control, for ctx.email.rect(), pulse() and arrive(). */
    emailRef: RefObject<HTMLElement | null>;
@@ -466,8 +459,6 @@ interface FooterStageProps {
 
 const FooterStage = ({
    scene,
-   step,
-   onStep,
    onLoad,
    emailRef,
    underlineRef,
@@ -475,7 +466,6 @@ const FooterStage = ({
 }: FooterStageProps) => {
    const stageRef = useRef<HTMLDivElement>(null);
    const controllerRef = useRef<ReturnType<typeof createStage> | null>(null);
-   const swipeRef = useRef<{ id: number; x: number; y: number } | null>(null);
    const { reducedMotion } = useMotionPreference();
    const reducedRef = useRef(reducedMotion);
    const onLoadRef = useRef(onLoad);
@@ -503,38 +493,14 @@ const FooterStage = ({
    }, [emailRef, underlineRef, sceneEmailRef]);
 
    useEffect(() => {
-      controllerRef.current?.show(scene, step);
-   }, [scene, step]);
+      controllerRef.current?.show(scene, 1);
+   }, [scene]);
 
    useEffect(() => {
       controllerRef.current?.setReduced(reducedMotion);
    }, [reducedMotion]);
 
-   return (
-      <div
-         ref={stageRef}
-         className="footer-stage"
-         onPointerDown={(e) => {
-            if (e.pointerType !== "touch") return;
-            swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-         }}
-         onPointerUp={(e) => {
-            const start = swipeRef.current;
-            swipeRef.current = null;
-            if (!start || start.id !== e.pointerId) return;
-            const dx = e.clientX - start.x;
-            const dy = e.clientY - start.y;
-            if (
-               Math.abs(dx) >= SWIPE_PX &&
-               Math.abs(dx) > Math.abs(dy) * SWIPE_SLOPE
-            )
-               onStep(dx < 0 ? 1 : -1);
-         }}
-         onPointerCancel={() => {
-            swipeRef.current = null;
-         }}
-      />
-   );
+   return <div ref={stageRef} className="footer-stage" />;
 };
 
 export default FooterStage;

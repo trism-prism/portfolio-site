@@ -1,16 +1,15 @@
-/* ===== Footer: scene stage, switcher bar, end line, email, legal =====
-   Imported by Footer.tsx, so it ships in the lazy footer chunk. One stage
-   box for every scene, so a switch never changes the footer's height:
-   544 to 572 px at 768 px and wider, 592 to 628 px below (the placeholder
-   in index.css holds them before the chunk arrives). */
+/* ===== Footer: scene stage, end line, email, legal =====
+   Imported by Footer.tsx, so it ships in the lazy footer chunk. The lantern
+   is the only scene (round 21). Measured: 525 px at 768 px and wider, 612 px
+   at 375 px (the placeholder in index.css holds them before the chunk
+   arrives). */
 .footer {
    position: relative;
    background: var(--color-bg-primary);
 }
 
-/* A scene fills this box; two .footer-scene layers exist only during a
-   switch. pan-y leaves vertical scrolling to the page and sideways swipes
-   to the switcher; pinch-zoom keeps zoom working over the picture. */
+/* The scene fills this box. pan-y leaves vertical scrolling to the page;
+   pinch-zoom keeps zoom working over the picture. */
 .footer-stage {
    position: relative;
    height: 300px;
@@ -27,12 +26,6 @@
    one showing. */
 .footer-scene[aria-hidden="true"] {
    pointer-events: none;
-}
-
-.footer-bar {
-   display: flex;
-   justify-content: center;
-   padding: 8px 16px 4px;
 }
 
 .footer-body {
