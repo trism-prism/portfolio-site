@@ -3,7 +3,6 @@ import {
    render,
    screen,
    waitFor,
-   within,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { MEDIA_QUERIES } from "@/constants/theme";
@@ -45,35 +44,24 @@ const renderYear = (username: string) => {
    );
 };
 
-it("lets a keyboard visitor choose a day, read its count and reveal it in the heatmap", async () => {
-   const { container } = renderYear("calendar-keyboard");
-   const picker = await screen.findByRole<HTMLSelectElement>("combobox", {
-      name: /daily github contributions/i,
+it("describes the year as one image, with no day dropdown (round 19)", async () => {
+   const { container } = renderYear("calendar-summary");
+   const heatmap = await screen.findByRole("img", {
+      name: /daily github contributions over the last year\. current streak/i,
    });
-   const count = screen.getByRole("status");
-   const options = within(picker).getAllByRole("option");
-   expect(options).toHaveLength(365);
-   expect(options[0].textContent).toBe("Nov 18, 2026");
-   expect(options.at(-1)?.textContent).toBe("Nov 19, 2025");
-   expect(picker.selectedOptions[0]).toBe(options[0]);
-   expect(count.textContent).toBe("No contributions");
-
-   const firstDay = container.querySelector<HTMLElement>('[data-i="0"]')!;
-   picker.focus();
-   // Native keyboard selection raises change on the same single tab stop.
-   fireEvent.change(picker, { target: { value: "0" } });
-   expect(document.activeElement).toBe(picker);
-   expect(count.textContent).toBe("No contributions");
-   expect(firstDay.hasAttribute("data-selected")).toBe(true);
-
-   fireEvent.change(picker, { target: { value: "1" } });
-   expect(count.textContent).toBe("1 contribution");
-   expect(firstDay.hasAttribute("data-selected")).toBe(false);
+   expect(heatmap).toBeTruthy();
+   await waitFor(() =>
+      expect(container.querySelector('.cal-grid [data-i="0"]')).toBeTruthy(),
+   );
+   expect(screen.queryByRole("combobox")).toBeNull();
+   expect(container.querySelector("select")).toBeNull();
 });
 
-it("keeps hover and touch tips independent of the selected day", async () => {
+it("shows a day's tip on hover, and on a tap until the second tap", async () => {
    const { container } = renderYear("calendar-pointer");
-   await screen.findByRole("combobox");
+   await waitFor(() =>
+      expect(container.querySelector('[data-i="3"]')).toBeTruthy(),
+   );
    const day = container.querySelector<HTMLElement>('[data-i="3"]')!;
    const grid = container.querySelector<HTMLElement>(".cal-grid")!;
 
@@ -88,7 +76,6 @@ it("keeps hover and touch tips independent of the selected day", async () => {
    expect(screen.getByText(tip)).toBeTruthy();
    fireEvent.click(day);
    expect(screen.queryByText(tip)).toBeNull();
-   expect(screen.getByRole("status").textContent).toBe("No contributions");
 });
 
 it("fits the newest weeks to the width instead of scrolling sideways", () => {
@@ -99,15 +86,16 @@ it("fits the newest weeks to the width instead of scrolling sideways", () => {
    expect(fitWeeks(20, 53)).toBe(1);
 });
 
-it("draws only the weeks that fit on a narrow card, and the picker keeps the year", async () => {
+it("draws only the weeks that fit on a narrow card", async () => {
    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(300);
    const { container } = renderYear("calendar-narrow");
-   const picker = await screen.findByRole("combobox");
+   await waitFor(() =>
+      expect(container.querySelector(".cal-grid [data-i]")).toBeTruthy(),
+   );
    const cells = container.querySelectorAll<HTMLElement>(".cal-grid .cal-cell");
    expect(cells.length).toBeGreaterThan(18 * 7 - 7);
    expect(cells.length).toBeLessThanOrEqual(19 * 7);
    expect(cells[cells.length - 1].hasAttribute("data-today")).toBe(true);
-   expect(within(picker).getAllByRole("option")).toHaveLength(365);
    expect(container.querySelector(".cal-scroller")).toBeNull();
 });
 

@@ -1749,15 +1749,11 @@
    outline-color: var(--lh-text);
 }
 
-.lh-stats .cal-cell[data-selected] {
-   outline: 2px solid var(--lh-text);
-}
-
 .lh-stats .cal-grid[data-loading] {
    animation: none;
 }
 
-.lh-stats :is(.cal-days, .cal-months, .cal-foot, .cal-picker) {
+.lh-stats :is(.cal-days, .cal-months, .cal-foot) {
    color: var(--lh-muted);
    font-family: var(--lh-mono);
 }
@@ -1768,19 +1764,6 @@
 
 .lh-stats .cal-fact-skeleton {
    border-radius: 0;
-}
-
-.lh-stats .cal-picker select {
-   border: var(--lh-edge) solid var(--lh-line);
-   border-radius: 0;
-   background-color: var(--lh-panel);
-   color: var(--lh-text);
-   font-family: var(--lh-mono);
-}
-
-.lh-stats .cal-picker select:focus-visible {
-   border-color: var(--lh-lilac);
-   outline: 0;
 }
 
 .lh-stats .cal-tip {
