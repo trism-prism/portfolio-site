@@ -193,13 +193,13 @@ const AnnotationsLayer = () => {
             top: pin.top,
             left: pin.left,
          }}
-         initial={reducedMotion ? false : { scale: 0.4, opacity: 0 }}
-         animate={{ scale: 1, opacity: 1 }}
+         // The pins fade in one after another; no pop or spring (M-4).
+         initial={reducedMotion ? false : { opacity: 0 }}
+         animate={{ opacity: 1 }}
          transition={{
             delay: reducedMotion ? 0 : index * 0.05,
-            type: "spring",
-            stiffness: 420,
-            damping: 22,
+            duration: 0.2,
+            ease: "easeOut",
          }}
          onClick={() => setOpenId(pin.note.id === openId ? null : pin.note.id)}
          aria-expanded={pin.note.id === openId}

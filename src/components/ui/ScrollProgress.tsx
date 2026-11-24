@@ -1,13 +1,10 @@
-import { motion, useScroll, useSpring } from "motion/react";
-import { BLUE } from "@/constants/theme";
+import { motion, useScroll } from "motion/react";
+import { LANTERN } from "@/constants/lantern";
 
+/* On the Lantern layer (D-29, small pieces): a thin line in the light's
+   lilac along the top, following the scroll exactly (no spring, M-4). */
 const ScrollProgress = () => {
-   const { scrollYProgress } = useScroll();
-   const scaleX = useSpring(scrollYProgress, {
-      stiffness: 100,
-      damping: 30,
-      restDelta: 0.001,
-   });
+   const { scrollYProgress: scaleX } = useScroll();
 
    return (
       <motion.div
@@ -16,8 +13,8 @@ const ScrollProgress = () => {
             top: 0,
             left: 0,
             right: 0,
-            height: 3,
-            background: BLUE,
+            height: 2,
+            background: LANTERN.lilac,
             transformOrigin: "0%",
             scaleX,
             zIndex: 100,

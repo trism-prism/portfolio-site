@@ -39,6 +39,20 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/contact/contactConstants.ts",
       "/src/components/ui/Toast.tsx",
       "/src/components/ui/CommandPalette/CommandPalette.tsx",
+      "/src/components/ui/CvViewerModal/CvViewerModal.tsx",
+      "/src/components/ui/CvViewerModal/CvDocument.tsx",
+      "/src/components/layout/Footer/Footer.tsx",
+      "/src/components/layout/Footer/FooterSocial.tsx",
+      "/src/components/layout/Footer/HoldToCopy.tsx",
+      "/src/components/layout/Footer/SlideToContact.tsx",
+      "/src/components/layout/Footer/FooterStage.tsx",
+      "/src/components/ui/BackToTop.tsx",
+      "/src/components/ui/ScrollProgress.tsx",
+      "/src/components/ui/Gloss.tsx",
+      "/src/components/ui/Annotations/AnnotationsLayer.tsx",
+      "/src/components/ui/SectionLoader.tsx",
+      "/src/components/layout/DeferredSection.tsx",
+      "/src/components/common/ErrorBoundary.tsx",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -144,6 +158,23 @@ const ON_LAYER = [
    "src/pages/contact/SendConfirmation.tsx",
    "src/pages/contact/contactConstants.ts",
    "src/components/ui/Toast.tsx",
+   // The CV viewer (round 20), the footer (rounds 21 and 22) and the small
+   // pieces: Back to top, the progress bar, the jargon cards, the build
+   // notes, the loading and error fallbacks.
+   "src/components/ui/CvViewerModal/CvViewerModal.tsx",
+   "src/components/ui/CvViewerModal/CvDocument.tsx",
+   "src/components/layout/Footer/Footer.tsx",
+   "src/components/layout/Footer/FooterSocial.tsx",
+   "src/components/layout/Footer/HoldToCopy.tsx",
+   "src/components/layout/Footer/SlideToContact.tsx",
+   "src/components/layout/Footer/FooterStage.tsx",
+   "src/components/ui/BackToTop.tsx",
+   "src/components/ui/ScrollProgress.tsx",
+   "src/components/ui/Gloss.tsx",
+   "src/components/ui/Annotations/AnnotationsLayer.tsx",
+   "src/components/ui/SectionLoader.tsx",
+   "src/components/layout/DeferredSection.tsx",
+   "src/components/common/ErrorBoundary.tsx",
 ];
 
 describe("the Lantern layer (D-27)", () => {

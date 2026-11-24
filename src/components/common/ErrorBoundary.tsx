@@ -1,12 +1,5 @@
 /// <reference types="vite/client" />
 import React, { type ReactNode, type ErrorInfo } from "react";
-import {
-   BG_PRIMARY,
-   BLUE_LIGHT,
-   GLASS_BORDER,
-   TEXT_PRIMARY,
-   TEXT_SECONDARY,
-} from "@/constants/theme";
 import { getUiCopy } from "@data/copyShell";
 
 interface ErrorBoundaryProps {
@@ -20,32 +13,18 @@ interface ErrorBoundaryState {
    errorInfo: ErrorInfo | null;
 }
 
+/* On the Lantern layer (D-29, small pieces): a stone panel with the
+   title in Young Serif, the message muted, and the stone action to reload
+   (lantern.css, .lh-fallback). */
 const CONTAINER_STYLE: React.CSSProperties = {
    padding: "24px",
-   textAlign: "center",
-   background: "var(--color-bg-card)",
-   border: `1px solid ${GLASS_BORDER}`,
-   borderRadius: 12,
    margin: "20px",
-   color: TEXT_PRIMARY,
 };
 
 const DETAILS_STYLE: React.CSSProperties = {
    whiteSpace: "pre-wrap",
    textAlign: "left",
    marginTop: "20px",
-   color: TEXT_SECONDARY,
-};
-
-const BUTTON_STYLE: React.CSSProperties = {
-   marginTop: "16px",
-   padding: "8px 20px",
-   background: BLUE_LIGHT,
-   color: BG_PRIMARY,
-   border: "none",
-   borderRadius: 10,
-   cursor: "pointer",
-   fontWeight: 600,
 };
 
 class ErrorBoundary extends React.Component<
@@ -78,7 +57,11 @@ class ErrorBoundary extends React.Component<
 
          const copy = getUiCopy().error;
          return (
-            <div style={CONTAINER_STYLE} role="alert">
+            <div
+               className="lh-fallback lh-fallback-panel"
+               style={CONTAINER_STYLE}
+               role="alert"
+            >
                <h2>{copy.title}</h2>
                <p>{copy.body}</p>
                {import.meta.env.DEV && (
@@ -90,9 +73,10 @@ class ErrorBoundary extends React.Component<
                   </details>
                )}
                <button
+                  type="button"
+                  className="lh-plate lh-btn lh-btn-sm"
                   onClick={this.handleReload}
                   aria-label={copy.refresh_label}
-                  style={BUTTON_STYLE}
                >
                   {copy.refresh}
                </button>

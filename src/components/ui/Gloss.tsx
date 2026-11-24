@@ -10,12 +10,6 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import useMediaQuery from "@hooks/useMediaQuery";
 import useMotionPreference from "@hooks/useMotionPreference";
-import {
-   BG_CARD,
-   MONO_FONT,
-   TEXT_PRIMARY,
-   TEXT_SECONDARY,
-} from "@/constants/theme";
 import "./gloss.css";
 
 const FINE_HOVER = "(hover: hover) and (pointer: fine)";
@@ -153,41 +147,18 @@ const Gloss = ({ term, definition, children }: GlossProps) => {
                      animate={{ opacity: 1, y: 0 }}
                      exit={{ opacity: 0, y: reducedMotion ? 0 : 4 }}
                      transition={{ duration: 0.16, ease: "easeOut" }}
+                     className="gloss-card"
                      style={{
                         position: "fixed",
                         top: 0,
                         left: 0,
                         zIndex: CARD_Z_INDEX,
                         maxWidth: "min(280px, calc(100vw - 24px))",
-                        padding: "10px 12px",
-                        borderRadius: 10,
-                        background: BG_CARD,
-                        border: "1px solid rgba(255, 255, 255, 0.1)",
-                        boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
                         pointerEvents: "none",
                      }}
                   >
-                     <span
-                        style={{
-                           display: "block",
-                           marginBottom: 4,
-                           fontFamily: MONO_FONT,
-                           fontSize: 11,
-                           letterSpacing: "0.08em",
-                           textTransform: "uppercase",
-                           color: TEXT_PRIMARY,
-                        }}
-                     >
-                        {term}
-                     </span>
-                     <span
-                        style={{
-                           display: "block",
-                           fontSize: 13,
-                           lineHeight: 1.5,
-                           color: TEXT_SECONDARY,
-                        }}
-                     >
+                     <span className="gloss-card-term">{term}</span>
+                     <span className="gloss-card-body">
                         {definition}
                      </span>
                   </motion.div>

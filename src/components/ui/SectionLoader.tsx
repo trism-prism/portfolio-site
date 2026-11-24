@@ -6,6 +6,9 @@ interface SectionLoaderProps {
    loading: boolean;
 }
 
+/* On the Lantern layer (D-29, small pieces): the section's name in
+   sentence-case mono (T-1) over square stone bars, held still (no pulse,
+   M-4). lantern.css draws them (.lh-loader). */
 const SectionLoader = ({ label, loading }: SectionLoaderProps) => {
    // <output> carries the status role natively; a placeholder that is not
    // loading yet stays a plain box, as before.
@@ -19,18 +22,13 @@ const SectionLoader = ({ label, loading }: SectionLoaderProps) => {
                : undefined
          }
       >
-         <div
-            aria-hidden="true"
-            className={loading ? "animate-pulse" : undefined}
-         >
-            <p className="font-mono text-xs uppercase tracking-widest text-text-muted">
-               {label}
-            </p>
-            <div className="mt-4 mb-8 h-8 w-48 rounded-lg bg-white/[0.08]" />
+         <div aria-hidden="true" className="lh-loader">
+            <p className="lh-loader-label">{label}</p>
+            <div className="lh-loader-title mt-4 mb-8 h-8 w-48" />
             <div className="space-y-3">
-               <div className="h-3 rounded bg-white/[0.05]" />
-               <div className="h-3 w-5/6 rounded bg-white/[0.05]" />
-               <div className="h-3 w-2/3 rounded bg-white/[0.05]" />
+               <div className="lh-loader-line h-3" />
+               <div className="lh-loader-line h-3 w-5/6" />
+               <div className="lh-loader-line h-3 w-2/3" />
             </div>
          </div>
       </Frame>

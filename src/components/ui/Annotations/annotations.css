@@ -1,4 +1,7 @@
-/* How it is built annotations: pins, note card, banner */
+/* How it is built annotations: pins, note card, banner. On the Lantern
+   layer (D-29, small pieces): square stone pins edged in lilac, lit lilac
+   when open, with no ping (M-4); the card and the banner stone plates with
+   no radius or shadow; every colour a Lantern token. */
 
 .annotations-layer {
    position: absolute;
@@ -15,15 +18,19 @@
    height: 26px;
    display: grid;
    place-items: center;
-   border-radius: 50%;
-   border: 1px solid rgb(255 255 255 / 0.5);
-   background: var(--color-accent-blue);
-   color: #fff;
-   font-family: var(--font-mono);
+   border-radius: 0;
+   border: var(--lh-edge) solid var(--lh-lilac);
+   background: var(--lh-panel);
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
    font-size: 11px;
    font-weight: 700;
    cursor: pointer;
-   box-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
+}
+
+.annotation-pin:focus-visible {
+   outline: 2px solid var(--lh-text);
+   outline-offset: 2px;
 }
 
 /* Bigger hit area on touch without a bigger dot */
@@ -33,58 +40,18 @@
    inset: -9px;
 }
 
-.annotation-pin::after {
-   content: "";
-   position: absolute;
-   inset: -1px;
-   border-radius: 50%;
-   border: 2px solid var(--color-accent-blue-light);
-   animation: annotation-ping 2.2s ease-out infinite;
-   pointer-events: none;
-}
-
 .annotation-pin.is-open {
-   background: #fff;
-   color: #0b0f11;
-}
-
-.annotation-pin.is-open::after {
-   animation: none;
-   opacity: 0;
-}
-
-/* A pin away from the viewport (data-offscreen, set by AnnotationsLayer)
-   holds its ping until it comes back near. The index.css rule only reaches
-   a host's descendants, not the host's own ::after. */
-.annotation-pin[data-offscreen]::after {
-   animation-play-state: paused;
-}
-
-@keyframes annotation-ping {
-   0% {
-      transform: scale(1);
-      opacity: 0.8;
-   }
-   70%,
-   100% {
-      transform: scale(1.9);
-      opacity: 0;
-   }
-}
-
-html[data-motion="reduced"] .annotation-pin::after {
-   animation: none;
-   opacity: 0;
+   background: var(--lh-lilac);
+   color: var(--lh-bg);
 }
 
 .annotation-card {
    position: absolute;
    padding: 14px 16px 12px;
-   border: 1px solid rgb(255 255 255 / 0.12);
-   border-radius: 14px;
-   background: #0e1417;
-   box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
-   color: var(--color-text-primary);
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel);
+   color: var(--lh-text);
 }
 
 .annotation-card.is-sheet {
@@ -108,23 +75,25 @@ html[data-motion="reduced"] .annotation-pin::after {
 }
 
 .annotation-card-index {
-   font-family: var(--font-mono);
-   font-size: 11px;
-   letter-spacing: 0.12em;
-   color: var(--color-text-muted, #8a97a0);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   color: var(--lh-muted);
 }
 
 .annotation-card-title {
    margin-top: 4px;
-   font-size: 15px;
-   font-weight: 650;
+   font-family: var(--lh-display);
+   font-size: 17px;
+   font-weight: 400;
+   line-height: 1.25;
 }
 
 .annotation-card-body {
    margin-top: 6px;
+   font-family: var(--lh-body);
    font-size: 13px;
    line-height: 1.6;
-   color: var(--color-text-secondary);
+   color: var(--lh-muted);
 }
 
 .annotation-icon-btn {
@@ -132,17 +101,23 @@ html[data-motion="reduced"] .annotation-pin::after {
    height: 36px;
    display: grid;
    place-items: center;
-   border-radius: 8px;
-   border: 0;
-   background: rgb(255 255 255 / 0.04);
-   color: var(--color-text-secondary);
+   border-radius: 0;
+   border: var(--lh-edge) solid var(--lh-line);
+   background: var(--lh-panel);
+   color: var(--lh-muted);
    cursor: pointer;
+}
+
+.annotation-icon-btn:focus-visible,
+.annotations-banner-btn:focus-visible {
+   outline: none;
+   border-color: var(--lh-text);
 }
 
 @media (hover: hover) {
    .annotation-icon-btn:hover {
-      color: var(--color-text-primary);
-      background: rgb(255 255 255 / 0.08);
+      color: var(--lh-text);
+      border-color: var(--lh-line-hi);
    }
 }
 
@@ -156,30 +131,29 @@ html[data-motion="reduced"] .annotation-pin::after {
    gap: 6px;
    max-width: calc(100vw - 24px);
    padding: 6px 6px 6px 14px;
-   border: 1px solid rgb(255 255 255 / 0.12);
-   border-radius: 999px;
-   background: #0e1417;
-   box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
-   font-family: var(--font-mono);
-   font-size: 11px;
-   color: var(--color-text-secondary);
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   color: var(--lh-muted);
    white-space: nowrap;
 }
 
 .annotations-banner-btn {
    min-height: 32px;
    padding: 0 12px;
-   border: 0;
-   border-radius: 999px;
-   background: rgb(255 255 255 / 0.06);
-   color: var(--color-text-primary);
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel-hi);
+   color: var(--lh-text);
    font: inherit;
    cursor: pointer;
 }
 
 @media (hover: hover) {
    .annotations-banner-btn:hover {
-      background: rgb(255 255 255 / 0.12);
+      border-color: var(--lh-line-hi);
    }
 }
 

@@ -92,28 +92,21 @@ const DeferredSection = ({
                   <SectionReady id={id}>
                      <div
                         role="alert"
+                        // On the Lantern layer (D-29): lantern.css, .lh-fallback.
+                        className="lh-fallback"
                         style={{
                            ...PLACEHOLDER_STYLE,
                            maxWidth: 640,
                            margin: "0 auto",
                            padding: "96px 24px",
-                           textAlign: "center",
                         }}
                      >
                         <h2>{fillTemplate(COPY.unavailable, { label })}</h2>
-                        <p
-                           style={{
-                              marginTop: 8,
-                              color: "var(--color-text-secondary)",
-                           }}
-                        >
-                           {COPY.unavailable_body}
-                        </p>
+                        <p>{COPY.unavailable_body}</p>
                         <button
                            type="button"
-                           className="btn-outline"
+                           className="lh-plate lh-btn lh-btn-sm"
                            onClick={() => globalThis.location.reload()}
-                           style={{ marginTop: 16 }}
                         >
                            {COPY.refresh}
                         </button>
