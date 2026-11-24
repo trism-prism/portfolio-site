@@ -627,6 +627,7 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
          badges: string;
          competitions: string;
       };
+      badges: { show_all: string; show_less: string };
       certifications: {
          active_count: string;
          credential: string;

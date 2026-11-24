@@ -7,6 +7,7 @@ import { fillTemplate } from "@utils/fillTemplate";
 import { getSectionCopy } from "@data/sections";
 import { newTabLabel } from "@data/ui";
 import { badgeArtScale } from "./achievementConstants";
+import useNameCut from "./useNameCut";
 import "./achievements.css";
 
 const COPY = getSectionCopy("achievements").certifications;
@@ -73,6 +74,7 @@ const CertBadge = ({
    // If the CDN's resized variant fails (transient 5xx / cold cache on newly
    // synced badges), fall back to the original full-size URL once.
    const [useOriginal, setUseOriginal] = useState(false);
+   const [nameRef, nameCut] = useNameCut<HTMLSpanElement>();
    const artScale = badgeArtScale("certification", { issuer, name });
    const expiryMeta = getExpiryMeta(expiryDate);
    // aria-label replaces the anchor's content for assistive tech, so the level
@@ -145,10 +147,14 @@ const CertBadge = ({
             }}
          >
             <div className="badge-name" style={{ width: size + NAME_PAD }}>
-               <span className="badge-name__text">{name}</span>
-               <span className="badge-name__tip" aria-hidden="true">
+               <span ref={nameRef} className="badge-name__text">
                   {name}
                </span>
+               {nameCut && (
+                  <span className="badge-name__tip" aria-hidden="true">
+                     {name}
+                  </span>
+               )}
             </div>
             {level && <span className="lh-plate lh-tag">{level}</span>}
             {expiryMeta && (

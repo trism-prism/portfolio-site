@@ -5,6 +5,7 @@ import { fillTemplate } from "@utils/fillTemplate";
 import { getSectionCopy } from "@data/sections";
 import { newTabLabel } from "@data/ui";
 import { badgeArtScale } from "./achievementConstants";
+import useNameCut from "./useNameCut";
 import "./achievements.css";
 
 const CREDENTIAL = getSectionCopy("achievements").certifications.credential;
@@ -26,6 +27,7 @@ const RailBadge = ({ badge, size }: RailBadgeProps) => {
    // If the CDN's resized variant fails (transient 5xx / cold cache on newly
    // synced badges), fall back to the original full-size URL once.
    const [useOriginal, setUseOriginal] = useState(false);
+   const [nameRef, nameCut] = useNameCut<HTMLSpanElement>();
    const artScale = badgeArtScale("badge", badge);
 
    return (
@@ -66,10 +68,14 @@ const RailBadge = ({ badge, size }: RailBadgeProps) => {
             />
          </div>
          <div className="badge-name" style={{ width: size + NAME_PAD }}>
-            <span className="badge-name__text">{badge.name}</span>
-            <span className="badge-name__tip" aria-hidden="true">
+            <span ref={nameRef} className="badge-name__text">
                {badge.name}
             </span>
+            {nameCut && (
+               <span className="badge-name__tip" aria-hidden="true">
+                  {badge.name}
+               </span>
+            )}
          </div>
       </a>
    );

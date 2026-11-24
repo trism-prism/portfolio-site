@@ -151,6 +151,10 @@
          "badges": "Learning & Training",
          "competitions": "Competitions & Awards"
       },
+      "badges": {
+         "show_all": "Show all {count}",
+         "show_less": "Show less"
+      },
       "certifications": {
          "active_count": "{count} active",
          "credential": "{name} credential",
