@@ -1,7 +1,8 @@
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { CheckCircle, XCircle, X } from "lucide-react";
-import { GREEN, RED, TEXT_PRIMARY, TEXT_MUTED } from "@/constants/theme";
+import { EASING } from "@/constants/theme";
+import { LANTERN } from "@/constants/lantern";
 import { getUiCopy } from "@data/ui";
 import useBreakpoint from "@hooks/useBreakpoint";
 
@@ -12,17 +13,12 @@ interface ToastProps {
    onClose?: () => void;
 }
 
+/* On the Lantern layer (D-29) a toast is a flat stone plate (no blur, halo
+   or rounding); the icon carries the state in the light's colours: cyan for
+   done, peach for a problem. Used by the contact form only. */
 const TOAST_COLORS = {
-   success: {
-      accent: GREEN,
-      border: "rgb(var(--ch-green) / 0.15)",
-      icon: CheckCircle,
-   },
-   error: {
-      accent: RED,
-      border: "rgb(var(--ch-red) / 0.15)",
-      icon: XCircle,
-   },
+   success: { accent: LANTERN.cyan, icon: CheckCircle },
+   error: { accent: LANTERN.peach, icon: XCircle },
 };
 
 // Grows the 24px dismiss button's hit area to 44px without changing how it
@@ -54,7 +50,8 @@ const Toast = ({ message, type = "success", visible, onClose }: ToastProps) => {
                      ? { opacity: 0, y: -20, scale: 0.95 }
                      : { opacity: 0, y: 20, x: 20, scale: 0.95 }
                }
-               transition={{ type: "spring", stiffness: 400, damping: 30 }}
+               transition={{ duration: 0.25, ease: EASING.cinematic }}
+               className="lh-plate lh-toast"
                style={{
                   position: "fixed",
                   // Phones: the toast sits at the top so it never covers the
@@ -67,16 +64,6 @@ const Toast = ({ message, type = "success", visible, onClose }: ToastProps) => {
                        }
                      : { bottom: 88, right: 32 }),
                   zIndex: 300,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: "12px 20px",
-                  borderRadius: 12,
-                  background: "rgb(var(--ch-glass) / 0.7)",
-                  backdropFilter: "blur(24px)",
-                  WebkitBackdropFilter: "blur(24px)",
-                  border: `1px solid ${config.border}`,
-                  boxShadow: "0 10px 40px rgb(var(--ch-black) / 0.4)",
                   maxWidth: isMobile ? undefined : 360,
                   minWidth: isMobile ? 0 : 240,
                }}
@@ -89,40 +76,12 @@ const Toast = ({ message, type = "success", visible, onClose }: ToastProps) => {
                      flexShrink: 0,
                   }}
                />
-               <span
-                  style={{
-                     fontSize: 14,
-                     fontWeight: 500,
-                     color: TEXT_PRIMARY,
-                     flex: 1,
-                  }}
-               >
-                  {message}
-               </span>
+               <span className="lh-toast-text">{message}</span>
                {onClose && (
                   <button
+                     type="button"
                      onClick={onClose}
-                     style={{
-                        position: "relative",
-                        width: 24,
-                        height: 24,
-                        borderRadius: 6,
-                        border: "none",
-                        background: "rgb(var(--ch-white) / 0.05)",
-                        color: TEXT_MUTED,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        transition: "color 0.2s",
-                        flexShrink: 0,
-                     }}
-                     onMouseEnter={(e: React.MouseEvent<HTMLButtonElement>) => {
-                        e.currentTarget.style.color = TEXT_PRIMARY;
-                     }}
-                     onMouseLeave={(e: React.MouseEvent<HTMLButtonElement>) => {
-                        e.currentTarget.style.color = TEXT_MUTED;
-                     }}
+                     className="lh-toast-close"
                      aria-label={getUiCopy().toast_dismiss}
                   >
                      <span aria-hidden="true" style={DISMISS_HIT_AREA} />

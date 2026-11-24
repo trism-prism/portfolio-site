@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { CheckCircle } from "lucide-react";
-import {
-   BLUE_LIGHT,
-   DURATION,
-   EASING,
-   TEXT_PRIMARY,
-   TEXT_MUTED,
-} from "@/constants/theme";
+import { DURATION, EASING } from "@/constants/theme";
 import { getSectionCopy } from "@data/sections";
 import { getUiCopy } from "@data/ui";
 import useBreakpoint from "@hooks/useBreakpoint";
@@ -116,7 +110,7 @@ const SendConfirmation = ({ onReset, senderName }: SendConfirmationProps) => {
 
    return (
       <div
-         className="glass-card"
+         className="lh-plate lh-form lh-sent"
          role="status"
          aria-live="polite"
          style={{
@@ -147,37 +141,29 @@ const SendConfirmation = ({ onReset, senderName }: SendConfirmationProps) => {
                gap: 12,
             }}
          >
+            {/* Settles without a spring on the layer (M-4). */}
             <motion.div
-               initial={{ scale: 0 }}
-               animate={{ scale: 1 }}
+               initial={{ opacity: 0, scale: 0.8 }}
+               animate={{ opacity: 1, scale: 1 }}
                transition={{
-                  type: "spring",
-                  stiffness: 200,
-                  damping: 15,
+                  duration: DURATION.default,
+                  ease: EASING.cinematic,
                   delay: resultDelay,
                }}
             >
-               <CheckCircle size={48} style={{ color: BLUE_LIGHT }} />
+               <CheckCircle size={44} className="lh-sent-mark" />
             </motion.div>
-            <h3
-               ref={headingRef}
-               tabIndex={-1}
-               style={{
-                  fontSize: 20,
-                  fontWeight: 700,
-                  color: TEXT_PRIMARY,
-               }}
-            >
+            <h3 ref={headingRef} tabIndex={-1} className="lh-sent-title">
                {COPY.title}
             </h3>
             {senderName && (
-               <p style={{ fontSize: 14, color: TEXT_MUTED }}>
+               <p className="lh-sent-thanks">
                   {fillTemplate(COPY.thanks, { name: senderName })}
                </p>
             )}
             <button
                type="button"
-               className="btn-outline"
+               className="lh-plate lh-btn lh-btn-sm"
                inert={!landed}
                onClick={onReset}
                style={{ marginTop: 8 }}

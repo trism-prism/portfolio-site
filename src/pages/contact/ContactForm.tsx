@@ -1,9 +1,6 @@
-import { motion, type Variants } from "motion/react";
 import { Send } from "lucide-react";
-import useMotionPreference from "@hooks/useMotionPreference";
 import { getSectionCopy } from "@data/sections";
-import { passThroughTransform } from "@utils/animations";
-import { DURATION, EASING, TEXT_SECONDARY, RED } from "@/constants/theme";
+import { DURATION } from "@/constants/theme";
 import type { FormData } from "./contactConstants";
 import "./contact-form.css";
 
@@ -28,24 +25,10 @@ interface ContactFormProps {
    onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
 }
 
-const labelStyle: React.CSSProperties = {
-   display: "block",
-   fontSize: 12,
-   fontWeight: 600,
-   color: TEXT_SECONDARY,
-   textTransform: "uppercase",
-   letterSpacing: "0.05em",
-   marginBottom: 8,
-};
-
-/* The .btn-primary stylesheet owns the hover lift. The hover label only
-   drives the arrow child; Motion writes the button transform during the
-   press alone, so it never overrides the CSS lift (see passThroughTransform). */
-const HOVER = "hover";
-const SUBMIT_TAP = { scale: 0.97 };
-const ARROW_NUDGE_PX = 3;
-const ARROW_TRANSITION = { duration: DURATION.quick, ease: EASING.brisk };
-const arrowVariants: Variants = { [HOVER]: { x: ARROW_NUDGE_PX } };
+/* On the Lantern layer (D-29) the form is one stone plate: mono labels in
+   sentence case (T-1), stone fields whose edge lights lilac while typing (as
+   Projects' search), an error in the light's peach, and Send as the
+   violet-edged stone action, with no press shrink or arrow nudge (M-4). */
 
 const ContactForm = ({
    formRef,
@@ -57,13 +40,11 @@ const ContactForm = ({
    onChange,
    onSubmit,
 }: ContactFormProps) => {
-   const { reducedMotion } = useMotionPreference();
-   const hover = reducedMotion || isLoading ? undefined : HOVER;
    return (
       <form
          ref={formRef}
          onSubmit={onSubmit}
-         className="glass-card"
+         className="lh-plate lh-form"
          style={{
             padding: isMobile ? "20px 18px" : "32px 28px",
             display: "flex",
@@ -84,10 +65,9 @@ const ContactForm = ({
          </div>
 
          <div>
-            <label htmlFor="contact-name" style={labelStyle}>
+            <label htmlFor="contact-name" className="lh-form-label">
                {COPY.name}
             </label>
-            {/* .form-field draws the accent underline while its input has focus */}
             <div className="form-field">
                <input
                   id="contact-name"
@@ -106,7 +86,7 @@ const ContactForm = ({
          </div>
 
          <div>
-            <label htmlFor="contact-email" style={labelStyle}>
+            <label htmlFor="contact-email" className="lh-form-label">
                {COPY.email}
             </label>
             <div className="form-field">
@@ -132,11 +112,7 @@ const ContactForm = ({
                <p
                   id="contact-email-error"
                   role="alert"
-                  style={{
-                     margin: "6px 2px 0",
-                     fontSize: 12,
-                     color: RED,
-                  }}
+                  className="lh-form-error"
                >
                   {emailError}
                </p>
@@ -144,7 +120,7 @@ const ContactForm = ({
          </div>
 
          <div>
-            <label htmlFor="contact-message" style={labelStyle}>
+            <label htmlFor="contact-message" className="lh-form-label">
                {COPY.message}
             </label>
             <div className="form-field">
@@ -165,52 +141,26 @@ const ContactForm = ({
             </div>
          </div>
 
-         <motion.button
+         <button
             type="submit"
             disabled={isLoading}
-            className="btn-primary"
+            className="lh-plate lh-btn lh-form-send"
             aria-label={isLoading ? COPY.sending_label : COPY.send_label}
             aria-busy={isLoading}
-            whileHover={hover}
-            whileFocus={hover}
-            whileTap={isLoading ? undefined : SUBMIT_TAP}
-            transformTemplate={passThroughTransform}
-            style={{
-               width: "100%",
-               display: "flex",
-               alignItems: "center",
-               justifyContent: "center",
-               gap: 8,
-               opacity: isLoading ? 0.6 : 1,
-               cursor: isLoading ? "not-allowed" : "pointer",
-            }}
          >
             {isLoading ? (
-               <div
+               <span
                   aria-hidden="true"
-                  style={{
-                     width: 20,
-                     height: 20,
-                     border: "2px solid rgb(var(--ch-white) / 0.3)",
-                     borderTopColor: "rgb(var(--ch-white))",
-                     borderRadius: "50%",
-                     animation: `spin ${DURATION.slow}s linear infinite`,
-                  }}
+                  className="lh-form-spinner"
+                  style={{ animationDuration: `${DURATION.slow}s` }}
                />
             ) : (
                <>
-                  <motion.span
-                     aria-hidden="true"
-                     variants={arrowVariants}
-                     transition={ARROW_TRANSITION}
-                     style={{ display: "inline-flex" }}
-                  >
-                     <Send style={{ width: 16, height: 16 }} />
-                  </motion.span>
+                  <Send aria-hidden="true" style={{ width: 16, height: 16 }} />
                   {COPY.send}
                </>
             )}
-         </motion.button>
+         </button>
       </form>
    );
 };

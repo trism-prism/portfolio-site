@@ -1899,6 +1899,229 @@
    transition: none;
 }
 
+/* ===== Contact (contact-form.css loads later, so overrides of its
+   one-class rules are scoped under .lh-contact-section) ===== */
+
+/* A contact card: one stone link, its icon on a small stone tile. */
+.lh-plate.lh-contact {
+   display: flex;
+   justify-content: flex-start;
+   gap: 14px;
+   min-width: 0;
+   text-align: left;
+   white-space: normal;
+}
+
+.lh-contact-icon {
+   width: 40px;
+   height: 40px;
+}
+
+.lh-contact-body {
+   display: flex;
+   flex: 1;
+   flex-direction: column;
+   gap: 2px;
+   min-width: 0;
+}
+
+.lh-contact-title {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+}
+
+.lh-contact-value {
+   overflow: hidden;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   font-weight: 600;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.lh-contact-cue {
+   display: inline-flex;
+   flex-shrink: 0;
+   align-items: center;
+   gap: 4px;
+   color: var(--lh-lilac);
+   font-family: var(--lh-body);
+   font-size: 13px;
+   font-weight: 650;
+   white-space: nowrap;
+}
+
+.lh-contact-section .lh-card-link {
+   justify-content: center;
+   margin-left: -6px;
+}
+
+.lh-contact-hint {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 13px;
+}
+
+/* The form and the sent state: one stone plate, laid out by its own style. */
+.lh-plate.lh-form {
+   align-items: stretch;
+   justify-content: flex-start;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-form-label {
+   display: block;
+   margin-bottom: 8px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+}
+
+/* A field: the night inside a 2 px stone edge that lights lilac while
+   typing; no rounding and no drawn underline. */
+.lh-contact-section .form-input {
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-bg);
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+}
+
+.lh-contact-section .form-input::placeholder {
+   color: var(--lh-muted);
+}
+
+.lh-contact-section .form-input:focus {
+   border-color: var(--lh-lilac);
+   background: var(--lh-bg);
+}
+
+.lh-contact-section .form-input--error,
+.lh-contact-section .form-input--error:focus {
+   border-color: var(--lh-peach);
+}
+
+.lh-contact-section .form-field::after {
+   display: none;
+}
+
+.lh-form-error {
+   margin: 6px 2px 0;
+   color: var(--lh-peach);
+   font-family: var(--lh-body);
+   font-size: 13px;
+}
+
+.lh-plate.lh-btn.lh-form-send {
+   width: 100%;
+   margin-top: 4px;
+}
+
+.lh-plate.lh-btn.lh-form-send:disabled {
+   cursor: not-allowed;
+}
+
+/* Sending: a small square turning in place (still in Reduced). */
+.lh-form-spinner {
+   width: 14px;
+   height: 14px;
+   border: var(--lh-edge) solid var(--lh-line-hi);
+   border-top-color: var(--lh-text);
+   animation: spin linear infinite;
+}
+
+.lh-sent-mark {
+   color: var(--lh-cyan);
+}
+
+.lh-sent-title {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 24px;
+   font-weight: 400;
+}
+
+.lh-sent-thanks {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 15px;
+}
+
+/* The push log: a stone box in the command palette's shell look. */
+.lh-contact-section .push-log {
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-bg);
+}
+
+.lh-contact-section .push-log-prompt {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+   color: var(--lh-lilac);
+}
+
+.lh-contact-section .push-log-command {
+   color: var(--lh-text);
+}
+
+.lh-contact-section .push-log-body {
+   color: var(--lh-muted);
+}
+
+.lh-contact-section .push-log-done {
+   color: var(--lh-cyan);
+}
+
+/* A toast: a flat stone plate, its icon in the light's colour. */
+.lh-plate.lh-toast {
+   display: flex;
+   justify-content: flex-start;
+   gap: 12px;
+   padding: 12px 18px;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-toast-text {
+   flex: 1;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   font-weight: 500;
+}
+
+.lh-toast-close {
+   position: relative;
+   display: flex;
+   flex-shrink: 0;
+   align-items: center;
+   justify-content: center;
+   width: 24px;
+   height: 24px;
+   border: 0;
+   border-radius: 0;
+   background: var(--lh-panel-hi);
+   color: var(--lh-muted);
+   cursor: pointer;
+   transition: color 0.15s ease;
+}
+
+.lh-toast-close:focus-visible {
+   outline: 2px solid var(--lh-text);
+   outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-toast-close:hover {
+      color: var(--lh-text);
+   }
+}
+
 /* "Show all" under the learning grid on phones. */
 .lh-badges-more {
    display: flex;

@@ -4,7 +4,7 @@ import Toast from "@components/ui/Toast";
 import { getContactOptions } from "@data/contact";
 import { getSectionCopy } from "@data/sections";
 import { rotateInUp, staggerContainer, staggerItem } from "@utils/animations";
-import { DURATION, MAX_WIDTH_FORM, TEXT_MUTED } from "@/constants/theme";
+import { DURATION, MAX_WIDTH_FORM } from "@/constants/theme";
 import useBreakpoint from "@hooks/useBreakpoint";
 import PageSection from "@components/layout/PageSection";
 import ContactCard from "./ContactCard";
@@ -37,8 +37,12 @@ const Contact = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH_FORM}
+         lantern
       >
+         {/* On the Lantern layer (D-29): stone link cards, a stone form with
+             Send as the violet-edged action, no lifts or springs. */}
          <motion.div
+            className="lh-section lh-contact-section"
             style={{
                maxWidth: MAX_WIDTH_FORM,
                margin: "0 auto",
@@ -75,18 +79,8 @@ const Contact = () => {
                   <a
                      href={VCARD_HREF}
                      download="contact.vcf"
-                     className="btn-outline"
+                     className="lh-card-link"
                      aria-describedby="contact-vcard-hint"
-                     style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 8,
-                        minHeight: 44,
-                        padding: "8px 16px",
-                        fontSize: 14,
-                        textDecoration: "none",
-                     }}
                   >
                      <UserPlus
                         aria-hidden="true"
@@ -96,11 +90,8 @@ const Contact = () => {
                   </a>
                   <p
                      id="contact-vcard-hint"
-                     style={{
-                        fontSize: 12,
-                        color: TEXT_MUTED,
-                        textAlign: isMobile ? "center" : "left",
-                     }}
+                     className="lh-contact-hint"
+                     style={{ textAlign: isMobile ? "center" : "left" }}
                   >
                      {vcard.hint}
                   </p>
