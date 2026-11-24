@@ -837,23 +837,24 @@ export interface UiCopy {
       keys: { lists: string; choose: string; open: string; close: string };
       groups: {
          go: string;
-         actions: string;
-         under_the_hood: string;
+         shortcuts: string;
+         settings: string;
+         feeds: string;
          projects: string;
-         elsewhere: string;
+         profiles: string;
       };
       rows: {
-         home: PaletteActionCopy;
          section: PaletteRowCopy;
-         email: PaletteActionCopy & { copied: string; failed: string };
          cv: PaletteActionCopy;
          booking: PaletteActionCopy;
-         motion: PaletteRowCopy & { label_full: string; label_reduced: string };
-         notes: PaletteRowCopy & { label_show: string; label_hide: string };
-         llms: PaletteActionCopy;
-         markdown: PaletteActionCopy;
-         rss: PaletteActionCopy;
          vcard: PaletteActionCopy;
+         motion: PaletteRowCopy;
+         notes: Omit<PaletteActionCopy, "detail"> & {
+            detail_show: string;
+            detail_hide: string;
+         };
+         llms: PaletteActionCopy;
+         rss: PaletteActionCopy;
          project: PaletteRowCopy;
          profile: PaletteRowCopy;
       };

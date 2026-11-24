@@ -77,17 +77,27 @@
    padding: 8px 0;
 }
 
-/* A long list (data-many) takes two columns, left to right then top to
-   bottom, where both fit at a readable width (desks; phones keep one). */
+/* A long list (data-many) takes two columns, top to bottom then left to
+   right (--rows is half the count, rounded up), where both fit at a readable
+   width (desks; phones keep one). */
 @container (min-width: 360px) {
-   .palette-list[data-many] [cmdk-list-sizer] {
+   .palette-grid[data-many] {
       display: grid;
+      grid-auto-flow: column;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--rows), auto);
    }
+}
 
-   .palette-list[data-many] .palette-empty {
-      grid-column: 1 / -1;
-   }
+/* While typing, each list's matches sit under its name. */
+.palette-group [cmdk-group-heading] {
+   margin: 0 14px 4px;
+   padding: 10px 0 6px;
+   font-size: 12px;
+}
+
+.palette-group + .palette-group {
+   margin-top: 6px;
 }
 
 .palette-lists > button,

@@ -162,69 +162,51 @@
       },
       "groups": {
          "go": "Go to",
-         "actions": "Actions",
-         "under_the_hood": "Under the hood",
+         "shortcuts": "Shortcuts",
+         "settings": "Settings",
+         "feeds": "Feeds",
          "projects": "Projects",
-         "elsewhere": "Elsewhere"
+         "profiles": "Profiles"
       },
       "rows": {
-         "home": {
-            "keywords": "home top hero start",
-            "label": "Top of the page",
-            "detail": "Back to the start."
-         },
          "section": {
             "keywords": "{id} {label}",
             "detail": "Section {number} · {subtitle}"
          },
-         "email": {
-            "keywords": "copy email address {email}",
-            "label": "Copy email",
-            "copied": "Email copied",
-            "failed": "Couldn't copy the email",
-            "detail": "{email}"
-         },
          "cv": {
             "keywords": "cv resume download pdf",
-            "label": "Download the CV",
+            "label": "Download CV",
             "detail": "The CV as a PDF."
          },
          "booking": {
-            "keywords": "book a call schedule meeting cal",
-            "label": "Book a call",
-            "detail": "Schedule a chat."
-         },
-         "motion": {
-            "keywords": "motion animation toggle reduced full calm",
-            "label_full": "Turn animations back on",
-            "label_reduced": "Calm the animations",
-            "detail": "Motion is {mode} now."
-         },
-         "notes": {
-            "keywords": "notes annotations how it is built behind the scenes",
-            "label_show": "Show the build notes",
-            "label_hide": "Hide the build notes",
-            "detail": "Pin how-it's-built notes on the page."
-         },
-         "llms": {
-            "keywords": "llms txt ai agents machine readable",
-            "label": "Index for AI agents",
-            "detail": "llms.txt, a plain index of this site."
-         },
-         "markdown": {
-            "keywords": "markdown md plain text version",
-            "label": "This page as Markdown",
-            "detail": "index.md, the whole page as plain text."
-         },
-         "rss": {
-            "keywords": "rss feed news subscribe xml",
-            "label": "News feed",
-            "detail": "rss.xml, the news as an RSS feed."
+            "keywords": "book a call schedule chat meeting cal",
+            "label": "Schedule a Chat",
+            "detail": "Book a time to talk."
          },
          "vcard": {
             "keywords": "save contact card vcard vcf phone",
             "label": "Save contact card",
             "detail": "Add me to your contacts."
+         },
+         "motion": {
+            "keywords": "motion animation toggle reduced full calm",
+            "detail": "Motion is {mode} now."
+         },
+         "notes": {
+            "keywords": "notes annotations how it is built behind the scenes",
+            "label": "How it's built",
+            "detail_show": "Pin notes on the page about how it's built.",
+            "detail_hide": "The notes are on; this hides them."
+         },
+         "llms": {
+            "keywords": "llms txt ai agents machine readable index",
+            "label": "llms.txt",
+            "detail": "A plain index of this site for AI agents."
+         },
+         "rss": {
+            "keywords": "rss feed news subscribe xml",
+            "label": "RSS feed",
+            "detail": "The news as an RSS feed."
          },
          "project": {
             "keywords": "{title} source github",

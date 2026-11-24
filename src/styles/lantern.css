@@ -2352,6 +2352,14 @@
    }
 }
 
+/* A list's name over its matches, on a stone rule: the line between a
+   section and the things in it. */
+.lh-window-group [cmdk-group-heading] {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
 .lh-window-entries .palette-empty {
    color: var(--lh-muted);
    font-family: var(--lh-mono);
