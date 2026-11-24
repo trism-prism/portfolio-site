@@ -1,19 +1,14 @@
-import type { ReactNode } from "react";
-import { Command } from "cmdk";
 import {
-   ArrowUpRight,
-   Calendar,
-   Copy,
-   FileDown,
-   FileText,
-   FolderGit2,
-   Hash,
-   ScanEye,
-   Sparkles,
-   UserPlus,
-} from "lucide-react";
+   useLayoutEffect,
+   useMemo,
+   useRef,
+   useState,
+   type KeyboardEvent,
+} from "react";
+import { Command, defaultFilter } from "cmdk";
 import { NAV_SECTIONS } from "@/constants/sections";
 import { getContactOptions } from "@data/contact";
+import { getSectionCopy } from "@data/sections";
 import { getResumeUrl, getSocialProfiles } from "@data/personal";
 import { getFeaturedProjects } from "@data/projects";
 import { getUiCopy } from "@data/ui";
@@ -26,17 +21,19 @@ import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
 import { fillTemplate } from "@utils/fillTemplate";
 import "./command-palette.css";
 
-/* Cmd/Ctrl+K palette, styled as a shell: every row reads as the command you
-   would type (cd about, open cv, git clone ...) with a plain description.
-   Jump to sections, copy the email, grab the CV, book a call, flip the motion
-   setting, open featured projects and profiles. Data comes from data/*.json;
-   the commands, hints and search keywords are the palette copy in ui.json. */
+/* The site's search, Ctrl/Cmd+K (D-29, round 15: the command window). A
+   classic game menu on the Lantern layer: the lists on the left, their
+   entries on the right, a prism pointer on the chosen entry and a box that
+   describes it. Typing searches every list at once. The wording is the
+   site's own (ui.json `palette`, sections.json subtitles); cmdk keeps the
+   dialog, focus, filtering and arrow keys. */
 
 const COPY = getUiCopy().palette;
 const ROWS = COPY.rows;
+const MODES = getUiCopy().motion.modes;
 
-const COPY_COMMAND: Record<CopyState, string> = {
-   idle: ROWS.email.command,
+const EMAIL_LABEL: Record<CopyState, string> = {
+   idle: ROWS.email.label,
    copied: ROWS.email.copied,
    failed: ROWS.email.failed,
 };
@@ -60,45 +57,232 @@ const openExternal = (url: string) => {
    close();
 };
 
-interface RowProps {
-   value: string;
-   command: string;
-   hint: string;
-   icon: ReactNode;
+/** Searches the label and keywords only, never the row's internal id. */
+const searchRows = (_value: string, search: string, keywords?: string[]) =>
+   defaultFilter("", search, keywords);
+
+interface Entry {
+   id: string;
+   label: string;
+   detail: string;
+   keywords: string[];
    onSelect: () => void;
 }
 
-const Row = ({ value, command, hint, icon, onSelect }: RowProps) => (
-   <Command.Item value={value} onSelect={onSelect} className="palette-item">
-      <span className="palette-icon" aria-hidden="true">
-         {icon}
-      </span>
-      <span className="palette-command">{command}</span>
-      <span className="palette-hint">{hint}</span>
-   </Command.Item>
-);
+interface List {
+   id: string;
+   heading: string;
+   entries: Entry[];
+}
 
-const slug = (text: string) =>
-   text
-      .toLowerCase()
-      .replaceAll(/[^a-z0-9]+/g, "-")
-      .replaceAll(/^-|-$/g, "");
+const words = (text: string) => text.split(/\s+/).filter(Boolean);
 
 const CommandPalette = ({ open }: { open: boolean }) => {
    const { navigateToSection } = useSectionNavigation();
    const { preference, setPreference } = useMotionPreference();
-   // Holds the page still behind the palette; the list scrolls itself
+   // Holds the page still behind the window; the entries scroll themselves
    // (data-lenis-prevent), since a stopped Lenis cancels every other wheel.
    useScrollLock(open);
    const emailCopy = useCopyFeedback();
    const annotationsOn = useAnnotationsOn();
-   const contacts = getContactOptions();
-   const email = contacts.find((c) => c.link.startsWith("mailto:"))?.value;
-   const booking = contacts.find((c) => hostOf(c.link) === "cal.com")?.link;
+   const inputRef = useRef<HTMLInputElement>(null);
+   const entriesRef = useRef<HTMLDivElement>(null);
+   const [search, setSearch] = useState("");
+   const [listIndex, setListIndex] = useState(0);
+   const [selected, setSelected] = useState("");
+   // The window stays mounted once loaded: each opening starts on the first
+   // list with an empty field.
+   const [wasOpen, setWasOpen] = useState(open);
+   if (open !== wasOpen) {
+      setWasOpen(open);
+      if (open) {
+         setSearch("");
+         setListIndex(0);
+         setSelected("");
+      }
+   }
 
-   const go = (id: string) => {
-      close();
-      navigateToSection(id);
+   const lists = useMemo<List[]>(() => {
+      const contacts = getContactOptions();
+      const email = contacts.find((c) => c.link.startsWith("mailto:"))?.value;
+      const booking = contacts.find((c) => hostOf(c.link) === "cal.com")?.link;
+      const go = (id: string) => {
+         close();
+         navigateToSection(id);
+      };
+      const nextMode = preference === "reduced" ? "full" : "reduced";
+
+      const goTo: Entry[] = [
+         {
+            id: "home",
+            label: ROWS.home.label,
+            detail: ROWS.home.detail,
+            keywords: [ROWS.home.label, ...words(ROWS.home.keywords)],
+            onSelect: () => go("hero"),
+         },
+         ...NAV_SECTIONS.map(({ id, label }, index) => ({
+            id: `section-${id}`,
+            label,
+            detail: fillTemplate(ROWS.section.detail, {
+               number: String(index + 1).padStart(2, "0"),
+               subtitle: getSectionCopy(id).subtitle,
+            }),
+            keywords: words(fillTemplate(ROWS.section.keywords, { id, label })),
+            onSelect: () => go(id),
+         })),
+      ];
+
+      const actions: Entry[] = [];
+      if (email) {
+         actions.push({
+            id: "email",
+            label: EMAIL_LABEL[emailCopy.state],
+            detail: fillTemplate(ROWS.email.detail, { email }),
+            keywords: [
+               ROWS.email.label,
+               ...words(fillTemplate(ROWS.email.keywords, { email })),
+            ],
+            onSelect: () => void emailCopy.copy(email),
+         });
+      }
+      actions.push({
+         id: "cv",
+         label: ROWS.cv.label,
+         detail: ROWS.cv.detail,
+         keywords: [ROWS.cv.label, ...words(ROWS.cv.keywords)],
+         onSelect: () => openExternal(getResumeUrl()),
+      });
+      if (booking) {
+         actions.push({
+            id: "booking",
+            label: ROWS.booking.label,
+            detail: ROWS.booking.detail,
+            keywords: [ROWS.booking.label, ...words(ROWS.booking.keywords)],
+            onSelect: () => openExternal(booking),
+         });
+      }
+      const motionLabel =
+         nextMode === "full" ? ROWS.motion.label_full : ROWS.motion.label_reduced;
+      actions.push({
+         id: "motion",
+         label: motionLabel,
+         detail: fillTemplate(ROWS.motion.detail, {
+            mode: MODES[preference].toLowerCase(),
+         }),
+         keywords: [motionLabel, ...words(ROWS.motion.keywords)],
+         onSelect: () => {
+            setPreference(nextMode);
+            close();
+         },
+      });
+
+      const notesLabel = annotationsOn
+         ? ROWS.notes.label_hide
+         : ROWS.notes.label_show;
+      const fixed = (
+         id: "llms" | "markdown" | "rss",
+         file: string,
+      ): Entry => ({
+         id,
+         label: ROWS[id].label,
+         detail: ROWS[id].detail,
+         keywords: [ROWS[id].label, ...words(ROWS[id].keywords)],
+         onSelect: () => openExternal(siteFile(file)),
+      });
+      const underTheHood: Entry[] = [
+         {
+            id: "notes",
+            label: notesLabel,
+            detail: ROWS.notes.detail,
+            keywords: [notesLabel, ...words(ROWS.notes.keywords)],
+            onSelect: () => {
+               toggleAnnotations();
+               close();
+            },
+         },
+         fixed("llms", "llms.txt"),
+         fixed("markdown", "index.md"),
+         fixed("rss", "rss.xml"),
+         {
+            id: "vcard",
+            label: ROWS.vcard.label,
+            detail: ROWS.vcard.detail,
+            keywords: [ROWS.vcard.label, ...words(ROWS.vcard.keywords)],
+            onSelect: () => {
+               globalThis.location.assign(siteFile("contact.vcf"));
+               close();
+            },
+         },
+      ];
+
+      const projects: Entry[] = getFeaturedProjects()
+         .filter((project) => project.github)
+         .map((project) => ({
+            id: `project-${project.id}`,
+            label: project.title,
+            detail: ROWS.project.detail,
+            keywords: words(
+               fillTemplate(ROWS.project.keywords, { title: project.title }),
+            ),
+            onSelect: () => openExternal(project.github),
+         }));
+
+      const elsewhere: Entry[] = getSocialProfiles().map((profile) => ({
+         id: `profile-${profile.id}`,
+         label: profile.name,
+         detail: fillTemplate(ROWS.profile.detail, {
+            host: profile.link.replace(/^https?:\/\/(www\.)?/, ""),
+         }),
+         keywords: words(
+            fillTemplate(ROWS.profile.keywords, { name: profile.name }),
+         ),
+         onSelect: () => openExternal(profile.link),
+      }));
+
+      return [
+         { id: "go", heading: COPY.groups.go, entries: goTo },
+         { id: "actions", heading: COPY.groups.actions, entries: actions },
+         {
+            id: "under_the_hood",
+            heading: COPY.groups.under_the_hood,
+            entries: underTheHood,
+         },
+         { id: "projects", heading: COPY.groups.projects, entries: projects },
+         { id: "elsewhere", heading: COPY.groups.elsewhere, entries: elsewhere },
+      ].filter((list) => list.entries.length > 0);
+   }, [
+      annotationsOn,
+      emailCopy,
+      navigateToSection,
+      preference,
+      setPreference,
+   ]);
+
+   const searching = search.trim().length > 0;
+   const active = lists[Math.min(listIndex, lists.length - 1)];
+   const shown = searching ? lists.flatMap((list) => list.entries) : active.entries;
+   const chosen =
+      shown.find((entry) => entry.id === selected) ??
+      (searching ? undefined : shown[0]);
+
+   // A new search or list starts at the top, where its first entry is chosen.
+   useLayoutEffect(() => {
+      if (entriesRef.current) entriesRef.current.scrollTop = 0;
+   }, [search, listIndex]);
+
+   const showList = (index: number) => {
+      const next = (index + lists.length) % lists.length;
+      setListIndex(next);
+      setSearch("");
+      setSelected(lists[next].entries[0].id);
+   };
+
+   const onKeyDown = (event: KeyboardEvent) => {
+      if (searching) return;
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+         event.preventDefault();
+         showList(listIndex + (event.key === "ArrowRight" ? 1 : -1));
+      }
    };
 
    return (
@@ -109,187 +293,91 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          // On the Lantern layer (D-29): a stone plate over the night's ink.
          overlayClassName="palette-overlay lh-scrim"
          contentClassName="palette lh-plate lh-palette"
+         value={chosen?.id ?? ""}
+         onValueChange={setSelected}
+         filter={searchRows}
+         onKeyDown={onKeyDown}
          loop
       >
-         <div className="palette-prompt">
-            <span aria-hidden="true">{COPY.prompt}</span>
-            <Command.Input
-               placeholder={COPY.placeholder}
-               className="palette-input"
-               autoCapitalize="none"
-               autoCorrect="off"
-               spellCheck={false}
-               enterKeyHint="go"
-            />
-            <kbd className="palette-kbd">{COPY.close_key}</kbd>
-         </div>
-         <Command.List className="palette-list" data-lenis-prevent>
-            <Command.Empty className="palette-empty">
-               {COPY.empty}
-            </Command.Empty>
-
-            <Command.Group heading={COPY.groups.go} className="palette-group">
-               <Row
-                  value={ROWS.home.keywords}
-                  command={ROWS.home.command}
-                  hint={ROWS.home.hint}
-                  icon={<Hash size={14} />}
-                  onSelect={() => go("hero")}
+         <div className="lh-window">
+            <div className="palette-field lh-window-field">
+               <span className="lh-window-caret" aria-hidden="true">
+                  ›
+               </span>
+               <Command.Input
+                  ref={inputRef}
+                  value={search}
+                  onValueChange={setSearch}
+                  placeholder={COPY.placeholder}
+                  className="palette-input"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
                />
-               {NAV_SECTIONS.map(({ id, label }) => (
-                  <Row
-                     key={id}
-                     value={fillTemplate(ROWS.section.keywords, { id, label })}
-                     command={fillTemplate(ROWS.section.command, { id })}
-                     hint={label}
-                     icon={<Hash size={14} />}
-                     onSelect={() => go(id)}
-                  />
-               ))}
-            </Command.Group>
-
-            <Command.Group
-               heading={COPY.groups.actions}
-               className="palette-group"
-            >
-               {email && (
-                  <Row
-                     value={fillTemplate(ROWS.email.keywords, { email })}
-                     command={COPY_COMMAND[emailCopy.state]}
-                     hint={email}
-                     icon={<Copy size={14} />}
-                     onSelect={() => void emailCopy.copy(email)}
-                  />
-               )}
-               <Row
-                  value={ROWS.cv.keywords}
-                  command={ROWS.cv.command}
-                  hint={ROWS.cv.hint}
-                  icon={<FileDown size={14} />}
-                  onSelect={() => openExternal(getResumeUrl())}
-               />
-               {booking && (
-                  <Row
-                     value={ROWS.booking.keywords}
-                     command={ROWS.booking.command}
-                     hint={ROWS.booking.hint}
-                     icon={<Calendar size={14} />}
-                     onSelect={() => openExternal(booking)}
-                  />
-               )}
-               <Row
-                  value={ROWS.motion.keywords}
-                  command={fillTemplate(ROWS.motion.command, {
-                     mode: preference === "reduced" ? "full" : "reduced",
-                  })}
-                  hint={
-                     preference === "reduced"
-                        ? ROWS.motion.hint_full
-                        : ROWS.motion.hint_reduced
-                  }
-                  icon={<Sparkles size={14} />}
-                  onSelect={() => {
-                     setPreference(
-                        preference === "reduced" ? "full" : "reduced",
+               <kbd className="palette-kbd lh-window-key">{COPY.close_key}</kbd>
+            </div>
+            <div className="palette-body">
+               <div className="palette-lists lh-window-lists">
+                  {lists.map((list, index) => {
+                     const on = !searching && list === active;
+                     return (
+                        <button
+                           key={list.id}
+                           type="button"
+                           // The arrow keys move between lists; the field keeps focus.
+                           tabIndex={-1}
+                           aria-pressed={on}
+                           className={`lh-window-list${on ? " is-on" : ""}`}
+                           onClick={() => {
+                              showList(index);
+                              inputRef.current?.focus();
+                           }}
+                        >
+                           <span className="lh-window-pointer" aria-hidden="true" />
+                           {list.heading}
+                        </button>
                      );
-                     close();
-                  }}
-               />
-            </Command.Group>
-
-            <Command.Group
-               heading={COPY.groups.under_the_hood}
-               className="palette-group"
-            >
-               <Row
-                  value={ROWS.notes.keywords}
-                  command={fillTemplate(ROWS.notes.command, {
-                     state: annotationsOn ? "off" : "on",
                   })}
-                  hint={
-                     annotationsOn ? ROWS.notes.hint_hide : ROWS.notes.hint_show
-                  }
-                  icon={<ScanEye size={14} />}
-                  onSelect={() => {
-                     toggleAnnotations();
-                     close();
-                  }}
-               />
-               <Row
-                  value={ROWS.llms.keywords}
-                  command={ROWS.llms.command}
-                  hint={ROWS.llms.hint}
-                  icon={<FileText size={14} />}
-                  onSelect={() => openExternal(siteFile("llms.txt"))}
-               />
-               <Row
-                  value={ROWS.markdown.keywords}
-                  command={ROWS.markdown.command}
-                  hint={ROWS.markdown.hint}
-                  icon={<FileText size={14} />}
-                  onSelect={() => openExternal(siteFile("index.md"))}
-               />
-               <Row
-                  value={ROWS.rss.keywords}
-                  command={ROWS.rss.command}
-                  hint={ROWS.rss.hint}
-                  icon={<FileText size={14} />}
-                  onSelect={() => openExternal(siteFile("rss.xml"))}
-               />
-               <Row
-                  value={ROWS.vcard.keywords}
-                  command={ROWS.vcard.command}
-                  hint={ROWS.vcard.hint}
-                  icon={<UserPlus size={14} />}
-                  onSelect={() => {
-                     globalThis.location.assign(siteFile("contact.vcf"));
-                     close();
-                  }}
-               />
-            </Command.Group>
-
-            <Command.Group
-               heading={COPY.groups.projects}
-               className="palette-group"
-            >
-               {getFeaturedProjects()
-                  .filter((project) => project.github)
-                  .map((project) => (
-                     <Row
-                        key={project.id}
-                        value={fillTemplate(ROWS.project.keywords, {
-                           title: project.title,
-                        })}
-                        command={fillTemplate(ROWS.project.command, {
-                           slug: slug(project.title),
-                        })}
-                        hint={project.title}
-                        icon={<FolderGit2 size={14} />}
-                        onSelect={() => openExternal(project.github)}
-                     />
+               </div>
+               <Command.List
+                  ref={entriesRef}
+                  className="palette-list lh-window-entries"
+                  data-lenis-prevent
+               >
+                  <Command.Empty className="palette-empty">
+                     {COPY.empty}
+                  </Command.Empty>
+                  {shown.map((entry) => (
+                     <Command.Item
+                        key={entry.id}
+                        value={entry.id}
+                        keywords={entry.keywords}
+                        onSelect={entry.onSelect}
+                        aria-describedby="palette-detail"
+                        className="palette-item lh-window-entry"
+                     >
+                        <span className="lh-window-pointer" aria-hidden="true" />
+                        <span className="palette-label">{entry.label}</span>
+                     </Command.Item>
                   ))}
-            </Command.Group>
-
-            <Command.Group
-               heading={COPY.groups.elsewhere}
-               className="palette-group"
-            >
-               {getSocialProfiles().map((profile) => (
-                  <Row
-                     key={profile.id}
-                     value={fillTemplate(ROWS.profile.keywords, {
-                        name: profile.name,
-                     })}
-                     command={fillTemplate(ROWS.profile.command, {
-                        slug: profile.name.toLowerCase(),
-                     })}
-                     hint={profile.link.replace(/^https?:\/\/(www\.)?/, "")}
-                     icon={<ArrowUpRight size={14} />}
-                     onSelect={() => openExternal(profile.link)}
-                  />
-               ))}
-            </Command.Group>
-         </Command.List>
+               </Command.List>
+            </div>
+            <div id="palette-detail" className="palette-detail lh-window-detail">
+               {chosen && (
+                  <>
+                     <span className="lh-window-detail-title">{chosen.label}</span>
+                     <span>{chosen.detail}</span>
+                  </>
+               )}
+            </div>
+         </div>
+         <div className="palette-keys lh-window-keys" aria-hidden="true">
+            {!searching && <span>{COPY.keys.lists}</span>}
+            <span>{COPY.keys.choose}</span>
+            <span>{COPY.keys.open}</span>
+            <span>{COPY.keys.close}</span>
+         </div>
       </Command.Dialog>
    );
 };

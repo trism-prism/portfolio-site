@@ -1,12 +1,12 @@
-/* ===== Command palette (cmdk), styled as a shell =====
-   Imported by CommandPalette.tsx, so it ships in the lazy palette chunk. The
-   nav triggers stay in index.css because the eager NavBar renders them. */
+/* ===== The site's search (cmdk), laid out as a command window =====
+   Imported by CommandPalette.tsx, so it ships in the lazy palette chunk. Only
+   position, size and layout live here; every colour, edge and type choice is
+   the Lantern layer's (lantern.css, "The site's search"). The nav triggers
+   stay in index.css because the eager NavBar renders them. */
 .palette-overlay {
    position: fixed;
    inset: 0;
    z-index: 90;
-   background: rgb(5 8 9 / 0.6);
-   backdrop-filter: blur(6px);
    /* Fades in with the panel instead of snapping on under it */
    transition: opacity 0.18s var(--ease-cinematic);
 }
@@ -22,32 +22,24 @@
    top: min(18vh, 140px);
    left: 50%;
    z-index: 91;
-   width: min(640px, calc(100vw - 24px));
+   width: min(600px, calc(100vw - 24px));
    transform: translateX(-50%);
    overflow: hidden;
-   border: 1px solid rgb(255 255 255 / 0.08);
-   border-radius: 16px;
-   background: var(--color-bg-card);
-   box-shadow: 0 24px 80px rgb(0 0 0 / 0.5);
    animation: palette-in 0.18s ease-out;
 }
 
 @keyframes palette-in {
    from {
       opacity: 0;
-      transform: translateX(-50%) translateY(-6px) scale(0.98);
+      transform: translateX(-50%) translateY(-6px);
    }
 }
 
-.palette-prompt {
+.palette-field {
    display: flex;
    align-items: center;
    gap: 10px;
-   padding: 14px 16px;
-   border-bottom: 1px solid rgb(255 255 255 / 0.06);
-   color: var(--color-accent-blue-light);
-   font-family: var(--font-mono);
-   font-size: 13px;
+   padding: 12px 14px;
 }
 
 .palette-input {
@@ -56,100 +48,105 @@
    border: 0;
    outline: 0;
    background: none;
-   color: var(--color-text-primary);
-   font-family: var(--font-mono);
    font-size: 16px;
 }
 
-.palette-input::placeholder {
-   color: var(--color-text-muted);
+.palette-kbd {
+   padding: 3px 7px;
+   font-size: 12px;
 }
 
-.palette-kbd {
-   padding: 2px 6px;
-   border: 1px solid rgb(255 255 255 / 0.1);
-   border-radius: 6px;
-   color: var(--color-text-muted);
-   font-family: var(--font-mono);
-   font-size: 11px;
+/* The lists on the left, the chosen list's entries on the right. */
+.palette-body {
+   display: grid;
+   grid-template-columns: 150px minmax(0, 1fr);
+   min-height: 250px;
+}
+
+.palette-lists {
+   display: flex;
+   flex-direction: column;
+   padding: 8px 0;
 }
 
 .palette-list {
-   max-height: min(420px, 60vh);
+   max-height: min(300px, 50vh);
    overflow-y: auto;
    overscroll-behavior: contain;
-   padding: 6px;
+   padding: 8px 0;
 }
 
-/* The on-screen keyboard covers the lower part of the viewport without
-   shrinking vh, so on touch screens the list is capped and the panel sits
-   higher, keeping the input and the results above the keyboard. */
-@media (pointer: coarse) {
-   .palette {
-      top: max(env(safe-area-inset-top), 8px);
-   }
-
-   .palette-list {
-      max-height: min(420px, 38dvh);
-   }
-}
-
-.palette-group [cmdk-group-heading] {
-   padding: 10px 10px 6px;
-   color: var(--color-text-muted);
-   font-family: var(--font-mono);
-   font-size: 11px;
-   letter-spacing: 0.12em;
-   text-transform: uppercase;
-}
-
+.palette-lists > button,
 .palette-item {
+   position: relative;
    display: flex;
    align-items: center;
-   gap: 12px;
    min-width: 0;
-   min-height: 44px;
-   padding: 8px 10px;
-   overflow: hidden;
-   border-radius: 10px;
+   min-height: 38px;
+   padding: 6px 10px 6px 26px;
    cursor: pointer;
+   text-align: left;
 }
 
-.palette-item[data-selected="true"] {
-   background: rgb(255 255 255 / 0.05);
-}
-
-.palette-item[data-selected="true"] .palette-command {
-   color: var(--color-accent-blue-light);
-}
-
-.palette-icon {
-   display: inline-flex;
-   color: var(--color-text-muted);
-}
-
-.palette-command {
+.palette-label {
    overflow: hidden;
-   color: var(--color-text-primary);
-   font-family: var(--font-mono);
-   font-size: 13px;
-   text-overflow: ellipsis;
-   white-space: nowrap;
-}
-
-.palette-hint {
-   overflow: hidden;
-   margin-left: auto;
-   color: var(--color-text-muted);
-   font-size: 12px;
    text-overflow: ellipsis;
    white-space: nowrap;
 }
 
 .palette-empty {
-   padding: 24px;
-   color: var(--color-text-muted);
-   font-family: var(--font-mono);
+   padding: 20px 16px;
    font-size: 13px;
-   text-align: center;
+}
+
+.palette-detail {
+   display: grid;
+   gap: 2px;
+   min-height: 64px;
+   padding: 12px 14px;
+}
+
+.palette-keys {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 6px 16px;
+   padding: 10px 16px;
+   font-size: 12px;
+}
+
+/* Phones: a narrower list column, its names a size down so each holds one
+   line ("Under the hood" is the longest). */
+@media (max-width: 560px) {
+   .palette-body {
+      grid-template-columns: 128px minmax(0, 1fr);
+   }
+
+   .palette-lists > button {
+      padding-right: 6px;
+      padding-left: 24px;
+      font-size: 14px;
+      white-space: nowrap;
+   }
+}
+
+/* The on-screen keyboard covers the lower part of the viewport without
+   shrinking vh, so on touch screens the entries are capped and the window
+   sits higher, keeping the field, the entries and the description above the
+   keyboard. There are no arrow keys to explain, so the key line goes. */
+@media (pointer: coarse) {
+   .palette {
+      top: max(env(safe-area-inset-top), 8px);
+   }
+
+   .palette-body {
+      min-height: 0;
+   }
+
+   .palette-list {
+      max-height: min(300px, 30dvh);
+   }
+
+   .palette-keys {
+      display: none;
+   }
 }

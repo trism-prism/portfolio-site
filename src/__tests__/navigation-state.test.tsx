@@ -228,9 +228,9 @@ describe("navigation and persistent UI state", () => {
          screen.getByRole("dialog", { name: "Navigation menu" }),
       ).toBeTruthy();
       fireEvent.click(
-         screen.getByRole("button", { name: "Open command palette" }),
+         screen.getByRole("button", { name: "Search the site" }),
       );
-      fireEvent.click(await screen.findByRole("option", { name: /cd about/ }));
+      fireEvent.click(await screen.findByRole("option", { name: "About" }));
       await waitFor(() => {
          expect(globalThis.location.hash).toBe("#about");
          expect(document.documentElement.style.overflow).not.toBe("hidden");

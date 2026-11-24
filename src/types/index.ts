@@ -686,16 +686,16 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
 }
 
 // ===== Site chrome =====
-/** One command palette row: its search keywords and the shell-style command
- *  it shows. Rows built per section, project or profile show that item's
- *  name as the hint; fixed rows carry their own. */
+/** One search row (D-29, round 15): its search keywords and, for fixed rows,
+ *  the plain label and the line shown in the description box. Rows built per
+ *  section, project or profile take that item's name as the label. */
 interface PaletteRowCopy {
    keywords: string;
-   command: string;
+   detail: string;
 }
 
 interface PaletteActionCopy extends PaletteRowCopy {
-   hint: string;
+   label: string;
 }
 
 /** One Pictionary doodle in the footer: the answer, what the row shouts
@@ -829,10 +829,12 @@ export interface UiCopy {
    };
    palette: {
       label: string;
+      /** The shell prompt, kept for the contact form's push log. */
       prompt: string;
       placeholder: string;
       close_key: string;
       empty: string;
+      keys: { lists: string; choose: string; open: string; close: string };
       groups: {
          go: string;
          actions: string;
@@ -843,11 +845,11 @@ export interface UiCopy {
       rows: {
          home: PaletteActionCopy;
          section: PaletteRowCopy;
-         email: PaletteRowCopy & { copied: string; failed: string };
+         email: PaletteActionCopy & { copied: string; failed: string };
          cv: PaletteActionCopy;
          booking: PaletteActionCopy;
-         motion: PaletteRowCopy & { hint_full: string; hint_reduced: string };
-         notes: PaletteRowCopy & { hint_show: string; hint_hide: string };
+         motion: PaletteRowCopy & { label_full: string; label_reduced: string };
+         notes: PaletteRowCopy & { label_show: string; label_hide: string };
          llms: PaletteActionCopy;
          markdown: PaletteActionCopy;
          rss: PaletteActionCopy;

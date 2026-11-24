@@ -2222,7 +2222,9 @@
    transform: none;
 }
 
-/* The command palette: a stone plate kept fixed in place, over the ink. */
+/* The site's search (D-29, round 15): a command window, one stone plate over
+   the ink. Inside it a double stone frame holds the field, the lists, the
+   entries and the description box; the key line sits under the frame. */
 .lh-scrim.palette-overlay {
    background: rgb(13 18 28 / 0.82);
    backdrop-filter: none;
@@ -2231,7 +2233,7 @@
 .lh-plate.lh-palette {
    position: fixed;
    display: block;
-   padding: var(--lh-edge);
+   padding: 6px;
    border: 0;
    border-radius: 0;
    background: var(--lh-line);
@@ -2241,55 +2243,135 @@
    cursor: default;
 }
 
-.lh-palette .palette-prompt {
-   border-bottom: var(--lh-edge) solid var(--lh-line);
-   color: var(--lh-lilac);
+.lh-window {
+   margin: 4px;
+   border: var(--lh-edge) solid var(--lh-line-hi);
+   outline: var(--lh-edge) solid var(--lh-line);
+   outline-offset: 2px;
 }
 
-.lh-palette .palette-input {
+.lh-window-field {
+   border-bottom: var(--lh-edge) solid var(--lh-line-hi);
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 13px;
+}
+
+.lh-window-field .palette-input {
    color: var(--lh-text);
+   font-family: var(--lh-mono);
 }
 
-.lh-palette .palette-input::placeholder {
+.lh-window-field .palette-input::placeholder {
    color: var(--lh-muted);
 }
 
-.lh-palette .palette-kbd {
+.lh-window-key {
    border: 0;
    border-radius: 0;
    background: var(--lh-panel-hi);
    color: var(--lh-muted);
+   font-family: var(--lh-mono);
 }
 
-.lh-palette .palette-group [cmdk-group-heading] {
-   color: var(--lh-muted);
-   font-size: 12px;
-   letter-spacing: 0;
-   text-transform: none;
+.lh-palette .palette-body {
+   border-bottom: var(--lh-edge) solid var(--lh-line-hi);
 }
 
-.lh-palette .palette-item {
+.lh-window-lists {
+   border-right: var(--lh-edge) solid var(--lh-line-hi);
+}
+
+.lh-window-list {
+   border: 0;
    border-radius: 0;
-}
-
-.lh-palette .palette-item[data-selected="true"] {
-   background: var(--lh-panel-hi);
-}
-
-.lh-palette .palette-item[data-selected="true"] .palette-command {
-   color: var(--lh-lilac);
-}
-
-.lh-palette :is(.palette-icon, .palette-hint, .palette-empty) {
+   background: none;
    color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   font-weight: 600;
 }
 
-.lh-palette .palette-command {
+.lh-window-list.is-on {
    color: var(--lh-text);
 }
 
-.lh-palette .palette-hint {
+.lh-window-entry {
+   color: var(--lh-text);
    font-family: var(--lh-body);
+   font-size: 15px;
+}
+
+/* The pointer: a small stepped arrow. The chosen list's is stone; the chosen
+   entry's carries the prism, C-1's one exception (round 15): the open search
+   hides the hero, so it is the one prismatic thing on screen. */
+.lh-window-pointer {
+   position: absolute;
+   top: 50%;
+   left: 8px;
+   width: 10px;
+   height: 12px;
+   margin-top: -6px;
+   visibility: hidden;
+   clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.lh-window-list.is-on .lh-window-pointer {
+   visibility: visible;
+   background: var(--lh-line-hi);
+}
+
+.lh-window-entry[data-selected="true"] .lh-window-pointer {
+   visibility: visible;
+   background:
+      repeating-linear-gradient(45deg, rgb(241 248 251 / 0.3) 0 10px, transparent 10px 20px),
+      repeating-linear-gradient(-45deg, rgb(241 248 251 / 0.16) 0 10px, transparent 10px 20px),
+      linear-gradient(
+         90deg,
+         var(--lh-cyan) 0 16.66%,
+         var(--lh-lilac) 16.66% 33.33%,
+         var(--lh-violet) 33.33% 50%,
+         var(--lh-peach) 50% 66.66%,
+         var(--lh-white) 66.66% 83.33%,
+         var(--lh-cyan) 83.33% 100%
+      );
+   background-size: auto, auto, 240px 100%;
+   animation: lh-prism-drift 18s linear infinite;
+}
+
+/* The bands drift slowly; Reduced holds them still (index.css). */
+@keyframes lh-prism-drift {
+   to {
+      background-position: 0 0, 0 0, 240px 0;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .lh-window-entry[data-selected="true"] .lh-window-pointer {
+      animation: none;
+   }
+}
+
+.lh-window-entries .palette-empty {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
+.lh-window-detail {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 14px;
+}
+
+.lh-window-detail-title {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 18px;
+}
+
+.lh-window-keys {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
 }
 
 /* "Show all" under the learning grid on phones. */

@@ -22,7 +22,7 @@
       "navigate_label": "Navigate to {label}",
       "notes": "How it's built",
       "notes_label": "How this site is built",
-      "palette_label": "Open command palette",
+      "palette_label": "Search the site",
       "palette_key": "Ctrl K",
       "contact": "Contact Me",
       "more": "More",
@@ -149,11 +149,17 @@
       "turn_off": "Turn off"
    },
    "palette": {
-      "label": "Command palette",
+      "label": "Search the site",
       "prompt": "~/portfolio $",
-      "placeholder": "type a command or search",
+      "placeholder": "Search the site",
       "close_key": "esc",
-      "empty": "command not found. try \"cd\" or \"open\"",
+      "empty": "Nothing matches that.",
+      "keys": {
+         "lists": "← → lists",
+         "choose": "↑ ↓ choose",
+         "open": "Enter open",
+         "close": "Esc close"
+      },
       "groups": {
          "go": "Go to",
          "actions": "Actions",
@@ -163,69 +169,70 @@
       },
       "rows": {
          "home": {
-            "keywords": "cd home top hero",
-            "command": "cd ~",
-            "hint": "Top of the page"
+            "keywords": "home top hero start",
+            "label": "Top of the page",
+            "detail": "Back to the start."
          },
          "section": {
-            "keywords": "cd {id} {label}",
-            "command": "cd {id}"
+            "keywords": "{id} {label}",
+            "detail": "Section {number} · {subtitle}"
          },
          "email": {
-            "keywords": "copy email {email}",
-            "command": "pbcopy email",
-            "copied": "copied",
-            "failed": "copy failed"
+            "keywords": "copy email address {email}",
+            "label": "Copy email",
+            "copied": "Email copied",
+            "failed": "Couldn't copy the email",
+            "detail": "{email}"
          },
          "cv": {
-            "keywords": "open cv resume download pdf",
-            "command": "open cv.pdf",
-            "hint": "Download the CV"
+            "keywords": "cv resume download pdf",
+            "label": "Download the CV",
+            "detail": "The CV as a PDF."
          },
          "booking": {
             "keywords": "book a call schedule meeting cal",
-            "command": "cal book",
-            "hint": "Schedule a chat"
+            "label": "Book a call",
+            "detail": "Schedule a chat."
          },
          "motion": {
-            "keywords": "motion animation toggle reduced full",
-            "command": "motion --{mode}",
-            "hint_full": "Turn animations back on",
-            "hint_reduced": "Calm the animations"
+            "keywords": "motion animation toggle reduced full calm",
+            "label_full": "Turn animations back on",
+            "label_reduced": "Calm the animations",
+            "detail": "Motion is {mode} now."
          },
          "notes": {
             "keywords": "notes annotations how it is built behind the scenes",
-            "command": "notes --{state}",
-            "hint_show": "Pin how-it's-built notes on the page",
-            "hint_hide": "Hide the build notes"
+            "label_show": "Show the build notes",
+            "label_hide": "Hide the build notes",
+            "detail": "Pin how-it's-built notes on the page."
          },
          "llms": {
-            "keywords": "cat llms txt ai agents machine readable",
-            "command": "cat llms.txt",
-            "hint": "The index for AI agents"
+            "keywords": "llms txt ai agents machine readable",
+            "label": "Index for AI agents",
+            "detail": "llms.txt, a plain index of this site."
          },
          "markdown": {
-            "keywords": "open markdown md plain text version",
-            "command": "open index.md",
-            "hint": "This whole page as Markdown"
+            "keywords": "markdown md plain text version",
+            "label": "This page as Markdown",
+            "detail": "index.md, the whole page as plain text."
          },
          "rss": {
             "keywords": "rss feed news subscribe xml",
-            "command": "curl rss.xml",
-            "hint": "News as an RSS feed"
+            "label": "News feed",
+            "detail": "rss.xml, the news as an RSS feed."
          },
          "vcard": {
             "keywords": "save contact card vcard vcf phone",
-            "command": "save contact.vcf",
-            "hint": "Add me to your contacts"
+            "label": "Save contact card",
+            "detail": "Add me to your contacts."
          },
          "project": {
-            "keywords": "git clone {title}",
-            "command": "git clone {slug}"
+            "keywords": "{title} source github",
+            "detail": "Open the source on GitHub."
          },
          "profile": {
-            "keywords": "open {name}",
-            "command": "open {slug}"
+            "keywords": "{name}",
+            "detail": "{host}"
          }
       }
    },
