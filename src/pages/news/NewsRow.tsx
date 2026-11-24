@@ -1,19 +1,16 @@
-import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { NewsItem } from "@/types";
 import { newsHash } from "../../../scripts/lib/news-hash.js";
 import { motion } from "motion/react";
 import useMotionPreference from "@hooks/useMotionPreference";
+import { EASING } from "@/constants/theme";
 import { NEWS_TYPES } from "./newsTypes";
 
 const NODE_HIDDEN = { opacity: 0, scale: 0.3 };
 const NODE_SHOWN = { opacity: 1, scale: 1 };
 const NODE_VIEWPORT = { once: true, margin: "0px 0px -8% 0px" } as const;
-const NODE_TRANSITION = {
-   type: "spring",
-   stiffness: 520,
-   damping: 26,
-} as const;
+// A short settle with no overshoot (M-4): the layer's nodes don't spring.
+const NODE_TRANSITION = { duration: 0.25, ease: EASING.cinematic };
 
 const MONTHS = [
    "Jan",
@@ -50,7 +47,6 @@ const NewsRow = ({
    const meta = NEWS_TYPES[item.type];
    const Icon = meta.icon;
    const className = `news-row news-row--${item.impact ?? "normal"}`;
-   const style = { "--news-tone": meta.tone } as CSSProperties;
    const body = (
       <>
          {/* Commit node on the graph rail (the rail is the ul's ::before). */}
@@ -92,12 +88,11 @@ const NewsRow = ({
          target="_blank"
          rel="noopener noreferrer"
          className={className}
-         style={style}
       >
          {body}
       </a>
    ) : (
-      <div className={className} style={style}>
+      <div className={className}>
          {body}
       </div>
    );

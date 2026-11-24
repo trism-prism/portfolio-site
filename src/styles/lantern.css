@@ -1791,6 +1791,114 @@
    font-family: var(--lh-mono);
 }
 
+/* ===== News (news.css loads later, so overrides of its one-class rules are
+   scoped under .lh-news) ===== */
+
+.lh-news .news-filters {
+   margin-bottom: 8px;
+}
+
+/* Eight chips: a little tighter than Projects' so they hold one row at the
+   section's narrow width instead of leaving one chip alone on a second. */
+.lh-news .lh-plate.lh-filter {
+   gap: 6px;
+   padding: 0 10px;
+   font-size: 13px;
+}
+
+.lh-news .news-icon {
+   color: var(--lh-muted);
+}
+
+.lh-plate.lh-filter[aria-pressed="true"] .news-icon {
+   color: var(--lh-text);
+}
+
+/* The commit rail: a stone line, square stone nodes with no ring, scale or
+   spring (M-4); a major item's node is larger and bone, a minor one hollow. */
+.lh-news .news-graph > li::before {
+   background: var(--lh-line-hi);
+}
+
+.lh-news .news-node::before {
+   width: 8px;
+   height: 8px;
+   border-radius: 0;
+   background: var(--lh-muted);
+   box-shadow: none;
+   transform: none;
+}
+
+.lh-news .news-row--major .news-node::before {
+   width: 10px;
+   height: 10px;
+   background: var(--lh-text);
+}
+
+.lh-news .news-row--minor .news-node::before {
+   background: var(--lh-bg);
+   box-shadow: inset 0 0 0 2px var(--lh-muted);
+}
+
+/* A linked row lights its face in stone under the pointer; it doesn't slide. */
+.lh-news .news-row {
+   border: 0;
+   border-radius: 0;
+   transition: background-color 0.15s ease;
+}
+
+.lh-news a.news-row:focus-visible {
+   background: var(--lh-panel);
+   outline: 2px solid var(--lh-text);
+   outline-offset: -2px;
+   transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-news a.news-row:hover {
+      background: var(--lh-panel);
+      transform: none;
+   }
+
+   .lh-news a.news-row:hover .news-node::before {
+      transform: none;
+   }
+
+   .lh-news a.news-row:hover .news-row-arrow {
+      transform: none;
+   }
+}
+
+.lh-news a.news-row:focus-visible .news-node::before,
+.lh-news a.news-row:focus-visible .news-row-arrow {
+   transform: none;
+}
+
+.lh-news .news-date,
+.lh-news .news-hash {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
+.lh-news .news-text {
+   color: color-mix(in srgb, var(--lh-text) 78%, var(--lh-muted));
+   font-family: var(--lh-body);
+}
+
+.lh-news .news-row--major .news-text {
+   color: var(--lh-text);
+   font-weight: 650;
+}
+
+.lh-news .news-row--minor .news-text {
+   color: var(--lh-muted);
+}
+
+.lh-news .news-row-arrow {
+   color: var(--lh-lilac);
+   transition: none;
+}
+
 /* "Show all" under the learning grid on phones. */
 .lh-badges-more {
    display: flex;

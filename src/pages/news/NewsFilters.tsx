@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { motion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import { waveCascadeContainer, waveCascadeItem } from "@utils/animations";
@@ -8,15 +7,11 @@ import { NEWS_TYPE_ORDER, NEWS_TYPES, type NewsFilter } from "./newsTypes";
 
 const COPY = getSectionCopy("news").filters;
 
-const PILL_SPRING = { type: "spring", stiffness: 500, damping: 40 } as const;
-const TAP = { scale: 0.97 };
-
 interface FilterOption {
    key: NewsFilter;
    label: string;
    count: number;
    icon?: LucideIcon;
-   style?: CSSProperties;
 }
 
 interface NewsFiltersProps {
@@ -28,7 +23,9 @@ interface NewsFiltersProps {
    onSelect: (filter: NewsFilter, chip: HTMLElement) => void;
 }
 
-/** Single-select type chips: All, then every type that has items. */
+/** Single-select type chips: All, then every type that has items. On the
+ *  Lantern layer (D-29) they are Projects' stone filter chips: the chosen one
+ *  lilac-edged on a raised face, with no sliding pill or press spring (M-4). */
 const NewsFilters = ({
    active,
    counts,
@@ -43,7 +40,6 @@ const NewsFilters = ({
          label: NEWS_TYPES[type].chip,
          count: counts[type],
          icon: NEWS_TYPES[type].icon,
-         style: { "--news-tone": NEWS_TYPES[type].tone } as CSSProperties,
       })),
    ];
 
@@ -54,36 +50,23 @@ const NewsFilters = ({
          aria-label={COPY.group_label}
          variants={waveCascadeContainer}
       >
-         {options.map(({ key, label, count, icon: Icon, style }) => {
-            const isActive = key === active;
-            return (
-               <motion.button
-                  key={key}
-                  type="button"
-                  className="news-chip"
-                  style={style}
-                  variants={waveCascadeItem}
-                  whileTap={TAP}
-                  aria-pressed={isActive}
-                  aria-controls={controls}
-                  onClick={(event) => onSelect(key, event.currentTarget)}
-               >
-                  {isActive && (
-                     <motion.span
-                        layoutId="news-filter"
-                        aria-hidden="true"
-                        className="news-chip-pill"
-                        transition={PILL_SPRING}
-                     />
-                  )}
-                  {Icon && (
-                     <Icon size={14} aria-hidden="true" className="news-icon" />
-                  )}
-                  <span>{label}</span>
-                  <span className="news-chip-count">{count}</span>
-               </motion.button>
-            );
-         })}
+         {options.map(({ key, label, count, icon: Icon }) => (
+            <motion.button
+               key={key}
+               type="button"
+               className="lh-plate lh-chip lh-filter"
+               variants={waveCascadeItem}
+               aria-pressed={key === active}
+               aria-controls={controls}
+               onClick={(event) => onSelect(key, event.currentTarget)}
+            >
+               {Icon && (
+                  <Icon size={14} aria-hidden="true" className="news-icon" />
+               )}
+               <span>{label}</span>
+               <span className="lh-filter-count">{count}</span>
+            </motion.button>
+         ))}
       </motion.div>
    );
 };

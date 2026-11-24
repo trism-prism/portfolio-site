@@ -33,6 +33,8 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/services/servicesConstants.ts",
       "/src/pages/stats/*.tsx",
       "/src/pages/stats/statsTokens.ts",
+      "/src/pages/news/*.tsx",
+      "/src/pages/news/newsTypes.ts",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -125,6 +127,10 @@ const ON_LAYER = [
    "src/pages/stats/SplitBar.tsx",
    "src/pages/stats/RatingCurve.tsx",
    "src/pages/stats/statsTokens.ts",
+   "src/pages/news/News.tsx",
+   "src/pages/news/NewsFilters.tsx",
+   "src/pages/news/NewsRow.tsx",
+   "src/pages/news/newsTypes.ts",
 ];
 
 describe("the Lantern layer (D-27)", () => {

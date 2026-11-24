@@ -3,7 +3,7 @@ import { AnimatePresence, motion, type Transition } from "motion/react";
 import { getNews } from "@data/news";
 import { getSectionCopy } from "@data/sections";
 import { fillTemplate } from "@utils/fillTemplate";
-import { EASING, MAX_WIDTH_NARROW, MONO_FONT } from "@/constants/theme";
+import { EASING, MAX_WIDTH_NARROW } from "@/constants/theme";
 import useMotionPreference from "@hooks/useMotionPreference";
 import PageSection from "@components/layout/PageSection";
 import type { NewsItem, NewsType } from "@/types";
@@ -110,72 +110,76 @@ const News = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH_NARROW}
+         lantern
       >
-         <NewsFilters
-            active={filter}
-            counts={counts}
-            total={news.length}
-            controls={listId}
-            onSelect={selectFilter}
-         />
+         {/* On the Lantern layer (D-29): stone chips, a stone commit rail with
+             square nodes, rows that don't slide. */}
+         <div className="lh-section lh-news">
+            <NewsFilters
+               active={filter}
+               counts={counts}
+               total={news.length}
+               controls={listId}
+               onSelect={selectFilter}
+            />
 
-         <div id={listId} className="news-list">
-            <AnimatePresence initial={false} mode="popLayout">
-               {groups.map(({ year, rows }) => (
-                  <motion.section
-                     key={year}
-                     aria-label={year}
-                     className="news-year"
-                     layout={layout}
-                     initial={yearEnter}
-                     animate={OPAQUE}
-                     exit={exit}
-                     transition={YEAR_TRANSITION}
-                  >
-                     <h3 className="dashed-rule">{year}</h3>
-                     <ul className="news-graph">
-                        <AnimatePresence initial={false} mode="popLayout">
-                           {rows.map(({ item, index }) => (
-                              <motion.li
-                                 key={`${item.date}-${item.text}`}
-                                 layout={layout}
-                                 initial={rowEnter}
-                                 animate={SHOWN}
-                                 exit={exit}
-                                 transition={rowTransition(index)}
-                              >
-                                 <NewsRow
-                                    item={item}
-                                    revealDelay={nodeDelay(index)}
-                                 />
-                              </motion.li>
-                           ))}
-                        </AnimatePresence>
-                     </ul>
-                  </motion.section>
-               ))}
-            </AnimatePresence>
-         </div>
-
-         {filtered.length > COLLAPSED_COUNT && (
-            // Not layout-animated: the scroll anchor measures where it lands.
-            <div className="news-more">
-               <button
-                  type="button"
-                  className="btn-outline"
-                  aria-expanded={expanded}
-                  aria-controls={listId}
-                  onClick={(event) => toggleExpanded(event.currentTarget)}
-                  style={{ fontFamily: MONO_FONT, fontSize: 13 }}
-               >
-                  {expanded
-                     ? filterCopy.show_less
-                     : fillTemplate(filterCopy.show_all, {
-                          count: filtered.length,
-                       })}
-               </button>
+            <div id={listId} className="news-list">
+               <AnimatePresence initial={false} mode="popLayout">
+                  {groups.map(({ year, rows }) => (
+                     <motion.section
+                        key={year}
+                        aria-label={year}
+                        className="news-year"
+                        layout={layout}
+                        initial={yearEnter}
+                        animate={OPAQUE}
+                        exit={exit}
+                        transition={YEAR_TRANSITION}
+                     >
+                        <h3 className="lh-subhead">{year}</h3>
+                        <ul className="news-graph">
+                           <AnimatePresence initial={false} mode="popLayout">
+                              {rows.map(({ item, index }) => (
+                                 <motion.li
+                                    key={`${item.date}-${item.text}`}
+                                    layout={layout}
+                                    initial={rowEnter}
+                                    animate={SHOWN}
+                                    exit={exit}
+                                    transition={rowTransition(index)}
+                                 >
+                                    <NewsRow
+                                       item={item}
+                                       revealDelay={nodeDelay(index)}
+                                    />
+                                 </motion.li>
+                              ))}
+                           </AnimatePresence>
+                        </ul>
+                     </motion.section>
+                  ))}
+               </AnimatePresence>
             </div>
-         )}
+
+            {filtered.length > COLLAPSED_COUNT && (
+               // Not layout-animated: the scroll anchor measures where it lands.
+               <div className="news-more">
+                  <button
+                     type="button"
+                     className="lh-plate lh-btn lh-btn-sm"
+                     aria-expanded={expanded}
+                     aria-controls={listId}
+                     onClick={(event) => toggleExpanded(event.currentTarget)}
+                  >
+                     {expanded
+                        ? filterCopy.show_less
+                        : fillTemplate(filterCopy.show_all, {
+                             count: filtered.length,
+                          })}
+                  </button>
+               </div>
+            )}
+         </div>
       </PageSection>
    );
 };
