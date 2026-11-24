@@ -12,7 +12,7 @@ const Services = () => {
    const { title, subtitle } = getSectionCopy("services");
 
    return (
-      <PageSection id="services" title={title} subtitle={subtitle} lantern>
+      <PageSection id="services" title={title} subtitle={subtitle}>
          {/* On the Lantern layer (D-29): stone cards, scenes kept as drawn. */}
          <motion.div
             className="service-grid lh-section lh-services"

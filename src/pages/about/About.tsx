@@ -48,7 +48,7 @@ const About = () => {
    }, [aboutInfo]);
 
    return (
-      <PageSection id="about" title={title} subtitle={subtitle} lantern>
+      <PageSection id="about" title={title} subtitle={subtitle}>
          <div style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}>
             <motion.div
                style={{

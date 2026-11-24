@@ -188,16 +188,6 @@ img {
 }
 
 /* ===== Keyframes ===== */
-@keyframes glow-pulse {
-   0%,
-   100% {
-      opacity: 0.4;
-   }
-   50% {
-      opacity: 1;
-   }
-}
-
 /* Skeleton shimmer: slides the .skeleton band layer four boxes left. */
 @keyframes shimmer {
    to {
@@ -226,10 +216,6 @@ img {
 }
 
 /* ===== Animation Utilities ===== */
-.animate-glow-pulse {
-   animation: glow-pulse 2s ease-in-out infinite;
-}
-
 .animate-scroll-hint {
    animation: scroll-hint 1.8s ease-in-out infinite;
 }
@@ -256,23 +242,7 @@ html[data-motion="reduced"] *::after {
    transition-duration: 0.01ms !important;
 }
 
-html[data-motion="reduced"]
-   :is(.btn-primary, .btn-outline, .btn-pill):focus-visible,
-html[data-motion="reduced"]
-   .project-card:has(:focus-visible)
-   .project-cover-img {
-   transform: none;
-}
-
-@media (hover: hover) {
-   html[data-motion="reduced"] :is(.btn-primary, .btn-outline, .btn-pill):hover,
-   html[data-motion="reduced"] .project-card:hover .project-cover-img {
-      transform: none;
-   }
-}
-
-html[data-motion="reduced"] :is(a, button) .action-arrow,
-html[data-motion="reduced"] .project-action:active {
+html[data-motion="reduced"] :is(a, button) .action-arrow {
    transform: none;
 }
 
@@ -294,19 +264,6 @@ html[data-motion="reduced"] .project-action:active {
    letter-spacing: -0.01em;
    color: var(--color-accent-blue-light);
    padding-inline-end: 0.04em;
-}
-
-/* Signature script for the name only (intro, hero). Script caps sit
-   lower and read smaller than Bricolage at the same size, so it is scaled up. */
-.font-signature {
-   font-family: "Yellowtail", var(--font-display);
-   font-weight: 400;
-   letter-spacing: 0;
-}
-
-.display-heading .font-signature {
-   font-size: 1.18em;
-   line-height: 1;
 }
 
 /* ===== Hero name lockup (style spec D-20) =====
@@ -488,44 +445,6 @@ html.intro-active .hero-mascot {
    background: var(--color-border-hover);
 }
 
-.subsection-heading {
-   display: flex;
-   align-items: center;
-   gap: 10px;
-   margin-bottom: 20px;
-   padding-bottom: 12px;
-   border-bottom: 1px solid var(--color-border);
-   text-align: left;
-}
-
-.subsection-heading > svg {
-   flex-shrink: 0;
-}
-
-.subsection-heading h3 {
-   min-width: 0;
-   color: var(--color-text-primary);
-   font-size: 20px;
-   font-weight: 700;
-   line-height: 1.3;
-   letter-spacing: -0.02em;
-}
-
-.subsection-count {
-   display: grid;
-   place-items: center;
-   flex-shrink: 0;
-   min-width: 24px;
-   height: 24px;
-   margin-left: auto;
-   border: 1px solid var(--color-border-hover);
-   border-radius: 6px;
-   color: var(--color-text-secondary);
-   font-family: var(--font-mono);
-   font-size: 12px;
-   font-weight: 600;
-}
-
 /* The latest items keep a 44px target; their look is the Lantern layer's (.lh-latest). */
 .hero-latest-link {
    display: inline-flex;
@@ -591,43 +510,10 @@ html.intro-active .hero-mascot {
    color: var(--color-accent-blue-light);
 }
 
-/* ===== Flat Card (was glass-card) ===== */
-.glass-card {
-   background: var(--color-bg-card);
-   border: 1px solid rgb(var(--ch-white) / 0.06);
-   border-radius: 20px;
-   transition:
-      background 0.3s var(--ease-standard),
-      border-color 0.3s var(--ease-standard);
-}
-
-.glass-card:focus-visible,
-.glass-card:has(:focus-visible) {
-   border-color: rgb(var(--ch-white) / 0.14);
-   background: var(--color-bg-card-hover);
-}
-
-@media (hover: hover) and (pointer: fine) {
-   .glass-card:hover {
-      border-color: rgb(var(--ch-white) / 0.14);
-      background: var(--color-bg-card-hover);
-   }
-}
-
 /* ===== Project cards ===== */
-/* Screenshot zooms subtly when the card is hovered or holds keyboard focus. */
+/* The cover's transition (ProjectCover); the Lantern cards don't zoom it. */
 .project-cover-img {
    transition: transform 0.6s var(--ease-cinematic);
-}
-
-.project-card:has(:focus-visible) .project-cover-img {
-   transform: scale(1.045);
-}
-
-@media (hover: hover) and (pointer: fine) {
-   .project-card:hover .project-cover-img {
-      transform: scale(1.045);
-   }
 }
 
 /* Timeline spine list: the rail lives in a 0px first column that spans all rows
@@ -636,30 +522,6 @@ html.intro-active .hero-mascot {
 .timeline-spine-list > * {
    grid-column: 2;
    min-width: 0;
-}
-
-/* ===== Dashed Category Rule (tech-stack separators) ===== */
-.dashed-rule {
-   display: flex;
-   align-items: center;
-   gap: 16px;
-   color: var(--color-text-muted);
-   font-size: 12px;
-   font-weight: 600;
-   letter-spacing: 0.2em;
-   text-align: left;
-   text-transform: uppercase;
-}
-
-.dashed-rule--centered {
-   text-align: center;
-}
-
-.dashed-rule::after,
-.dashed-rule--centered::before {
-   content: "";
-   flex: 1;
-   border-top: 1px dashed rgb(var(--ch-white) / 0.12);
 }
 
 /* ===== Intro (Lantern Hours, style spec D-17) =====
@@ -810,105 +672,10 @@ html[data-motion="reduced"] .avatar-face {
    letter-spacing: 0.02em;
 }
 
-.annotations-trigger.is-on {
-   color: var(--color-text-primary);
-   border-color: var(--color-accent-blue-light);
-   background: rgb(96 165 250 / 0.12);
-}
-
-.palette-trigger-icon {
-   width: 44px;
-   height: 44px;
-   justify-content: center;
-   padding: 0;
-   border-color: transparent;
-   background: none;
-}
-
 /* ===== Section Alternating Backgrounds (flattened -- one canvas) ===== */
 .section-dark,
 .section-darker {
    background: transparent;
-}
-
-/* ===== Buttons ===== */
-.btn-primary {
-   background: var(--color-accent-blue);
-   color: #fff;
-   font-weight: 600;
-   border: 1px solid transparent;
-   border-radius: 8px;
-   padding: 12px 28px;
-   cursor: pointer;
-   transition:
-      background 0.25s ease,
-      transform 0.25s ease;
-}
-
-.btn-primary:focus-visible {
-   background: #1d4ed8;
-   transform: translateY(-1px);
-}
-
-@media (hover: hover) and (pointer: fine) {
-   .btn-primary:hover {
-      background: #1d4ed8;
-      transform: translateY(-1px);
-   }
-}
-
-.btn-outline {
-   background: rgb(var(--ch-white) / 0.08);
-   color: var(--color-text-primary);
-   font-weight: 600;
-   border: 1px solid rgb(var(--ch-white) / 0.06);
-   border-radius: 8px;
-   padding: 12px 28px;
-   cursor: pointer;
-   transition:
-      background 0.25s ease,
-      border-color 0.25s ease,
-      transform 0.25s ease;
-}
-
-.btn-outline:focus-visible {
-   background: rgb(var(--ch-white) / 0.14);
-   border-color: rgb(var(--ch-white) / 0.12);
-   transform: translateY(-1px);
-}
-
-@media (hover: hover) and (pointer: fine) {
-   .btn-outline:hover {
-      background: rgb(var(--ch-white) / 0.14);
-      border-color: rgb(var(--ch-white) / 0.12);
-      transform: translateY(-1px);
-   }
-}
-
-/* White pill CTA (nav "Contact Me", akobir-style) */
-.btn-pill {
-   background: #fff;
-   color: #0b1012;
-   font-weight: 600;
-   border: none;
-   border-radius: 8px;
-   padding: 8px 18px;
-   cursor: pointer;
-   transition:
-      background 0.25s ease,
-      transform 0.25s ease;
-}
-
-.btn-pill:focus-visible {
-   background: #e2e8f0;
-   transform: translateY(-1px);
-}
-
-@media (hover: hover) and (pointer: fine) {
-   .btn-pill:hover {
-      background: #e2e8f0;
-      transform: translateY(-1px);
-   }
 }
 
 /* ===== Text actions and disclosures ===== */
@@ -1062,38 +829,6 @@ html[data-motion="reduced"] .avatar-face {
       border-color 0.25s ease;
 }
 
-.tag-purple {
-   background: rgb(var(--ch-blue) / 0.12);
-   color: var(--color-accent-sky);
-   border: 1px solid rgb(var(--ch-blue) / 0.2);
-}
-
-.tag-purple:focus-visible {
-   background: rgb(var(--ch-blue) / 0.2);
-   border-color: rgb(var(--ch-blue) / 0.35);
-}
-
-@media (hover: hover) {
-   .tag-purple:hover {
-      background: rgb(var(--ch-blue) / 0.2);
-      border-color: rgb(var(--ch-blue) / 0.35);
-   }
-}
-
-/* Section header pill badge (akobir "Tech Stack" / "DevSpark" chip) */
-.badge-pill {
-   display: inline-flex;
-   align-items: center;
-   gap: 8px;
-   font-size: 13px;
-   font-weight: 500;
-   color: var(--color-text-secondary);
-   background: rgb(var(--ch-white) / 0.05);
-   border: 1px solid rgb(var(--ch-white) / 0.08);
-   border-radius: 9999px;
-   padding: 6px 16px;
-}
-
 /* ===== Nav "More" menu (NavMoreMenu.tsx) ===== */
 .nav-more-item {
    display: flex;
@@ -1202,10 +937,7 @@ html[data-motion="reduced"] .avatar-face {
    #stats,
    #services,
    #achievements,
-   button,
-   .btn-primary,
-   .btn-outline,
-   .btn-pill {
+   button {
       display: none !important;
    }
 
@@ -1222,11 +954,6 @@ html[data-motion="reduced"] .avatar-face {
       background: none;
       page-break-inside: avoid;
       padding: 20px 0;
-   }
-
-   .glass-card {
-      background: none !important;
-      border: 1px solid #ddd !important;
    }
 
    h1,
@@ -1247,11 +974,8 @@ html[data-motion="reduced"] .avatar-face {
 }
 
 /* Press feedback for touch: hover is gated to fine pointers, so taps need
-   their own response. Motion's whileTap still wins on the hero CTAs. */
+   their own response. */
 :is(
-   .btn-primary,
-   .btn-outline,
-   .btn-pill,
    .palette-trigger,
    .annotation-icon-btn,
    .annotations-banner-btn,

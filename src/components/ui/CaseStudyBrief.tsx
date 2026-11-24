@@ -8,16 +8,15 @@ const COPY = getUiCopy().case_study;
 
 /* The four questions an engineer reading a project asks first: what was the
    problem, what did he build, which decisions mattered, what changed. Rows
-   read label-left on wide screens and stack on phones (see .case-brief). */
+   read label-left on wide screens and stack on phones (see .case-brief). On
+   the Lantern layer (D-29, .lh-brief): rows split by stone rules,
+   sentence-case labels, the outcome in bone on the raised panel. */
 
 interface CaseStudyBriefProps {
    brief: CaseStudy;
    accent: string;
    /** Optional row under the four answers, e.g. source and demo links. */
    inspect?: ReactNode;
-   /** On the Lantern layer (D-29): rows split by stone rules, sentence-case
-       labels, the outcome in bone on the raised panel. */
-   lantern?: boolean;
 }
 
 const Row = ({
@@ -44,10 +43,9 @@ const CaseStudyBrief = ({
    brief,
    accent,
    inspect,
-   lantern = false,
 }: CaseStudyBriefProps) => (
    <dl
-      className={lantern ? "case-brief lh-brief" : "case-brief"}
+      className="case-brief lh-brief"
       style={{ "--brief-accent": accent } as CSSProperties}
    >
       <Row icon={<Crosshair size={13} />} label={COPY.problem}>

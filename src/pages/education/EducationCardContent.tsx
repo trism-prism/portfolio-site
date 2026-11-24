@@ -34,16 +34,13 @@ const EducationCardContent = ({
       <TimelineEntry
          date={item.date}
          location={item.location}
-         accentColor={accentColor}
          isMobile={isMobile}
-         lantern
          aside={
             item.skills.length > 0 ? (
                <EntryChipList
                   label={COPY.coursework}
                   items={item.skills}
                   padded={!(isMobile || isTablet)}
-                  lantern
                />
             ) : undefined
          }
@@ -58,7 +55,7 @@ const EducationCardContent = ({
             title={item.title}
             meta={
                item.cgpa ? (
-                  <EntryMeta lantern>
+                  <EntryMeta>
                      {COPY.cgpa}
                      <AnimatedCounter value={item.cgpa} inline />
                   </EntryMeta>
@@ -67,7 +64,6 @@ const EducationCardContent = ({
             lines={lines}
             fallbackIcon={GraduationCap}
             isMobile={isMobile}
-            lantern
          />
       </TimelineEntry>
    );

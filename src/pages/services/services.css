@@ -18,21 +18,6 @@
    pointer-events: none;
 }
 
-.service-art-light {
-   opacity: 0.2;
-   transition: opacity 0.2s ease;
-}
-
-.service-card:has(:focus-visible) .service-art-light {
-   opacity: 0.5;
-}
-
-@media (hover: hover) {
-   .service-card:hover .service-art-light {
-      opacity: 0.5;
-   }
-}
-
 .service-list {
    display: flex;
    flex-direction: column;

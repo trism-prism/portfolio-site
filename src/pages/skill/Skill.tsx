@@ -73,7 +73,7 @@ const Skill = () => {
    );
 
    return (
-      <PageSection id="skills" title={title} subtitle={subtitle} lantern>
+      <PageSection id="skills" title={title} subtitle={subtitle}>
          {/* On the Lantern layer (D-29): still, wrapped rows under stone rules. */}
          <div
             className="lh-section"

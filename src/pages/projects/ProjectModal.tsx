@@ -49,7 +49,6 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
          dialogRef={dialogRef}
          isMobile={isMobile}
          titleId="project-modal-title"
-         lantern
       >
          {/* On the Lantern layer (D-29): the stone window approved for
              Experience; the category shows in its colour on the header tag

@@ -110,7 +110,6 @@ const News = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH_NARROW}
-         lantern
       >
          {/* On the Lantern layer (D-29): stone chips, a stone commit rail with
              square nodes, rows that don't slide. */}

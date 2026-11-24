@@ -20,7 +20,6 @@ const ModalHeader = ({ experience, onClose, isMobile }: ModalHeaderProps) => {
          isMobile={isMobile}
          onClose={onClose}
          closeLabel={getSectionCopy("experience").modal.close}
-         lantern
       >
          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span

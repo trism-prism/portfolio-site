@@ -11,8 +11,6 @@ interface PageSectionProps {
    subtitle: string;
    children: ReactNode;
    maxWidth?: number;
-   /** On the Lantern layer (D-27): sections move onto it one at a time. */
-   lantern?: boolean;
 }
 
 const PageSection = ({
@@ -21,7 +19,6 @@ const PageSection = ({
    subtitle,
    children,
    maxWidth,
-   lantern = false,
 }: PageSectionProps) => {
    const { isMobile } = useBreakpoint();
 
@@ -42,7 +39,6 @@ const PageSection = ({
                   sectionId={id}
                   title={title}
                   subtitle={subtitle}
-                  lantern={lantern}
                />
                {children}
             </div>
@@ -52,7 +48,6 @@ const PageSection = ({
                   sectionId={id}
                   title={title}
                   subtitle={subtitle}
-                  lantern={lantern}
                />
                {children}
             </>

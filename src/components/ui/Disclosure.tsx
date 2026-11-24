@@ -5,14 +5,14 @@ interface DisclosureProps {
    label: ReactNode;
    accentColor: string;
    children: ReactNode;
-   /** On the Lantern layer: a stone toggle edged in the light (D-28). */
-   lantern?: boolean;
 }
 
-/** Native disclosure keeps keyboard behavior and open state without JS animation state. */
-const Disclosure = ({ label, accentColor, children, lantern = false }: DisclosureProps) => (
+/** Native disclosure keeps keyboard behavior and open state without JS
+    animation state. On the Lantern layer: a stone toggle edged in the light
+    (D-28, .lh-disclosure). */
+const Disclosure = ({ label, accentColor, children }: DisclosureProps) => (
    <details
-      className={lantern ? "disclosure lh-disclosure" : "disclosure"}
+      className="disclosure lh-disclosure"
       style={{ "--disclosure-accent": accentColor } as CSSProperties}
    >
       <summary>

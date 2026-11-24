@@ -3,31 +3,21 @@
 // inline `style={{}}` usage and animation variants in React components.
 
 // ===== Colors =====
-// Flat minimal palette (akobir-style): blue family only for accents.
-export const BLUE = "#2563eb"; // primary CTA
-export const BLUE_LIGHT = "#60a5fa"; // accent text / icons on dark
-export const SKY = "#38bdf8"; // secondary accent (roles, PoR)
-export const BLUE_PALE = "#93c5fd"; // third shade in blue-family ramps
+// Upstream's palette, still drawn by the project covers and scene art (their
+// drawing is kept, D-29). The chrome takes the Lantern tokens instead
+// (constants/lantern.ts, styles/lantern.css).
+export const BLUE = "#2563eb";
+export const BLUE_LIGHT = "#60a5fa";
 export const GREEN = "#22c55e";
 export const AMBER = "#f59e0b";
-export const ORANGE = "#f97316";
-export const RED = "#ef4444";
-
-// Semantic medal colors -- never substitute these, they're earned.
-export const MEDAL_GOLD = "#fbbf24";
-export const MEDAL_SILVER = "#94a3b8";
-export const MEDAL_BRONZE = "#d97706";
 
 export const TEXT_PRIMARY = "#f4f6f7";
 export const TEXT_SECONDARY = "#9ca9b0";
 // Clears WCAG 1.4.3 (4.5:1) for small informational text on the near-black bg.
 export const TEXT_MUTED = "#8a97a0";
 
-// Surfaces -- mirror --color-bg-primary / --color-bg-card in index.css.
+// Surface -- mirrors --color-bg-primary in index.css.
 export const BG_PRIMARY = "#0b1012";
-export const BG_CARD = "#0e1417";
-
-export const GLASS_BORDER = "rgba(255, 255, 255, 0.08)";
 
 // ===== Fonts =====
 export const MONO_FONT = "Geist Mono Variable, ui-monospace, monospace";

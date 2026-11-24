@@ -16,7 +16,6 @@ const Stats = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH_WIDE}
-         lantern
       >
          {/* On the Lantern layer (D-29): stone tiles and cards, charts in the
              light's lilac. */}

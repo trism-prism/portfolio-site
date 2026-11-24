@@ -11,8 +11,6 @@ import type { ProfessionalExperience } from "@/types";
 import TimelineCardContent from "./TimelineCardContent";
 import ExperienceModal from "./ExperienceModal";
 
-const LAYER_ACCENT = "var(--lh-lilac)";
-
 const Experience = () => {
    const experienceArray = getExperience();
    const positionsArray = getPositionsOfResponsibility();
@@ -29,16 +27,13 @@ const Experience = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH}
-         lantern
       >
          {/* On the Lantern layer (D-29): the timeline in stone and the light. */}
          <div className="lh-section">
          <LayoutGroup>
             <motion.div variants={staggerContainer}>
                <TimelineSpine
-                  accentColor={LAYER_ACCENT}
                   count={experienceArray.length}
-                  lantern
                >
                   {experienceArray.map((item) => (
                      <TimelineCardContent
@@ -65,9 +60,7 @@ const Experience = () => {
                <LayoutGroup>
                   <motion.div variants={staggerContainer}>
                      <TimelineSpine
-                        accentColor={LAYER_ACCENT}
                         count={positionsArray.length}
-                        lantern
                      >
                         {positionsArray.map((item) => (
                            <TimelineCardContent

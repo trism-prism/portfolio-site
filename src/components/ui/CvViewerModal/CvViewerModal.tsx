@@ -62,13 +62,11 @@ const CvViewerModal = ({ isOpen, onClose }: CvViewerModalProps) => {
          isMobile={isMobile}
          titleId="cv-viewer-title"
          // On the Lantern layer (D-29, round 20).
-         lantern
       >
          <ModalHeaderShell
             isMobile={isMobile}
             onClose={onClose}
             closeLabel={COPY.close}
-            lantern
          >
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                <span

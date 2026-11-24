@@ -26,7 +26,6 @@ const ExpandableExtras = ({
    return (
       <Disclosure
          accentColor={accentColor}
-         lantern
          label={
             <>
                <Trophy size={14} aria-hidden="true" />
@@ -39,7 +38,7 @@ const ExpandableExtras = ({
             </>
          }
       >
-         <EntryBullets items={achievements} accentColor={accentColor} lantern />
+         <EntryBullets items={achievements} />
       </Disclosure>
    );
 };

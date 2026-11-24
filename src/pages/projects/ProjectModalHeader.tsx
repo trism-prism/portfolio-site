@@ -80,7 +80,6 @@ const ProjectModalHeader = ({
          isMobile={isMobile}
          onClose={onClose}
          closeLabel={COPY.close}
-         lantern
       >
          <div
             style={

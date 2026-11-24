@@ -2549,6 +2549,17 @@
    color: var(--lh-text);
 }
 
+/* The nav's "How it's built" chip while the notes are on: the chips' chosen
+   state, a lilac edge over a raised face (it was upstream's blue tint). */
+.lh-plate.annotations-trigger.is-on {
+   background: var(--lh-lilac);
+   color: var(--lh-text);
+}
+
+.lh-plate.annotations-trigger.is-on::before {
+   background: var(--lh-panel-hi);
+}
+
 /* ===== The loading and error fallbacks (small pieces) ===== */
 
 /* A section still loading: its name in sentence-case mono over square stone

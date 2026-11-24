@@ -51,7 +51,6 @@ const TimelineCardContent = ({
             {duties.length > 0 && (
                <Disclosure
                   accentColor={LAYER_ACCENT}
-                  lantern
                   label={
                      <>
                         <ListChecks size={14} aria-hidden="true" />
@@ -59,7 +58,7 @@ const TimelineCardContent = ({
                      </>
                   }
                >
-                  <EntryBullets items={duties} accentColor={LAYER_ACCENT} lantern />
+                  <EntryBullets items={duties} />
                </Disclosure>
             )}
             {showDetails && (
@@ -86,9 +85,7 @@ const TimelineCardContent = ({
       <TimelineEntry
          date={item.date}
          location={item.location}
-         accentColor={LAYER_ACCENT}
          isMobile={isMobile}
-         lantern
          media={
             roleScene ? (
                <TimelineCardScene
@@ -104,7 +101,6 @@ const TimelineCardContent = ({
                   label={COPY.card.skills}
                   items={skills}
                   padded={!stacked}
-                  lantern
                />
             ) : undefined
          }
@@ -113,11 +109,10 @@ const TimelineCardContent = ({
          <EntryHeader
             org={item.company}
             title={item.title}
-            meta={item.position ? <EntryMeta lantern>{item.position}</EntryMeta> : null}
+            meta={item.position ? <EntryMeta>{item.position}</EntryMeta> : null}
             lines={item.summary ? [item.summary] : []}
             fallbackIcon={Building2}
             isMobile={isMobile}
-            lantern
          />
       </TimelineEntry>
    );

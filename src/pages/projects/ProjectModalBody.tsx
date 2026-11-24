@@ -143,7 +143,6 @@ const ProjectModalBody = ({
                   brief={brief}
                   accent={LAYER_ACCENT}
                   inspect={links || undefined}
-                  lantern
                />
             </Section>
          ) : (

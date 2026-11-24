@@ -21,14 +21,11 @@ const Education = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH}
-         lantern
       >
          {/* On the Lantern layer (D-29): the same timeline parts as Experience. */}
          <motion.div variants={staggerContainer} className="lh-section">
             <TimelineSpine
-               accentColor={LAYER_ACCENT}
                count={education.length}
-               lantern
             >
                {education.map((item) => (
                   <EducationCardContent

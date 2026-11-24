@@ -110,14 +110,12 @@ const ModalProjectCard = ({
                      <CaseStudyBrief
                         brief={project.case_study}
                         accent={LAYER_ACCENT}
-                        lantern
                      />
                   </div>
                   <div style={{ marginBottom: 12 }}>
                      <Disclosure
                         label={getSectionCopy("experience").modal.full_details}
                         accentColor={LAYER_ACCENT}
-                        lantern
                      >
                         <div style={{ marginBottom: 8 }}>
                            <Bullets items={bullets} />

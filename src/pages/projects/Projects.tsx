@@ -208,7 +208,7 @@ const Projects = () => {
    );
 
    return (
-      <PageSection id="projects" title={title} subtitle={subtitle} lantern>
+      <PageSection id="projects" title={title} subtitle={subtitle}>
          {/* On the Lantern layer (D-29): stone chips and field, stone cards,
              the covers tinted by the Lantern category set (C-5). */}
          <div

@@ -1,76 +1,11 @@
 /* ===== News: type chips over a compact commit graph, one line per item ===== */
 
-/* --- Filter chips (wrap on desktop, one swipeable row on phones) --- */
+/* --- Filter chips (the Lantern chips, lantern.css; they wrap on every width) --- */
 .news-filters {
    display: flex;
    flex-wrap: wrap;
    justify-content: center;
    gap: 8px;
-}
-
-.news-chip {
-   position: relative;
-   display: inline-flex;
-   flex: none;
-   align-items: center;
-   gap: 6px;
-   min-height: 36px;
-   padding: 0 12px;
-   border: 1px solid rgb(var(--ch-white) / 0.06);
-   border-radius: 10px;
-   background: rgb(var(--ch-white) / 0.03);
-   color: var(--color-text-secondary);
-   font-family: var(--font-mono);
-   font-size: 12px;
-   font-weight: 500;
-   white-space: nowrap;
-   cursor: pointer;
-   transition:
-      color 0.2s ease,
-      border-color 0.2s ease;
-}
-
-/* Everything but the sliding pill sits above it. */
-.news-chip > :not(.news-chip-pill) {
-   position: relative;
-}
-
-.news-chip-pill {
-   position: absolute;
-   inset: -1px;
-   border-radius: inherit;
-   background: var(--color-accent-blue);
-}
-
-.news-chip[aria-pressed="true"] {
-   color: #fff;
-}
-
-.news-chip-count {
-   font-variant-numeric: tabular-nums;
-   color: var(--color-text-muted);
-}
-
-.news-chip[aria-pressed="true"] .news-chip-count {
-   color: rgb(255 255 255 / 0.85);
-}
-
-/* Touch: an invisible strip grows each chip to at least a 44px tap target
-   without changing how it looks (50% is half the chip height, so the 44px
-   phone chips get no extra strip). */
-@media (pointer: coarse) {
-   .news-chip::before {
-      content: "";
-      position: absolute;
-      inset: min(0px, calc(50% - 22px)) 0;
-   }
-}
-
-@media (hover: hover) and (pointer: fine) {
-   .news-chip[aria-pressed="false"]:hover {
-      border-color: rgb(var(--ch-white) / 0.14);
-      color: var(--color-text-primary);
-   }
 }
 
 /* --- Rows --- */
@@ -81,10 +16,6 @@
 /* Padding, not margin: a year popped out of flow during a filter swap keeps its box. */
 .news-year {
    padding-top: 20px;
-}
-
-.news-year .dashed-rule {
-   margin-bottom: 4px;
 }
 
 .news-graph {
@@ -254,10 +185,6 @@ a.news-row:focus-visible .news-node::before {
    color: var(--news-tone);
 }
 
-.news-chip[aria-pressed="true"] .news-icon {
-   color: currentcolor;
-}
-
 .news-text {
    flex: 0 1 auto;
    min-width: 0;
@@ -403,10 +330,6 @@ a.news-row:focus-visible .news-node::before {
    .news-filters {
       flex-wrap: wrap;
       justify-content: flex-start;
-   }
-
-   .news-chip {
-      min-height: 44px;
    }
 
    .news-graph {

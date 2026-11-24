@@ -37,7 +37,6 @@ const Contact = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH_FORM}
-         lantern
       >
          {/* On the Lantern layer (D-29): stone link cards, a stone form with
              Send as the violet-edged action, no lifts or springs. */}
