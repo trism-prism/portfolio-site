@@ -64,9 +64,10 @@ const useContactForm = () => {
    // fields are cleared.
    const [send, dispatch] = useReducer(sendReducer, IDLE);
 
-   // Success is shown via the SendConfirmation screen, not a toast, so the only
-   // toast is an error's. It stays until the user dismisses it or edits a
-   // field -- no auto-dismiss timer.
+   // Success is shown via the SendConfirmation screen, not a toast, and the
+   // email error sits under its field, so the only toast is a failed send's.
+   // It stays until the user dismisses it or edits a field -- no auto-dismiss
+   // timer.
    const showError = useCallback((message: string, field?: "email") => {
       dispatch({ type: "fail", message, field });
    }, []);

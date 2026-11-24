@@ -9,9 +9,10 @@
    `sent` and `fail` are accepted from any state: a send cannot be aborted, so
    a send the timeout already gave up on can still land, and its real outcome
    replaces whatever is on screen (a late success ends on the confirmation and
-   takes the timeout's toast with it). An error's toast is dismissed first
-   (`toast: false`) and its message cleared 300 ms later, so the inline email
-   error does not vanish while the toast is still sliding out. */
+   takes the timeout's toast with it). Only an error without a field toasts;
+   the email error shows under its field alone. A toast is dismissed first
+   (`toast: false`) and its message cleared 300 ms later, after it slides
+   out. */
 
 type SendState =
    | { status: "idle" }
@@ -49,7 +50,9 @@ export const sendReducer = (state: SendState, event: SendEvent): SendState => {
             status: "error",
             message: event.message,
             field: event.field,
-            toast: true,
+            // A field's error sits under the field, so only an error with no
+            // field (a failed or timed-out send) toasts (round 12 verdict).
+            toast: !event.field,
          };
       case "settle":
          return state.status === "sending" ? IDLE : state;
