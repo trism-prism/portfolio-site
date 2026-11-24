@@ -139,7 +139,7 @@ const HoldToCopy = ({ email, events }: HoldToCopyProps) => {
                cy="11"
                r="9"
                fill="none"
-               stroke="rgba(255,255,255,0.12)"
+               stroke="var(--lh-line-hi)"
                strokeWidth="2"
             />
             <motion.circle
@@ -148,9 +148,9 @@ const HoldToCopy = ({ email, events }: HoldToCopyProps) => {
                cy="11"
                r="9"
                fill="none"
-               stroke="var(--color-accent-blue-light)"
+               stroke="var(--lh-lilac)"
                strokeWidth="2"
-               strokeLinecap="round"
+               strokeLinecap="butt"
                strokeDasharray={RING}
                style={{
                   strokeDashoffset: dashOffset,

@@ -2413,6 +2413,157 @@
    text-align: center;
 }
 
+/* ===== The footer (round 21; footer.css, variant-switcher.css and
+   slide-to-contact.css own their one-class rules, so these carry
+   .lh-footer). The scenes keep their art; around them: ===== */
+
+/* The scene switcher: its name in sentence-case mono (T-1), square stone
+   arrows, square marks, the chosen one in the light's lilac, no spring. */
+.lh-footer .variant-switcher-name {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   letter-spacing: 0;
+   text-transform: none;
+}
+
+.lh-footer .variant-switcher-arrow,
+.lh-footer .variant-switcher-arrow svg {
+   border-color: var(--lh-line);
+   border-radius: 0;
+   color: var(--lh-muted);
+}
+
+.lh-footer .variant-switcher-arrow {
+   border-width: var(--lh-edge);
+}
+
+.lh-footer .variant-switcher-dot span {
+   border-radius: 0;
+   background: var(--lh-line-hi);
+   transition: background-color 0.15s ease;
+}
+
+.lh-footer .variant-switcher-dot[aria-pressed="true"] span {
+   background: var(--lh-lilac);
+   transform: none;
+}
+
+@media (hover: hover) {
+   .lh-footer .variant-switcher-arrow:hover {
+      border-color: var(--lh-line-hi);
+      color: var(--lh-text);
+   }
+
+   .lh-footer .variant-switcher-dot:hover span {
+      background: var(--lh-muted);
+   }
+
+   .lh-footer .variant-switcher-dot[aria-pressed="true"]:hover span {
+      background: var(--lh-lilac);
+   }
+}
+
+@media (pointer: coarse) {
+   .lh-footer .variant-switcher-arrow svg {
+      border-width: var(--lh-edge);
+   }
+}
+
+/* The end line in Young Serif; the accent word in plain ink, as in the
+   section headers (C-2), under its hand-drawn line in the light's lilac. */
+.lh-footer .footer-end-line {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+}
+
+.lh-footer .footer-accent {
+   color: inherit;
+   font-family: inherit;
+   font-style: normal;
+   font-weight: inherit;
+}
+
+.lh-footer .footer-uline path {
+   stroke: var(--lh-lilac);
+   stroke-linecap: square;
+}
+
+/* The email control: hold to copy (desks) and slide to email (phones), each
+   a squared stone control with stepped corners. Its edge keeps a real
+   border, so a scene's landing can light it (FooterStage, in lilac). */
+.lh-footer :is(.hold-copy, .slide-contact) {
+   --c: var(--lh-step);
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel);
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+   clip-path: polygon(
+      var(--c) 0,
+      calc(100% - var(--c)) 0,
+      100% var(--c),
+      100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%,
+      var(--c) 100%,
+      0 calc(100% - var(--c)),
+      0 var(--c)
+   );
+   transition: border-color 0.15s ease;
+}
+
+.lh-footer .hold-copy:active {
+   transform: none;
+}
+
+.lh-footer .hold-copy:focus-visible,
+.lh-footer .slide-contact:focus-visible {
+   outline: none;
+   border-color: var(--lh-text);
+}
+
+@media (hover: hover) {
+   .lh-footer .hold-copy:hover {
+      border-color: var(--lh-line-hi);
+   }
+}
+
+.lh-footer .slide-contact-fill {
+   background: rgb(209 190 251 / 0.14);
+}
+
+.lh-footer .slide-contact-label {
+   color: var(--lh-muted);
+}
+
+.lh-footer .slide-contact-sent {
+   color: var(--lh-text);
+}
+
+/* The knob: the stone action, edged in violet. */
+.lh-footer .slide-contact-knob {
+   border: var(--lh-edge) solid var(--lh-violet);
+   border-radius: 0;
+   background: var(--lh-panel-hi);
+   color: var(--lh-text);
+}
+
+/* The legal lines in muted body text; the credit's links stay underlined. */
+.lh-footer .footer-legal {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+}
+
+.lh-footer .footer-legal p:first-child {
+   color: var(--lh-text);
+}
+
+.lh-footer .footer-credit a:is(:hover, :focus-visible) {
+   color: var(--lh-text);
+}
+
 /* "Show all" under the learning grid on phones. */
 .lh-badges-more {
    display: flex;

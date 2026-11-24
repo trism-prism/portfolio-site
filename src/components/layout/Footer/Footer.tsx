@@ -3,7 +3,6 @@ import { motion } from "motion/react";
 import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useStoredChoice from "@hooks/useStoredChoice";
-import { MONO_FONT, TEXT_PRIMARY } from "@/constants/theme";
 import { LOADING, type LoadState } from "@/types/loadState";
 import { getContactOptions } from "@data/contact";
 import { getName } from "@data/personal";
@@ -112,7 +111,10 @@ const Footer = () => {
 
    return (
       <footer
-         className="footer"
+         // On the Lantern layer (D-29, round 21): lantern.css styles the
+         // switcher, the end line, the email control and the legal lines
+         // under .lh-footer.
+         className="footer lh-footer"
          data-footer-scene={scene}
          data-scene-ready={
             load.status === "ready" && load.data === scene ? "" : undefined
@@ -184,18 +186,9 @@ const Footer = () => {
 
             {easterEgg && (
                <motion.div
-                  initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  style={{
-                     padding: "8px 16px",
-                     borderRadius: 10,
-                     background: "rgb(var(--ch-white) / 0.08)",
-                     border: "1px solid rgb(var(--ch-white) / 0.16)",
-                     fontFamily: MONO_FONT,
-                     fontSize: 12,
-                     color: TEXT_PRIMARY,
-                     textAlign: "center",
-                  }}
+                  className="lh-plate lh-pill"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
                >
                   {COPY.easter_egg}
                </motion.div>

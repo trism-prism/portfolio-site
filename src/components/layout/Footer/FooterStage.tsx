@@ -38,7 +38,8 @@ const EASE_DRAW = "cubic-bezier(0.65, 0, 0.35, 1)";
 // A landing (ctx.email.arrive): the control's border lights for LIT_MS
 // (fading LIT_FADE_MS each way), the knob or the ring answers, and the end
 // line's accent word gets its underline in LINE_MS.
-const LIT = "rgb(var(--ch-blue-light) / 0.7)";
+// The light's lilac (D-28), a literal: the animation interpolates it.
+const LIT = "rgb(209 190 251)";
 const LIT_MS = 1400;
 const LIT_FADE_MS = 300;
 const KNOB_MS = 520;

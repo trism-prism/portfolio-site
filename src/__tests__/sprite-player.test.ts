@@ -240,9 +240,12 @@ describe("lantern scene set", () => {
       expect(ambientAt(layout, focus + 700, layout.feet - 70)).toBeLessThan(0.25);
    });
 
-   it("warms a lit colour and leaves an unlit one alone", () => {
-      const [r, , b] = relight(26, 34, 51, 0.74);
-      expect(r).toBeGreaterThan(b);
+   it("lights a colour in the prism's cyan and leaves an unlit one alone", () => {
+      // The heart of the pool is cyan: blue and green rise, red barely moves.
+      const [r, g, b] = relight(26, 34, 51, 0.74);
+      expect(b).toBeGreaterThan(g);
+      expect(g).toBeGreaterThan(r);
+      expect(r).toBeLessThan(28);
       expect(relight(26, 34, 51, 0)).toEqual([26, 34, 51]);
    });
 });

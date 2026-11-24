@@ -51,8 +51,8 @@ export type LanternState = "lit" | "dim" | "off";
 /** The glass struck by the mascot's spark (intro, round 3): a white flash,
     then the spark's own three colours in turn before the flame catches.
     `prism` is the hero's lantern once lit (D-28): the spell's light, violet
-    rim, cyan flame, lilac and white core. The footer scene keeps its warm
-    lamplight. */
+    rim, cyan flame, lilac and white core; the footer scene's lantern takes
+    it too (round 21). */
 export type GlassFlash = "flash" | "cyan" | "violet" | "amber" | "prism";
 const GLASS: Record<GlassFlash, Record<string, string>> = {
    flash: { o: "#f1f8fb", y: "#f1f8fb", l: "#f1f8fb", w: "#f1f8fb" },

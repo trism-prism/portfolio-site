@@ -254,15 +254,36 @@ export const paintSet = (w: number, h: number): SceneSet => {
    return { layout, base, lightable, opening };
 };
 
-/** A night colour as lantern light lands on it: k = 0 (none) to 1 (full). */
-export const relight = (r: number, g: number, b: number, k: number): [number, number, number] => [
-   // mostly multiplied, so stone keeps its own texture and joints
-   Math.min(255, r * (1 + 2.6 * k) + 16 * k),
-   Math.min(255, g * (1 + 1.6 * k) + 8 * k),
-   Math.min(255, b * (1 + 0.15 * k)),
+/* The light is the spell's prism (D-28, round 21), as the hero's pool: cyan
+   at the heart, violet through the middle, peach at the rim. Each is the
+   light's own glass colour (lanternArt.ts), as 0 to 1 per channel. */
+type Tint = readonly [number, number, number];
+const tint = (hex: string): Tint => [
+   parseInt(hex.slice(1, 3), 16) / 255,
+   parseInt(hex.slice(3, 5), 16) / 255,
+   parseInt(hex.slice(5, 7), 16) / 255,
+];
+const CYAN = tint("#04c6f3");
+const VIOLET = tint("#ac67f4");
+const PEACH = tint("#fcb28e");
+
+/** A night colour as lantern light of `light`'s hue lands on it: k = 0
+    (none) to 1 (full). Mostly multiplied, so stone keeps its own texture
+    and joints. */
+export const relight = (
+   r: number,
+   g: number,
+   b: number,
+   k: number,
+   light: Tint = CYAN,
+): [number, number, number] => [
+   Math.min(255, r * (1 + 2.6 * k * light[0]) + 16 * k * light[0]),
+   Math.min(255, g * (1 + 2.6 * k * light[1]) + 16 * k * light[1]),
+   Math.min(255, b * (1 + 2.6 * k * light[2]) + 16 * k * light[2]),
 ];
 
 const LEVELS = [0.74, 0.5, 0.3, 0.14]; // from the heart of the pool outward
+const LEVEL_LIGHT: readonly Tint[] = [CYAN, VIOLET, VIOLET, PEACH];
 export const NIGHT = LEVELS.length;
 const POOL_DROP = 52; // the pool's centre sits this far below the glass
 
@@ -312,7 +333,13 @@ export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray
             out[i + 1] = base[i + 1] * k;
             out[i + 2] = base[i + 2] * k;
          } else {
-            const [r, g, b] = relight(base[i], base[i + 1], base[i + 2], LEVELS[lvl]);
+            const [r, g, b] = relight(
+               base[i],
+               base[i + 1],
+               base[i + 2],
+               LEVELS[lvl],
+               LEVEL_LIGHT[lvl],
+            );
             out[i] = r;
             out[i + 1] = g;
             out[i + 2] = b;
@@ -321,7 +348,7 @@ export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray
       }
    }
    // Wet floor: where the pool is strong, the lantern glints back as broken
-   // amber dashes, densest straight below it.
+   // cyan dashes, densest straight below it.
    for (let y = layout.floor + 2; y < h; y++) {
       if ((y - layout.floor) % 3 !== 1) continue;
       for (let x = 0; x < w; x++) {
@@ -329,9 +356,9 @@ export const composeLit = (set: SceneSet, radius: number, out: Uint8ClampedArray
          const near = 1 - Math.min(1, Math.abs(x - lantern.x) / (radius * 0.5));
          if (noise(x, y, 5) > 0.12 + 0.5 * near) continue;
          const i = (y * w + x) * 4;
-         out[i] = 150;
-         out[i + 1] = 104;
-         out[i + 2] = 44;
+         out[i] = 22;
+         out[i + 1] = 132;
+         out[i + 2] = 164;
       }
    }
 };
@@ -346,7 +373,15 @@ export const drawLantern = (
 ) => {
    const { lantern, pier } = layout;
    const top = lantern.y - LANTERN_OY;
-   drawLanternBody(put, lantern.x, lantern.y, dim ? "dim" : "lit");
+   // The prism glass, as the hero's lantern; a flicker dims it to violet.
+   drawLanternBody(
+      put,
+      lantern.x,
+      lantern.y,
+      dim ? "dim" : "lit",
+      0,
+      dim ? "violet" : "prism",
+   );
    // Chain: alternating links from the bracket's arm down to the finial.
    const arm = top - 6;
    for (let y = arm + 2; y < top; y++) put(lantern.x, y, y % 2 ? IRON.mid : IRON.dark);
