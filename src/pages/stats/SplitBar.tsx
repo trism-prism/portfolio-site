@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import type { Variants } from "motion/react";
-import { EASING, MONO_FONT, TEXT_MUTED, TEXT_PRIMARY } from "@/constants/theme";
+import { EASING, MONO_FONT } from "@/constants/theme";
+import { LANTERN } from "@/constants/lantern";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { CAPTION_STYLE, type SplitSegment } from "./statsTokens";
 
@@ -40,9 +41,8 @@ const SplitBar = ({ heading, segments, scale }: Readonly<SplitBarProps>) => {
             aria-hidden="true"
             style={{
                height: 8,
-               borderRadius: 4,
                overflow: "hidden",
-               background: "rgb(var(--ch-white) / 0.06)",
+               background: LANTERN.line,
             }}
          >
             <motion.div
@@ -83,8 +83,8 @@ const SplitBar = ({ heading, segments, scale }: Readonly<SplitBarProps>) => {
                      alignItems: "center",
                      gap: 6,
                      fontFamily: MONO_FONT,
-                     fontSize: 11,
-                     color: TEXT_MUTED,
+                     fontSize: 12,
+                     color: LANTERN.muted,
                   }}
                >
                   <span
@@ -92,12 +92,11 @@ const SplitBar = ({ heading, segments, scale }: Readonly<SplitBarProps>) => {
                      style={{
                         width: 8,
                         height: 8,
-                        borderRadius: 999,
                         background: segment.color,
                         flexShrink: 0,
                      }}
                   />
-                  <span style={{ color: TEXT_PRIMARY }}>{segment.label}</span>
+                  <span style={{ color: LANTERN.text }}>{segment.label}</span>
                   {segment.display}
                </li>
             ))}

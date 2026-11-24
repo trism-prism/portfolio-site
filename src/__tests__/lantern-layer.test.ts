@@ -31,6 +31,8 @@ const SOURCES = import.meta.glob<string>(
       "/src/pages/achievement/*.tsx",
       "/src/pages/services/*.tsx",
       "/src/pages/services/servicesConstants.ts",
+      "/src/pages/stats/*.tsx",
+      "/src/pages/stats/statsTokens.ts",
    ],
    { query: "?raw", import: "default", eager: true },
 );
@@ -113,6 +115,16 @@ const ON_LAYER = [
    "src/pages/services/Services.tsx",
    "src/pages/services/ServiceCard.tsx",
    "src/pages/services/servicesConstants.ts",
+   "src/pages/stats/Stats.tsx",
+   "src/pages/stats/StatsBand.tsx",
+   "src/pages/stats/StatFigure.tsx",
+   "src/pages/stats/CodingProfiles.tsx",
+   "src/pages/stats/WideProfileCard.tsx",
+   "src/pages/stats/GitHubCard.tsx",
+   "src/pages/stats/LeetCodeCard.tsx",
+   "src/pages/stats/SplitBar.tsx",
+   "src/pages/stats/RatingCurve.tsx",
+   "src/pages/stats/statsTokens.ts",
 ];
 
 describe("the Lantern layer (D-27)", () => {

@@ -35,7 +35,8 @@ const REVEAL: Record<Part["motion"], Variants> = {
          scale: 1,
          transition: {
             opacity: { delay: at, duration: 0.2 },
-            scale: { delay: at, duration: 0.45, ease: "backOut" },
+            // No overshoot on the layer (M-4): it settles.
+            scale: { delay: at, duration: 0.45, ease: EASING.cinematic },
          },
       }),
    },

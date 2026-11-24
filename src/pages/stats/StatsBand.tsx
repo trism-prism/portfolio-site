@@ -21,7 +21,6 @@ import {
 } from "@utils/animations";
 import { isCertActive } from "@utils/certStatus";
 import { fillTemplate, type TemplateValues } from "@utils/fillTemplate";
-import { TEXT_MUTED } from "@/constants/theme";
 import type { Highlight, StatsTileKey } from "@/types";
 import AnimatedCounter from "@components/ui/AnimatedCounter";
 import useBreakpoint from "@hooks/useBreakpoint";
@@ -123,16 +122,8 @@ const StatTile = ({
 }) => (
    <motion.div
       variants={staggerItem}
-      style={{
-         display: "flex",
-         flexDirection: "column",
-         gap: 6,
-         padding: isMobile ? "16px 14px" : "20px 18px",
-         borderRadius: 16,
-         border: "1px solid rgb(var(--ch-white) / 0.06)",
-         background: "var(--color-bg-card)",
-         minWidth: 0,
-      }}
+      className="lh-plate lh-stat"
+      style={{ padding: isMobile ? "16px 14px" : "20px 18px" }}
    >
       {/* Its own row above the number, so wide values (1800+, 236k+) never
           crowd it on a 375px phone, where tiles sit two to a row. */}
@@ -141,13 +132,11 @@ const StatTile = ({
          delay={FIGURE_DELAY + index * FIGURE_STAGGER}
          height={isMobile ? 20 : 24}
       />
-      <AnimatedCounter value={stat.value} />
+      <span className="lh-stat-value">
+         <AnimatedCounter value={stat.value} />
+      </span>
       <span style={CAPTION_STYLE}>{stat.label}</span>
-      {stat.note && (
-         <span style={{ fontSize: 12, color: TEXT_MUTED, lineHeight: 1.4 }}>
-            {stat.note}
-         </span>
-      )}
+      {stat.note && <span className="lh-stat-note">{stat.note}</span>}
    </motion.div>
 );
 
@@ -161,7 +150,7 @@ const StatGroup = ({
    isMobile: boolean;
 }) => (
    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <h3 className="dashed-rule">{heading}</h3>
+      <h3 className="lh-subhead">{heading}</h3>
       <motion.div
          variants={staggerContainer}
          initial="hidden"

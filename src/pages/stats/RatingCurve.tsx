@@ -3,8 +3,9 @@ import { motion } from "motion/react";
 import type { Variants } from "motion/react";
 import { getStatsCopy } from "@data/personal";
 import { fillTemplate } from "@utils/fillTemplate";
-import { DURATION, EASING, MONO_FONT, TEXT_MUTED } from "@/constants/theme";
+import { DURATION, EASING, MONO_FONT } from "@/constants/theme";
 import useMotionPreference from "@hooks/useMotionPreference";
+import { LANTERN } from "@/constants/lantern";
 
 const COPY = getStatsCopy().platforms.leetcode;
 
@@ -142,7 +143,7 @@ const RatingCurve = ({ history, color }: Readonly<RatingCurveProps>) => {
                      x2={W - PAD_X}
                      y1={y}
                      y2={y}
-                     style={{ stroke: "rgb(var(--ch-white) / 0.06)" }}
+                     style={{ stroke: LANTERN.line }}
                   />
                ))}
                <motion.path
@@ -192,9 +193,9 @@ const RatingCurve = ({ history, color }: Readonly<RatingCurveProps>) => {
                   style={{
                      display: "block",
                      fontFamily: MONO_FONT,
-                     fontSize: 11,
+                     fontSize: 12,
                      fontWeight: 700,
-                     letterSpacing: "0.12em",
+                     letterSpacing: 0,
                      color,
                   }}
                >
@@ -209,8 +210,8 @@ const RatingCurve = ({ history, color }: Readonly<RatingCurveProps>) => {
                justifyContent: "space-between",
                marginTop: 6,
                fontFamily: MONO_FONT,
-               fontSize: 11,
-               color: TEXT_MUTED,
+               fontSize: 12,
+               color: LANTERN.muted,
             }}
          >
             <span>{chart.firstYear}</span>

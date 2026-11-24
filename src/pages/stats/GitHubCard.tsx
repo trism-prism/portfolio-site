@@ -4,7 +4,6 @@ import { getStatsCopy } from "@data/personal";
 import { newTabLabel } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
 import { formatCount } from "@utils/format";
-import { MONO_FONT, TEXT_MUTED, TEXT_PRIMARY } from "@/constants/theme";
 import ContributionCalendar from "./ContributionCalendar";
 import SplitBar from "./SplitBar";
 import { LANGUAGE_SHADES } from "./statsTokens";
@@ -27,11 +26,8 @@ const GitHubCard = ({ username, stats }: Readonly<GitHubCardProps>) => {
    return (
       <WideProfileCard
          area="github"
-         icon={
-            <FaGithub size={18} style={{ color: TEXT_PRIMARY }} aria-hidden />
-         }
+         icon={<FaGithub size={18} className="lh-card-icon" aria-hidden />}
          label={COPY.label}
-         color={TEXT_PRIMARY}
          meta={`@${username}`}
          href={stats?.url ?? `https://github.com/${username}`}
          linkLabel={newTabLabel(fillTemplate(COPY.profile_label, { username }))}
@@ -56,13 +52,7 @@ const GitHubCard = ({ username, stats }: Readonly<GitHubCardProps>) => {
                      },
                   ]}
                />
-               <span
-                  style={{
-                     fontFamily: MONO_FONT,
-                     fontSize: 11,
-                     color: TEXT_MUTED,
-                  }}
-               >
+               <span className="lh-profile-meta">
                   {fillTemplate(COPY.updated, { date: stats.fetched })}
                </span>
             </div>

@@ -16,8 +16,14 @@ const Stats = () => {
          title={title}
          subtitle={subtitle}
          maxWidth={MAX_WIDTH_WIDE}
+         lantern
       >
-         <div style={{ maxWidth: MAX_WIDTH_WIDE, margin: "0 auto" }}>
+         {/* On the Lantern layer (D-29): stone tiles and cards, charts in the
+             light's lilac. */}
+         <div
+            className="lh-section lh-stats"
+            style={{ maxWidth: MAX_WIDTH_WIDE, margin: "0 auto" }}
+         >
             {/* Derived counters: consulting impact, delivery/credentials, open source */}
             <StatsBand />
 

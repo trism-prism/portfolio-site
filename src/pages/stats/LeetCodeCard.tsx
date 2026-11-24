@@ -3,7 +3,7 @@ import type { CodingPlatformStat } from "@/types";
 import { getStatsCopy } from "@data/personal";
 import { newTabLabel } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
-import { AMBER } from "@/constants/theme";
+import { LANTERN } from "@/constants/lantern";
 import RatingCurve from "./RatingCurve";
 import SplitBar from "./SplitBar";
 import { DIFFICULTY_SHADES } from "./statsTokens";
@@ -31,9 +31,8 @@ const LeetCodeCard = ({ stats }: Readonly<LeetCodeCardProps>) => {
    return (
       <WideProfileCard
          area="leetcode"
-         icon={<Trophy size={18} style={{ color: AMBER }} aria-hidden="true" />}
+         icon={<Trophy size={18} className="lh-card-icon" aria-hidden="true" />}
          label={COPY.label}
-         color={AMBER}
          meta={meta}
          href={stats.url}
          linkLabel={newTabLabel(
@@ -51,7 +50,7 @@ const LeetCodeCard = ({ stats }: Readonly<LeetCodeCardProps>) => {
             ]}
          />
          {stats.rating_history && (
-            <RatingCurve history={stats.rating_history} color={AMBER} />
+            <RatingCurve history={stats.rating_history} color={LANTERN.lilac} />
          )}
          {solved && (
             <SplitBar

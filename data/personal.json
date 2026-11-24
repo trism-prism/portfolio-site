@@ -161,7 +161,7 @@
             "best_rating": "Peak rating",
             "problems_solved": "Solved",
             "contests": "Contests",
-            "rating_peak": "PEAK {rating}",
+            "rating_peak": "Peak {rating}",
             "rating_contests": "{count} contests",
             "rating_summary": "Contest rating from {first} in {first_year} to {last} in {last_year} over {count} contests, peak {peak}.",
             "difficulty": "Solved by difficulty",

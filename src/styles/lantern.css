@@ -1614,6 +1614,194 @@
    margin-left: -6px;
 }
 
+/* ===== Stats (calendar.css loads later, so overrides of its one-class rules
+   are scoped under .lh-stats) ===== */
+
+/* A number tile: a stone plate, its figure, number, caption and note. */
+.lh-plate.lh-stat {
+   flex-direction: column;
+   align-items: flex-start;
+   justify-content: flex-start;
+   gap: 6px;
+   min-width: 0;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+/* A counter in Young Serif and bone (AnimatedCounter brings its own size). */
+.lh-stats .lh-stat-value > span {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+}
+
+.lh-stats .lh-stat-value span span {
+   color: inherit;
+}
+
+.lh-stat-note {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 13px;
+   line-height: 1.45;
+}
+
+/* A platform card: a stone plate; only its View link is a control. */
+.lh-plate.lh-profile {
+   flex-direction: column;
+   align-items: stretch;
+   justify-content: flex-start;
+   gap: 18px;
+   min-width: 0;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-profile-head {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   min-width: 0;
+}
+
+.lh-profile-label {
+   flex-shrink: 0;
+   margin: 0;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   font-weight: 650;
+}
+
+.lh-profile-meta {
+   min-width: 0;
+   overflow: hidden;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.lh-card-link.lh-profile-view {
+   flex-shrink: 0;
+   margin-left: auto;
+   font-size: 13px;
+}
+
+/* A compact platform card is one link: the plate's own edge brightens under
+   the pointer and turns bone on focus, with no lift. */
+.lh-plate.lh-profile-link {
+   flex-direction: column;
+   gap: 8px;
+   min-width: 0;
+   min-height: 140px;
+   padding: 20px 16px;
+   overflow: hidden;
+   text-align: center;
+   white-space: normal;
+}
+
+.lh-profile-figure {
+   max-width: 100%;
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   line-height: 1;
+   overflow-wrap: anywhere;
+}
+
+/* A compact card's caption wraps (a phone card is about 150 px wide). */
+.lh-profile-caption {
+   max-width: 100%;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   line-height: 1.4;
+   overflow-wrap: anywhere;
+}
+
+.lh-profile-go {
+   display: inline-flex;
+   align-items: center;
+   gap: 4px;
+   margin-top: 4px;
+   color: var(--lh-lilac);
+   font-family: var(--lh-body);
+   font-size: 13px;
+   font-weight: 650;
+}
+
+/* The contribution calendar: square cells in lilac strengths (no GitHub
+   greens, C-2), no loading pulse (M-4), a flat stone tip and picker. */
+.lh-stats :is(.cal-cell, .cal-swatch) {
+   border-radius: 0;
+   background: var(--lh-line);
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="1"] {
+   background: color-mix(in srgb, var(--lh-lilac) 25%, var(--lh-panel));
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="2"] {
+   background: color-mix(in srgb, var(--lh-lilac) 45%, var(--lh-panel));
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="3"] {
+   background: color-mix(in srgb, var(--lh-lilac) 70%, var(--lh-panel));
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="4"] {
+   background: var(--lh-lilac);
+}
+
+.lh-stats .cal-cell:is([data-today], [data-active]) {
+   outline-color: var(--lh-text);
+}
+
+.lh-stats .cal-cell[data-selected] {
+   outline: 2px solid var(--lh-text);
+}
+
+.lh-stats .cal-grid[data-loading] {
+   animation: none;
+}
+
+.lh-stats :is(.cal-days, .cal-months, .cal-foot, .cal-picker) {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
+.lh-stats .cal-facts dd {
+   color: var(--lh-text);
+}
+
+.lh-stats .cal-fact-skeleton {
+   border-radius: 0;
+}
+
+.lh-stats .cal-picker select {
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background-color: var(--lh-panel);
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+}
+
+.lh-stats .cal-picker select:focus-visible {
+   border-color: var(--lh-lilac);
+   outline: 0;
+}
+
+.lh-stats .cal-tip {
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel);
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+}
+
 /* "Show all" under the learning grid on phones. */
 .lh-badges-more {
    display: flex;

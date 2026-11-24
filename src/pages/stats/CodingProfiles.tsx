@@ -6,16 +6,7 @@ import { getSectionCopy } from "@data/sections";
 import type { CodingPlatformStat } from "@/types";
 import { staggerContainer, fadeInUp } from "@utils/animations";
 import { fillTemplate } from "@utils/fillTemplate";
-import {
-   MONO_FONT,
-   SKY,
-   TEXT_PRIMARY,
-   TEXT_MUTED,
-   DURATION,
-   EASING,
-} from "@/constants/theme";
 import useBreakpoint from "@hooks/useBreakpoint";
-import useMotionPreference from "@hooks/useMotionPreference";
 import GitHubCard from "./GitHubCard";
 import LeetCodeCard from "./LeetCodeCard";
 
@@ -28,7 +19,6 @@ const PLATFORM_CONFIG: Record<
    string,
    {
       label: string;
-      color: string;
       icon: typeof Code;
       highlight: (stats: CodingPlatformStat) => string;
       subtitle: (stats: CodingPlatformStat) => string;
@@ -36,15 +26,12 @@ const PLATFORM_CONFIG: Record<
 > = {
    geeksforgeeks: {
       label: COPY.geeksforgeeks.label,
-      // Brighter than the GfG brand green: #2f8d46 is 4.44:1 at 11px here.
-      color: "#34a853",
       icon: Code,
       highlight: (s) => s.problems_solved ?? "",
       subtitle: () => COPY.geeksforgeeks.caption,
    },
    hackerrank: {
       label: COPY.hackerrank.label,
-      color: SKY,
       icon: Star,
       highlight: (s) => s.problem_solving ?? "",
       subtitle: (s) =>
@@ -64,46 +51,20 @@ interface CodingProfilesProps {
 
 const CodingProfiles = ({ githubUsername }: Readonly<CodingProfilesProps>) => {
    const { isMobile } = useBreakpoint();
-   const { reducedMotion } = useMotionPreference();
-   const lift = reducedMotion ? undefined : { y: -4 };
    const stats = getCodingPlatformStats();
    const compact = Object.entries(stats).filter(
       ([key]) => key in PLATFORM_CONFIG,
    );
 
-   const cardStyle = {
-      padding: "20px 16px",
-      textAlign: "center" as const,
-      textDecoration: "none",
-      cursor: "pointer",
-      display: "flex",
-      flexDirection: "column" as const,
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 8,
-      minHeight: 140,
-      // Long mono strings must shrink inside the grid track instead of
-      // widening it on small phones.
-      minWidth: 0,
-      overflow: "hidden",
-   };
-
-   const highlightStyle = {
-      fontSize: isMobile ? 18 : 24,
-      fontWeight: 700,
-      fontFamily: MONO_FONT,
-      color: TEXT_PRIMARY,
-      lineHeight: 1,
-      maxWidth: "100%",
-      overflowWrap: "anywhere" as const,
-   };
-
    return (
       <div style={{ marginTop: 48 }}>
-         <motion.div className="subsection-heading" variants={fadeInUp}>
-            <Code size={22} style={{ color: SKY }} aria-hidden="true" />
-            <h3>{getSectionCopy("stats").subsections.platforms}</h3>
-         </motion.div>
+         <motion.h3
+            className="lh-subhead"
+            style={{ marginBottom: 20 }}
+            variants={fadeInUp}
+         >
+            {getSectionCopy("stats").subsections.platforms}
+         </motion.h3>
 
          <motion.div
             variants={staggerContainer}
@@ -129,6 +90,9 @@ const CodingProfiles = ({ githubUsername }: Readonly<CodingProfilesProps>) => {
                   gap: 12,
                }}
             >
+               {/* A whole card is a link: a stone plate whose edge brightens
+                   under the pointer (bone on focus), with no lift (M-4) and
+                   no brand colours (C-2). */}
                {compact.map(([key, s]) => {
                   const config = PLATFORM_CONFIG[key];
                   return (
@@ -137,53 +101,29 @@ const CodingProfiles = ({ githubUsername }: Readonly<CodingProfilesProps>) => {
                         href={s.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="glass-card"
+                        className="lh-plate lh-profile-link"
                         variants={fadeInUp}
-                        whileHover={lift}
-                        whileFocus={lift}
-                        transition={{
-                           duration: DURATION.quick,
-                           ease: EASING.brisk,
-                        }}
-                        style={cardStyle}
                      >
                         <config.icon
                            size={20}
-                           style={{ color: config.color }}
+                           className="lh-card-icon"
+                           aria-hidden="true"
                         />
-                        <span
-                           style={{
-                              fontSize: 12,
-                              fontWeight: 600,
-                              color: config.color,
-                              textTransform: "uppercase",
-                              letterSpacing: "0.04em",
-                           }}
-                        >
+                        <span className="lh-profile-label">
                            {config.label}
                         </span>
-                        <span style={highlightStyle}>
+                        <span
+                           className="lh-profile-figure"
+                           style={{ fontSize: isMobile ? 20 : 26 }}
+                        >
                            {config.highlight(s)}
                         </span>
-                        <span style={{ fontSize: 11, color: TEXT_MUTED }}>
+                        <span className="lh-profile-caption">
                            {config.subtitle(s)}
                         </span>
-                        <span
-                           style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 4,
-                              fontSize: 11,
-                              color: config.color,
-                              marginTop: 4,
-                           }}
-                        >
+                        <span className="lh-profile-go">
                            {COPY.link_label}
-                           <ArrowUpRight
-                              size={14}
-                              className="action-arrow action-arrow--external"
-                              aria-hidden="true"
-                           />
+                           <ArrowUpRight size={14} aria-hidden="true" />
                         </span>
                      </motion.a>
                   );
