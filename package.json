@@ -15,6 +15,7 @@
       "format:check": "prettier . --check",
       "test": "vitest run",
       "validate:data": "node scripts/validate-data.js",
+      "check:public": "node scripts/check-public.js",
       "brand:icons": "node scripts/generate-brand-icons.js",
       "check": "pnpm format:check && pnpm lint && pnpm type-check && pnpm test && pnpm validate:data",
       "type-check": "tsc --noEmit",

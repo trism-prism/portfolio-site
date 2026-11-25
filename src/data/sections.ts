@@ -1,6 +1,6 @@
 import type { ContentSectionId } from "@/constants/sections";
 import type { SectionCopyMap } from "@/types";
-import sectionsData from "../../data/sections.json";
+import sectionsData from "@content/sections.json";
 
 const sections = sectionsData as SectionCopyMap;
 

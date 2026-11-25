@@ -209,9 +209,30 @@
    }
 }
 
+/* Fewer cards than columns (PLAN-growth §3.3): the cards keep one column's
+   width and sit centred, so one or two projects read as chosen, not as a
+   row with gaps. Never with the spotlight, which spans the row itself. */
+@media (min-width: 768px) {
+   .project-grid:has(> :only-child):not(:has(.project-card--spotlight)) {
+      grid-template-columns: minmax(0, calc((100% - 24px) / 2));
+      justify-content: center;
+   }
+}
+
 @media (min-width: 1024px) {
    .project-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+
+   .project-grid:has(> :only-child):not(:has(.project-card--spotlight)) {
+      grid-template-columns: minmax(0, calc((100% - 48px) / 3));
+   }
+
+   .project-grid:has(> :nth-child(2):last-child):not(
+         :has(.project-card--spotlight)
+      ) {
+      grid-template-columns: repeat(2, minmax(0, calc((100% - 48px) / 3)));
+      justify-content: center;
    }
 
    .project-card--spotlight {

@@ -315,8 +315,17 @@ export type ProjectStatus = "active" | "beta" | "complete";
 export type ProjectFilter =
    "All" | "Featured" | "Community" | "Collab" | "Others";
 
+/** A project's category: its filter chip and its cover's signal colour. */
+export type ProjectCategory = Exclude<ProjectFilter, "All">;
+
+/** Whether the project's repo is public; a private project links no repo. */
+export type ProjectSource = "public" | "private";
+
 export interface Project {
-   id: number;
+   /** Stable id: covers, demos, the ?project= link and the search key on it. */
+   slug: string;
+   category: ProjectCategory;
+   source: ProjectSource;
    title: string;
    description: string;
    date: string;
@@ -325,12 +334,16 @@ export interface Project {
    version?: string;
    tools_tech: string[];
    features: string[];
-   github: string;
+   /** The public repo; absent on a private project (source "private"). */
+   github?: string;
    live: string;
    team?: string;
    organization?: string;
    contributors?: string[];
    case_study?: CaseStudy;
+   /** Where each number in the copy comes from (a command, a CV line); not
+    *  shown on the site. validate-data.js fails a number without one. */
+   evidence?: Record<string, string>;
 }
 
 export interface OpenSourceContribution {
@@ -424,11 +437,11 @@ export interface BlueGreenDemoCopy {
    after: BlueGreenPanelCopy;
 }
 
-/** Keyed by the project ids in pages/projects/demos/demoRegistry.ts. */
+/** Keyed by the project slugs in pages/projects/demos/demoRegistry.ts. */
 interface ProjectDemosCopy {
-   "13": BlueGreenDemoCopy;
-   "49": PipelineDemoCopy;
-   "52": TerminalDemoCopy;
+   "project-13": BlueGreenDemoCopy;
+   "project-49": PipelineDemoCopy;
+   "project-52": TerminalDemoCopy;
 }
 
 export type NewsType =
@@ -447,12 +460,12 @@ export interface NewsItem {
 
 /** Editable project content and showcase settings in data/projects.json. */
 export interface ProjectsFile {
-   /** Featured project pinned above the date-sorted grid; null disables it. */
-   spotlight_project_id?: number | null;
-   featured_projects: Project[];
-   collaborative_projects: Project[];
-   other_projects: Project[];
-   community_projects?: Project[];
+   /** Slug of the featured project pinned above the date-sorted grid; null
+    *  disables it. */
+   spotlight?: string | null;
+   /** Every project, each with its category; "All" lists them in this order
+    *  where dates tie. */
+   projects: Project[];
    open_source_contributions?: OpenSourceContribution[];
    community_discussions?: CommunityDiscussion[];
    demos: ProjectDemosCopy;
@@ -542,7 +555,7 @@ interface ProjectSearchCopy {
 }
 
 /** Project modal labels. `demos` titles each case-study demo, keyed by the
- *  project ids in pages/projects/demos/demoRegistry.ts. */
+ *  project slugs in pages/projects/demos/demoRegistry.ts. */
 interface ProjectModalCopy {
    close: string;
    glance: string;

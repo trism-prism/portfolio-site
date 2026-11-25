@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { normalizePath } from "vite";
+import { contentDir } from "../../scripts/lib/data-files.js";
 import { slicePersonal, sliceSections, sliceUi } from "./copyShellSlices.ts";
 
 /* Build-time source of the copy the first load needs. The entry chunk (App,
@@ -26,7 +27,7 @@ const SLICES = {
    sections: sliceSections,
 };
 const FULL_FILE = new RegExp(
-   String.raw`[\\/]data[\\/](${Object.keys(SLICES).join("|")})\.json$`,
+   String.raw`[\\/](${Object.keys(SLICES).join("|")})\.json$`,
 );
 
 /** The entry chunks and every chunk they import statically. */
@@ -49,7 +50,7 @@ export default function copyShell() {
    return {
       name: "copy-shell",
       configResolved(config) {
-         dataDir = join(config.root, "data");
+         dataDir = contentDir(config.root);
       },
       resolveId(id) {
          if (id === MODULE_ID) return RESOLVED_ID;

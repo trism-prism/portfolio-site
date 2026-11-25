@@ -23,7 +23,7 @@ export const FILTERS = [
 const FILTER_LABELS = getSectionCopy("projects").filters;
 
 /** Every filter chip but "All" is also a project category. */
-export type ProjectCategory = Exclude<ProjectFilter, "All">;
+export type { ProjectCategory } from "@/types";
 
 /** The on-screen name of a filter chip or project category. */
 export const filterLabel = (filter: ProjectFilter): string =>
@@ -46,9 +46,8 @@ const CATEGORY_COLORS: Record<string, CategoryColors> = {
 export const getCategoryColors = (category: string): CategoryColors =>
    CATEGORY_COLORS[category] ?? CATEGORY_COLORS.Others;
 
-export interface ProjectWithCategory extends Project {
-   category: ProjectCategory;
-}
+/** Every project carries its category in data/projects.json now. */
+export type ProjectWithCategory = Project;
 
 export const OPEN_SOURCE_CONTRIBUTIONS: OpenSourceContribution[] =
    getOpenSourceContributions();

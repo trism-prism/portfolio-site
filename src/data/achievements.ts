@@ -4,7 +4,7 @@ import type {
    CodingPlatformStats,
    LearningBadge,
 } from "@/types";
-import achievementsData from "../../data/achievements.json";
+import achievementsData from "@content/achievements.json";
 
 export const getCertifications = (): Certification[] =>
    achievementsData.certifications as Certification[];

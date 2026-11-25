@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { normalizePath } from "vite";
+import { contentDir } from "../../scripts/lib/data-files.js";
 import { hasProjectUrl, parseProjectDate } from "../utils/projectMetadata.ts";
 import { listProjects } from "./projectLists.ts";
 
@@ -49,7 +50,7 @@ export default function heroLatest() {
    return {
       name: "hero-latest",
       configResolved(config) {
-         projectsFile = join(config.root, "data", "projects.json");
+         projectsFile = join(contentDir(config.root), "projects.json");
       },
       resolveId(id) {
          if (id === MODULE_ID) return RESOLVED_ID;

@@ -125,7 +125,7 @@ const ProjectCard = ({
          }}
       >
          {/* Media: animated cover scene */}
-         <ProjectCover projectId={data.id} accent={colors.accent} />
+         <ProjectCover projectSlug={data.slug} accent={colors.accent} />
 
          <div className="project-card-body">
             <ProjectCardHeader
@@ -142,7 +142,7 @@ const ProjectCard = ({
             <div className="project-card-tags">
                {visibleTags.map((tool) => (
                   <span
-                     key={`${data.id}-tool-${tool}`}
+                     key={`${data.slug}-tool-${tool}`}
                      className="lh-plate lh-tag"
                   >
                      {tool}
@@ -175,7 +175,7 @@ const ProjectCard = ({
                   )}
                   {hasGithub && (
                      <ProjectLink
-                        href={data.github}
+                        href={data.github ?? ""}
                         label={LINK_LABELS.source}
                         ariaLabel={fillTemplate(LINK_LABELS.source_label, {
                            title: data.title,

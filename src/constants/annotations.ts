@@ -4,7 +4,7 @@
    data/annotations.json, keyed by id; every claim there is checkable in this
    repo. validate-data.js reads the ids below and fails on copy without a pin
    or a pin without copy. */
-import annotationCopy from "../../data/annotations.json";
+import annotationCopy from "@content/annotations.json";
 import { getUiCopy } from "@data/ui";
 
 export interface Annotation {

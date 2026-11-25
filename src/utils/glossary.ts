@@ -4,7 +4,7 @@
    data/projects.json or data/experience.json (the glossary test enforces it).
    Surface forms match case-sensitively and as whole words, so "OU" never
    matches inside "YOUR". */
-import glossaryData from "../../data/glossary.json";
+import glossaryData from "@content/glossary.json";
 
 interface GlossEntry {
    term: string;

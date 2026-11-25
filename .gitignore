@@ -41,3 +41,6 @@ graphify-out/
 
 # Reference images and recordings of other people's work: local only, never committed
 docs/redesign/references/
+
+# Count fixtures for the dev server (tools/review/fixtures/make.mjs .fixture <n>)
+.fixture/

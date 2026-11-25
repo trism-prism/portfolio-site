@@ -1,5 +1,5 @@
 import type { PositionOfResponsibility, ProfessionalExperience } from "@/types";
-import experienceData from "../../data/experience.json";
+import experienceData from "@content/experience.json";
 
 export const getExperience = (): ProfessionalExperience[] =>
    experienceData.professional_experience as ProfessionalExperience[];

@@ -21,7 +21,8 @@ const renderWithMotion = (ui: React.ReactNode) =>
    );
 
 const project: ProjectWithCategory = {
-   id: 3,
+   slug: "example-project",
+   source: "public",
    title: "Example Project",
    description: "A portfolio project.",
    date: "September 2026",

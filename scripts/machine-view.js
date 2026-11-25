@@ -6,8 +6,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { aboutFacts, fillAbout } from "./lib/about-facts.js";
-import { PUBLIC_DATA_FILES } from "./lib/data-files.js";
+import { PUBLIC_DATA_FILES, contentDir } from "./lib/data-files.js";
 import { newsHash } from "./lib/news-hash.js";
+import { presentSectionIds } from "./lib/presence.js";
 
 const SITE = "https://example.com/";
 
@@ -54,13 +55,20 @@ const impactLines = (personal) => {
       });
 };
 
+// The sections that show on the site (scripts/lib/presence.js): a hidden
+// or empty section leaves the machine view too.
+const shows = (d, id) =>
+   presentSectionIds(Object.keys(d.sections ?? {}), d).includes(id);
+
 // The site's section headings (data/sections.json) in page order, each
 // linking its anchor. The *accent* markup is dropped from the title.
-const sectionLines = (sections = {}) =>
-   Object.entries(sections).map(
-      ([id, copy]) =>
-         `- [${clean(copy.title).replaceAll("*", "")}](${SITE}#${id}): ${clean(copy.subtitle)}`,
-   );
+const sectionLines = (d) =>
+   Object.entries(d.sections ?? {})
+      .filter(([id]) => shows(d, id))
+      .map(
+         ([id, copy]) =>
+            `- [${clean(copy.title).replaceAll("*", "")}](${SITE}#${id}): ${clean(copy.subtitle)}`,
+      );
 
 // personal.highlights as "Label: value (note)" lines.
 const highlightLines = (highlights = []) =>
@@ -96,7 +104,9 @@ const sortedValues = (record) =>
 
 function loadData(rootDir) {
    const read = (name) =>
-      JSON.parse(readFileSync(join(rootDir, "data", `${name}.json`), "utf8"));
+      JSON.parse(
+         readFileSync(join(contentDir(rootDir), `${name}.json`), "utf8"),
+      );
    const data = Object.fromEntries(
       PUBLIC_DATA_FILES.map((name) => [name, read(name)]),
    );
@@ -257,31 +267,35 @@ const experienceBlock = (experience) => [
    ...(experience.positions_of_responsibility ?? []).flatMap(positionLines),
 ];
 
+// Categories after Featured, in the order the machine view lists them.
 const PROJECT_GROUPS = [
-   ["collaborative_projects", "Collaborative"],
-   ["other_projects", "Other"],
-   ["community_projects", "Community and tools"],
+   ["Collab", "Collaborative"],
+   ["Others", "Other"],
+   ["Community", "Community and tools"],
 ];
+
+const inCategory = (projects, category) =>
+   (projects.projects ?? []).filter((project) => project.category === category);
 
 const projectsBlock = (projects) => [
    "## Projects",
    "",
    "### Featured",
    "",
-   ...(projects.featured_projects ?? []).map((project) =>
+   ...inCategory(projects, "Featured").map((project) =>
       projectLine(project, { long: true }),
    ),
    "",
-   ...PROJECT_GROUPS.filter(([key]) => projects[key]?.length).flatMap(
-      ([key, label]) => [
-         `### ${label}`,
-         "",
-         ...projects[key].map((project) =>
-            projectLine(project, { long: false }),
-         ),
-         "",
-      ],
-   ),
+   ...PROJECT_GROUPS.filter(
+      ([category]) => inCategory(projects, category).length,
+   ).flatMap(([category, label]) => [
+      `### ${label}`,
+      "",
+      ...inCategory(projects, category).map((project) =>
+         projectLine(project, { long: false }),
+      ),
+      "",
+   ]),
 ];
 
 function openSourceBlock(projects) {
@@ -411,19 +425,19 @@ function buildMarkdown(d) {
       "",
       "## Sections",
       "",
-      ...sectionLines(d.sections),
+      ...sectionLines(d),
       "",
       ...aboutBlock(d),
       ...impactBlock(personal),
-      ...experienceBlock(d.experience),
-      ...projectsBlock(d.projects),
-      ...openSourceBlock(d.projects),
-      ...skillsBlock(d.skills),
-      ...certificationsBlock(d),
-      ...achievementsBlock(d),
-      ...educationBlock(d.education),
-      ...servicesBlock(d.services),
-      ...newsBlock(d.news),
+      ...(shows(d, "experience") ? experienceBlock(d.experience) : []),
+      ...(shows(d, "projects") ? projectsBlock(d.projects) : []),
+      ...(shows(d, "projects") ? openSourceBlock(d.projects) : []),
+      ...(shows(d, "skills") ? skillsBlock(d.skills) : []),
+      ...(shows(d, "achievements") ? certificationsBlock(d) : []),
+      ...(shows(d, "achievements") ? achievementsBlock(d) : []),
+      ...(shows(d, "education") ? educationBlock(d.education) : []),
+      ...(shows(d, "services") ? servicesBlock(d.services) : []),
+      ...(shows(d, "news") ? newsBlock(d.news) : []),
       "## Contact",
       "",
       ...contactLines(d),
@@ -438,7 +452,7 @@ function buildLlmsTxt(d) {
    const activeCerts = (achievements.certifications ?? []).filter((c) =>
       isActive(c, today),
    );
-   const awsSamples = (projects.featured_projects ?? []).filter(
+   const awsSamples = inCategory(projects, "Featured").filter(
       (p) => p.organization === "aws-samples",
    );
    // Only /pull/ entries are PRs. A merged commit credit is a co-authored
@@ -483,7 +497,7 @@ function buildLlmsTxt(d) {
       "",
       "## Sections",
       "",
-      ...sectionLines(d.sections),
+      ...sectionLines(d),
       "",
       "## Data",
       "",
@@ -569,7 +583,11 @@ const rfc822 = (date) => {
    return new Date(Date.UTC(Number(y), Number(m) - 1, Number(d))).toUTCString();
 };
 
-function buildRss({ personal, news }) {
+function buildRss(d) {
+   const { personal } = d;
+   // A hidden News section publishes an empty feed: the link in index.html
+   // still resolves, and nothing hidden goes out.
+   const news = shows(d, "news") ? d.news : [];
    const items = [...news]
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 40)

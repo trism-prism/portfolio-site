@@ -10,24 +10,16 @@ import {
 } from "react";
 import { motion, type Variants } from "motion/react";
 import { Search, X } from "lucide-react";
-import {
-   getAllProjects,
-   getFeaturedProjects,
-   getCollaborativeProjects,
-   getOtherProjects,
-   getCommunityProjects,
-   getSpotlightProjectId,
-} from "@data/projects";
+import { getAllProjects, getSpotlightSlug } from "@data/projects";
 import { getSectionCopy } from "@data/sections";
 import { DURATION, EASING, MAX_WIDTH } from "@/constants/theme";
 import PageSection from "@components/layout/PageSection";
 import useMotionPreference from "@hooks/useMotionPreference";
 import useSectionNavigation from "@hooks/useSectionNavigation";
-import type { Project, ProjectFilter } from "@/types";
+import type { ProjectFilter } from "@/types";
 import { fillTemplate } from "@utils/fillTemplate";
 import { parseProjectDate } from "@utils/projectMetadata";
 import {
-   projectSlug,
    readLocationHref,
    readProjectParam,
    subscribeProjectLocation,
@@ -60,25 +52,8 @@ const filterChipVariants: Variants = {
 // browser's fieldset frame so it lays out exactly like the old div.
 const FIELDSET_RESET: CSSProperties = { border: 0, margin: 0, padding: 0 };
 
-// The chip each project list sits under. A project in a list not named here
-// still shows under "All", filed as "Others" like getCategoryColors does.
-const CATEGORY_LISTS: [ProjectCategory, Project[]][] = [
-   ["Featured", getFeaturedProjects()],
-   ["Community", getCommunityProjects()],
-   ["Collab", getCollaborativeProjects()],
-   ["Others", getOtherProjects()],
-];
-const CATEGORY_OF = new Map(
-   CATEGORY_LISTS.flatMap(([category, list]) =>
-      list.map((project) => [project, category] as const),
-   ),
-);
-
-// Every project with its category, in "All" order.
-const PROJECTS: ProjectWithCategory[] = getAllProjects().map((project) => ({
-   ...project,
-   category: CATEGORY_OF.get(project) ?? "Others",
-}));
+// Every project with its category (data/projects.json), in "All" order.
+const PROJECTS: ProjectWithCategory[] = getAllProjects();
 
 const countIn = (category: ProjectCategory) =>
    PROJECTS.filter((project) => project.category === category).length;
@@ -97,17 +72,29 @@ const COUNTS: Record<ProjectFilter, number> = {
 // "All" is kept even at zero so the bar still renders with a fallback.
 const VISIBLE_FILTERS = FILTERS.filter((f) => f === "All" || COUNTS[f] > 0);
 
+// Small counts (PLAN-growth §3.3): the chips show only when two or more
+// categories have projects, the search from seven projects, and the spotlight
+// only among four or more featured ones, so the row under it can fill (round
+// 25). With no chips the grid is simply every project.
+const SEARCH_FROM = 7;
+const SPOTLIGHT_FROM = 4;
+const SHOW_CHIPS = VISIBLE_FILTERS.length > 2;
+const SHOW_SEARCH = PROJECTS.length >= SEARCH_FROM;
+const FIRST_FILTER: ProjectFilter =
+   SHOW_CHIPS && COUNTS.Featured > 0 ? "Featured" : "All";
+
 const PROJECTS_BY_SLUG = new Map(
-   PROJECTS.map((project) => [projectSlug(project.title), project]),
+   PROJECTS.map((project) => [project.slug, project]),
 );
 const openProject = (project: ProjectWithCategory) =>
-   writeProjectParam(projectSlug(project.title));
+   writeProjectParam(project.slug);
 const closeProject = () => writeProjectParam(null);
 
 const Projects = () => {
    const { reducedMotion } = useMotionPreference();
    const { navigateToSection } = useSectionNavigation();
-   const [activeFilter, setActiveFilter] = useState<ProjectFilter>("Featured");
+   const [activeFilter, setActiveFilter] =
+      useState<ProjectFilter>(FIRST_FILTER);
    const { title, subtitle, search } = getSectionCopy("projects");
    const [query, setQuery] = useState("");
    // The grid filters on a deferred copy of the query, so the input stays
@@ -146,9 +133,11 @@ const Projects = () => {
       setHasFiltered(true);
    }, []);
 
-   const spotlightProjectId =
-      activeFilter === "Featured" && !deferredQuery.trim()
-         ? getSpotlightProjectId()
+   const spotlightSlug =
+      (activeFilter === "Featured" || !SHOW_CHIPS) &&
+      COUNTS.Featured >= SPOTLIGHT_FROM &&
+      !deferredQuery.trim()
+         ? getSpotlightSlug()
          : null;
 
    const categoryProjects = useMemo(() => {
@@ -177,15 +166,15 @@ const Projects = () => {
          return terms.every((term) => text.includes(term));
       });
       const spotlight = matches.find(
-         (project) => project.id === spotlightProjectId,
+         (project) => project.slug === spotlightSlug,
       );
       return spotlight
          ? [spotlight, ...matches.filter((project) => project !== spotlight)]
          : matches;
-   }, [categoryProjects, deferredQuery, spotlightProjectId]);
+   }, [categoryProjects, deferredQuery, spotlightSlug]);
 
    const hasSpotlight = filteredProjects.some(
-      (project) => project.id === spotlightProjectId,
+      (project) => project.slug === spotlightSlug,
    );
 
    const clearSearch = () => {
@@ -199,12 +188,12 @@ const Projects = () => {
       () => (
          <ProjectGrid
             projects={filteredProjects}
-            spotlightProjectId={spotlightProjectId}
+            spotlightSlug={spotlightSlug}
             hasFiltered={hasFiltered}
             onOpenProject={openProject}
          />
       ),
-      [filteredProjects, spotlightProjectId, hasFiltered],
+      [filteredProjects, spotlightSlug, hasFiltered],
    );
 
    return (
@@ -215,94 +204,112 @@ const Projects = () => {
             className="lh-section lh-projects"
             style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}
          >
-            <motion.div
-               className="project-toolbar"
-               variants={filterBarVariants}
-            >
-               <fieldset
-                  className="project-filters"
-                  aria-label={search.filter_label}
-                  style={FIELDSET_RESET}
+            {(SHOW_CHIPS || SHOW_SEARCH) && (
+               <motion.div
+                  className="project-toolbar"
+                  variants={filterBarVariants}
                >
-                  {VISIBLE_FILTERS.map((filter) => {
-                     const isActive = activeFilter === filter;
-                     const count = COUNTS[filter];
-                     const label = filterLabel(filter);
-                     return (
-                        <motion.button
-                           key={filter}
-                           type="button"
-                           onClick={() => handleFilterChange(filter)}
-                           className="lh-plate lh-chip lh-filter"
-                           variants={filterChipVariants}
-                           aria-pressed={isActive}
-                           aria-controls="project-results"
-                           aria-label={fillTemplate(
-                              count === 1
-                                 ? search.filter_count_one
-                                 : search.filter_count_many,
-                              { filter: label, count },
-                           )}
-                        >
-                           <span>{label}</span>
-                           {/* Tabular digits, so a count never shifts the chip. */}
-                           <span aria-hidden="true" className="lh-filter-count">
-                              {count}
-                           </span>
-                        </motion.button>
-                     );
-                  })}
-               </fieldset>
-               <div className="lh-plate lh-field">
-                  <Search size={18} aria-hidden="true" />
-                  <input
-                     ref={searchRef}
-                     type="text"
-                     inputMode="search"
-                     enterKeyHint="search"
-                     name="project-search"
-                     value={query}
-                     onChange={(event) => {
-                        setQuery(event.target.value);
-                        setHasFiltered(true);
-                     }}
-                     onKeyDown={(event) => {
-                        if (event.key === "Escape") clearSearch();
-                     }}
-                     placeholder={search.placeholder}
-                     aria-label={search.label}
-                     aria-describedby="project-result-count"
-                     aria-controls="project-results"
-                     autoComplete="off"
-                     spellCheck={false}
-                  />
-                  {query && (
-                     <button
-                        type="button"
-                        className="lh-field-clear"
-                        aria-label={search.clear}
-                        onClick={clearSearch}
+                  {SHOW_CHIPS && (
+                     <fieldset
+                        className="project-filters"
+                        aria-label={search.filter_label}
+                        style={FIELDSET_RESET}
                      >
-                        <X size={16} aria-hidden="true" />
-                     </button>
+                        {VISIBLE_FILTERS.map((filter) => {
+                           const isActive = activeFilter === filter;
+                           const count = COUNTS[filter];
+                           const label = filterLabel(filter);
+                           return (
+                              <motion.button
+                                 key={filter}
+                                 type="button"
+                                 onClick={() => handleFilterChange(filter)}
+                                 className="lh-plate lh-chip lh-filter"
+                                 variants={filterChipVariants}
+                                 aria-pressed={isActive}
+                                 aria-controls="project-results"
+                                 aria-label={fillTemplate(
+                                    count === 1
+                                       ? search.filter_count_one
+                                       : search.filter_count_many,
+                                    { filter: label, count },
+                                 )}
+                              >
+                                 <span>{label}</span>
+                                 {/* Tabular digits, so a count never shifts the chip. */}
+                                 <span
+                                    aria-hidden="true"
+                                    className="lh-filter-count"
+                                 >
+                                    {count}
+                                 </span>
+                              </motion.button>
+                           );
+                        })}
+                     </fieldset>
                   )}
+                  {SHOW_SEARCH && (
+                     <div className="lh-plate lh-field">
+                        <Search size={18} aria-hidden="true" />
+                        <input
+                           ref={searchRef}
+                           type="text"
+                           inputMode="search"
+                           enterKeyHint="search"
+                           name="project-search"
+                           value={query}
+                           onChange={(event) => {
+                              setQuery(event.target.value);
+                              setHasFiltered(true);
+                           }}
+                           onKeyDown={(event) => {
+                              if (event.key === "Escape") clearSearch();
+                           }}
+                           placeholder={search.placeholder}
+                           aria-label={search.label}
+                           aria-describedby="project-result-count"
+                           aria-controls="project-results"
+                           autoComplete="off"
+                           spellCheck={false}
+                        />
+                        {query && (
+                           <button
+                              type="button"
+                              className="lh-field-clear"
+                              aria-label={search.clear}
+                              onClick={clearSearch}
+                           >
+                              <X size={16} aria-hidden="true" />
+                           </button>
+                        )}
+                     </div>
+                  )}
+               </motion.div>
+            )}
+
+            {(SHOW_CHIPS || SHOW_SEARCH) && (
+               <div className="project-results-summary">
+                  <span
+                     id="project-result-count"
+                     role="status"
+                     aria-live="polite"
+                  >
+                     {fillTemplate(search.summary, {
+                        shown: filteredProjects.length,
+                        total: COUNTS[activeFilter],
+                     })}
+                  </span>
+                  <span>
+                     {hasSpotlight
+                        ? search.order_spotlight
+                        : search.order_newest}
+                  </span>
                </div>
-            </motion.div>
+            )}
 
-            <div className="project-results-summary">
-               <span id="project-result-count" role="status" aria-live="polite">
-                  {fillTemplate(search.summary, {
-                     shown: filteredProjects.length,
-                     total: COUNTS[activeFilter],
-                  })}
-               </span>
-               <span>
-                  {hasSpotlight ? search.order_spotlight : search.order_newest}
-               </span>
-            </div>
-
-            {/* Card grid with animated covers */}
-            {filteredProjects.length ? (
+            {/* Card grid with animated covers; none when only open-source
+                work is listed */}
+            {PROJECTS.length === 0 ? null : filteredProjects.length ? (
                projectGrid
             ) : (
                <motion.div

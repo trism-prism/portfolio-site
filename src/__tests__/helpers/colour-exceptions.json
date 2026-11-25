@@ -1,0 +1,149 @@
+{
+   "about": "Colours allowed outside the Lantern tokens, per file, with the reason. colour-lint.test.ts fails on any other colour; a new entry needs a reason and a review round (STYLE-SPEC §12).",
+   "files": {
+      "src/components/layout/Footer/slide-to-contact.css": {
+         "reason": "an upstream base rule the Lantern footer overrides (.lh-footer .slide-contact-knob)",
+         "colours": ["ffffff"]
+      },
+      "src/components/layout/Header/HeroLockup.tsx": {
+         "reason": "the unlit name before the lantern catches (D-21)",
+         "colours": ["1b2030"]
+      },
+      "src/components/ui/CvViewerModal/cv-viewer.css": {
+         "reason": "the CV stays paper (round 20)",
+         "colours": ["111111", "1d4ed8", "444444", "ffffff"]
+      },
+      "src/constants/theme.ts": {
+         "reason": "upstream palette kept for the covers and scene art (cleanup, 2026-11-24)",
+         "colours": [
+            "0b1012",
+            "22c55e",
+            "2563eb",
+            "60a5fa",
+            "8a97a0",
+            "9ca9b0",
+            "f4f6f7",
+            "f59e0b"
+         ]
+      },
+      "src/index.css": {
+         "reason": "base rules under the Lantern scopes (cleanup: left on purpose)",
+         "colours": [
+            "0a0f1a",
+            "0b1012",
+            "0e1417",
+            "0e1418",
+            "10161a",
+            "111111",
+            "131a1e",
+            "1b2030",
+            "1d2529",
+            "1d4ed8",
+            "2563eb",
+            "2b353a",
+            "333333",
+            "38bdf8",
+            "60a5fa",
+            "8a97a0",
+            "9ca9b0",
+            "cccccc",
+            "f4f6f7",
+            "f9f9f9",
+            "ffffff"
+         ]
+      },
+      "src/pages/contact/contactConstants.ts": {
+         "reason": "network brand colours on the glyphs (round 12)",
+         "colours": ["0a66c2", "a5a5c0", "e1306c"]
+      },
+      "src/pages/projects/projectConstants.ts": {
+         "reason": "the category colours (C-5, D-15)",
+         "colours": ["7fa3d4", "93b06c", "c87d5c", "f0a43a"]
+      },
+      "src/pages/projects/projects.css": {
+         "reason": "the blue/green demo slider handle (a case-study demo, drawn content)",
+         "colours": ["0e1417"]
+      },
+      "src/pages/services/services.css": {
+         "reason": "a mask colour, never painted",
+         "colours": ["000000"]
+      },
+      "src/pages/stats/calendar.css": {
+         "reason": "GitHub heatmap greens (round 10, C-2 exception)",
+         "colours": ["006d32", "0e4429", "182024", "26a641", "39d353"]
+      },
+      "src/styles/lantern.css": {
+         "reason": "mask colours in the lantern pool, never painted",
+         "colours": ["000000"]
+      },
+      "src/utils/skillIcons.ts": {
+         "reason": "brand colours on the stack glyphs (T1, D-28)",
+         "colours": [
+            "007fff",
+            "009688",
+            "00add8",
+            "00e599",
+            "017cee",
+            "02a8ef",
+            "0a9edc",
+            "2088ff",
+            "2496ed",
+            "276dc3",
+            "3178c6",
+            "3776ab",
+            "38bdf8",
+            "3ea8e5",
+            "4285f4",
+            "4479a1",
+            "47a248",
+            "4e9bcd",
+            "4eaa25",
+            "4fc08d",
+            "5c3ee8",
+            "5fa04e",
+            "61dafb",
+            "646cff",
+            "649ad2",
+            "699eca",
+            "6bb3de",
+            "764abc",
+            "844fba",
+            "8b72e9",
+            "8c6bf0",
+            "9a8fdb",
+            "9b6be0",
+            "c5f74f",
+            "d00000",
+            "d24939",
+            "d97757",
+            "e10098",
+            "e2533a",
+            "e34f26",
+            "e35b5b",
+            "ed8b00",
+            "ee4444",
+            "ee4c2c",
+            "f05032",
+            "f24e1e",
+            "f37626",
+            "f38020",
+            "f44250",
+            "f56565",
+            "f5f5f5",
+            "f69220",
+            "f7931e",
+            "f7df1e",
+            "fb015b",
+            "fcc624",
+            "ff4438",
+            "ff5d01",
+            "ff6384",
+            "ff6c37",
+            "ff6f00",
+            "ff9900",
+            "ffcf00",
+            "ffffff"
+         ]
+      }
+   }
+}

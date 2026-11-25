@@ -5,7 +5,7 @@ import ProjectCard from "./ProjectCard";
 
 interface ProjectGridProps {
    projects: ProjectWithCategory[];
-   spotlightProjectId: number | null;
+   spotlightSlug: string | null;
    /** True once the filter has changed: later cards mount as swap entries. */
    hasFiltered: boolean;
    onOpenProject: (project: ProjectWithCategory) => void;
@@ -23,12 +23,12 @@ interface ProjectGridProps {
  */
 const ProjectGrid = ({
    projects,
-   spotlightProjectId,
+   spotlightSlug,
    hasFiltered,
    onOpenProject,
 }: ProjectGridProps) => {
-   const ids = projects.map((project) => project.id).join(",");
-   const layoutKey = `${spotlightProjectId}:${ids}`;
+   const ids = projects.map((project) => project.slug).join(",");
+   const layoutKey = `${spotlightSlug}:${ids}`;
 
    return (
       // On the Lantern layer (D-29) the cards are stone plates: no pointer
@@ -37,11 +37,11 @@ const ProjectGrid = ({
          <AnimatePresence mode="popLayout">
             {projects.map((project, idx) => (
                <ProjectCard
-                  key={`${project.category}-${project.id}-${project.title}`}
+                  key={`${project.category}-${project.slug}`}
                   data={project}
                   index={idx}
                   entering={hasFiltered}
-                  spotlight={project.id === spotlightProjectId}
+                  spotlight={project.slug === spotlightSlug}
                   layoutKey={layoutKey}
                   onOpen={onOpenProject}
                />

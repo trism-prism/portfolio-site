@@ -1,5 +1,5 @@
 import type { SkillCategoryKey, SkillsData, SkillsFile } from "@/types";
-import skillsData from "../../data/skills.json";
+import skillsData from "@content/skills.json";
 
 const skillsFile = skillsData as SkillsFile;
 

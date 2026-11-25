@@ -141,6 +141,39 @@ const clockDriver: Driver = (update) => {
    };
 };
 
+/* The cover lab's clock (dev only, src/lab/CoverLab.tsx). Once the lab turns
+   it on, every scene loop reads its time from here and moves only when the
+   lab sets it, so a cover can be held at an exact loop time and the same time
+   always draws the same frame (tools/review/covers.cjs). The site never turns
+   it on. */
+let labClock: { time: number; updates: Map<Update, boolean> } | null = null;
+
+export const enableLabClock = () => {
+   labClock ??= { time: 0, updates: new Map() };
+};
+
+/* Moves every lab-driven loop to `ms`; loops started later begin from it. */
+export const setLabTime = (ms: number) => {
+   if (!labClock) return;
+   labClock.time = ms;
+   for (const [update, keepAlive] of labClock.updates) {
+      if (!keepAlive) labClock.updates.delete(update);
+      update(ms);
+   }
+};
+
+const labDriver: Driver = (update) => ({
+   start: (keepAlive = true) => {
+      labClock?.updates.set(update, keepAlive);
+   },
+   stop: () => {
+      labClock?.updates.delete(update);
+   },
+   now: () => labClock?.time ?? 0,
+});
+
 /* `transition.driver` for every infinite scene loop. */
-export const sceneDriver: Driver = (update) =>
-   mode === "clock" ? clockDriver(update) : frameDriver(update);
+export const sceneDriver: Driver = (update) => {
+   if (labClock) return labDriver(update);
+   return mode === "clock" ? clockDriver(update) : frameDriver(update);
+};

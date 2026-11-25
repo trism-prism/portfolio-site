@@ -1,5 +1,5 @@
 import type { UiCopy } from "@/types";
-import uiData from "../../data/ui.json";
+import uiData from "@content/ui.json";
 
 const ui = uiData as UiCopy;
 

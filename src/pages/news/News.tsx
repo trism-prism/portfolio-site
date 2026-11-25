@@ -114,13 +114,17 @@ const News = () => {
          {/* On the Lantern layer (D-29): stone chips, a stone commit rail with
              square nodes, rows that don't slide. */}
          <div className="lh-section lh-news">
-            <NewsFilters
-               active={filter}
-               counts={counts}
-               total={news.length}
-               controls={listId}
-               onSelect={selectFilter}
-            />
+            {/* The type chips show only when two or more types are present
+                (PLAN-growth §3.3): one type is nothing to filter. */}
+            {Object.values(counts).filter((count) => count > 0).length > 1 && (
+               <NewsFilters
+                  active={filter}
+                  counts={counts}
+                  total={news.length}
+                  controls={listId}
+                  onSelect={selectFilter}
+               />
+            )}
 
             <div id={listId} className="news-list">
                <AnimatePresence initial={false} mode="popLayout">

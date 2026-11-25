@@ -20,13 +20,6 @@
    color: var(--color-text-muted);
 }
 
-/* Focus: the whole 1px border turns light blue, a crisp line with no halo,
-   and the 2px underline below draws in under it. */
-.form-input:focus {
-   border-color: rgb(var(--ch-blue-light) / 0.75);
-   background: rgb(var(--ch-white) / 0.06);
-}
-
 /* Error stays red with or without focus, so it never reads as focus. */
 .form-input--error {
    border-color: rgb(var(--ch-red) / 0.5);

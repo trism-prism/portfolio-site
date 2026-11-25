@@ -11,7 +11,7 @@ import type { SectionCopyMap, UiCopy } from "@/types";
 
    No data import here: the plugin loads this from vite.config.js. */
 
-type PersonalFile = typeof import("../../data/personal.json");
+type PersonalFile = typeof import("@content/personal.json");
 
 const pick = <T extends object, K extends keyof T>(
    source: T,

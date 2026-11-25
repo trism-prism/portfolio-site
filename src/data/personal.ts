@@ -1,5 +1,5 @@
 import type { Highlight, ImpactStats, SiteConfig, StatsCopy } from "@/types";
-import personalData from "../../data/personal.json";
+import personalData from "@content/personal.json";
 
 /* The fields the first load reads come from @data/copyShell, which the entry
    chunk imports; they are re-exported here so a lazy section keeps one import

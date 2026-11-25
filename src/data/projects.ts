@@ -4,19 +4,15 @@ import type {
    Project,
    ProjectsFile,
 } from "@/types";
-import projectsData from "../../data/projects.json";
+import projectsData from "@content/projects.json";
 import { listProjects } from "./projectLists";
 
 const projects = projectsData as ProjectsFile;
 
-export const getSpotlightProjectId = (): number | null =>
-   projects.spotlight_project_id ?? null;
-export const getFeaturedProjects = (): Project[] => projects.featured_projects;
-export const getCollaborativeProjects = (): Project[] =>
-   projects.collaborative_projects;
-export const getOtherProjects = (): Project[] => projects.other_projects;
-export const getCommunityProjects = (): Project[] =>
-   projects.community_projects ?? [];
+/** The spotlight project's slug, or null when none is pinned. */
+export const getSpotlightSlug = (): string | null => projects.spotlight ?? null;
+export const getFeaturedProjects = (): Project[] =>
+   projects.projects.filter((project) => project.category === "Featured");
 export const getOpenSourceContributions = (): OpenSourceContribution[] =>
    projects.open_source_contributions ?? [];
 export const getCommunityDiscussions = (): CommunityDiscussion[] =>

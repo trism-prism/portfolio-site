@@ -6,7 +6,7 @@
  *   projects.json  open_source_contributions  status, merged_at, stars (GitHub REST)
  *   projects.json  community_discussions      "accepted" when the user's answer is accepted,
  *                                             plus newly accepted answers (GitHub GraphQL)
- *   projects.json  <group>[].version          active and beta projects: the higher of the
+ *   projects.json  projects[].version         active and beta projects: the higher of the
  *                                             latest release tag and the root manifest
  *                                             version, written only when it is higher
  *                                             than the stored one (GitHub REST); for a
@@ -679,14 +679,7 @@ const before = JSON.stringify(datasets);
 await syncPullRequests(projects.open_source_contributions || []);
 await refreshKnownDiscussions(projects.community_discussions || []);
 await addNewAcceptedDiscussions(projects.community_discussions || []);
-await syncProjectVersions(
-   [
-      "featured_projects",
-      "collaborative_projects",
-      "other_projects",
-      "community_projects",
-   ].flatMap((group) => projects[group] || []),
-);
+await syncProjectVersions(projects.projects || []);
 if (LEETCODE_USER && achievements.coding_platform_stats?.leetcode) {
    await syncLeetcode(
       achievements.coding_platform_stats.leetcode,

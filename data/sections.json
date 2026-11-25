@@ -135,9 +135,9 @@
          "link_copied": "Link copied",
          "copy_failed": "Copy failed",
          "demos": {
-            "13": "How the cutover works",
-            "49": "How it works",
-            "52": "How it runs"
+            "project-13": "How the cutover works",
+            "project-49": "How it works",
+            "project-52": "How it runs"
          }
       }
    },

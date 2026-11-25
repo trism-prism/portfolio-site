@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ABOUT_FACT_KEYS } from "./lib/about-facts.js";
-import { DATA_FILES } from "./lib/data-files.js";
+import { DATA_FILES, contentDir } from "./lib/data-files.js";
+import { SECTION_CONTENT } from "./lib/presence.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -102,6 +103,42 @@ const checkCaseStudy = (value, path) => {
       requireString(value[field], `${path}.${field}`);
    }
    requireStringArray(value.decisions, `${path}.decisions`);
+};
+
+// A number in the copy needs its evidence (AGENTS.md: a number appears only
+// with its meaning and evidence). Bracketed placeholder text, links, years and
+// numbers inside names (S3, x86, ES2024) are not claims.
+const claimedNumbers = (text) =>
+   String(text)
+      .replaceAll(/\[[^\]]*\]/g, " ")
+      .replaceAll(/https?:\/\/\S+/g, " ")
+      .match(/(?<![\p{L}\d.,])\d[\d,.]*(?![\p{L}\d])/gu)
+      ?.map((n) => n.replace(/[.,]$/, ""))
+      .filter((n) => !/^(?:19|20)\d\d$/.test(n)) ?? [];
+const copyStrings = (value) => {
+   if (typeof value === "string") return [value];
+   if (Array.isArray(value)) return value.flatMap(copyStrings);
+   if (isRecord(value)) return Object.values(value).flatMap(copyStrings);
+   return [];
+};
+const checkEvidence = (record, path, fields) => {
+   const evidence = record?.evidence;
+   if (evidence !== undefined)
+      requireStringRecord(evidence, `${path}.evidence`);
+   const keys = isRecord(evidence) ? Object.keys(evidence) : [];
+   const numbers = new Set(
+      fields
+         .flatMap((field) => copyStrings(record?.[field]))
+         .flatMap(claimedNumbers),
+   );
+   for (const n of numbers) {
+      if (!keys.some((key) => key.includes(n))) {
+         fail(
+            `${path}.evidence`,
+            `needs an entry for "${n}" (the command or CV line it comes from)`,
+         );
+      }
+   }
 };
 
 const requireUnique = (items, key, path) => {
@@ -206,7 +243,10 @@ const validateEntityArray = (items, path, requiredFields) => {
 };
 
 const data = Object.fromEntries(
-   DATA_FILES.map((name) => [name, loadJson(`data/${name}.json`)]),
+   DATA_FILES.map((name) => [
+      name,
+      loadJson(join(contentDir(ROOT), `${name}.json`)),
+   ]),
 );
 const {
    personal,
@@ -668,6 +708,10 @@ for (const [id, copy] of sectionEntries) {
    requireString(copy.title, `${path}.title`);
    requireString(copy.subtitle, `${path}.subtitle`);
    if (copy.blurb !== undefined) requireString(copy.blurb, `${path}.blurb`);
+   // "Hidden for now": the section stays off the site even with content.
+   if (copy.hidden !== undefined && typeof copy.hidden !== "boolean") {
+      fail(`${path}.hidden`, "must be true or false");
+   }
    for (const [group, fields] of Object.entries(SECTION_EXTRAS[id] ?? {})) {
       requireCopy(copy[group], `${path}.${group}`, fields);
    }
@@ -675,6 +719,19 @@ for (const [id, copy] of sectionEntries) {
       requireTemplate(copy[field], `${path}.${field}`, allowed);
    }
    requireOneAccent(copy.title, `${path}.title`);
+}
+// Every section has a presence rule (scripts/lib/presence.js) and every rule
+// a section, so a new section can't skip the "0 hides it" rule.
+{
+   const ruled = Object.keys(SECTION_CONTENT);
+   for (const id of sectionIds) {
+      if (!ruled.includes(id))
+         fail("scripts/lib/presence.js", `has no rule for section ${id}`);
+   }
+   for (const id of ruled) {
+      if (!sectionIds.has(id))
+         fail("scripts/lib/presence.js", `rules ${id}, which is not a section`);
+   }
 }
 
 // Labels keyed by ids that code registers: every id needs a label and every
@@ -692,10 +749,11 @@ requireKeyedLabels(
    PROJECT_FILTERS_SOURCE,
 );
 const DEMO_REGISTRY = "src/pages/projects/demos/demoRegistry.ts";
+const DEMO_KEY = /^[ \t]+"([\w-]+)": [A-Z]\w+,/gm;
 requireKeyedLabels(
    sections?.projects?.modal?.demos,
    "sections.projects.modal.demos",
-   readSourceKeys(DEMO_REGISTRY, /^[ \t]+(\d+): [A-Z]\w+,/gm),
+   readSourceKeys(DEMO_REGISTRY, DEMO_KEY),
    DEMO_REGISTRY,
 );
 
@@ -717,7 +775,7 @@ const demoCopy = new Map(
    requireKeyedEntries(
       projects?.demos,
       "projects.demos",
-      readSourceKeys(DEMO_REGISTRY, /^[ \t]+(\d+): [A-Z]\w+,/gm),
+      readSourceKeys(DEMO_REGISTRY, DEMO_KEY),
       DEMO_REGISTRY,
    ),
 );
@@ -726,9 +784,9 @@ const demoAt = (id) => {
    return requireRecord(demo, `projects.demos.${id}`) ? demo : null;
 };
 
-const pipelineDemo = demoAt("49");
+const pipelineDemo = demoAt("project-49");
 if (pipelineDemo) {
-   const path = "projects.demos.49";
+   const path = "projects.demos.project-49";
    requireString(pipelineDemo.summary, `${path}.summary`);
    requireString(pipelineDemo.footnote, `${path}.footnote`);
    for (const [id, node] of requireKeyedEntries(
@@ -742,9 +800,9 @@ if (pipelineDemo) {
    }
 }
 
-const terminalDemo = demoAt("52");
+const terminalDemo = demoAt("project-52");
 if (terminalDemo) {
-   const path = "projects.demos.52";
+   const path = "projects.demos.project-52";
    requireString(terminalDemo.step_label, `${path}.step_label`);
    requireString(terminalDemo.context, `${path}.context`);
    if (requireArray(terminalDemo.scripts, `${path}.scripts`)) {
@@ -764,9 +822,9 @@ if (terminalDemo) {
    }
 }
 
-const blueGreenDemo = demoAt("13");
+const blueGreenDemo = demoAt("project-13");
 if (blueGreenDemo) {
-   const path = "projects.demos.13";
+   const path = "projects.demos.project-13";
    for (const field of ["slider_label", "hint", "stack"]) {
       requireString(blueGreenDemo[field], `${path}.${field}`);
    }
@@ -1015,6 +1073,12 @@ if (requireRecord(experience, "experience")) {
       for (const [index, job] of professional.entries()) {
          const jobPath = `experience.professional_experience[${index}]`;
          checkScene(job.scene, `${jobPath}.scene`);
+         checkEvidence(job, jobPath, [
+            "summary",
+            "projects",
+            "internal_contributions",
+            "internal_achievements",
+         ]);
          if (
             job.projects !== undefined &&
             requireArray(job.projects, `${jobPath}.projects`)
@@ -1174,13 +1238,6 @@ const SEMVER = /^\d+\.\d+\.\d+$/;
 // reads. Another form there sorts last or lands in the wrong month.
 const PROJECT_DATE =
    /^(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/;
-// The ?project=<slug> link key, as projectSlug in src/utils/projectLink.ts.
-const projectSlug = (title) =>
-   title
-      .toLowerCase()
-      .replaceAll(/[^a-z0-9]+/g, "-")
-      .replaceAll(/^-|-$/g, "");
-
 function checkStatus(project, path) {
    if (!PROJECT_STATUSES.has(project?.status)) {
       fail(`${path}.status`, "must be active, beta, or complete");
@@ -1190,22 +1247,44 @@ function checkStatus(project, path) {
    }
 }
 
-const projectCategories = [
-   "featured_projects",
-   "collaborative_projects",
-   "other_projects",
-   "community_projects",
-];
+const PROJECT_CATEGORIES = new Set([
+   "Featured",
+   "Community",
+   "Collab",
+   "Others",
+]);
+const PROJECT_SOURCES = new Set(["public", "private"]);
+// The ?project=<slug> link key and every registry's key: lowercase words
+// joined by hyphens.
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 const allProjects = [];
 if (requireRecord(projects, "projects")) {
-   for (const category of projectCategories) {
-      const items = projects[category];
-      if (!requireArray(items, `projects.${category}`)) continue;
-      allProjects.push(...items);
-      for (const [index, project] of items.entries()) {
-         const path = `projects.${category}[${index}]`;
-         for (const field of ["title", "description", "date", "github"]) {
+   if (requireArray(projects.projects, "projects.projects")) {
+      allProjects.push(...projects.projects);
+      for (const [index, project] of projects.projects.entries()) {
+         const path = `projects.projects[${index}]`;
+         for (const field of ["slug", "title", "description", "date"]) {
             requireString(project?.[field], `${path}.${field}`);
+         }
+         if (isNonEmptyString(project?.slug) && !SLUG.test(project.slug)) {
+            fail(`${path}.slug`, "must be lowercase words joined by hyphens");
+         }
+         if (!PROJECT_CATEGORIES.has(project?.category)) {
+            fail(
+               `${path}.category`,
+               "must be Featured, Community, Collab or Others",
+            );
+         }
+         if (!PROJECT_SOURCES.has(project?.source)) {
+            fail(`${path}.source`, "must be public or private");
+         }
+         // A private repo is never linked (AGENTS.md); a public one always is.
+         if (project?.source === "private" && project?.github !== undefined) {
+            fail(`${path}.github`, "must be absent on a private project");
+         }
+         if (project?.source === "public") {
+            requireUrl(project?.github, `${path}.github`);
          }
          if (
             isNonEmptyString(project?.date) &&
@@ -1218,43 +1297,46 @@ if (requireRecord(projects, "projects")) {
          }
          requireStringArray(project?.tools_tech, `${path}.tools_tech`);
          requireStringArray(project?.features, `${path}.features`);
-         requireUrl(project?.github, `${path}.github`);
          if (project?.live && project.live !== "#") {
             requireUrl(project.live, `${path}.live`);
          }
          checkCaseStudy(project?.case_study, `${path}.case_study`);
          checkStatus(project, path);
+         checkEvidence(project, path, [
+            "description",
+            "features",
+            "case_study",
+         ]);
       }
    }
-   requireUnique(allProjects, "id", "projects.all_categories");
-   // Search and shared links find a project by its title, so no two titles
-   // may match in any case or share a slug.
-   const titles = allProjects.map((project) => String(project?.title ?? ""));
+   requireUnique(allProjects, "slug", "projects.projects");
+   // Search finds a project by its title, so no two titles may match in any case.
    requireUnique(
-      titles.map((title) => ({ title: title.toLowerCase() })),
+      allProjects.map((project) => ({
+         title: String(project?.title ?? "").toLowerCase(),
+      })),
       "title",
-      "projects.all_categories",
-   );
-   requireUnique(
-      titles.map((title) => ({ slug: projectSlug(title) })),
-      "slug",
-      "projects.all_categories",
+      "projects.projects",
    );
 
-   const spotlightId = projects.spotlight_project_id;
+   const spotlight = projects.spotlight;
    if (
-      spotlightId !== undefined &&
-      spotlightId !== null &&
-      (!Number.isInteger(spotlightId) ||
-         !Array.isArray(projects.featured_projects) ||
-         !projects.featured_projects.some(
-            (project) => project?.id === spotlightId,
-         ))
+      spotlight !== undefined &&
+      spotlight !== null &&
+      !allProjects.some(
+         (project) =>
+            project?.slug === spotlight && project?.category === "Featured",
+      )
    ) {
       fail(
-         "projects.spotlight_project_id",
-         "must be null or the numeric id of a featured project",
+         "projects.spotlight",
+         "must be null or the slug of a featured project",
       );
+   }
+   for (const slug of Object.keys(projects.demos ?? {})) {
+      if (!allProjects.some((project) => project?.slug === slug)) {
+         fail(`projects.demos.${slug}`, "names no project");
+      }
    }
 
    const contributions = projects.open_source_contributions;
@@ -1598,23 +1680,23 @@ try {
       resolve(ROOT, "src/pages/projects/covers/coverRegistry.ts"),
       "utf8",
    );
-   const coverIds = [...coverSource.matchAll(/^[ \t]+(\d+):[ \t]*\{/gm)].map(
-      (match) => Number(match[1]),
-   );
+   const coverSlugs = [
+      ...coverSource.matchAll(/^[ \t]+"([\w-]+)":[ \t]*\{/gm),
+   ].map((match) => match[1]);
    requireUnique(
-      coverIds.map((id) => ({ id })),
-      "id",
+      coverSlugs.map((slug) => ({ slug })),
+      "slug",
       "project covers",
    );
-   const projectIds = new Set(allProjects.map((project) => project.id));
-   const registeredIds = new Set(coverIds);
-   for (const id of projectIds) {
-      if (!registeredIds.has(id))
-         fail("project covers", `missing project id ${id}`);
+   const projectSlugs = new Set(allProjects.map((project) => project.slug));
+   const registered = new Set(coverSlugs);
+   for (const slug of projectSlugs) {
+      if (!registered.has(slug))
+         fail("project covers", `missing a cover for project ${slug}`);
    }
-   for (const id of registeredIds) {
-      if (!projectIds.has(id))
-         fail("project covers", `orphan project id ${id}`);
+   for (const slug of registered) {
+      if (!projectSlugs.has(slug))
+         fail("project covers", `a cover for no project: ${slug}`);
    }
 } catch (error) {
    fail("project covers", error.message);

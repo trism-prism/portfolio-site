@@ -1,4 +1,4 @@
 import type { Education } from "@/types";
-import educationData from "../../data/education.json";
+import educationData from "@content/education.json";
 
 export const getEducation = (): Education[] => educationData as Education[];

@@ -84,7 +84,7 @@ const ProjectModalBody = ({
    const contributors = project.contributors ?? [];
    const hasGithub = hasProjectUrl(project.github);
    const hasLive = hasProjectUrl(project.live);
-   const demo = getProjectDemo(project.id);
+   const demo = getProjectDemo(project.slug);
    const demoHeight = isMobile ? 260 : 220;
    const brief = project.case_study;
    const { links: linkLabels, modal: modalCopy } = getSectionCopy("projects");
@@ -106,7 +106,7 @@ const ProjectModalBody = ({
          )}
          {hasGithub && (
             <ModalLink
-               href={project.github}
+               href={project.github ?? ""}
                ariaLabel={fillTemplate(linkLabels.source_label, {
                   title: project.title,
                })}

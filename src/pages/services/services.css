@@ -40,6 +40,17 @@
       grid-column: 1 / -1;
    }
 
+   /* A card that would sit alone on its row spans it (PLAN-growth §3.3):
+      after the lead card the pairs start at the second card, so a lone
+      last card is an even one; with no lead card, an odd one. */
+   .service-grid
+      > .service-card--lead
+      ~ .service-card:last-child:nth-child(even),
+   .service-grid:not(:has(> .service-card--lead))
+      > .service-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+   }
+
    .service-grid > .service-card--lead .service-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

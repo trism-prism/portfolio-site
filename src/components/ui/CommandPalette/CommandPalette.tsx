@@ -220,13 +220,18 @@ const CommandPalette = ({ open }: { open: boolean }) => {
 
       const feeds: Entry[] = [
          fixed("llms", () => openExternal(siteFile("llms.txt"))),
-         fixed("rss", () => openExternal(siteFile("rss.xml"))),
+         // the RSS feed carries News, so it goes with the section
+         ...(NAV_SECTIONS.some(({ id }) => id === "news")
+            ? [fixed("rss", () => openExternal(siteFile("rss.xml")))]
+            : []),
       ];
 
       const projects: Entry[] = getFeaturedProjects()
-         .filter((project) => project.github)
+         .flatMap((project) =>
+            project.github ? [{ ...project, github: project.github }] : [],
+         )
          .map((project) => ({
-            id: `project-${project.id}`,
+            id: `project-${project.slug}`,
             label: project.title,
             detail: ROWS.project.detail,
             keywords: words(

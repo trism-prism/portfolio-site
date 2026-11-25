@@ -9,7 +9,7 @@ import { getProjectCover } from "./coverRegistry";
 import { BASE_GRADIENT } from "./kit/sceneTokens";
 
 interface ProjectCoverProps {
-   projectId: number;
+   projectSlug: string;
    accent: string;
 }
 
@@ -36,8 +36,8 @@ const SCENE_FAILED = <div style={{ ...FILL, background: SCENE_PLACEHOLDER }} />;
  * Every project renders an animated scene that is mounted only near the
  * viewport. It zooms subtly on card hover via the .project-cover-img class.
  */
-const ProjectCover = ({ projectId, accent }: ProjectCoverProps) => {
-   const cover = getProjectCover(projectId);
+const ProjectCover = ({ projectSlug, accent }: ProjectCoverProps) => {
+   const cover = getProjectCover(projectSlug);
    const frameRef = useRef<HTMLDivElement>(null);
    const nearViewport = useInView(frameRef, { margin: SCENE_MOUNT_MARGIN });
    const { preference } = useMotionPreference();

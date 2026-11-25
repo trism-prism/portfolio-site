@@ -150,7 +150,7 @@ it.each([
          repoStatus,
          stored: {
             "projects.json": {
-               featured_projects: [
+               projects: [
                   {
                      github: "https://github.com/fixture/versionless",
                      status: "active",

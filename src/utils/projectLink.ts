@@ -1,14 +1,9 @@
-/* Shareable links to one project: ?project=<slug>#projects. The hash stays
+/* Shareable links to one project: ?project=<slug>#projects, the slug from
+   data/projects.json, so a renamed project keeps its link. The hash stays
    owned by section navigation (it scrolls to Projects); the query names the
    project whose details open once the section mounts. */
 
 const PARAM = "project";
-
-export const projectSlug = (title: string) =>
-   title
-      .toLowerCase()
-      .replaceAll(/[^a-z0-9]+/g, "-")
-      .replaceAll(/^-|-$/g, "");
 
 export const readLocationHref = () => globalThis.location.href;
 export const readProjectParam = (url = new URL(readLocationHref())) =>

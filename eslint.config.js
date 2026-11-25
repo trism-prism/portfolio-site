@@ -71,7 +71,7 @@ export default [
       },
    },
    {
-      files: ["scripts/**/*.js"],
+      files: ["scripts/**/*.js", "tools/**/*.mjs"],
       languageOptions: {
          globals: {
             ...globals.node,

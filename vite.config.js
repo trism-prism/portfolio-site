@@ -1,13 +1,14 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse, resolve } from "node:path";
 import { copyFileSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { PRIVATE_DATA_FILES } from "./scripts/lib/data-files.js";
+import { PRIVATE_DATA_FILES, contentDir } from "./scripts/lib/data-files.js";
 import { buildMachineFiles } from "./scripts/machine-view.js";
 import heroLatest from "./src/data/heroLatestPlugin.js";
 import copyShell from "./src/data/copyShellPlugin.js";
+import sectionPresence from "./src/data/sectionPresencePlugin.js";
 
 // Publish data/*.json as static files (build/data/), so other tools can read the same
 // source of truth at /data/<name>.json. contact.json is the one file left out
@@ -18,7 +19,9 @@ function publishData() {
       name: "publish-data",
       apply: "build",
       closeBundle() {
-         const src = new URL("./data/", import.meta.url);
+         const src = pathToFileURL(
+            `${contentDir(fileURLToPath(new URL(".", import.meta.url)))}/`,
+         );
          const out = new URL("./build/data/", import.meta.url);
          mkdirSync(out, { recursive: true });
          for (const file of readdirSync(src)) {
@@ -150,6 +153,7 @@ export default defineConfig(() => ({
       contentSecurityPolicy(),
       heroLatest(),
       copyShell(),
+      sectionPresence(),
    ],
    base: "/",
    resolve: {
@@ -163,6 +167,9 @@ export default defineConfig(() => ({
          "@utils": fileURLToPath(new URL("./src/utils", import.meta.url)),
          "@hooks": fileURLToPath(new URL("./src/hooks", import.meta.url)),
          "@data": fileURLToPath(new URL("./src/data", import.meta.url)),
+         // The content files. CONTENT_DIR swaps in another set (the count
+         // fixtures in tools/review/fixtures) without touching data/.
+         "@content": contentDir(fileURLToPath(new URL(".", import.meta.url))),
       },
    },
    server: {

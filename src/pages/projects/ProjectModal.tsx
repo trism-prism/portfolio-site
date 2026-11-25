@@ -63,7 +63,10 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                />
                {/* Same animated cover scene as the card */}
                <div className="lh-card-art">
-                  <ProjectCover projectId={project.id} accent={colors.accent} />
+                  <ProjectCover
+                     projectSlug={project.slug}
+                     accent={colors.accent}
+                  />
                </div>
                <ProjectModalBody
                   project={project}

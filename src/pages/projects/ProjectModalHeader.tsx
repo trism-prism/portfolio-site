@@ -18,7 +18,7 @@ import {
    type CategoryColors,
    type ProjectWithCategory,
 } from "./projectConstants";
-import { projectShareUrl, projectSlug } from "@utils/projectLink";
+import { projectShareUrl } from "@utils/projectLink";
 import { EvidenceBadges } from "./ProjectCardHeader";
 
 interface ProjectModalHeaderProps {
@@ -45,14 +45,14 @@ const COPY_HIT_AREA: CSSProperties = {
 
 /** Copies a link that reopens exactly this project's details: a text action
     in the light (D-29). */
-const CopyLinkButton = ({ title }: { title: string }) => {
+const CopyLinkButton = ({ slug }: { slug: string }) => {
    const coarsePointer = useMediaQuery(MEDIA_QUERIES.coarse);
    const link = useCopyFeedback();
    const { Icon, text } = COPY_FEEDBACK[link.state];
    return (
       <button
          type="button"
-         onClick={() => void link.copy(projectShareUrl(projectSlug(title)))}
+         onClick={() => void link.copy(projectShareUrl(slug))}
          className="lh-card-link lh-copy-link"
          aria-live="polite"
       >
@@ -140,7 +140,7 @@ const ProjectModalHeader = ({
                {filterLabel(project.category)}
             </span>
             <EvidenceBadges project={project} />
-            <CopyLinkButton title={project.title} />
+            <CopyLinkButton slug={project.slug} />
          </div>
       </ModalHeaderShell>
    );

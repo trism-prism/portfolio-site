@@ -47,7 +47,9 @@ describe("getEvidence", () => {
       }
       const awsIds = featured
          .filter((p) => getEvidence(p)[0]?.kind === "aws")
-         .map((p) => p.id);
-      expect(awsIds).toEqual(expect.arrayContaining([49, 52]));
+         .map((p) => p.slug);
+      expect(awsIds).toEqual(
+         expect.arrayContaining(["project-49", "project-52"]),
+      );
    });
 });

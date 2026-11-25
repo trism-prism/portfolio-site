@@ -18,23 +18,25 @@ const allProjects = getAllProjects();
 const jsonProjectCount = Object.values(projectsData)
    .filter(Array.isArray)
    .flat()
-   .filter((entry) => "github" in entry).length;
+   .filter((entry) => "slug" in entry).length;
 
 describe("portfolio data invariants", () => {
-   it("keeps project IDs unique and every project mapped to a cover", () => {
+   it("keeps project slugs unique and every project mapped to a cover", () => {
       expect(allProjects.length).toBeGreaterThan(0);
       expect(allProjects).toHaveLength(jsonProjectCount);
-      expect(new Set(allProjects.map((project) => project.id)).size).toBe(
+      expect(new Set(allProjects.map((project) => project.slug)).size).toBe(
          allProjects.length,
       );
       for (const project of allProjects) {
-         expect(getProjectCover(project.id)).toBeDefined();
+         expect(getProjectCover(project.slug)).toBeDefined();
       }
    });
 
    it("uses valid project and contact URLs", () => {
       for (const project of allProjects) {
-         expect(() => new URL(project.github)).not.toThrow();
+         if (project.source === "private")
+            expect(project.github).toBeUndefined();
+         else expect(() => new URL(project.github ?? "")).not.toThrow();
          if (project.live && project.live !== "#") {
             expect(() => new URL(project.live)).not.toThrow();
          }

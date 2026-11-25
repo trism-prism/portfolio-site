@@ -17,3 +17,9 @@ declare module "virtual:copy-shell" {
    export const ui: import("@data/copyShellSlices").UiShell;
    export const sections: import("@data/copyShellSlices").SectionsShell;
 }
+
+/* The content section ids, in page order, that have something to show
+   (scripts/lib/presence.js). */
+declare module "virtual:section-presence" {
+   export const PRESENT_SECTIONS: readonly string[];
+}

@@ -1,3 +1,4 @@
+import { PRESENT_SECTIONS } from "virtual:section-presence";
 import { getSectionCopy } from "@data/copyShell";
 
 /* Page order. News sits near the end: the hero's LATEST line already
@@ -20,8 +21,17 @@ const SECTION_LAYOUT = [
 
 export type ContentSectionId = (typeof SECTION_LAYOUT)[number]["id"];
 
-export const CONTENT_SECTIONS = SECTION_LAYOUT.map((section) => ({
+/* The sections that show, in page order: a section with nothing to show (or
+   marked hidden in sections.json) leaves the page, the nav, the search and
+   the numbering (scripts/lib/presence.js). */
+export const CONTENT_SECTIONS = SECTION_LAYOUT.filter(({ id }) =>
+   PRESENT_SECTIONS.includes(id),
+).map((section, index) => ({
    ...section,
+   // the grounds alternate by position, so hiding a section never puts two
+   // of the same next to each other
+   surface:
+      index % 2 === 0 ? ("section-darker" as const) : ("section-dark" as const),
    label: getSectionCopy(section.id).nav,
 }));
 

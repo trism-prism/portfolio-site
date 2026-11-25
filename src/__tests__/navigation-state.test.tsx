@@ -4,7 +4,6 @@ import App from "../App";
 import { CONTENT_SECTIONS } from "@/constants/sections";
 import { MEDIA_QUERIES } from "@/constants/theme";
 import { getFeaturedProjects } from "@data/projects";
-import { projectSlug } from "@utils/projectLink";
 
 // Keep the real shell, navigation, project filters and contact form. Stub only
 // unrelated sections and artwork; no request can send an email in these tests.
@@ -116,7 +115,7 @@ describe("navigation and persistent UI state", () => {
    });
 
    it("reopens the project from an address copied after scrolling from another section", async () => {
-      const { title } = getFeaturedProjects()[0];
+      const { title, slug } = getFeaturedProjects()[0];
       globalThis.history.replaceState(null, "", "/?ref=cv#contact");
       const page = render(<App />);
       // A visitor can scroll back up from Contact without changing its hash.
@@ -127,7 +126,7 @@ describe("navigation and persistent UI state", () => {
       );
       const address = new URL(globalThis.location.href);
       expect(address.hash).toBe("#projects");
-      expect(address.searchParams.get("project")).toBe(projectSlug(title));
+      expect(address.searchParams.get("project")).toBe(slug);
       expect(address.searchParams.get("ref")).toBe("cv");
       page.unmount();
       render(<App />);
@@ -137,11 +136,11 @@ describe("navigation and persistent UI state", () => {
    it.each(["", "#about"])(
       "resolves a legacy project address with fragment '%s'",
       async (fragment) => {
-         const { title } = getFeaturedProjects()[0];
+         const { title, slug } = getFeaturedProjects()[0];
          globalThis.history.replaceState(
             null,
             "",
-            `?project=${projectSlug(title)}${fragment}`,
+            `?project=${slug}${fragment}`,
          );
          render(<App />);
          expect(
@@ -192,8 +191,8 @@ describe("navigation and persistent UI state", () => {
    });
 
    it("keeps the open project when Back reaches a legacy entry for it", async () => {
-      const { title } = getFeaturedProjects()[0];
-      const query = `?project=${projectSlug(title)}`;
+      const { title, slug } = getFeaturedProjects()[0];
+      const query = `?project=${slug}`;
       const { history } = globalThis;
       history.replaceState("legacy", "", `${query}#about`);
       history.pushState("canonical", "", `${query}#projects`);
