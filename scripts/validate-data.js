@@ -1085,15 +1085,13 @@ if (requireRecord(experience, "experience")) {
    }
 }
 
+// The CV's five Technical Skills groups (round 33); all are primary.
 const PRIMARY_SKILL_CATEGORIES = [
-   "aws",
-   "devops",
-   "ai_ml",
-   "ai_tools",
    "languages",
-   "frontend",
-   "backend",
-   "tools_platforms",
+   "databases",
+   "frameworks",
+   "libraries",
+   "developer_tools",
 ];
 const HERO_STACK_PATH = "skills.hero_stack";
 const HERO_STACK_MIN = 10;

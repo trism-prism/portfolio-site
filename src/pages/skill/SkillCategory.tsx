@@ -14,8 +14,6 @@ interface SkillCategoryProps {
    label: string;
    items: string[];
    glyph: CategoryGlyph;
-   /** Compact secondary rendering: an h4 and the small chips. */
-   small?: boolean;
 }
 
 // The rule lands first; the chips wave in behind it (see SkillTagGroup).
@@ -35,31 +33,24 @@ const ruleVariants: Variants = {
  * stone tile (no breathing, M-4), and the chips are always the wrapped group
  * (no rails: M-4 has no marquees).
  */
-const SkillCategory = ({
-   label,
-   items,
-   glyph: Glyph,
-   small = false,
-}: SkillCategoryProps) => {
-   const Heading = small ? motion.h4 : motion.h3;
-
+const SkillCategory = ({ label, items, glyph: Glyph }: SkillCategoryProps) => {
    return (
       <motion.div
          initial="hidden"
          whileInView="visible"
          viewport={{ once: true, margin: VIEWPORT_MARGIN }}
       >
-         <Heading
-            className={small ? "lh-rule-head is-small" : "lh-rule-head"}
-            style={{ marginBottom: small ? 20 : 24 }}
+         <motion.h3
+            className="lh-rule-head"
+            style={{ marginBottom: 24 }}
             variants={ruleVariants}
          >
             <span className="lh-plate lh-rule-glyph" aria-hidden="true">
-               <Glyph size={small ? 14 : 16} strokeWidth={2} />
+               <Glyph size={16} strokeWidth={2} />
             </span>
             {label}
-         </Heading>
-         <SkillTagGroup items={items} small={small} />
+         </motion.h3>
+         <SkillTagGroup items={items} />
       </motion.div>
    );
 };

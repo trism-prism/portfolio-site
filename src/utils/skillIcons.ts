@@ -1,7 +1,15 @@
 import type { ComponentType } from "react";
-import { getSkills } from "@data/skills";
 import { BLUE_LIGHT } from "@/constants/theme";
 import {
+   SiC,
+   SiGodotengine,
+   SiDotnet,
+   SiSpringboot,
+   SiNumpy,
+   SiQemu,
+   SiGnu,
+   SiJira,
+   SiModelcontextprotocol,
    SiPython,
    SiJavascript,
    SiTypescript,
@@ -117,6 +125,12 @@ import {
    Upload,
    Waypoints,
    Rocket,
+   HardDrive,
+   Server,
+   Hammer,
+   Sigma,
+   Trees,
+   ChartColumn,
 } from "lucide-react";
 
 interface IconProps {
@@ -140,6 +154,29 @@ const AWS_ORANGE = "#FF9900";
  * near-black canvas (C++, SQLite, Pandas).
  */
 const SKILL_ICONS: Record<string, SkillIcon> = {
+   // The CV's names that upstream's list didn't have (round 33). Dark brand
+   // colours are lightened as above (.NET, NumPy, GNU, Jira).
+   C: { Icon: SiC, color: "#A8B9CC" },
+   "x86 Assembly": { Icon: Cpu, color: BLUE },
+   GDScript: { Icon: SiGodotengine, color: "#478CBF" },
+   IndexedDB: { Icon: HardDrive, color: BLUE },
+   "ASP.NET Core": { Icon: SiDotnet, color: "#9780E5" },
+   "Spring Boot": { Icon: SiSpringboot, color: "#6DB33F" },
+   pandas: { Icon: SiPandas, color: "#9A8FDB" },
+   NumPy: { Icon: SiNumpy, color: "#4DABCF" },
+   "scikit-learn": { Icon: SiScikitlearn, color: "#F7931E" },
+   statsmodels: { Icon: Sigma, color: BLUE },
+   XGBoost: { Icon: Trees, color: BLUE },
+   KVM: { Icon: Server, color: BLUE },
+   QEMU: { Icon: SiQemu, color: "#FF6600" },
+   GCC: { Icon: SiGnu, color: "#BF6D6B" },
+   Make: { Icon: Hammer, color: BLUE },
+   REST: { Icon: TbApi, color: BLUE },
+   "OAuth 2.0": { Icon: KeyRound, color: BLUE },
+   MCP: { Icon: SiModelcontextprotocol, color: "#FFFFFF" },
+   Jira: { Icon: SiJira, color: "#2684FF" },
+   "Power BI": { Icon: ChartColumn, color: BLUE },
+
    // Languages
    Python: { Icon: SiPython, color: "#3776AB" },
    JavaScript: { Icon: SiJavascript, color: "#F7DF1E" },
@@ -289,14 +326,6 @@ const SKILL_ICONS: Record<string, SkillIcon> = {
 
 const AWS_ICON: SkillIcon = { Icon: FaAws, color: AWS_ORANGE };
 
-/*
- * The AWS category lists services by their short names ("EC2", "Config"), so
- * membership comes from the data rather than a name prefix. Simple Icons no
- * longer ships per-service AWS marks; every service takes the AWS glyph.
- */
-const AWS_SERVICES = new Set(getSkills().aws);
-
-/** AWS services and any "AWS ..." name (the avatar's bare "AWS") take the AWS glyph. */
+/** Any "AWS ..." name (the avatar's bare "AWS") takes the AWS glyph. */
 export const getSkillIcon = (name: string): SkillIcon | undefined =>
-   SKILL_ICONS[name] ??
-   (AWS_SERVICES.has(name) || name.startsWith("AWS") ? AWS_ICON : undefined);
+   SKILL_ICONS[name] ?? (name.startsWith("AWS") ? AWS_ICON : undefined);

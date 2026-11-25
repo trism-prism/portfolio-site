@@ -7,6 +7,8 @@ import {
    getOpenSourceContributions,
 } from "@data/projects";
 import { getProjectCover } from "@pages/projects/covers/coverRegistry";
+import { getHeroStack, getSkills } from "@data/skills";
+import { getSkillIcon } from "@utils/skillIcons";
 import projectsData from "../../data/projects.json";
 
 const allProjects = getAllProjects();
@@ -30,6 +32,15 @@ describe("portfolio data invariants", () => {
       for (const project of allProjects) {
          expect(getProjectCover(project.slug)).toBeDefined();
       }
+   });
+
+   // A name skillIcons doesn't know renders bare on Skills and drops out of the
+   // hero's field, so every skill and hero_stack pick must resolve (round 33).
+   it("gives every skill and hero pick a glyph", () => {
+      const lists = Object.values(getSkills()).filter(Array.isArray);
+      const names = [...lists.flat(), ...getHeroStack()] as string[];
+      const missing = names.filter((name) => !getSkillIcon(name));
+      expect(missing).toEqual([]);
    });
 
    it("uses valid project and contact URLs", () => {

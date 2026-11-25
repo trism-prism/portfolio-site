@@ -1,73 +1,36 @@
 import { useMemo } from "react";
-import {
-   BookOpen,
-   Bot,
-   Braces,
-   Brain,
-   Cloud,
-   Compass,
-   Database,
-   HeartHandshake,
-   PanelsTopLeft,
-   Workflow,
-   Wrench,
-} from "lucide-react";
+import { Braces, Database, Layers, Library, Wrench } from "lucide-react";
 import { getSkillCategoryLabel, getSkills } from "@data/skills";
 import { getSectionCopy } from "@data/sections";
 import type { SkillCategoryKey, SkillsData } from "@/types";
 import { MAX_WIDTH } from "@/constants/theme";
 import PageSection from "@components/layout/PageSection";
 import SkillCategory, { type CategoryGlyph } from "./SkillCategory";
-import SecondarySkills from "./SecondarySkills";
 
-// Display order leads with the strongest positioning (DevOps/MLOps @ AWS),
-// mirroring the hero badge -- not alphabetical, not stack-conventional. Every
-// AWS service sits in the one AWS category. Labels live in skills.json
-// `categories`, shared with the machine view.
-const CATEGORY_GLYPHS: Record<string, CategoryGlyph> = {
-   aws: Cloud,
-   devops: Workflow,
-   ai_ml: Brain,
-   ai_tools: Bot,
+// The CV's five Technical Skills groups, in the CV's order (round 33). Labels
+// live in skills.json `categories`, shared with the machine view.
+const CATEGORY_GLYPHS: Record<SkillCategoryKey, CategoryGlyph> = {
    languages: Braces,
-   backend: Database,
-   frontend: PanelsTopLeft,
-   tools_platforms: Wrench,
-};
-
-// Only the glyph is configured; labels come from skills.json too.
-const SECONDARY_GLYPHS: Record<string, CategoryGlyph> = {
-   cs_fundamentals: BookOpen,
-   soft_skills: HeartHandshake,
-   areas_of_interest: Compass,
+   databases: Database,
+   frameworks: Layers,
+   libraries: Library,
+   developer_tools: Wrench,
 };
 
 const Skill = () => {
    const skills: SkillsData = getSkills();
    const { title, subtitle } = getSectionCopy("skills");
 
-   const primaryCategories = useMemo(
+   // A category with no skills hides (PLAN-growth §3.3).
+   const categories = useMemo(
       () =>
-         Object.entries(CATEGORY_GLYPHS)
-            .filter(([key]) => key in skills)
-            .map(([key, glyph]) => ({
+         (Object.keys(CATEGORY_GLYPHS) as SkillCategoryKey[])
+            .filter((key) => (skills[key]?.length ?? 0) > 0)
+            .map((key) => ({
                key,
-               label: getSkillCategoryLabel(key as SkillCategoryKey),
-               glyph,
-               items: skills[key as keyof SkillsData],
-            })),
-      [skills],
-   );
-
-   const secondaryCategories = useMemo(
-      () =>
-         Object.entries(SECONDARY_GLYPHS)
-            .filter(([key]) => key in skills)
-            .map(([key, glyph]) => ({
-               key,
-               label: getSkillCategoryLabel(key as SkillCategoryKey),
-               glyph,
-               items: skills[key as keyof SkillsData],
+               label: getSkillCategoryLabel(key),
+               glyph: CATEGORY_GLYPHS[key],
+               items: skills[key],
             })),
       [skills],
    );
@@ -80,7 +43,7 @@ const Skill = () => {
             style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}
          >
             <div style={{ display: "flex", flexDirection: "column", gap: 44 }}>
-               {primaryCategories.map(({ key, label, glyph, items }) => (
+               {categories.map(({ key, label, glyph, items }) => (
                   <SkillCategory
                      key={key}
                      label={label}
@@ -89,8 +52,6 @@ const Skill = () => {
                   />
                ))}
             </div>
-
-            <SecondarySkills categories={secondaryCategories} />
          </div>
       </PageSection>
    );

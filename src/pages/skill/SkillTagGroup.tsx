@@ -6,8 +6,6 @@ import { CHIP_SIZES } from "./skillChipStyles";
 
 interface SkillTagGroupProps {
    items: string[];
-   /** Compact rendering for secondary categories. */
-   small?: boolean;
 }
 
 // The chips wave in behind the category rule: 40ms per chip, capped so a
@@ -33,11 +31,11 @@ const chipVariants: Variants = {
  * Lantern layer the rails are gone: M-4 has no marquees). Inherits
  * hidden/visible from the category above, so the wave fires once in view.
  */
-const SkillTagGroup = ({ items, small = false }: SkillTagGroupProps) => {
+const SkillTagGroup = ({ items }: SkillTagGroupProps) => {
    // Phones take the small spacing: with no rails, every chip wraps, and the
    // regular gaps made the section several screens long.
    const { isMobile } = useBreakpoint();
-   const size = small || isMobile ? CHIP_SIZES.small : CHIP_SIZES.regular;
+   const size = isMobile ? CHIP_SIZES.small : CHIP_SIZES.regular;
 
    return (
       <div
@@ -53,7 +51,6 @@ const SkillTagGroup = ({ items, small = false }: SkillTagGroupProps) => {
             <SkillChip
                key={skill}
                name={skill}
-               small={small}
                dense={isMobile}
                variants={chipVariants}
                custom={index}

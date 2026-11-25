@@ -1008,11 +1008,6 @@
    text-align: center;
 }
 
-.lh-rule-head.is-small {
-   color: var(--lh-muted);
-   font-size: 15px;
-}
-
 .lh-rule-head::before,
 .lh-rule-head::after {
    content: "";
@@ -1034,11 +1029,6 @@
    --f: 2px;
 }
 
-.lh-rule-head.is-small .lh-rule-glyph {
-   width: 26px;
-   height: 26px;
-}
-
 /* A skill: its brand glyph and its name in bone, no box (not a control). */
 .lh-skill {
    display: inline-flex;
@@ -1049,11 +1039,6 @@
    font-weight: 600;
    white-space: nowrap;
    cursor: default;
-}
-
-.lh-skill.is-small {
-   color: var(--lh-muted);
-   font-weight: 500;
 }
 
 /* ===== Projects (projects.css loads later, so overrides of its one-class

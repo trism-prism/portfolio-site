@@ -5,8 +5,7 @@ import { CHIP_SIZES } from "./skillChipStyles";
 
 interface SkillChipProps {
    name: string;
-   small?: boolean;
-   /** Phones: the small chip's spacing and size, keeping its own colour. */
+   /** Phones: the small chip's spacing and size. */
    dense?: boolean;
    variants?: Variants;
    custom?: number;
@@ -20,19 +19,18 @@ interface SkillChipProps {
  */
 const SkillChip = ({
    name,
-   small = false,
    dense = false,
    variants,
    custom,
 }: Readonly<SkillChipProps>) => {
-   const size = small || dense ? CHIP_SIZES.small : CHIP_SIZES.regular;
+   const size = dense ? CHIP_SIZES.small : CHIP_SIZES.regular;
    const icon = getSkillIcon(name);
    const style: CSSProperties = {
       padding: size.padding,
       gap: size.gap,
       fontSize: size.fontSize,
    };
-   const className = small ? "lh-skill is-small" : "lh-skill";
+   const className = "lh-skill";
    const content = (
       <>
          {icon && (

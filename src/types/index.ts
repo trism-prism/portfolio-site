@@ -398,18 +398,13 @@ export interface ProjectsFile {
 }
 
 // ===== Skills =====
+/** The CV's five Technical Skills groups, in the CV's order (round 33). */
 export interface SkillsData {
-   aws: string[];
-   devops: string[];
-   ai_ml: string[];
-   ai_tools: string[];
    languages: string[];
-   frontend: string[];
-   backend: string[];
-   tools_platforms: string[];
-   cs_fundamentals: string[];
-   soft_skills: string[];
-   areas_of_interest: string[];
+   databases: string[];
+   frameworks: string[];
+   libraries: string[];
+   developer_tools: string[];
 }
 
 export type SkillCategoryKey = keyof SkillsData;

@@ -117,7 +117,6 @@ const ON_LAYER = [
    "src/pages/skill/SkillCategory.tsx",
    "src/pages/skill/SkillTagGroup.tsx",
    "src/pages/skill/SkillChip.tsx",
-   "src/pages/skill/SecondarySkills.tsx",
    // Projects (D-29, round 6); the covers and the demos keep their own art.
    "src/pages/projects/Projects.tsx",
    "src/pages/projects/ProjectGrid.tsx",
