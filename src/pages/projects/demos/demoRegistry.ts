@@ -1,5 +1,4 @@
 import type { ComponentType } from "react";
-import { lazy } from "react";
 import { getSectionCopy } from "@data/sections";
 
 export interface ProjectDemoProps {
@@ -13,21 +12,12 @@ interface ProjectDemo {
    Demo: ComponentType<ProjectDemoProps>;
 }
 
-// Lazy so each demo is its own chunk, fetched only when its modal opens.
-const PipelineBeams = lazy(() => import("./PipelineBeams"));
-const TerminalDemo = lazy(() => import("./TerminalDemo"));
-const BlueGreenCompare = lazy(() => import("./BlueGreenCompare"));
-
 /** Case-study demo per project slug (slugs from data/projects.json). Each label
  *  is projects.modal.demos in data/sections.json, keyed by the same slug, and
- *  each demo's own copy is `demos` in data/projects.json (read through
- *  src/data/demos.ts); validate-data.js reads the ids below and checks they
- *  match. */
-const DEMO_BY_SLUG: Record<string, ComponentType<ProjectDemoProps>> = {
-   "project-49": PipelineBeams, // SageMaker MLOps
-   "project-52": TerminalDemo, // Organizations governance
-   "project-13": BlueGreenCompare, // Blue Green AWS Terraform
-};
+ *  each demo's own copy is `demos` in data/projects.json; validate-data.js
+ *  reads the ids below and checks they match. Upstream's three demos went with
+ *  its projects (2026-11-25); a new one is lazy, so it's its own chunk. */
+const DEMO_BY_SLUG: Record<string, ComponentType<ProjectDemoProps>> = {};
 
 const DEMO_LABELS = getSectionCopy("projects").modal.demos;
 

@@ -96,18 +96,7 @@
          "Others": "Others"
       },
       "card": {
-         "spotlight": "Spotlight",
-         "evidence_label": "Project status and evidence"
-      },
-      "project_status": {
-         "active": "Active",
-         "beta": "Beta",
-         "complete": "Complete"
-      },
-      "evidence": {
-         "aws": "[Published under an organisation]",
-         "live": "Live",
-         "source": "Open source"
+         "spotlight": "Spotlight"
       },
       "open_source": {
          "merged": "Merged",
@@ -134,14 +123,11 @@
          "copy_link": "Copy link",
          "link_copied": "Link copied",
          "copy_failed": "Copy failed",
-         "demos": {
-            "project-13": "How the cutover works",
-            "project-49": "How it works",
-            "project-52": "How it runs"
-         }
+         "demos": {}
       }
    },
    "achievements": {
+      "hidden": true,
       "nav": "Awards",
       "title": "Achievements",
       "subtitle": "Certifications, contests, hackathons",
@@ -170,6 +156,7 @@
       }
    },
    "services": {
+      "hidden": true,
       "nav": "Focus Areas",
       "title": "Focus Areas",
       "subtitle": "[Subtitle: what the work covers]",
@@ -178,6 +165,7 @@
       "cta_label": "Ask about {title}"
    },
    "stats": {
+      "hidden": true,
       "nav": "Stats",
       "title": "By the Numbers",
       "subtitle": "[Subtitle: the numbers in this section]",
@@ -187,6 +175,7 @@
       }
    },
    "news": {
+      "hidden": true,
       "nav": "News",
       "title": "News",
       "subtitle": "[Subtitle: news, newest first]",

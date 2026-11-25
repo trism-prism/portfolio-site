@@ -44,5 +44,11 @@ export const countFixture = (data, n) => {
       if (key !== "categories" && Array.isArray(value))
          skills[key] = take(value, n);
    }
+
+   // A fixture shows every section at its count, so the cut's `"hidden": true`
+   // (round 24) doesn't carry over; the hidden rule has its own test.
+   for (const section of Object.values(copy.sections ?? {})) {
+      if (section && typeof section === "object") delete section.hidden;
+   }
    return copy;
 };

@@ -1283,43 +1283,6 @@
    color: var(--lh-muted);
 }
 
-/* Evidence: small stone tags, each with a steady square lamp (M-4). */
-.lh-evidence {
-   display: flex;
-   flex-wrap: wrap;
-   align-items: center;
-   gap: 6px;
-   min-width: 0;
-   margin: 0;
-   padding: 0;
-   list-style: none;
-}
-
-.lh-evidence .lh-tag {
-   gap: 7px;
-}
-
-.lh-evidence-lamp {
-   width: 6px;
-   height: 6px;
-   flex-shrink: 0;
-   box-shadow: inset 0 0 0 1px var(--lh-line-hi);
-}
-
-.lh-evidence-lamp.is-solid {
-   background: var(--lh-line-hi);
-}
-
-.lh-evidence-lamp.is-lit {
-   background: var(--lh-cyan);
-   box-shadow: none;
-}
-
-.lh-evidence-version {
-   padding-left: 7px;
-   border-left: 1px solid var(--lh-line-hi);
-}
-
 /* The window's header: the project icon and category tag in its colour. */
 .lh-project-icon {
    color: var(--project-accent);
@@ -1436,10 +1399,6 @@
    color: var(--lh-muted);
    font-family: var(--lh-body);
    font-size: 14px;
-}
-
-.lh-evidence.project-card-evidence {
-   margin: -4px 0 12px;
 }
 
 /* ===== Achievements (achievements.css loads later, so overrides of its

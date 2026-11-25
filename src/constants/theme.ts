@@ -75,11 +75,3 @@ export const TOUCH_HIT_AREA: React.CSSProperties = {
    height: "max(100%, 44px)",
    transform: "translate(-50%, -50%)",
 };
-
-/** Chrome header bar -- used by TerminalDemo */
-export const CHROME_BAR_STYLE: React.CSSProperties = {
-   background: "rgb(var(--ch-bg-sec) / 0.8)",
-   borderBottom: "1px solid rgb(var(--ch-white) / 0.06)",
-   display: "flex",
-   alignItems: "center",
-};

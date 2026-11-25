@@ -79,12 +79,23 @@ for (const file of tracked) {
 /* 4. No upstream reference cover still registered (they never ship, K-16). */
 const registry = read("src/pages/projects/covers/coverRegistry.ts");
 const reference = [
-   ...registry.matchAll(/lazy\(\(\) => import\("\.\/(?!scenes\/)([^"]+)"\)\)/g),
+   ...registry.matchAll(
+      /lazy\(\(\) => import\("\.\/(?!scenes\/|kit\/)([^"]+)"\)\)/g,
+   ),
 ].map((m) => m[1]);
 if (reference.length)
    finding(
       "reference covers",
       `${reference.length} registered (${reference.slice(0, 4).join(", ")}${reference.length > 4 ? ", ..." : ""})`,
+   );
+/* 4b. No project still on the stand-in cover (content work, 2026-11-25). */
+const standIns = [
+   ...registry.matchAll(/^\s+"?([\w-]+)"?: \{ Scene: StandIn\b/gm),
+].map((m) => m[1]);
+if (standIns.length)
+   finding(
+      "stand-in covers",
+      `${standIns.length} projects still on the stand-in (${standIns.slice(0, 4).join(", ")}${standIns.length > 4 ? ", ..." : ""})`,
    );
 
 /* 5. The page is indexable and named. */

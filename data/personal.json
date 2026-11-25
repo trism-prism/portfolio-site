@@ -35,8 +35,7 @@
       {
          "value": "3",
          "label": "[Highlight 1]",
-         "note": "[What the first highlight counts]",
-         "derived_from": "aws_samples"
+         "note": "[What the first highlight counts]"
       },
       {
          "value": "7x",

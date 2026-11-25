@@ -19,7 +19,6 @@ import {
    type ProjectWithCategory,
 } from "./projectConstants";
 import { projectShareUrl } from "@utils/projectLink";
-import { EvidenceBadges } from "./ProjectCardHeader";
 
 interface ProjectModalHeaderProps {
    project: ProjectWithCategory;
@@ -64,8 +63,8 @@ const CopyLinkButton = ({ slug }: { slug: string }) => {
 };
 
 /* On the Lantern layer (D-29): the title in Young Serif, its icon and
-   category tag in the category's colour (C-5), the date and team in mono,
-   the evidence as stone tags. */
+   category tag in the category's colour (C-5), the date and team in mono.
+   No status or evidence tags: the Source and Live links say it (round 26). */
 const ProjectModalHeader = ({
    project,
    colors,
@@ -139,7 +138,6 @@ const ProjectModalHeader = ({
             <span className="lh-plate lh-tag lh-category-tag">
                {filterLabel(project.category)}
             </span>
-            <EvidenceBadges project={project} />
             <CopyLinkButton slug={project.slug} />
          </div>
       </ModalHeaderShell>

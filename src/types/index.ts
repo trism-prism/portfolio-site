@@ -365,84 +365,10 @@ export interface CommunityDiscussion {
    status: "accepted" | "helpful";
 }
 
-// Copy of the case-study demos in pages/projects/demos, under `demos` in
-// data/projects.json.
-/** Pipeline nodes, in pipeline order (project 49); icons and layout stay in PipelineBeams. */
-export type PipelineNodeId =
-   | "ingest"
-   | "train"
-   | "ensemble"
-   | "gate"
-   | "registry"
-   | "endpoint"
-   | "drift"
-   | "retrain";
-
-interface PipelineNodeCopy {
-   title: string;
-   detail: string[];
-}
-
-export interface PipelineDemoCopy {
-   /** Screen-reader description of the whole diagram. */
-   summary: string;
-   footnote: string;
-   nodes: Record<PipelineNodeId, PipelineNodeCopy>;
-}
-
-/** A typed command, tool output, or a "#" annotation. */
-export type TerminalLineKind = "cmd" | "out" | "note";
-
-interface TerminalLine {
-   kind: TerminalLineKind;
-   text: string;
-}
-
-interface TerminalScript {
-   id: string;
-   label: string;
-   lines: TerminalLine[];
-}
-
-export interface TerminalDemoCopy {
-   /** Accessible name of the tab group. */
-   step_label: string;
-   /** Caption on the right of the tab bar. */
-   context: string;
-   scripts: TerminalScript[];
-}
-
-/** Picks the traffic colour; Blue and Green are the only two environments. */
-type BlueGreenEnv = "Blue" | "Green";
-
-interface BlueGreenRoute {
-   listener: string;
-   env: BlueGreenEnv;
-   state: string;
-}
-
-export interface BlueGreenPanelCopy {
-   tag: string;
-   caption: string;
-   routes: BlueGreenRoute[];
-}
-
-export interface BlueGreenDemoCopy {
-   /** Accessible name of the before/after slider. */
-   slider_label: string;
-   hint: string;
-   /** Heading above the route rows in both panels. */
-   stack: string;
-   before: BlueGreenPanelCopy;
-   after: BlueGreenPanelCopy;
-}
-
-/** Keyed by the project slugs in pages/projects/demos/demoRegistry.ts. */
-interface ProjectDemosCopy {
-   "project-13": BlueGreenDemoCopy;
-   "project-49": PipelineDemoCopy;
-   "project-52": TerminalDemoCopy;
-}
+/** Copy of each case-study demo in pages/projects/demos, under `demos` in
+ *  data/projects.json, keyed by the project slugs in demoRegistry.ts. None
+ *  since upstream's three went with its projects; a new demo types its copy. */
+type ProjectDemosCopy = Record<string, never>;
 
 export type NewsType =
    "launch" | "oss" | "community" | "cert" | "award" | "work" | "education";
@@ -627,9 +553,7 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
       };
       search: ProjectSearchCopy;
       filters: Record<ProjectFilter, string>;
-      card: { spotlight: string; evidence_label: string };
-      project_status: Record<ProjectStatus, string>;
-      evidence: { aws: string; live: string; source: string };
+      card: { spotlight: string };
       /** Open source banner group labels, by PR or discussion status. */
       open_source: Record<
          OpenSourceContribution["status"] | CommunityDiscussion["status"],

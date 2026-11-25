@@ -218,9 +218,11 @@ const readSourceKeys = (path, pattern) => {
 
 // A data map keyed by registered ids: every id needs an entry, and every
 // entry needs a registered id. Returns the entries to check field by field.
-const requireKeyedEntries = (record, path, ids, source) => {
+// `none`: the source declares an empty map on purpose (checked by the caller),
+// so finding no ids is not a broken pattern.
+const requireKeyedEntries = (record, path, ids, source, none = false) => {
    if (!requireRecord(record, path)) return [];
-   if (ids.size === 0) fail(source, "no ids found; check its pattern");
+   if (ids.size === 0 && !none) fail(source, "no ids found; check its pattern");
    for (const id of ids) {
       if (!(id in record)) fail(`${path}.${id}`, `is required by ${source}`);
    }
@@ -607,9 +609,7 @@ const SECTION_EXTRAS = {
          filter_count_one: ["filter", "count"],
          filter_count_many: ["filter", "count"],
       },
-      card: { spotlight: [], evidence_label: [] },
-      project_status: { active: [], beta: [], complete: [] },
-      evidence: { aws: [], live: [], source: [] },
+      card: { spotlight: [] },
       open_source: {
          merged: [],
          open: [],
@@ -736,8 +736,14 @@ for (const [id, copy] of sectionEntries) {
 
 // Labels keyed by ids that code registers: every id needs a label and every
 // label needs an id.
-const requireKeyedLabels = (record, path, ids, source) => {
-   for (const [key, label] of requireKeyedEntries(record, path, ids, source)) {
+const requireKeyedLabels = (record, path, ids, source, none = false) => {
+   for (const [key, label] of requireKeyedEntries(
+      record,
+      path,
+      ids,
+      source,
+      none,
+   )) {
       requireString(label, `${path}.${key}`);
    }
 };
@@ -750,100 +756,35 @@ requireKeyedLabels(
 );
 const DEMO_REGISTRY = "src/pages/projects/demos/demoRegistry.ts";
 const DEMO_KEY = /^[ \t]+"([\w-]+)": [A-Z]\w+,/gm;
+// No demos at all is allowed only when the registry's map is written empty.
+const DEMOS_NONE = (() => {
+   try {
+      return /DEMO_BY_SLUG\b[^=]*=\s*\{\s*\};/.test(
+         readFileSync(resolve(ROOT, DEMO_REGISTRY), "utf8"),
+      );
+   } catch {
+      return false;
+   }
+})();
 requireKeyedLabels(
    sections?.projects?.modal?.demos,
    "sections.projects.modal.demos",
    readSourceKeys(DEMO_REGISTRY, DEMO_KEY),
    DEMO_REGISTRY,
+   DEMOS_NONE,
 );
 
-// Case-study demo copy (data/projects.json "demos"): one entry per demo in the
-// registry, with the fields its component reads (src/data/demos.ts).
-const PIPELINE_NODE_IDS = new Set([
-   "ingest",
-   "train",
-   "ensemble",
-   "gate",
-   "registry",
-   "endpoint",
-   "drift",
-   "retrain",
-]);
-const TERMINAL_LINE_KINDS = new Set(["cmd", "out", "note"]);
-const BLUE_GREEN_ENVS = new Set(["Blue", "Green"]);
-const demoCopy = new Map(
-   requireKeyedEntries(
-      projects?.demos,
-      "projects.demos",
-      readSourceKeys(DEMO_REGISTRY, DEMO_KEY),
-      DEMO_REGISTRY,
-   ),
-);
-const demoAt = (id) => {
-   const demo = demoCopy.get(id);
-   return requireRecord(demo, `projects.demos.${id}`) ? demo : null;
-};
-
-const pipelineDemo = demoAt("project-49");
-if (pipelineDemo) {
-   const path = "projects.demos.project-49";
-   requireString(pipelineDemo.summary, `${path}.summary`);
-   requireString(pipelineDemo.footnote, `${path}.footnote`);
-   for (const [id, node] of requireKeyedEntries(
-      pipelineDemo.nodes,
-      `${path}.nodes`,
-      PIPELINE_NODE_IDS,
-      "the PipelineNodeId type in src/types/index.ts",
-   )) {
-      requireString(node?.title, `${path}.nodes.${id}.title`);
-      requireStringArray(node?.detail, `${path}.nodes.${id}.detail`);
-   }
-}
-
-const terminalDemo = demoAt("project-52");
-if (terminalDemo) {
-   const path = "projects.demos.project-52";
-   requireString(terminalDemo.step_label, `${path}.step_label`);
-   requireString(terminalDemo.context, `${path}.context`);
-   if (requireArray(terminalDemo.scripts, `${path}.scripts`)) {
-      requireUnique(terminalDemo.scripts, "id", `${path}.scripts`);
-      for (const [index, script] of terminalDemo.scripts.entries()) {
-         const scriptPath = `${path}.scripts[${index}]`;
-         requireString(script?.label, `${scriptPath}.label`);
-         if (!requireArray(script?.lines, `${scriptPath}.lines`)) continue;
-         for (const [lineIndex, line] of script.lines.entries()) {
-            const linePath = `${scriptPath}.lines[${lineIndex}]`;
-            if (!TERMINAL_LINE_KINDS.has(line?.kind)) {
-               fail(`${linePath}.kind`, 'must be "cmd", "out" or "note"');
-            }
-            requireString(line?.text, `${linePath}.text`);
-         }
-      }
-   }
-}
-
-const blueGreenDemo = demoAt("project-13");
-if (blueGreenDemo) {
-   const path = "projects.demos.project-13";
-   for (const field of ["slider_label", "hint", "stack"]) {
-      requireString(blueGreenDemo[field], `${path}.${field}`);
-   }
-   for (const side of ["before", "after"]) {
-      const panel = blueGreenDemo[side];
-      const panelPath = `${path}.${side}`;
-      if (!requireRecord(panel, panelPath)) continue;
-      requireString(panel.tag, `${panelPath}.tag`);
-      requireString(panel.caption, `${panelPath}.caption`);
-      if (!requireArray(panel.routes, `${panelPath}.routes`)) continue;
-      for (const [index, route] of panel.routes.entries()) {
-         const routePath = `${panelPath}.routes[${index}]`;
-         requireString(route?.listener, `${routePath}.listener`);
-         requireString(route?.state, `${routePath}.state`);
-         if (!BLUE_GREEN_ENVS.has(route?.env)) {
-            fail(`${routePath}.env`, 'must be "Blue" or "Green"');
-         }
-      }
-   }
+// Case-study demo copy (data/projects.json "demos"): one record per demo in the
+// registry, both ways. Upstream's three demos went with its projects (content
+// work, 2026-11-25); a new demo adds the checks for the fields it reads here.
+for (const [id, demo] of requireKeyedEntries(
+   projects?.demos,
+   "projects.demos",
+   readSourceKeys(DEMO_REGISTRY, DEMO_KEY),
+   DEMO_REGISTRY,
+   DEMOS_NONE,
+)) {
+   requireRecord(demo, `projects.demos.${id}`);
 }
 // News type chips and row labels, one per type news.json may use.
 for (const [type, copy] of requireKeyedEntries(
@@ -1300,7 +1241,23 @@ if (requireRecord(projects, "projects")) {
          if (project?.live && project.live !== "#") {
             requireUrl(project.live, `${path}.live`);
          }
+         // A case study on Featured projects only, as upstream (Tristan, round
+         // 29), and "built" never repeats its label, "What I built" (no
+         // "Built a ...").
+         const featured = project?.category === "Featured";
+         if (featured && project?.case_study === undefined) {
+            fail(`${path}.case_study`, "is required on a Featured project");
+         }
+         if (!featured && project?.case_study !== undefined) {
+            fail(`${path}.case_study`, "belongs only on a Featured project");
+         }
          checkCaseStudy(project?.case_study, `${path}.case_study`);
+         if (/^\s*built\b/i.test(project?.case_study?.built ?? "")) {
+            fail(
+               `${path}.case_study.built`,
+               'must not open with "Built" (its label is "What I built")',
+            );
+         }
          checkStatus(project, path);
          checkEvidence(project, path, [
             "description",
@@ -1681,7 +1638,7 @@ try {
       "utf8",
    );
    const coverSlugs = [
-      ...coverSource.matchAll(/^[ \t]+"([\w-]+)":[ \t]*\{/gm),
+      ...coverSource.matchAll(/^[ \t]+"?([\w-]+)"?:[ \t]*\{/gm),
    ].map((match) => match[1]);
    requireUnique(
       coverSlugs.map((slug) => ({ slug })),

@@ -1,2005 +1,426 @@
 {
-   "spotlight": "project-49",
+   "spotlight": "minivmm",
    "projects": [
       {
-         "slug": "project-49",
+         "slug": "minivmm",
          "category": "Featured",
          "source": "public",
-         "title": "[Project name 1]",
-         "description": "[One-line summary of what it does 1: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 1]",
+         "title": "minivmm",
+         "description": "Minimal KVM virtual machine monitor in C that boots 16-bit guest programs and services their port I/O, MMIO, halt and shutdown exits from its own KVM_RUN loop. Guest output is checked against QEMU/KVM, and the cost of a VM exit is measured with alternating A/B runs.",
          "date": "November 2026",
          "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]",
-            "[Tool 9]"
-         ],
+         "tools_tech": ["C", "KVM", "Linux", "QEMU", "GCC", "Make"],
          "features": [
-            "[Feature 1 2: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 3: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 4: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 5: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 6: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 6 7: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 7 8: One sentence of detail goes here. Another sentence of detail goes here.]"
+            "KVM_RUN loop for port I/O, MMIO, halt and shutdown exits",
+            "Guest RAM in two KVM slots around the VGA hole, so stray accesses reach a device handler",
+            "Register dump on a triple fault, and the guest's status code as the exit code",
+            "Tests diffed against QEMU/KVM, also run under AddressSanitizer and UBSan",
+            "Exit-cost benchmark with alternating A/B runs and an optional ioeventfd path"
          ],
          "case_study": {
-            "problem": "[Problem 9: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 10: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+            "problem": "QEMU hides what a hypervisor does on every VM exit; handling those exits directly is the way to see it.",
+            "built": "A KVM monitor in C that runs 16-bit guest programs from its own KVM_RUN loop and reports their status, with tests against QEMU/KVM and an exit-cost benchmark.",
             "decisions": [
-               "[Decision 1 11: a short line]",
-               "[Decision 2 12: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 3 13: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 4 14: a short line]"
+               "Two memory slots around the VGA hole, so a stray access becomes an MMIO exit instead of a silent write",
+               "Output diffed against QEMU/KVM on the same guests, and the tests rerun under AddressSanitizer and UBSan",
+               "Timings taken as 21 alternating A/B pairs, so nested-KVM noise falls on both sides",
+               "Port writes moved onto an ioeventfd and measured against the plain exit path"
             ],
-            "outcome": "[Outcome 15: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+            "outcome": "An ioeventfd cut port-write time by a median 21% and output buffering sped runs 3%, under nested KVM where a VM exit costs about 5.3 µs against 0.1 µs for a syscall."
          },
-         "github": "https://example.com/project-1",
+         "github": "https://github.com/trism-prism/minivmm",
          "live": "",
-         "organization": "aws-samples"
+         "evidence": {
+            "16 (16-bit guests)": "CV line 46 (Morton_Tristan_CV_2026_SWE.tex)",
+            "5.3, 0.1, 21, 21%, 3%": "CV line 49 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
       },
       {
-         "slug": "project-52",
+         "slug": "2d-visibility-engine",
          "category": "Featured",
          "source": "public",
-         "title": "[Project name 2]",
-         "description": "[One-line summary of what it does 16: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 2]",
-         "date": "October 2026",
+         "title": "2D Visibility & Lighting Engine",
+         "description": "C++ engine that computes the region a point light sees among line-segment walls. An Amanatides-Woo grid ray walk replaces testing every ray against every wall, with output bit-identical to brute force at every benchmarked position.",
+         "date": "November 2026",
          "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]"
-         ],
+         "tools_tech": ["C++"],
          "features": [
-            "[Feature 1 17: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 18: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 19: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 20: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 21: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 6 22: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+            "Visible region of a point light among line-segment walls, including walls that cross",
+            "Amanatides-Woo grid ray walk, so each ray only meets the walls in the cells it crosses",
+            "One orientation predicate with an exact fallback for side tests",
+            "One ray per wall end and crossing, with one-sided hit limits",
+            "Benchmark that only counts a result matching brute force bit for bit"
          ],
          "case_study": {
-            "problem": "[Problem 23: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 24: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+            "problem": "Testing every ray against every wall slows down as scenes grow, and offset rays leak light through corners where walls meet.",
+            "built": "A C++ engine that computes a point light's visible region among line-segment walls, with a grid-accelerated ray walk and a benchmark against brute force.",
             "decisions": [
-               "[Decision 1 25: a short line]",
-               "[Decision 2 26: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 3 27: a short line]",
-               "[Decision 4 28: a short line]"
+               "A uniform grid walked with Amanatides-Woo, so each ray only meets the walls in the cells it crosses",
+               "One orientation predicate with an exact fallback in place of an angle sort and rounded side tests",
+               "Rays aimed at wall ends and crossings with one-sided hit limits, instead of epsilon-offset rays",
+               "A benchmark result counts only when its output matches brute force bit for bit"
             ],
-            "outcome": "[Outcome 29: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+            "outcome": "Queries run 1.5x faster on 250-wall clustered scenes and 127x on 4,000-wall mazes, and a shadow bug that shrank a unit-square scene's lit area from 0.765 to 0.465 is gone."
          },
-         "github": "https://example.com/project-2",
+         "github": "https://github.com/trism-prism/2d-visibility-engine",
          "live": "",
-         "organization": "aws-samples"
+         "evidence": {
+            "1.5, 250, 127, 4,000": "CV line 54 (Morton_Tristan_CV_2026_SWE.tex)",
+            "0.765, 0.465": "CV line 55 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
       },
       {
-         "slug": "project-61",
+         "slug": "kiln",
          "category": "Featured",
          "source": "public",
-         "title": "[Project name 3]",
-         "description": "[One-line summary of what it does 30: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 3]",
+         "title": "Kiln",
+         "description": "Offline-first study-planner PWA that turns a syllabus, spreadsheet or LMS calendar into a daily to-do list with reminders. A deterministic scheduler places the work within per-weekday time budgets, and sync between devices is end-to-end encrypted with no account.",
          "date": "September 2026",
          "status": "complete",
          "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]"
+            "TypeScript",
+            "React",
+            "Vite",
+            "Dexie",
+            "IndexedDB",
+            "Cloudflare Workers"
          ],
          "features": [
-            "[Feature 1 31: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 32: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 33: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 34: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 35: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 6 36: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+            "Imports a syllabus, a spreadsheet or an LMS calendar",
+            "Daily to-do list with reminders, planned within per-weekday time budgets",
+            "Deterministic scheduler that defers lower-priority work, optional first, to meet a deadline",
+            "Works offline as an installable PWA",
+            "Encrypted, account-free sync between devices paired with a short code"
          ],
          "case_study": {
-            "problem": "[Problem 37: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 38: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+            "problem": "Students get deadlines from syllabi, spreadsheets and LMS calendars, and still have to work out what to do each day.",
+            "built": "An offline-first PWA on React, Vite and Dexie that imports those sources and schedules a daily to-do list with reminders, used by live users.",
             "decisions": [
-               "[Decision 1 39: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 2 40: a short line]",
-               "[Decision 3 41: a short line]",
-               "[Decision 4 42: One sentence of detail goes here. Another sentence of detail goes here.]"
+               "A deterministic scheduler, so the same inputs always give the same plan",
+               "Lower-priority work deferred by binary search, optional tasks first, until the plan meets its deadline",
+               "End-to-end encrypted sync with no accounts, behind an origin allowlist, size caps and per-IP rate limits",
+               "Pairing through a password-authenticated key exchange, so a short code can't be brute-forced offline"
             ],
-            "outcome": "[Outcome 43: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+            "outcome": "It runs offline as an installable app with live users, and two devices pair with a 6-digit code to sync plans the server can't read."
          },
-         "github": "https://example.com/project-3",
-         "live": "",
-         "organization": "aws-samples"
+         "github": "https://github.com/trism-prism/kiln",
+         "live": "https://kilnstudy.com",
+         "evidence": {
+            "6 (6-digit code)": "CV line 72 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
       },
       {
-         "slug": "project-44",
+         "slug": "gengarate",
          "category": "Featured",
          "source": "public",
-         "title": "[Project name 4]",
-         "description": "[One-line summary of what it does 44: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 4]",
+         "title": "GengaRate",
+         "description": "Anime and manga rating site with live users, on React, ASP.NET Core and PostgreSQL. Its auth rotates hashed refresh tokens and ends a session on reuse, and 1,600+ titles are imported from the AniList GraphQL API.",
          "date": "August 2026",
-         "status": "active",
-         "version": "1.42.0",
+         "status": "complete",
          "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]"
+            "C#",
+            "ASP.NET Core",
+            "React",
+            "PostgreSQL",
+            "GraphQL",
+            "xUnit",
+            "GitHub Actions"
          ],
          "features": [
-            "[Feature 1 45: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 46: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 47: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 48: One sentence of detail goes here. Another sentence of detail goes here.]"
+            "Ratings for anime and manga, with 1,600+ titles imported from AniList",
+            "Email or Google sign-in, with verification, lockout and breached-password checks",
+            "Refresh tokens that rotate and end the session if one is reused",
+            "Sessions that stay in step across open tabs",
+            "Tests against a real PostgreSQL database on every pull request"
          ],
          "case_study": {
-            "problem": "[Problem 49: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 50: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+            "problem": "A rating site needs real accounts, a large catalogue to rate, and data that stays consistent while both change.",
+            "built": "A React, ASP.NET Core and PostgreSQL rating site with its own auth and an AniList title import, used by live users.",
             "decisions": [
-               "[Decision 1 51: a short line]",
-               "[Decision 2 52: a short line]",
-               "[Decision 3 53: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 4 54: a short line]"
+               "Refresh tokens rotate and are stored hashed; reusing one ends the session",
+               "Token refresh is serialized across browser tabs with Web Locks, so open tabs don't trip the reuse check",
+               "Imports take a Postgres advisory lock, so only one runs at a time",
+               "Tests run against a real PostgreSQL service, since an in-memory database can't check partial indexes, constraints or advisory locks"
             ],
-            "outcome": "[Outcome 55: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+            "outcome": "The site is live with 1,600+ titles, and 322 xUnit tests run on every pull request in GitHub Actions."
          },
-         "github": "https://example.com/project-4",
-         "live": "https://example.com/project-4/live"
+         "github": "https://github.com/trism-prism/anime-rating-platform",
+         "live": "https://www.gengarate.com",
+         "evidence": {
+            "322": "CV line 80 (Morton_Tristan_CV_2026_SWE.tex)",
+            "1,600": "CV line 79 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
       },
       {
-         "slug": "project-37",
+         "slug": "docs-qa-copilot",
          "category": "Featured",
          "source": "public",
-         "title": "[Project name 5]",
-         "description": "[One-line summary of what it does 56: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 5]",
-         "date": "July 2026",
-         "status": "active",
-         "version": "1.3.0",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]"
-         ],
-         "features": [
-            "[Feature 1 57: a short line]",
-            "[Feature 2 58: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 59: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 60: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "case_study": {
-            "problem": "[Problem 61: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 62: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "decisions": [
-               "[Decision 1 63: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 2 64: a short line]",
-               "[Decision 3 65: a short line]",
-               "[Decision 4 66: One sentence of detail goes here. Another sentence of detail goes here.]"
-            ],
-            "outcome": "[Outcome 67: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         },
-         "github": "https://example.com/project-5",
-         "live": "https://example.com/project-5/live"
-      },
-      {
-         "slug": "project-15",
-         "category": "Featured",
-         "source": "public",
-         "title": "[Project name 6]",
-         "description": "[One-line summary of what it does 68: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 6]",
+         "title": "Q&A Docs RAG",
+         "description": "Retrieval-augmented Q&A app over 296 pages of two public benefits PDFs that streams answers with page-level citations. Built on Next.js and PostgreSQL with pgvector, and evaluated on a frozen 50-question set whose held-out questions ran once, after the code froze.",
          "date": "June 2026",
-         "status": "active",
-         "version": "2.36.0",
+         "status": "complete",
          "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]",
-            "[Tool 9]"
+            "TypeScript",
+            "Next.js",
+            "PostgreSQL",
+            "pgvector",
+            "Vercel"
          ],
          "features": [
-            "[Feature 1 69: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 70: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 71: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 72: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+            "Questions answered over two public benefits PDFs, streamed as they're written",
+            "Page-level citations on every answer",
+            "Declines questions the documents don't cover",
+            "Evaluation page with the frozen question set and held-out results",
+            "Bring your own key, with rate limits and uploads that expire after 24 hours"
          ],
          "case_study": {
-            "problem": "[Problem 73: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 74: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
+            "problem": "Benefits documents run to hundreds of pages, and an answer is only useful if it shows the page it came from.",
+            "built": "A Next.js and PostgreSQL app with pgvector that answers questions over two public benefits PDFs and streams each answer with page-level citations.",
             "decisions": [
-               "[Decision 1 75: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 2 76: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 3 77: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 4 78: One sentence of detail goes here. Another sentence of detail goes here.]"
+               "Every answer cites its pages, and the app declines when the documents don't cover the question",
+               "The question set was frozen before tuning, and the held-out questions ran once after the code froze",
+               "Error analysis traced wrong answers to a PDF extraction bug that split words, fixed from measured gaps",
+               "Visitors bring their own key, so the public demo carries no model spend"
             ],
-            "outcome": "[Outcome 79: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
+            "outcome": "On the frozen set, 46 of 50 answers (92%) and 40 of 42 citations (95%) were correct, 28 of 30 held-out questions were answered correctly, and all 8 unanswerable questions were declined."
          },
-         "github": "https://example.com/project-6",
-         "live": "https://example.com/project-6/live"
+         "github": "https://github.com/trism-prism/docs-qa-copilot",
+         "live": "https://docs-qa-copilot.vercel.app",
+         "evidence": {
+            "24": "CV line 93 (Morton_Tristan_CV_2026_SWE.tex)",
+            "296, 8": "CV line 90 (Morton_Tristan_CV_2026_SWE.tex)",
+            "50, 20, 30, 46, 92%, 40, 42, 95%, 28": "CV line 91 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
       },
       {
-         "slug": "project-2",
-         "category": "Featured",
+         "slug": "lucid-blocks-coop",
+         "category": "Community",
          "source": "public",
-         "title": "[Project name 7]",
-         "description": "[One-line summary of what it does 80: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 7]",
+         "title": "Lucid Blocks Co-op Mod",
+         "description": "Co-op multiplayer mod for the Steam game Lucid Blocks, revived from a dormant open-source project in a public fork. It restores 5.2 build compatibility, adds 7 modules and hands ownership between players in under 600 ms at the 95th percentile on a simulated lossy link, and is submitted back to the original project for review.",
+         "date": "November 2026",
+         "status": "complete",
+         "tools_tech": ["GDScript", "Godot"],
+         "features": [
+            "Co-op multiplayer for the game's current build",
+            "Ownership handoff between players, with no action lock",
+            "Block changes synced by diff instead of a full rescan",
+            "UDP relay that injects delay, jitter, loss, reordering and cuts for testing",
+            "Bot-driven tests that run two game processes side by side"
+         ],
+         "github": "https://github.com/trism-prism/lucid-blocks-coop-updated",
+         "live": "",
+         "evidence": {
+            "600": "CV line 62 (Morton_Tristan_CV_2026_SWE.tex)",
+            "5.2, 7": "CV line 61 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "prism-studio-kit",
+         "category": "Community",
+         "source": "public",
+         "title": "prism-studio-kit",
+         "description": "Workspace kit for Claude Code and OpenAI Codex on Windows, made because agents sharing the same folders overlapped or failed to work together, which led to duplicated work, bloated instructions, poisoned context and drift. Deterministic scripts, linters and hooks steer the agents instead of ever-longer instruction files, and an external-repo mode keeps personal tooling out of employer and client repositories.",
+         "date": "November 2026",
+         "status": "complete",
+         "tools_tech": [
+            "PowerShell",
+            "Node.js",
+            "Python",
+            "Claude Code",
+            "OpenAI Codex"
+         ],
+         "features": [
+            "Layered instruction files: one for agent behaviour, one for the workspace's layout",
+            "Node hooks shared by Claude Code and Codex, with no external dependencies",
+            "External-repo mode that keeps personal hooks and linters out of client repositories",
+            "Doctor script that catches instruction drift and draft sprawl",
+            "Checker for .docx, .xlsx, .pptx and .pdf deliverables"
+         ],
+         "github": "https://github.com/trism-prism/prism-studio-kit",
+         "live": ""
+      },
+      {
+         "slug": "internship-scout-agent",
+         "category": "Others",
+         "source": "public",
+         "title": "Internship Scout Agent",
+         "description": "Weekly agent that scores new internship postings against a resume and emails a ranked digest, on FastAPI, PostgreSQL, Vercel and GitHub Actions. A tool-calling loop on the Anthropic Messages API fetches a full posting only when it needs one, and has scored 1,074 postings across 3 runs.",
          "date": "May 2026",
-         "status": "active",
-         "version": "2.6.0",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]"
-         ],
-         "features": [
-            "[Feature 1 81: a short line]",
-            "[Feature 2 82: a short line]",
-            "[Feature 3 83: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 84: a short line]"
-         ],
-         "case_study": {
-            "problem": "[Problem 85: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 86: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "decisions": [
-               "[Decision 1 87: a short line]",
-               "[Decision 2 88: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 3 89: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 4 90: One sentence of detail goes here. Another sentence of detail goes here.]"
-            ],
-            "outcome": "[Outcome 91: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         },
-         "github": "https://example.com/project-7",
-         "live": "https://example.com/project-7/live"
-      },
-      {
-         "slug": "project-13",
-         "category": "Featured",
-         "source": "public",
-         "title": "[Project name 8]",
-         "description": "[One-line summary of what it does 92: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 8]",
-         "date": "April 2026",
          "status": "complete",
          "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+            "Anthropic API",
+            "Vercel",
+            "GitHub Actions"
          ],
          "features": [
-            "[Feature 1 93: a short line]",
-            "[Feature 2 94: a short line]",
-            "[Feature 3 95: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 96: a short line]"
+            "Weekly run that scores new postings against a resume, 0-100 with reasons",
+            "Ranked digest by email",
+            "Fetches a full posting only when the model asks for it",
+            "Posting text treated as untrusted: ID-only references, guarded fetches, escaped output"
          ],
-         "case_study": {
-            "problem": "[Problem 97: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 98: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "decisions": [
-               "[Decision 1 99: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 2 100: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 3 101: a short line]",
-               "[Decision 4 102: One sentence of detail goes here. Another sentence of detail goes here.]"
-            ],
-            "outcome": "[Outcome 103: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         },
-         "github": "https://example.com/project-8",
-         "live": ""
+         "github": "https://github.com/trism-prism/internship-scout-agent",
+         "live": "https://internship-scout-agent.vercel.app/demo",
+         "evidence": {
+            "1,074, 3": "CV line 84 (Morton_Tristan_CV_2026_SWE.tex)",
+            "0-100": "CV line 85 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
       },
       {
-         "slug": "project-20",
-         "category": "Featured",
-         "source": "public",
-         "title": "[Project name 9]",
-         "description": "[One-line summary of what it does 104: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 9]",
-         "date": "March 2026",
-         "status": "active",
-         "version": "2.4.0",
+         "slug": "cfb-upset-study",
+         "category": "Others",
+         "source": "private",
+         "title": "Predicting College Football Upsets",
+         "description": "Independent statistical study of 3,900 NCAA FBS games, where a betting-spread forecast scored a Brier score of 0.177 against 0.244 for a naive baseline, a 27% Brier skill score.",
+         "date": "November 2026",
+         "status": "complete",
          "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]"
+            "Python",
+            "pandas",
+            "statsmodels",
+            "scikit-learn",
+            "Matplotlib"
          ],
          "features": [
-            "[Feature 1 105: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 106: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 107: a short line]",
-            "[Feature 4 108: One sentence of detail goes here. Another sentence of detail goes here.]"
+            "ETL pipeline from the CollegeFootballData API, with an integrity audit",
+            "Prior-season team ratings as pregame inputs, so no forecast sees the future",
+            "Five candidate features tested out of sample",
+            "Reliability, upset-rate and Monte Carlo figures for the forecasts"
          ],
-         "case_study": {
-            "problem": "[Problem 109: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 110: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "decisions": [
-               "[Decision 1 111: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 2 112: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 3 113: a short line]",
-               "[Decision 4 114: a short line]"
-            ],
-            "outcome": "[Outcome 115: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         },
-         "github": "https://example.com/project-9",
-         "live": "https://example.com/project-9/live"
+         "live": "",
+         "evidence": {
+            "3,900, 0.177, 0.244, 27%": "CV line 98 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
       },
       {
-         "slug": "project-3",
-         "category": "Featured",
+         "slug": "tripwire",
+         "category": "Others",
          "source": "public",
-         "title": "[Project name 10]",
-         "description": "[One-line summary of what it does 116: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 10]",
+         "title": "Tripwire",
+         "description": "Situational-awareness dashboard that flags unusual spikes in world news events by country, from the GDELT event feed in PostgreSQL. Counting distinct articles instead of repeated rows cut alerts 41%.",
          "date": "February 2026",
-         "status": "active",
-         "version": "4.24.2",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
-         ],
+         "status": "complete",
+         "tools_tech": ["Python", "PostgreSQL", "pandas", "Streamlit", "GDELT"],
          "features": [
-            "[Feature 1 117: a short line]",
-            "[Feature 2 118: a short line]",
-            "[Feature 3 119: a short line]",
-            "[Feature 4 120: a short line]"
+            "GDELT event feed loaded into PostgreSQL every 15 minutes",
+            "Daily spike score per country against its own 28-day baseline",
+            "Pipeline that logs a bad file and keeps going",
+            "Alerts hand-audited against their source articles",
+            "Streamlit dashboard of the current alerts"
          ],
-         "case_study": {
-            "problem": "[Problem 121: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 122: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "decisions": [
-               "[Decision 1 123: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 2 124: a short line]",
-               "[Decision 3 125: a short line]",
-               "[Decision 4 126: One sentence of detail goes here. Another sentence of detail goes here.]"
-            ],
-            "outcome": "[Outcome 127: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         },
-         "github": "https://example.com/project-10",
-         "live": "https://example.com/project-10/live"
+         "github": "https://github.com/trism-prism/tripwire-awareness-dashboard",
+         "live": "",
+         "evidence": {
+            "15": "CV line 104 (Morton_Tristan_CV_2026_SWE.tex)",
+            "28, 41%": "CV line 105 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
       },
       {
-         "slug": "project-22",
-         "category": "Featured",
+         "slug": "heart-disease-prediction",
+         "category": "Others",
          "source": "public",
-         "title": "[Project name 11]",
-         "description": "[One-line summary of what it does 128: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 11]",
+         "title": "Heart Disease Prediction",
+         "description": "Educational machine-learning pipeline that predicts heart disease from the UCI Cleveland data, served through a Flask API and a React app. Logistic regression, random forest and XGBoost are compared with a recall-first threshold, and the chosen model is checked on patients from the other UCI sites.",
          "date": "January 2026",
-         "status": "active",
-         "version": "0.3.0",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]"
-         ],
-         "features": [
-            "[Feature 1 129: a short line]",
-            "[Feature 2 130: a short line]",
-            "[Feature 3 131: a short line]",
-            "[Feature 4 132: a short line]"
-         ],
-         "case_study": {
-            "problem": "[Problem 133: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "built": "[What was built 134: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "decisions": [
-               "[Decision 1 135: One sentence of detail goes here. Another sentence of detail goes here.]",
-               "[Decision 2 136: a short line]",
-               "[Decision 3 137: a short line]"
-            ],
-            "outcome": "[Outcome 138: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         },
-         "github": "https://example.com/project-11",
-         "live": ""
-      },
-      {
-         "slug": "project-57",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 30]",
-         "description": "[One-line summary of what it does 235: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "June 2024",
-         "status": "active",
-         "version": "0.12.2",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
-         ],
-         "features": [
-            "[Feature 1 236: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 237: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 238: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 239: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-30",
-         "live": "https://example.com/project-30/live"
-      },
-      {
-         "slug": "project-58",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 31]",
-         "description": "[One-line summary of what it does 240: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "May 2024",
-         "status": "active",
-         "version": "0.4.0",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]"
-         ],
-         "features": [
-            "[Feature 1 241: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 242: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 243: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 244: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-31",
-         "live": ""
-      },
-      {
-         "slug": "project-59",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 32]",
-         "description": "[One-line summary of what it does 245: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "April 2024",
-         "status": "active",
-         "version": "0.1.4",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
-         ],
-         "features": [
-            "[Feature 1 246: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 247: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 248: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 249: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-32",
-         "live": ""
-      },
-      {
-         "slug": "project-60",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 33]",
-         "description": "[One-line summary of what it does 250: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "March 2024",
-         "status": "active",
-         "version": "1.0.0",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]"
-         ],
-         "features": [
-            "[Feature 1 251: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 252: a short line]",
-            "[Feature 3 253: a short line]",
-            "[Feature 4 254: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-33",
-         "live": ""
-      },
-      {
-         "slug": "project-53",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 34]",
-         "description": "[One-line summary of what it does 255: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "February 2024",
-         "status": "active",
-         "version": "1.3.0",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 256: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 257: a short line]",
-            "[Feature 3 258: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 259: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-34",
-         "live": "https://example.com/project-34/live"
-      },
-      {
-         "slug": "project-54",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 35]",
-         "description": "[One-line summary of what it does 260: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "January 2024",
-         "status": "active",
-         "version": "1.2.0",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 261: a short line]",
-            "[Feature 2 262: a short line]",
-            "[Feature 3 263: a short line]",
-            "[Feature 4 264: a short line]"
-         ],
-         "github": "https://example.com/project-35",
-         "live": "https://example.com/project-35/live"
-      },
-      {
-         "slug": "project-55",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 36]",
-         "description": "[One-line summary of what it does 265: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "December 2023",
-         "status": "active",
-         "version": "1.1.0",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 266: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 267: a short line]",
-            "[Feature 3 268: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 269: a short line]"
-         ],
-         "github": "https://example.com/project-36",
-         "live": "https://example.com/project-36/live"
-      },
-      {
-         "slug": "project-56",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 37]",
-         "description": "[One-line summary of what it does 270: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "November 2023",
-         "status": "active",
-         "version": "1.1.3",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 271: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 272: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 273: a short line]",
-            "[Feature 4 274: a short line]"
-         ],
-         "github": "https://example.com/project-37",
-         "live": "https://example.com/project-37/live"
-      },
-      {
-         "slug": "project-45",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 38]",
-         "description": "[One-line summary of what it does 275: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "October 2023",
-         "status": "active",
-         "version": "0.2.10",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]"
-         ],
-         "features": [
-            "[Feature 1 276: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 277: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 278: a short line]",
-            "[Feature 4 279: a short line]"
-         ],
-         "github": "https://example.com/project-38",
-         "live": "https://example.com/project-38/live"
-      },
-      {
-         "slug": "project-47",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 39]",
-         "description": "[One-line summary of what it does 280: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "September 2023",
-         "status": "active",
-         "version": "0.7.0",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 281: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 282: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 283: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 284: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 285: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-39",
-         "live": "https://example.com/project-39/live"
-      },
-      {
-         "slug": "project-38",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 40]",
-         "description": "[One-line summary of what it does 286: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "August 2023",
-         "status": "active",
-         "version": "5.10.3",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]"
-         ],
-         "features": [
-            "[Feature 1 287: a short line]",
-            "[Feature 2 288: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 289: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 290: a short line]"
-         ],
-         "github": "https://example.com/project-40",
-         "live": ""
-      },
-      {
-         "slug": "project-36",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 41]",
-         "description": "[One-line summary of what it does 291: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "July 2023",
-         "status": "active",
-         "version": "1.20.0",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
-         ],
-         "features": [
-            "[Feature 1 292: a short line]",
-            "[Feature 2 293: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 294: a short line]",
-            "[Feature 4 295: a short line]",
-            "[Feature 5 296: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-41",
-         "live": "https://example.com/project-41/live"
-      },
-      {
-         "slug": "project-43",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 42]",
-         "description": "[One-line summary of what it does 297: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "June 2023",
-         "status": "active",
-         "version": "0.8.1",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
-         ],
-         "features": [
-            "[Feature 1 298: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 299: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 300: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 301: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-42",
-         "live": ""
-      },
-      {
-         "slug": "project-30",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 43]",
-         "description": "[One-line summary of what it does 302: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "May 2023",
-         "status": "beta",
-         "version": "0.3.3",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 303: a short line]",
-            "[Feature 2 304: a short line]",
-            "[Feature 3 305: a short line]",
-            "[Feature 4 306: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 307: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-43",
-         "live": ""
-      },
-      {
-         "slug": "project-35",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 44]",
-         "description": "[One-line summary of what it does 308: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "April 2023",
-         "status": "complete",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 309: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 310: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 311: a short line]",
-            "[Feature 4 312: a short line]",
-            "[Feature 5 313: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-44",
-         "live": ""
-      },
-      {
-         "slug": "project-31",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 45]",
-         "description": "[One-line summary of what it does 314: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "March 2023",
-         "status": "active",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]"],
-         "features": [
-            "[Feature 1 315: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 316: a short line]",
-            "[Feature 3 317: a short line]",
-            "[Feature 4 318: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 319: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-45",
-         "live": "https://example.com/project-45/live"
-      },
-      {
-         "slug": "project-32",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 46]",
-         "description": "[One-line summary of what it does 320: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "February 2023",
          "status": "complete",
          "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
+            "Python",
+            "scikit-learn",
+            "XGBoost",
+            "Flask",
+            "React",
+            "PostgreSQL"
          ],
          "features": [
-            "[Feature 1 321: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 322: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 323: a short line]",
-            "[Feature 4 324: a short line]"
+            "Heart disease risk from a patient's clinical measurements",
+            "Three models compared, with the decision threshold chosen for recall",
+            "Model card with the limits and the results on patients from other sites",
+            "Flask API and React app with input validation on the server",
+            "CI that keeps the deployed model identical to the evaluated one"
          ],
-         "github": "https://example.com/project-46",
-         "live": ""
+         "github": "https://github.com/trism-prism/heart-disease-prediction",
+         "live": "https://heart-disease-prediction-alpha.vercel.app"
       },
       {
-         "slug": "project-33",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 47]",
-         "description": "[One-line summary of what it does 325: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "January 2023",
-         "status": "complete",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 326: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 327: a short line]",
-            "[Feature 3 328: a short line]",
-            "[Feature 4 329: a short line]",
-            "[Feature 5 330: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-47",
-         "live": ""
-      },
-      {
-         "slug": "project-34",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 48]",
-         "description": "[One-line summary of what it does 331: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "December 2022",
-         "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]"
-         ],
-         "features": [
-            "[Feature 1 332: a short line]",
-            "[Feature 2 333: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 334: a short line]",
-            "[Feature 4 335: a short line]"
-         ],
-         "github": "https://example.com/project-48",
-         "live": ""
-      },
-      {
-         "slug": "project-42",
-         "category": "Community",
-         "source": "public",
-         "title": "[Project name 49]",
-         "description": "[One-line summary of what it does 336: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "November 2022",
-         "status": "active",
-         "version": "1.5.0",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]"
-         ],
-         "features": [
-            "[Feature 1 337: a short line]",
-            "[Feature 2 338: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 339: a short line]",
-            "[Feature 4 340: a short line]",
-            "[Feature 5 341: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 6 342: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-49",
-         "live": "https://example.com/project-49/live"
-      },
-      {
-         "slug": "project-39",
-         "category": "Collab",
-         "source": "public",
-         "title": "[Project name 12]",
-         "description": "[One-line summary of what it does 139: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 12]",
-         "date": "December 2025",
-         "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]"
-         ],
-         "features": [
-            "[Feature 1 140: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 141: a short line]",
-            "[Feature 3 142: a short line]",
-            "[Feature 4 143: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-12",
-         "live": "https://example.com/project-12/live",
-         "team": "[Name] & [Name]",
-         "contributors": ["[Contributor 1]", "[Contributor 2]"]
-      },
-      {
-         "slug": "project-21",
-         "category": "Collab",
-         "source": "public",
-         "title": "[Project name 13]",
-         "description": "[One-line summary of what it does 144: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 13]",
-         "date": "November 2025",
-         "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]"
-         ],
-         "features": [
-            "[Feature 1 145: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 146: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 147: a short line]",
-            "[Feature 4 148: a short line]"
-         ],
-         "github": "https://example.com/project-13",
-         "live": "",
-         "team": "[Name] & [Name]",
-         "organization": "[Organisation]",
-         "contributors": ["[Contributor 1]", "[Contributor 2]"]
-      },
-      {
-         "slug": "project-1",
-         "category": "Collab",
-         "source": "public",
-         "title": "[Project name 14]",
-         "description": "[One-line summary of what it does 149: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 14]",
-         "date": "October 2025",
-         "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
-         ],
-         "features": [
-            "[Feature 1 150]",
-            "[Feature 2 151]",
-            "[Feature 3 152]",
-            "[Feature 4 153]"
-         ],
-         "github": "https://example.com/project-14",
-         "live": "",
-         "team": "[Name] & [Name]",
-         "organization": "[Organisation]",
-         "contributors": ["[Contributor 1]", "[Contributor 2]"]
-      },
-      {
-         "slug": "project-4",
-         "category": "Collab",
-         "source": "public",
-         "title": "[Project name 15]",
-         "description": "[One-line summary of what it does 154: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 15]",
-         "date": "September 2025",
-         "status": "active",
-         "version": "3.4.2",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]"
-         ],
-         "features": [
-            "[Feature 1 155: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 156: a short line]",
-            "[Feature 3 157: a short line]",
-            "[Feature 4 158: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 159: a short line]"
-         ],
-         "github": "https://example.com/project-15",
-         "live": "https://example.com/project-15/live",
-         "team": "[Name] & [Name]",
-         "organization": "[Organisation]",
-         "contributors": ["[Contributor 1]", "[Contributor 2]"]
-      },
-      {
-         "slug": "project-23",
-         "category": "Collab",
-         "source": "public",
-         "title": "[Project name 16]",
-         "description": "[One-line summary of what it does 160: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 16]",
-         "date": "August 2025",
-         "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
-         ],
-         "features": [
-            "[Feature 1 161: a short line]",
-            "[Feature 2 162: a short line]",
-            "[Feature 3 163: a short line]",
-            "[Feature 4 164: a short line]"
-         ],
-         "github": "https://example.com/project-16",
-         "live": "",
-         "team": "[Name] & [Name]",
-         "organization": "[Organisation]",
-         "contributors": ["[Contributor 1]", "[Contributor 2]"]
-      },
-      {
-         "slug": "project-27",
-         "category": "Collab",
-         "source": "public",
-         "title": "[Project name 17]",
-         "description": "[One-line summary of what it does 165: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.] [Term 17]",
-         "date": "July 2025",
-         "status": "complete",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]"],
-         "features": [
-            "[Feature 1 166]",
-            "[Feature 2 167: a short line]",
-            "[Feature 3 168]",
-            "[Feature 4 169]"
-         ],
-         "github": "https://example.com/project-17",
-         "live": "https://example.com/project-17/live",
-         "team": "[Name] & [Name]",
-         "organization": "[Organisation]",
-         "contributors": ["[Contributor 1]", "[Contributor 2]"]
-      },
-      {
-         "slug": "project-50",
+         "slug": "syncboard",
          "category": "Others",
-         "source": "public",
-         "title": "[Project name 18]",
-         "description": "[One-line summary of what it does 170: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "June 2025",
-         "status": "active",
-         "version": "0.9.0",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]"
-         ],
-         "features": [
-            "[Feature 1 171: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 172: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 173: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 174: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 175: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 6 176: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 7 177: a short line]"
-         ],
-         "github": "https://example.com/project-18",
-         "live": "https://example.com/project-18/live"
-      },
-      {
-         "slug": "project-51",
-         "category": "Others",
-         "source": "public",
-         "title": "[Project name 19]",
-         "description": "[One-line summary of what it does 178: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "May 2025",
-         "status": "active",
-         "version": "0.2.3",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]",
-            "[Tool 9]"
-         ],
-         "features": [
-            "[Feature 1 179: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 180: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 181: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 182: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-19",
-         "live": "https://example.com/project-19/live"
-      },
-      {
-         "slug": "project-46",
-         "category": "Others",
-         "source": "public",
-         "title": "[Project name 20]",
-         "description": "[One-line summary of what it does 183: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "April 2025",
-         "status": "active",
-         "version": "0.3.1",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]"
-         ],
-         "features": [
-            "[Feature 1 184: a short line]",
-            "[Feature 2 185: a short line]",
-            "[Feature 3 186: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 187: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 188: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-20",
-         "live": "https://example.com/project-20/live"
-      },
-      {
-         "slug": "project-40",
-         "category": "Others",
-         "source": "public",
-         "title": "[Project name 21]",
-         "description": "[One-line summary of what it does 189: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "March 2025",
-         "status": "active",
-         "version": "0.19.0",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]"
-         ],
-         "features": [
-            "[Feature 1 190: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 191: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 192: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 4 193: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 5 194: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-21",
-         "live": ""
-      },
-      {
-         "slug": "project-7",
-         "category": "Others",
-         "source": "public",
-         "title": "[Project name 22]",
-         "description": "[One-line summary of what it does 195: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "February 2025",
+         "source": "private",
+         "title": "syncboard",
+         "description": "Multiplayer whiteboard where a second tab sees every shape, edit and cursor move as it happens. Next.js on a small Node WebSocket server that speaks the Yjs sync and awareness protocols, with one shared document per room, snapshotted to disk.",
+         "date": "October 2026",
          "status": "complete",
          "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]"
+            "TypeScript",
+            "Next.js",
+            "Yjs",
+            "Zustand",
+            "Tailwind CSS",
+            "Playwright"
          ],
          "features": [
-            "[Feature 1 196: a short line]",
-            "[Feature 2 197: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 198: a short line]",
-            "[Feature 4 199: One sentence of detail goes here. Another sentence of detail goes here.]"
+            "Shapes, edits and cursors shared live with everyone in the room",
+            "Rectangles, ellipses, lines, arrows, pen, text and sticky notes",
+            "Undo and redo of your own edits only",
+            "Rooms joined by link, with no accounts",
+            "Server-side limits and validation on every element"
          ],
-         "github": "https://example.com/project-22",
          "live": ""
       },
       {
-         "slug": "project-14",
+         "slug": "the-last-signal",
          "category": "Others",
-         "source": "public",
-         "title": "[Project name 23]",
-         "description": "[One-line summary of what it does 200: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "January 2025",
+         "source": "private",
+         "title": "The Last Signal",
+         "description": "Single-player story game in the browser: keep a coast radio station's last watch through one night, take bearings, write the log and decide who you can reach in time. No framework and no runtime dependencies; every picture is drawn in SVG and every sound synthesised with Web Audio.",
+         "date": "November 2026",
          "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]"
-         ],
+         "tools_tech": ["TypeScript", "Vite", "Vitest", "Web Audio", "SVG"],
          "features": [
-            "[Feature 1 201: a short line]",
-            "[Feature 2 202: a short line]",
-            "[Feature 3 203: a short line]",
-            "[Feature 4 204: a short line]"
+            "One night at a coast radio station, with five endings",
+            "Tuning strip, direction finder, chart, log and teleprinter on the desk",
+            "Every sound synthesised in the browser, with something to see for each",
+            "Keyboard or mouse, with settings for text size, reduced motion and Morse reading",
+            "Progress saved in the browser"
          ],
-         "github": "https://example.com/project-23",
          "live": ""
       },
       {
-         "slug": "project-11",
+         "slug": "crumble-rumble",
          "category": "Others",
-         "source": "public",
-         "title": "[Project name 24]",
-         "description": "[One-line summary of what it does 205: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "December 2024",
+         "source": "private",
+         "title": "Crumble Rumble",
+         "description": "Roblox survival game played in rounds on a floor of hexagonal tiles that fall away underfoot, with sparks to collect, upgrades and round modifiers. Written in Luau as a Rojo project and published as a live experience.",
+         "date": "October 2026",
          "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]"
-         ],
+         "tools_tech": ["Luau", "Roblox", "Rojo", "Blender"],
          "features": [
-            "[Feature 1 206: a short line]",
-            "[Feature 2 207: a short line]",
-            "[Feature 3 208: a short line]",
-            "[Feature 4 209: a short line]"
+            "Rounds on hexagonal tiles that fall away underfoot",
+            "Sparks to collect, upgrades (dash, magnet, feather) and round modifiers",
+            "Sets of rounds with a champion on a lobby podium",
+            "Saved progress, a pet, cosmetic trails and game passes"
          ],
-         "github": "https://example.com/project-24",
-         "live": ""
-      },
-      {
-         "slug": "project-5",
-         "category": "Others",
-         "source": "public",
-         "title": "[Project name 25]",
-         "description": "[One-line summary of what it does 210: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "November 2024",
-         "status": "complete",
-         "tools_tech": [
-            "[Tool 1]",
-            "[Tool 2]",
-            "[Tool 3]",
-            "[Tool 4]",
-            "[Tool 5]",
-            "[Tool 6]",
-            "[Tool 7]",
-            "[Tool 8]",
-            "[Tool 9]"
-         ],
-         "features": [
-            "[Feature 1 211: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 2 212: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 213: a short line]",
-            "[Feature 4 214: One sentence of detail goes here. Another sentence of detail goes here.]"
-         ],
-         "github": "https://example.com/project-25",
-         "live": ""
-      },
-      {
-         "slug": "project-12",
-         "category": "Others",
-         "source": "public",
-         "title": "[Project name 26]",
-         "description": "[One-line summary of what it does 215: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "October 2024",
-         "status": "complete",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 216]",
-            "[Feature 2 217]",
-            "[Feature 3 218]",
-            "[Feature 4 219]"
-         ],
-         "github": "https://example.com/project-26",
-         "live": ""
-      },
-      {
-         "slug": "project-16",
-         "category": "Others",
-         "source": "public",
-         "title": "[Project name 27]",
-         "description": "[One-line summary of what it does 220: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "September 2024",
-         "status": "complete",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 221]",
-            "[Feature 2 222]",
-            "[Feature 3 223]",
-            "[Feature 4 224]"
-         ],
-         "github": "https://example.com/project-27",
-         "live": ""
-      },
-      {
-         "slug": "project-17",
-         "category": "Others",
-         "source": "public",
-         "title": "[Project name 28]",
-         "description": "[One-line summary of what it does 225: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "August 2024",
-         "status": "complete",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 226]",
-            "[Feature 2 227: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "[Feature 3 228]",
-            "[Feature 4 229]"
-         ],
-         "github": "https://example.com/project-28",
-         "live": ""
-      },
-      {
-         "slug": "project-18",
-         "category": "Others",
-         "source": "public",
-         "title": "[Project name 29]",
-         "description": "[One-line summary of what it does 230: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "date": "July 2024",
-         "status": "complete",
-         "tools_tech": ["[Tool 1]", "[Tool 2]", "[Tool 3]", "[Tool 4]"],
-         "features": [
-            "[Feature 1 231]",
-            "[Feature 2 232]",
-            "[Feature 3 233]",
-            "[Feature 4 234]"
-         ],
-         "github": "https://example.com/project-29",
-         "live": ""
+         "live": "https://www.roblox.com/games/5300876186/Crumble-Rumble"
       }
    ],
    "open_source_contributions": [
       {
-         "repo": "[owner]/[repo-a]",
-         "stars": 52000,
-         "title": "[Pull request title 343: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/pull/1",
-         "merged_at": "2026-10-23",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-b]",
-         "stars": 18400,
-         "title": "[Pull request title 344: a short line]",
-         "url": "https://example.com/repo/pull/2",
-         "merged_at": "2026-10-14",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-c]",
-         "stars": 6200,
-         "title": "[Pull request title 345: a short line]",
-         "url": "https://example.com/repo/pull/3",
-         "merged_at": "2026-10-05",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-d]",
-         "stars": 2300,
-         "title": "[Pull request title 346: a short line]",
-         "url": "https://example.com/repo/pull/4",
-         "merged_at": "2026-09-26",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-e]",
-         "stars": 940,
-         "title": "[Pull request title 347: a short line]",
-         "url": "https://example.com/repo/pull/5",
-         "merged_at": "2026-09-17",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-f]",
-         "stars": 310,
-         "title": "[Pull request title 348: a short line]",
-         "url": "https://example.com/repo/pull/6",
-         "merged_at": "2026-09-08",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-g]",
-         "stars": 52000,
-         "title": "[Pull request title 349: a short line]",
-         "url": "https://example.com/repo/pull/7",
+         "repo": "morluto/rea",
+         "stars": 478012,
+         "title": "fix(limits): report details.limit for devicetree, NuGet, and pyc budget refusals",
+         "url": "https://github.com/morluto/rea/pull/14386",
          "status": "open"
       },
       {
-         "repo": "[owner]/[repo-h]",
-         "stars": 18400,
-         "title": "[Pull request title 350: a short line]",
-         "url": "https://example.com/repo/pull/8",
-         "status": "open"
-      },
-      {
-         "repo": "[owner]/[repo-i]",
-         "stars": 6200,
-         "title": "[Pull request title 351: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/pull/9",
-         "status": "closed"
-      },
-      {
-         "repo": "[owner]/[repo-j]",
-         "stars": 2300,
-         "title": "[Pull request title 352: a short line]",
-         "url": "https://example.com/repo/pull/10",
-         "status": "closed"
-      },
-      {
-         "repo": "[owner]/[repo-k]",
-         "stars": 940,
-         "title": "[Pull request title 353: a short line]",
-         "url": "https://example.com/repo/pull/11",
-         "status": "open"
-      },
-      {
-         "repo": "[owner]/[repo-k]",
-         "stars": 940,
-         "title": "[Pull request title 354: a short line]",
-         "url": "https://example.com/repo/pull/12",
-         "status": "open"
-      },
-      {
-         "repo": "[owner]/[repo-l]",
-         "stars": 310,
-         "title": "[Pull request title 355: a short line]",
-         "url": "https://example.com/repo/pull/13",
-         "merged_at": "2026-07-07",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-l]",
-         "stars": 310,
-         "title": "[Pull request title 356: a short line]",
-         "url": "https://example.com/repo/pull/14",
-         "merged_at": "2026-06-28",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-m]",
-         "stars": 52000,
-         "title": "[Pull request title 357: a short line]",
-         "url": "https://example.com/repo/pull/15",
-         "merged_at": "2026-06-19",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-n]",
-         "stars": 18400,
-         "title": "[Pull request title 358: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/issues/16",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-o]",
-         "stars": 6200,
-         "title": "[Pull request title 359: a short line]",
-         "url": "https://example.com/repo/pull/17",
-         "status": "closed"
-      },
-      {
-         "repo": "[owner]/[repo-p]",
-         "stars": 2300,
-         "title": "[Pull request title 360: a short line]",
-         "url": "https://example.com/repo/pull/18",
-         "merged_at": "2026-05-23",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-q]",
-         "stars": 940,
-         "title": "[Pull request title 361: a short line]",
-         "url": "https://example.com/repo/pull/19",
-         "status": "closed"
-      },
-      {
-         "repo": "[owner]/[repo-k]",
-         "stars": 940,
-         "title": "[Pull request title 362: a short line]",
-         "url": "https://example.com/repo/pull/20",
-         "status": "open"
-      },
-      {
-         "repo": "[owner]/[repo-h]",
-         "stars": 18400,
-         "title": "[Pull request title 363: a short line]",
-         "url": "https://example.com/repo/pull/21",
-         "status": "open"
-      },
-      {
-         "repo": "[owner]/[repo-h]",
-         "stars": 18400,
-         "title": "[Pull request title 364: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/pull/22",
-         "status": "closed"
-      },
-      {
-         "repo": "[owner]/[repo-h]",
-         "stars": 18400,
-         "title": "[Pull request title 365: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/pull/23",
-         "status": "open"
-      },
-      {
-         "repo": "[owner]/[repo-h]",
-         "stars": 18400,
-         "title": "[Pull request title 366: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/pull/24",
-         "status": "open"
-      },
-      {
-         "repo": "[owner]/[repo-d]",
-         "stars": 2300,
-         "title": "[Pull request title 367: a short line]",
-         "url": "https://example.com/repo/pull/25",
-         "status": "closed"
-      },
-      {
-         "repo": "[owner]/[repo-r]",
-         "stars": 310,
-         "title": "[Pull request title 368: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/pull/26",
-         "merged_at": "2026-03-12",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-h]",
-         "stars": 18400,
-         "title": "[Pull request title 369: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/pull/27",
-         "status": "open"
-      },
-      {
-         "repo": "[owner]/[repo-h]",
-         "stars": 18400,
-         "title": "[Pull request title 370: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/pull/28",
-         "status": "open"
-      },
-      {
-         "repo": "[owner]/[repo-c]",
-         "stars": 6200,
-         "title": "[Pull request title 371: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/pull/29",
-         "merged_at": "2026-02-13",
-         "status": "merged"
-      },
-      {
-         "repo": "[owner]/[repo-s]",
-         "stars": 52000,
-         "title": "[Pull request title 372: a short line]",
-         "url": "https://example.com/repo/pull/30",
+         "repo": "parkers0405/lucid-blocks-coop",
+         "stars": 25,
+         "title": "Fix mod compatibility with the current game version, plus co-op features and smoother gameplay",
+         "url": "https://github.com/parkers0405/lucid-blocks-coop/pull/16",
          "status": "open"
       }
    ],
-   "community_discussions": [
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 373: a short line]",
-         "url": "https://example.com/repo/discussions/1",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 374: a short line]",
-         "url": "https://example.com/repo/discussions/2",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 375: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/3",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 376: a short line]",
-         "url": "https://example.com/repo/discussions/4",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-u]",
-         "title": "[Discussion title 377]",
-         "url": "https://example.com/repo/discussions/5",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 378: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/6",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-v]",
-         "title": "[Discussion title 379: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/7",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-w]",
-         "title": "[Discussion title 380]",
-         "url": "https://example.com/repo/discussions/8",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-x]",
-         "title": "[Discussion title 381: a short line]",
-         "url": "https://example.com/repo/discussions/9",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-y]",
-         "title": "[Discussion title 382]",
-         "url": "https://example.com/repo/discussions/10",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-z]",
-         "title": "[Discussion title 383: a short line]",
-         "url": "https://example.com/repo/discussions/11",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-a26]",
-         "title": "[Discussion title 384: a short line]",
-         "url": "https://example.com/repo/discussions/12",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-b27]",
-         "title": "[Discussion title 385]",
-         "url": "https://example.com/repo/discussions/13",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-c28]",
-         "title": "[Discussion title 386]",
-         "url": "https://example.com/repo/discussions/14",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-d29]",
-         "title": "[Discussion title 387: a short line]",
-         "url": "https://example.com/repo/discussions/15",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-e30]",
-         "title": "[Discussion title 388: a short line]",
-         "url": "https://example.com/repo/discussions/16",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-f31]",
-         "title": "[Discussion title 389: a short line]",
-         "url": "https://example.com/repo/discussions/17",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-g32]",
-         "title": "[Discussion title 390]",
-         "url": "https://example.com/repo/discussions/18",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-e30]",
-         "title": "[Discussion title 391: a short line]",
-         "url": "https://example.com/repo/discussions/19",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-h33]",
-         "title": "[Discussion title 392: a short line]",
-         "url": "https://example.com/repo/discussions/20",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-b27]",
-         "title": "[Discussion title 393: a short line]",
-         "url": "https://example.com/repo/discussions/21",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-i34]",
-         "title": "[Discussion title 394: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/22",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-j35]",
-         "title": "[Discussion title 395: a short line]",
-         "url": "https://example.com/repo/discussions/23",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-k36]",
-         "title": "[Discussion title 396: a short line]",
-         "url": "https://example.com/repo/discussions/24",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 397: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/25",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 398: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/26",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-l37]",
-         "title": "[Discussion title 399: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/27",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-l37]",
-         "title": "[Discussion title 400: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/28",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-e]",
-         "title": "[Discussion title 401: a short line]",
-         "url": "https://example.com/repo/discussions/29",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-m38]",
-         "title": "[Discussion title 402: a short line]",
-         "url": "https://example.com/repo/discussions/30",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-n39]",
-         "title": "[Discussion title 403: a short line]",
-         "url": "https://example.com/repo/discussions/31",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-o40]",
-         "title": "[Discussion title 404: a short line]",
-         "url": "https://example.com/repo/discussions/32",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-p41]",
-         "title": "[Discussion title 405: a short line]",
-         "url": "https://example.com/repo/discussions/33",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-q42]",
-         "title": "[Discussion title 406: a short line]",
-         "url": "https://example.com/repo/discussions/34",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 407: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/35",
-         "status": "accepted"
-      },
-      {
-         "repo": "[owner]/[repo-r43]",
-         "title": "[Discussion title 408: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/36",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-s44]",
-         "title": "[Discussion title 409: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/37",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 410: One sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/38",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 411: a short line]",
-         "url": "https://example.com/repo/discussions/39",
-         "status": "helpful"
-      },
-      {
-         "repo": "[owner]/[repo-t]",
-         "title": "[Discussion title 412: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "url": "https://example.com/repo/discussions/40",
-         "status": "helpful"
-      }
-   ],
-   "demos": {
-      "project-13": {
-         "slider_label": "[Drag to compare before and after]",
-         "hint": "drag the divider or use the arrow keys",
-         "stack": "[Stack]",
-         "before": {
-            "tag": "Before",
-            "caption": "[Caption 413: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-            "routes": [
-               {
-                  "listener": "[Route 1]",
-                  "env": "Blue",
-                  "state": "[State]"
-               },
-               {
-                  "listener": "[Route 2]",
-                  "env": "Green",
-                  "state": "[State]"
-               }
-            ]
-         },
-         "after": {
-            "tag": "After",
-            "caption": "[Caption 414: One sentence of detail goes here. Another sentence of detail goes here.]",
-            "routes": [
-               {
-                  "listener": "[Route 1]",
-                  "env": "Green",
-                  "state": "[State]"
-               },
-               {
-                  "listener": "[Route 2]",
-                  "env": "Blue",
-                  "state": "[State]"
-               }
-            ]
-         }
-      },
-      "project-49": {
-         "summary": "[Summary of the pipeline 415: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "footnote": "[Footnote 416: One sentence of detail goes here. Another sentence of detail goes here. Another sentence of detail goes here.]",
-         "nodes": {
-            "ingest": {
-               "title": "[Ingest step]",
-               "detail": ["[Detail 1]"]
-            },
-            "train": {
-               "title": "[Train step]",
-               "detail": ["[Detail 1]", "[Detail 2]"]
-            },
-            "ensemble": {
-               "title": "[Ensemble step]",
-               "detail": ["[Detail 1]"]
-            },
-            "gate": {
-               "title": "[Gate step]",
-               "detail": ["[Detail 1]", "[Detail 2]"]
-            },
-            "registry": {
-               "title": "[Registry step]",
-               "detail": ["[Detail 1]"]
-            },
-            "endpoint": {
-               "title": "[Endpoint step]",
-               "detail": ["[Detail 1]"]
-            },
-            "drift": {
-               "title": "[Drift step]",
-               "detail": ["[Detail 1]"]
-            },
-            "retrain": {
-               "title": "[Retrain step]",
-               "detail": ["[Detail 1]"]
-            }
-         }
-      },
-      "project-52": {
-         "step_label": "[Step label]",
-         "context": "[context]",
-         "scripts": [
-            {
-               "id": "plan",
-               "label": "plan",
-               "lines": [
-                  {
-                     "kind": "cmd",
-                     "text": "[command 1]"
-                  },
-                  {
-                     "kind": "out",
-                     "text": "[output 2]"
-                  },
-                  {
-                     "kind": "cmd",
-                     "text": "[command 3]"
-                  },
-                  {
-                     "kind": "out",
-                     "text": "[output 4]"
-                  },
-                  {
-                     "kind": "out",
-                     "text": "[output 5]"
-                  },
-                  {
-                     "kind": "cmd",
-                     "text": "[command 6]"
-                  },
-                  {
-                     "kind": "note",
-                     "text": "# [note 7]"
-                  },
-                  {
-                     "kind": "note",
-                     "text": "# [note 8]"
-                  },
-                  {
-                     "kind": "note",
-                     "text": "# [note 9]"
-                  }
-               ]
-            },
-            {
-               "id": "apply",
-               "label": "apply",
-               "lines": [
-                  {
-                     "kind": "cmd",
-                     "text": "[command 1]"
-                  },
-                  {
-                     "kind": "out",
-                     "text": "[output 2]"
-                  },
-                  {
-                     "kind": "out",
-                     "text": "[output 3]"
-                  },
-                  {
-                     "kind": "out",
-                     "text": "[output 4]"
-                  },
-                  {
-                     "kind": "note",
-                     "text": "# [note 5]"
-                  },
-                  {
-                     "kind": "note",
-                     "text": "# [note 6]"
-                  },
-                  {
-                     "kind": "note",
-                     "text": "# [note 7]"
-                  },
-                  {
-                     "kind": "note",
-                     "text": "# [note 8]"
-                  }
-               ]
-            },
-            {
-               "id": "validate",
-               "label": "validate",
-               "lines": [
-                  {
-                     "kind": "cmd",
-                     "text": "[command 1]"
-                  },
-                  {
-                     "kind": "cmd",
-                     "text": "[command 2]"
-                  },
-                  {
-                     "kind": "out",
-                     "text": "[output 3]"
-                  },
-                  {
-                     "kind": "cmd",
-                     "text": "[command 4]"
-                  },
-                  {
-                     "kind": "out",
-                     "text": "[output 5]"
-                  },
-                  {
-                     "kind": "cmd",
-                     "text": "[command 6]"
-                  },
-                  {
-                     "kind": "note",
-                     "text": "# [note 7]"
-                  }
-               ]
-            }
-         ]
-      }
-   }
+   "community_discussions": [],
+   "demos": {}
 }
