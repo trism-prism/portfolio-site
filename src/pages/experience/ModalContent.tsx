@@ -23,8 +23,11 @@ const ModalContent = ({ experience, isMobile }: ModalContentProps) => {
    const contributions = experience.internal_contributions ?? [];
    const achievements = experience.internal_achievements ?? [];
 
+   /* The role's Key Skills gather its engagements' skills; with a single
+      engagement they would repeat its own list, so they show only from two
+      (round 31). */
    const allSkills =
-      projects.length > 0
+      projects.length > 1
          ? [...new Set(projects.flatMap((p) => p.skills))].slice(0, 15)
          : [];
 
