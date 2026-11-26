@@ -8,7 +8,7 @@ import constants from "../../../docs/redesign/covers/kit-constants.json";
 const { allowed } = constants;
 
 const IMPORTS = new Set(["motion/react", "react", "@/constants/theme"]);
-const KIT_IMPORT = /^(\.\.?\/)+kit\/(primitives|sceneTokens)$/;
+const KIT_IMPORT = /^(\.\.?\/)+kit\/(primitives|sceneTokens|beats)$/;
 const THEME_NAMES = new Set(["GREEN", "AMBER"]);
 const FORBIDDEN: [RegExp, string][] = [
    [/#[0-9a-fA-F]{3,8}\b/, "a colour literal (K-7)"],

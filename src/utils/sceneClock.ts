@@ -148,8 +148,20 @@ const clockDriver: Driver = (update) => {
    it on. */
 let labClock: { time: number; updates: Map<Update, boolean> } | null = null;
 
+/* The lab's clock reads LAB_EPOCH + the lab time: Motion takes a start time
+   of 0 as "not started", so the clock never passes through 0. */
+const LAB_EPOCH = 100_000;
+const labNow = () => LAB_EPOCH + (labClock?.time ?? 0);
+
 export const enableLabClock = () => {
    labClock ??= { time: 0, updates: new Map() };
+   /* Motion stamps a loop's start with its own clock (time.now()), and a loop
+      whose keyframes resolve a frame late (the stroke draws: pathLength,
+      pathOffset) keeps that stamp. On the page clock it sits seconds away
+      from the lab's, so those strokes could lag their packets in lab clips.
+      Motion's clock reads the lab's too. (Not MotionGlobalConfig's manual
+      timing: that also moves every Web Animations loop into JS.) */
+   time.now = labNow;
 };
 
 /* Moves every lab-driven loop to `ms`; loops started later begin from it. */
@@ -158,7 +170,7 @@ export const setLabTime = (ms: number) => {
    labClock.time = ms;
    for (const [update, keepAlive] of labClock.updates) {
       if (!keepAlive) labClock.updates.delete(update);
-      update(ms);
+      update(labNow());
    }
 };
 
@@ -169,7 +181,7 @@ const labDriver: Driver = (update) => ({
    stop: () => {
       labClock?.updates.delete(update);
    },
-   now: () => labClock?.time ?? 0,
+   now: labNow,
 });
 
 /* `transition.driver` for every infinite scene loop. */

@@ -34,6 +34,8 @@ import "../index.css";
  * (Motion's loops through the scene driver, Web Animations through their
  * currentTime, then written into the elements' styles) and resolves once the
  * frame is drawn. A seek is final: remount before the next one.
+ * window.__labStep(ms) moves every loop to ms the same way but keeps the
+ * animations, paused, so a loop can be stepped frame by frame.
  *
  * Reduced: set localStorage portfolio-motion-preference to "reduced" before
  * loading; the slot freezes its loops at time 0 as ProjectCover does.
@@ -77,6 +79,7 @@ export const Slot = ({
       const lab = window as Window & {
          __labRemount?: () => void;
          __labSeek?: (ms: number) => Promise<void>;
+         __labStep?: (ms: number) => Promise<void>;
       };
       lab.__labRemount = () => {
          setLabTime(0);
@@ -100,6 +103,18 @@ export const Slot = ({
             }
          }
          /* Motion writes the new values on its next frame */
+         return new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+         );
+      };
+      /* a step keeps every animation, paused at `ms`, so the next step can
+         move it again: tools/review/clip.cjs steps a loop frame by frame */
+      lab.__labStep = (ms) => {
+         setLabTime(ms);
+         for (const a of document.getAnimations()) {
+            a.pause();
+            a.currentTime = ms;
+         }
          return new Promise((done) =>
             requestAnimationFrame(() => requestAnimationFrame(() => done())),
          );

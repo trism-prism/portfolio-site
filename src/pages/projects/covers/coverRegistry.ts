@@ -12,6 +12,9 @@ type SceneComponent = ComponentType<SceneCoverProps>;
 // here imports them, so they never ship; the cover lab draws them by name. A
 // project's own cover goes in scenes/, lazy so its chunk loads near the viewport.
 const StandIn = lazy(() => import("./kit/StandIn"));
+const TokenRotationScene = lazy(() => import("./scenes/TokenRotationScene"));
+const CitedAnswerScene = lazy(() => import("./scenes/CitedAnswerScene"));
+const RayWalkScene = lazy(() => import("./scenes/RayWalkScene"));
 
 type ProjectCover = {
    Scene: SceneComponent;
@@ -26,13 +29,13 @@ type ProjectCover = {
  */
 const COVER_BY_SLUG: Record<string, ProjectCover> = {
    minivmm: { Scene: StandIn },
-   "2d-visibility-engine": { Scene: StandIn },
+   "2d-visibility-engine": { Scene: RayWalkScene },
    kiln: { Scene: StandIn },
-   gengarate: { Scene: StandIn },
+   gengarate: { Scene: TokenRotationScene },
    "lucid-blocks-coop": { Scene: StandIn },
    "prism-studio-kit": { Scene: StandIn },
    "internship-scout-agent": { Scene: StandIn },
-   "docs-qa-copilot": { Scene: StandIn },
+   "docs-qa-copilot": { Scene: CitedAnswerScene },
    "cfb-upset-study": { Scene: StandIn },
    tripwire: { Scene: StandIn },
    "heart-disease-prediction": { Scene: StandIn },
