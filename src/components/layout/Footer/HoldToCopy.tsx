@@ -7,6 +7,7 @@ import {
    type AnimationPlaybackControls,
 } from "motion/react";
 import { getUiCopy } from "@data/ui";
+import PrismField from "@components/ui/PrismField";
 import useCopyFeedback, { type CopyResult } from "@hooks/useCopyFeedback";
 import { fillTemplate } from "@utils/fillTemplate";
 import type { FooterSceneEmailEvents } from "./scenes/types";
@@ -112,7 +113,7 @@ const HoldToCopy = ({ email, events }: HoldToCopyProps) => {
    return (
       <button
          type="button"
-         className="hold-copy"
+         className="hold-copy lh-prism"
          // Pointer presses are handled above; a click with no pointer behind
          // it (detail 0) is a screen reader's activation.
          onClick={(e) => {
@@ -133,13 +134,14 @@ const HoldToCopy = ({ email, events }: HoldToCopyProps) => {
          }}
          onContextMenu={(e) => e.preventDefault()}
       >
+         <PrismField />
          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
             <circle
                cx="11"
                cy="11"
                r="9"
                fill="none"
-               stroke="var(--lh-line-hi)"
+               stroke="rgb(13 18 28 / 0.45)"
                strokeWidth="2"
             />
             <motion.circle
@@ -148,7 +150,7 @@ const HoldToCopy = ({ email, events }: HoldToCopyProps) => {
                cy="11"
                r="9"
                fill="none"
-               stroke="var(--lh-lilac)"
+               stroke="var(--lh-bg)"
                strokeWidth="2"
                strokeLinecap="butt"
                strokeDasharray={RING}

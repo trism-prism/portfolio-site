@@ -34,12 +34,11 @@ function publishData() {
    };
 }
 
-// Machine view (llms.txt, index.md, vCard) generated from data/*.json. Written
+// Machine view (llms.txt, index.md, rss.xml) generated from data/*.json. Written
 // into build/ on build; in dev, served fresh per request so data edits show live.
 const MACHINE_TYPES = new Map([
    ["llms.txt", "text/plain; charset=utf-8"],
    ["index.md", "text/markdown; charset=utf-8"],
-   ["contact.vcf", "text/vcard; charset=utf-8"],
    ["rss.xml", "application/rss+xml; charset=utf-8"],
 ]);
 function machineView() {
@@ -116,15 +115,16 @@ function preloadFonts() {
 }
 
 // Content Security Policy as a meta tag, for hosts that cannot send headers.
-// The site calls no third-party origin, so everything is 'self'. Build only:
-// the dev server's React Refresh preamble is an inline script.
+// The one third-party origin is EmailJS, which the contact form posts to
+// (round 38); everything else is 'self'. Build only: the dev server's React
+// Refresh preamble is an inline script.
 const CSP = [
    "default-src 'self'",
    "script-src 'self'",
    "style-src 'self' 'unsafe-inline'",
    "img-src 'self' data:",
    "font-src 'self'",
-   "connect-src 'self'",
+   "connect-src 'self' https://api.emailjs.com",
    "object-src 'none'",
    "base-uri 'self'",
    "form-action 'self'",

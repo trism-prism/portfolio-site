@@ -1,6 +1,6 @@
 // Machine view: plain-text copies of the portfolio for AI agents and tools.
 // buildMachineFiles(rootDir) reads data/*.json and returns a Map of
-// relative path -> file content (llms.txt, index.md, contact.vcf).
+// relative path -> file content (llms.txt, index.md, rss.xml).
 // vite.config.js writes these into build/ and serves them in dev.
 
 import { readFileSync } from "node:fs";
@@ -496,7 +496,6 @@ function buildLlmsTxt(d) {
       "",
       `- [Full profile](${SITE}index.md): the whole portfolio as Markdown`,
       `- [Resume](${SITE}resume.pdf): PDF resume`,
-      `- [vCard](${SITE}contact.vcf): contact card`,
       `- [Website](${SITE}): interactive portfolio`,
       "",
       "## Sections",
@@ -516,62 +515,6 @@ function buildLlmsTxt(d) {
       clean(d.ui.footer.disclaimer),
       "",
    ].join("\n");
-}
-
-// vCard 3.0 (RFC 2426): escape text values, fold lines at 75 octets, CRLF.
-const vEscape = (value) =>
-   clean(value)
-      .replaceAll("\\", String.raw`\\`)
-      .replaceAll("\n", String.raw`\n`)
-      .replaceAll(",", String.raw`\,`)
-      .replaceAll(";", String.raw`\;`);
-
-function fold(line) {
-   const parts = [];
-   let current = "";
-   let bytes = 0;
-   for (const char of line) {
-      const size = Buffer.byteLength(char);
-      // Continuation lines start with one space, which counts toward 75.
-      const limit = parts.length === 0 ? 75 : 74;
-      if (bytes + size > limit) {
-         parts.push(current);
-         current = "";
-         bytes = 0;
-      }
-      current += char;
-      bytes += size;
-   }
-   parts.push(current);
-   return parts.join("\r\n ");
-}
-
-function buildVcard({ personal, contact }) {
-   const name = clean(personal.name);
-   const [given, ...family] = name.split(" ");
-   const place = clean(personal.location)
-      .split(",")
-      .map((s) => s.trim());
-   const locality = place[0] ?? "";
-   const country = place.length > 1 ? place.at(-1) : "";
-   const linkedin = socialLink(personal, "LinkedIn");
-   const github = socialLink(personal, "GitHub");
-   const lines = [
-      "BEGIN:VCARD",
-      "VERSION:3.0",
-      `FN:${vEscape(name)}`,
-      `N:${vEscape(family.join(" "))};${vEscape(given)};;;`,
-      `TITLE:${vEscape(personal.title)}`,
-      `ORG:${vEscape(personal.employer)}`,
-      contact.email && `EMAIL;TYPE=INTERNET:${contact.email}`,
-      `URL:${SITE}`,
-      linkedin && `X-SOCIALPROFILE;TYPE=linkedin:${linkedin}`,
-      github && `X-SOCIALPROFILE;TYPE=github:${github}`,
-      `ADR;TYPE=WORK:;;;${vEscape(locality)};;;${vEscape(country)}`,
-      `NOTE:${vEscape(personal.intro)}`,
-      "END:VCARD",
-   ].filter(Boolean);
-   return lines.map(fold).join("\r\n") + "\r\n";
 }
 
 const xmlEscape = (text) =>
@@ -630,7 +573,6 @@ export function buildMachineFiles(rootDir) {
    return new Map([
       ["llms.txt", buildLlmsTxt(data)],
       ["index.md", buildMarkdown(data)],
-      ["contact.vcf", buildVcard(data)],
       ["rss.xml", buildRss(data)],
    ]);
 }

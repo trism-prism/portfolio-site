@@ -156,7 +156,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          navigateToSection(id);
       };
       const fixed = (
-         id: "cv" | "booking" | "vcard" | "llms" | "rss",
+         id: "cv" | "booking" | "llms" | "rss",
          onSelect: () => void,
       ): Entry => ({
          id,
@@ -181,10 +181,6 @@ const CommandPalette = ({ open }: { open: boolean }) => {
       const shortcuts: Entry[] = [
          fixed("cv", () => openExternal(getResumeUrl())),
          ...(booking ? [fixed("booking", () => openExternal(booking))] : []),
-         fixed("vcard", () => {
-            globalThis.location.assign(siteFile("contact.vcf"));
-            close();
-         }),
       ];
 
       const settings: Entry[] = [

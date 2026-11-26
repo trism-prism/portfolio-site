@@ -31,6 +31,7 @@ import ProjectGrid from "./ProjectGrid";
 import OpenSourceBanner from "./OpenSourceBanner";
 import ProjectModal from "./ProjectModal";
 import "./projects.css";
+import PrismField from "@components/ui/PrismField";
 
 // The chips inherit the section's hidden/visible state, so they reveal when
 // the filter bar scrolls in rather than when the lazy chunk mounts.
@@ -325,12 +326,13 @@ const Projects = () => {
                   </p>
                   <button
                      type="button"
-                     className="lh-plate lh-btn"
+                     className="lh-prism lh-btn"
                      onClick={() => {
                         handleFilterChange("All");
                         clearSearch();
                      }}
                   >
+                     <PrismField />
                      {search.reset}
                   </button>
                </motion.div>

@@ -12,6 +12,7 @@ import { hasProjectUrl } from "@utils/projectMetadata";
 import { DURATION, EASING } from "@/constants/theme";
 import type { CategoryColors, ProjectWithCategory } from "./projectConstants";
 import { getProjectDemo } from "./demos/demoRegistry";
+import PrismField from "@components/ui/PrismField";
 
 const { demo: DEMO_COPY, common: COMMON_COPY } = getUiCopy();
 
@@ -53,10 +54,11 @@ const ModalLink = ({
       target="_blank"
       rel="noopener noreferrer"
       className={
-         kind === "primary" ? "lh-plate lh-btn lh-btn-sm" : "lh-card-link"
+         kind === "primary" ? "lh-prism lh-btn lh-btn-sm" : "lh-card-link"
       }
       aria-label={newTabLabel(ariaLabel)}
    >
+      {kind === "primary" && <PrismField />}
       <Icon size={15} />
       {label}
    </a>

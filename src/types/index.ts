@@ -74,6 +74,10 @@ export interface ContactOption {
 }
 
 export interface EmailConfig {
+   /** EmailJS IDs: public browser configuration, empty until set up. */
+   public_key: string;
+   service_id: string;
+   template_id: string;
    validation_pattern: string;
 }
 
@@ -592,7 +596,6 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
    };
    contact: SectionCopy & {
       card_label: string;
-      vcard: { label: string; hint: string };
       form: {
          name: string;
          name_placeholder: string;
@@ -608,16 +611,13 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
          send_timeout: string;
       };
       sent: {
+         /** The confirmation's field row, in the search window's look. */
+         field: string;
+         /** The key chip beside it. */
+         status: string;
          title: string;
          thanks: string;
          again: string;
-         /** The shell-style push log the confirmation plays on success. */
-         log: {
-            command: string;
-            counting: string;
-            writing: string;
-            done: string;
-         };
       };
    };
 }
@@ -732,8 +732,6 @@ export interface UiCopy {
    };
    palette: {
       label: string;
-      /** The shell prompt, kept for the contact form's push log. */
-      prompt: string;
       placeholder: string;
       close_key: string;
       empty: string;
@@ -750,7 +748,6 @@ export interface UiCopy {
          section: PaletteRowCopy;
          cv: PaletteActionCopy;
          booking: PaletteActionCopy;
-         vcard: PaletteActionCopy;
          motion: PaletteRowCopy;
          notes: Omit<PaletteActionCopy, "detail"> & {
             detail_show: string;

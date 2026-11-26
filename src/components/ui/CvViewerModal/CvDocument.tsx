@@ -21,6 +21,7 @@ import { LOADING, type LoadState } from "@/types/loadState";
 import CvWeb from "./CvWeb";
 import type { CvJson } from "./cvTypes";
 import "./cv-viewer.css";
+import PrismField from "@components/ui/PrismField";
 
 // On the Lantern layer (D-29, round 20): stone chips for the view, stone
 // icon buttons, the violet-edged stone action for Download; the CV itself
@@ -212,9 +213,10 @@ const CvToolbar = ({
              chip beside it already says PDF (round 20). */}
          <a
             href={RESUME_DOWNLOAD_URL}
-            className={`lh-plate lh-btn lh-btn-sm${isMobile ? " lh-cv-download-icon" : ""}`}
+            className={`lh-prism lh-btn lh-btn-sm${isMobile ? " lh-cv-download-icon" : ""}`}
             aria-label={isMobile ? COPY.download : undefined}
          >
+            <PrismField />
             <Download size={isMobile ? 16 : 14} aria-hidden="true" />
             {!isMobile && COPY.download}
          </a>

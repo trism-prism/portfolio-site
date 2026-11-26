@@ -1,9 +1,8 @@
 import { motion, AnimatePresence } from "motion/react";
-import { UserPlus } from "lucide-react";
 import Toast from "@components/ui/Toast";
 import { getContactOptions } from "@data/contact";
 import { getSectionCopy } from "@data/sections";
-import { rotateInUp, staggerContainer, staggerItem } from "@utils/animations";
+import { rotateInUp, staggerContainer } from "@utils/animations";
 import { DURATION, MAX_WIDTH_FORM } from "@/constants/theme";
 import useBreakpoint from "@hooks/useBreakpoint";
 import PageSection from "@components/layout/PageSection";
@@ -12,13 +11,10 @@ import ContactForm from "./ContactForm";
 import SendConfirmation from "./SendConfirmation";
 import useContactForm from "./useContactForm";
 
-// Generated at the site root by the build, so it follows the deploy base path.
-const VCARD_HREF = `${import.meta.env.BASE_URL}contact.vcf`;
-
 const Contact = () => {
    const { isMobile } = useBreakpoint();
    const contactOptions = getContactOptions();
-   const { title, subtitle, vcard } = getSectionCopy("contact");
+   const { title, subtitle } = getSectionCopy("contact");
 
    const {
       formRef,
@@ -63,38 +59,6 @@ const Contact = () => {
                      isMobile={isMobile}
                   />
                ))}
-
-               {/* One tap drops a vCard into the phone's contacts app */}
-               <motion.div
-                  variants={staggerItem}
-                  style={{
-                     display: "flex",
-                     flexDirection: "column",
-                     alignItems: isMobile ? "stretch" : "flex-start",
-                     gap: 6,
-                     marginTop: 4,
-                  }}
-               >
-                  <a
-                     href={VCARD_HREF}
-                     download="contact.vcf"
-                     className="lh-card-link"
-                     aria-describedby="contact-vcard-hint"
-                  >
-                     <UserPlus
-                        aria-hidden="true"
-                        style={{ width: 16, height: 16 }}
-                     />
-                     {vcard.label}
-                  </a>
-                  <p
-                     id="contact-vcard-hint"
-                     className="lh-contact-hint"
-                     style={{ textAlign: isMobile ? "center" : "left" }}
-                  >
-                     {vcard.hint}
-                  </p>
-               </motion.div>
             </motion.div>
 
             {/* Contact Form - Right Column */}

@@ -20,6 +20,7 @@ import {
 import ProjectLink from "./ProjectLink";
 import ProjectCardHeader from "./ProjectCardHeader";
 import ProjectCover from "./covers/ProjectCover";
+import PrismField from "@components/ui/PrismField";
 
 interface ProjectCardProps {
    data: ProjectWithCategory;
@@ -160,11 +161,12 @@ const ProjectCard = ({
                      <button
                         type="button"
                         onClick={() => onOpen?.(data)}
-                        className="lh-plate lh-btn lh-btn-sm"
+                        className="lh-prism lh-btn lh-btn-sm"
                         aria-label={fillTemplate(LINK_LABELS.details_label, {
                            title: data.title,
                         })}
                      >
+                        <PrismField />
                         {LINK_LABELS.details}
                         <ArrowRight
                            size={16}

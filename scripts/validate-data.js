@@ -646,7 +646,6 @@ const SECTION_EXTRAS = {
       },
    },
    contact: {
-      vcard: { label: [], hint: [] },
       form: {
          name: [],
          name_placeholder: [],
@@ -662,15 +661,11 @@ const SECTION_EXTRAS = {
          send_timeout: [],
       },
       sent: {
+         field: [],
+         status: [],
          title: [],
          thanks: ["name"],
          again: [],
-         log: {
-            command: [],
-            counting: [],
-            writing: [],
-            done: ["name"],
-         },
       },
    },
 };
@@ -874,7 +869,6 @@ const UI_COPY = {
    },
    palette: {
       label: [],
-      prompt: [],
       placeholder: [],
       close_key: [],
       empty: [],
@@ -891,7 +885,6 @@ const UI_COPY = {
          section: { keywords: ["id", "label"], detail: ["number", "subtitle"] },
          cv: { keywords: [], label: [], detail: [] },
          booking: { keywords: [], label: [], detail: [] },
-         vcard: { keywords: [], label: [], detail: [] },
          motion: { keywords: [], detail: ["mode"] },
          notes: {
             keywords: [],
@@ -1608,11 +1601,16 @@ if (requireRecord(contact, "contact")) {
       }
    }
    if (requireRecord(contact.email_config, "contact.email_config")) {
-      for (const field of ["validation_pattern"]) {
-         requireString(
-            contact.email_config[field],
-            `contact.email_config.${field}`,
-         );
+      requireString(
+         contact.email_config.validation_pattern,
+         "contact.email_config.validation_pattern",
+      );
+      // EmailJS IDs (round 38): strings, empty until set up; the public gate
+      // (check-public.js) fails until all three are filled in.
+      for (const field of ["public_key", "service_id", "template_id"]) {
+         if (typeof contact.email_config[field] !== "string") {
+            fail(`contact.email_config.${field}`, "must be a string");
+         }
       }
       try {
          new RegExp(contact.email_config.validation_pattern);

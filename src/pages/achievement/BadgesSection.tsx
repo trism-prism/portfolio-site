@@ -7,6 +7,7 @@ import { fillTemplate } from "@utils/fillTemplate";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useScrollAnchor from "@pages/news/useScrollAnchor";
 import RailBadge from "./RailBadge";
+import PrismField from "@components/ui/PrismField";
 
 interface BadgesSectionProps {
    badges: LearningBadge[];
@@ -76,7 +77,7 @@ const BadgesSection = ({ badges }: BadgesSectionProps) => {
             <div className="lh-badges-more">
                <button
                   type="button"
-                  className="lh-plate lh-btn lh-btn-sm"
+                  className="lh-prism lh-btn lh-btn-sm"
                   aria-expanded={expanded}
                   aria-controls={gridId}
                   onClick={(event) => {
@@ -84,6 +85,7 @@ const BadgesSection = ({ badges }: BadgesSectionProps) => {
                      setExpanded(!expanded);
                   }}
                >
+                  <PrismField />
                   {expanded
                      ? COPY.badges.show_less
                      : fillTemplate(COPY.badges.show_all, {

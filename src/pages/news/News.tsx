@@ -12,6 +12,7 @@ import NewsRow from "./NewsRow";
 import { COLLAPSED_COUNT, NEWS_TYPE_ORDER, type NewsFilter } from "./newsTypes";
 import useScrollAnchor from "./useScrollAnchor";
 import "./news.css";
+import PrismField from "@components/ui/PrismField";
 
 const SECTION_ID = "news";
 
@@ -169,11 +170,12 @@ const News = () => {
                <div className="news-more">
                   <button
                      type="button"
-                     className="lh-plate lh-btn lh-btn-sm"
+                     className="lh-prism lh-btn lh-btn-sm"
                      aria-expanded={expanded}
                      aria-controls={listId}
                      onClick={(event) => toggleExpanded(event.currentTarget)}
                   >
+                     <PrismField />
                      {expanded
                         ? filterCopy.show_less
                         : fillTemplate(filterCopy.show_all, {

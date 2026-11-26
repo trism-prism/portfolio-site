@@ -1,18 +1,32 @@
 import { useRef, useState, useCallback, useEffect, useReducer } from "react";
+import emailjs from "@emailjs/browser";
 import { getEmailConfig } from "@data/contact";
 import { getSectionCopy } from "@data/sections";
+import type { EmailConfig } from "@/types";
 import type { FormData } from "./contactConstants";
 import { IDLE, sendReducer } from "./sendState";
 
 const COPY = getSectionCopy("contact").form;
 
-// TODO(R-contact): real transport. Nothing is sent anywhere: this stand-in
-// resolves locally after a short pause so the sending, error and confirmation
-// states all run. Replace it with the real send once there is a destination.
-const sendMessageLocally = (): Promise<{ status: number }> =>
-   new Promise((resolve) => setTimeout(() => resolve({ status: 200 }), 600));
+// The form sends through Tristan's own EmailJS account (round 38), as
+// upstream does through its owner's: the three IDs are public browser
+// configuration in contact.json. Until they are filled in, a send fails
+// visibly instead of pretending to succeed.
+const sendForm = (
+   config: EmailConfig,
+   form: HTMLFormElement,
+): Promise<{ status: number }> => {
+   if (!config.service_id || !config.template_id || !config.public_key) {
+      return Promise.reject(new Error("EmailJS is not configured"));
+   }
+   return emailjs.sendForm(config.service_id, config.template_id, form, {
+      publicKey: config.public_key,
+      blockHeadless: true,
+      limitRate: { id: "contact", throttle: 10_000 },
+   });
+};
 
-// A send takes no abort signal, so a stalled request is raced against a
+// EmailJS takes no abort signal, so a stalled request is raced against a
 // timer: the spinner and the disabled Send button give way to a message
 // instead of hanging. The request itself is left to finish or fail, and its
 // real outcome replaces that message when it lands (a send that was only slow
@@ -113,7 +127,7 @@ const useContactForm = () => {
          if (!request) {
             // The outcome is applied by the send itself, not by the race below,
             // so it still lands if the timer has already given up on it.
-            request = sendMessageLocally()
+            request = sendForm(emailConfig, form)
                .then(
                   (result) => {
                      if (result.status === 200) {

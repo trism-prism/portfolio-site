@@ -138,7 +138,11 @@ const createStage = (stage: HTMLElement, options: StageOptions) => {
 
    const endLine: FooterSceneContext["endLine"] = {
       rect: () => {
-         const line = underlineRef.current?.closest(".footer-end-line");
+         // Found from the email control, not the underline: the line may
+         // have no accent word (round 39).
+         const line = emailRef.current
+            ?.closest(".footer-body")
+            ?.querySelector(".footer-end-line");
          if (!line) return null;
          const words = document.createRange();
          words.selectNodeContents(line);

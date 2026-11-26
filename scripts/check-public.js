@@ -98,6 +98,17 @@ if (standIns.length)
       `${standIns.length} projects still on the stand-in (${standIns.slice(0, 4).join(", ")}${standIns.length > 4 ? ", ..." : ""})`,
    );
 
+/* 4c. The contact form can send: its EmailJS IDs are filled in (round 38). */
+const emailConfig = JSON.parse(read("data/contact.json")).email_config ?? {};
+const missingIds = ["public_key", "service_id", "template_id"].filter(
+   (key) => !emailConfig[key],
+);
+if (missingIds.length)
+   finding(
+      "contact form",
+      `data/contact.json email_config is missing ${missingIds.join(", ")}`,
+   );
+
 /* 5. The page is indexable and named. */
 const index = read("index.html");
 if (/name="robots"\s+content="noindex/i.test(index))

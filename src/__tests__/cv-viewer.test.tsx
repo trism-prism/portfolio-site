@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import CvDocument from "@components/ui/CvViewerModal/CvDocument";
+import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import { getUiCopy } from "@data/ui";
 
 const copy = getUiCopy().cv;
@@ -15,7 +16,13 @@ function renderViewer(web: Response, pages: Response) {
    vi.spyOn(globalThis, "fetch").mockImplementation(async (url) =>
       String(url).endsWith("/cv.json") ? web : pages,
    );
-   render(<CvDocument isMobile={false} unavailable={<p>Unavailable</p>} />);
+   // The download is a prism action (round 39); PrismField reads the
+   // motion preference.
+   render(
+      <MotionPreferenceProvider>
+         <CvDocument isMobile={false} unavailable={<p>Unavailable</p>} />
+      </MotionPreferenceProvider>,
+   );
 }
 
 afterEach(() => vi.restoreAllMocks());

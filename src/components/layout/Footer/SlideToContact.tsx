@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { ArrowRight, Mail } from "lucide-react";
 import { getUiCopy } from "@data/ui";
+import PrismField from "@components/ui/PrismField";
 import type { FooterSceneEmailEvents } from "./scenes/types";
 import "./slide-to-contact.css";
 
@@ -124,7 +125,7 @@ const SlideToContact = ({ href, events }: SlideToContactProps) => {
          {armed ? (
             <motion.span
                aria-hidden="true"
-               className="slide-contact-knob"
+               className="slide-contact-knob lh-prism"
                drag="x"
                dragConstraints={{ left: 0, right: maxX }}
                dragElastic={0.04}
@@ -140,10 +141,12 @@ const SlideToContact = ({ href, events }: SlideToContactProps) => {
                }
                onDragEnd={onDragEnd}
             >
+               <PrismField />
                <Mail size={18} />
             </motion.span>
          ) : (
-            <span aria-hidden="true" className="slide-contact-knob">
+            <span aria-hidden="true" className="slide-contact-knob lh-prism">
+               <PrismField />
                <Mail size={18} />
             </span>
          )}

@@ -1,103 +1,30 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { CheckCircle } from "lucide-react";
 import { DURATION, EASING } from "@/constants/theme";
 import { getSectionCopy } from "@data/sections";
-import { getUiCopy } from "@data/ui";
+import PrismField from "@components/ui/PrismField";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { fillTemplate } from "@utils/fillTemplate";
 import "./contact-form.css";
 
 const COPY = getSectionCopy("contact").sent;
-const LOG = COPY.log;
-// The same shell prompt as the command palette.
-const PROMPT = getUiCopy().palette.prompt;
-
-/* The push log's timeline, in seconds from mount: the command types itself
-   in, each output line lands in turn, then the title block follows, about
-   1.2 s in all. Reduced shows every line and the title at once. */
-const TYPE_START = 0.15;
-const TYPE_STEP = 0.02;
-const TYPE_FADE = 0.05;
-const LINE_STEP = 0.2;
-const LINE_FADE = 0.18;
-
-// Keyed and timed up front, so each typed character keeps one stable key.
-const COMMAND_CHARS = [...LOG.command].map((char, at) => ({
-   key: `c${at}`,
-   char,
-   delay: TYPE_START + at * TYPE_STEP,
-}));
-const TYPED_AT = TYPE_START + COMMAND_CHARS.length * TYPE_STEP;
-const lineDelay = (row: number) => TYPED_AT + 0.12 + row * LINE_STEP;
-const OUTPUT_ROWS = ["counting", "writing", "done"] as const;
-const RESULT_DELAY = lineDelay(OUTPUT_ROWS.length - 1) + LINE_FADE / 2;
-
-const CHAR_HIDDEN = { opacity: 0 };
-const CHAR_SHOWN = { opacity: 1 };
-const LINE_HIDDEN = { opacity: 0, x: -6 };
-const LINE_SHOWN = { opacity: 1, x: 0 };
-
-interface PushLogProps {
-   senderName: string;
-   reducedMotion: boolean;
-}
-
-/* The send's "git push" moment, in the command palette's shell look.
-   Decorative: the heading and thanks line below carry the result for
-   assistive tech, so the log stays out of the status region's reading. */
-const PushLog = ({ senderName, reducedMotion }: PushLogProps) => (
-   <div className="push-log" aria-hidden="true">
-      <div className="push-log-prompt">
-         <span className="push-log-sign">{PROMPT}</span>
-         <span className="push-log-command">
-            {COMMAND_CHARS.map(({ key, char, delay }) => (
-               <motion.span
-                  key={key}
-                  initial={reducedMotion ? false : CHAR_HIDDEN}
-                  animate={CHAR_SHOWN}
-                  transition={{ delay, duration: TYPE_FADE }}
-               >
-                  {char}
-               </motion.span>
-            ))}
-         </span>
-      </div>
-      <div className="push-log-body">
-         {OUTPUT_ROWS.map((row, index) => (
-            <motion.p
-               key={row}
-               className={row === "done" ? "push-log-done" : undefined}
-               initial={reducedMotion ? false : LINE_HIDDEN}
-               animate={LINE_SHOWN}
-               transition={{
-                  delay: lineDelay(index),
-                  duration: LINE_FADE,
-                  ease: EASING.cinematic,
-               }}
-            >
-               {fillTemplate(LOG[row], { name: senderName })}
-            </motion.p>
-         ))}
-      </div>
-   </div>
-);
 
 interface SendConfirmationProps {
    onReset: () => void;
    senderName: string;
 }
 
+/* The sent state in the search window's look (round 39; the upstream
+   "git push" log is gone): a mono field row with the caret and a key chip,
+   then the result as the window's detail, then the prism action to write
+   another. It settles in once, without a spring (M-4); Reduced shows it at
+   rest. */
 const SendConfirmation = ({ onReset, senderName }: SendConfirmationProps) => {
    const headingRef = useRef<HTMLHeadingElement>(null);
    const { isMobile } = useBreakpoint();
    const { reducedMotion } = useMotionPreference();
-   // The result lands as the push log finishes; Reduced shows both at once.
-   const resultDelay = reducedMotion ? 0 : RESULT_DELAY;
-   // "Send another" stays inert until it is visible, so a click on the still
-   // transparent button during the log cannot reset the form unseen.
-   const [landed, setLanded] = useState(reducedMotion);
 
    // The form (and its focused submit button) unmounts on success, which drops
    // focus to <body>. Land it on the heading so keyboard users stay oriented
@@ -114,63 +41,46 @@ const SendConfirmation = ({ onReset, senderName }: SendConfirmationProps) => {
          role="status"
          aria-live="polite"
          style={{
-            padding: isMobile ? "32px 18px" : "48px 32px",
+            padding: isMobile ? "24px 18px" : "32px",
             display: "flex",
             flexDirection: "column",
-            alignItems: "center",
+            alignItems: "stretch",
             justifyContent: "center",
             gap: 24,
             minHeight: 280,
-            textAlign: "center",
          }}
       >
-         <PushLog senderName={senderName} reducedMotion={reducedMotion} />
          <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            className="lh-window lh-sent-window"
+            initial={reducedMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{
-               duration: DURATION.default,
-               ease: EASING.cinematic,
-               delay: resultDelay,
-            }}
-            onAnimationComplete={() => setLanded(true)}
-            style={{
-               display: "flex",
-               flexDirection: "column",
-               alignItems: "center",
-               gap: 12,
-            }}
+            transition={{ duration: DURATION.default, ease: EASING.cinematic }}
          >
-            {/* Settles without a spring on the layer (M-4). */}
-            <motion.div
-               initial={{ opacity: 0, scale: 0.8 }}
-               animate={{ opacity: 1, scale: 1 }}
-               transition={{
-                  duration: DURATION.default,
-                  ease: EASING.cinematic,
-                  delay: resultDelay,
-               }}
-            >
-               <CheckCircle size={44} className="lh-sent-mark" />
-            </motion.div>
-            <h3 ref={headingRef} tabIndex={-1} className="lh-sent-title">
-               {COPY.title}
-            </h3>
-            {senderName && (
-               <p className="lh-sent-thanks">
-                  {fillTemplate(COPY.thanks, { name: senderName })}
-               </p>
-            )}
-            <button
-               type="button"
-               className="lh-plate lh-btn lh-btn-sm"
-               inert={!landed}
-               onClick={onReset}
-               style={{ marginTop: 8 }}
-            >
-               {COPY.again}
-            </button>
+            <div className="lh-window-field lh-sent-field" aria-hidden="true">
+               <span className="lh-window-caret">›</span>
+               <span className="lh-sent-field-text">{COPY.field}</span>
+               <kbd className="lh-window-key lh-sent-key">{COPY.status}</kbd>
+            </div>
+            <div className="lh-window-detail lh-sent-detail">
+               <CheckCircle size={28} className="lh-sent-mark" />
+               <h3 ref={headingRef} tabIndex={-1} className="lh-sent-title">
+                  {COPY.title}
+               </h3>
+               {senderName && (
+                  <p className="lh-sent-thanks">
+                     {fillTemplate(COPY.thanks, { name: senderName })}
+                  </p>
+               )}
+            </div>
          </motion.div>
+         <button
+            type="button"
+            className="lh-prism lh-btn lh-btn-sm lh-sent-again"
+            onClick={onReset}
+         >
+            <PrismField />
+            {COPY.again}
+         </button>
       </div>
    );
 };

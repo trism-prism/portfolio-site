@@ -44,7 +44,7 @@
       "copyright": "© {year} {name}. All rights reserved.",
       "disclaimer": "[Disclaimer: views are the author's own and not an employer's.]",
       "easter_egg": "You found the secret! Thanks for exploring.",
-      "end_line": "You've reached the bottom. Everything from here is an *email*.",
+      "end_line": "You've reached the bottom.",
       "hold_copy": "Hold to copy {email}",
       "copied": "Copied. Talk soon.",
       "copy_failed": "Copy failed. Hold to try again.",
@@ -88,7 +88,6 @@
    },
    "palette": {
       "label": "Search the site",
-      "prompt": "~/portfolio $",
       "placeholder": "Search the site",
       "close_key": "esc",
       "empty": "Nothing matches that.",
@@ -120,11 +119,6 @@
             "keywords": "book a call schedule chat meeting cal",
             "label": "Schedule a Chat",
             "detail": "Book a time to talk."
-         },
-         "vcard": {
-            "keywords": "save contact card vcard vcf phone",
-            "label": "Save contact card",
-            "detail": "Add me to your contacts."
          },
          "motion": {
             "keywords": "motion animation toggle reduced full calm",

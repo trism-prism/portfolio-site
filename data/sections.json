@@ -220,19 +220,15 @@
    "contact": {
       "nav": "Contact",
       "title": "Let's *talk*",
-      "subtitle": "Send a note or schedule a chat",
+      "subtitle": "Send a note or find me online",
       "card_label": "{title}: {value}",
-      "vcard": {
-         "label": "Save contact card",
-         "hint": "Adds me to your phone's contacts"
-      },
       "form": {
          "name": "Name",
-         "name_placeholder": "John Doe",
+         "name_placeholder": "Enter your name",
          "email": "Email",
-         "email_placeholder": "john@example.com",
+         "email_placeholder": "Enter your email",
          "message": "Message",
-         "message_placeholder": "What would you like to talk about?",
+         "message_placeholder": "Enter your message",
          "send": "Send Message",
          "send_label": "Send message",
          "sending_label": "Sending message...",
@@ -241,15 +237,11 @@
          "send_timeout": "Sending is taking too long. Your message may still go through, so check your connection and wait a moment before trying again."
       },
       "sent": {
+         "field": "Your message",
+         "status": "sent",
          "title": "Message sent!",
          "thanks": "Thanks, {name}! I'll get back to you soon.",
-         "again": "Send another message",
-         "log": {
-            "command": "git push origin message",
-            "counting": "Enumerating objects: 1, done.",
-            "writing": "Writing objects: 100% (1/1), done.",
-            "done": "* [new message] {name} -> owner/inbox"
-         }
+         "again": "Send another message"
       }
    }
 }

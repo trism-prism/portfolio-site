@@ -1045,14 +1045,14 @@
    rules are scoped under .lh-projects) ===== */
 
 /* A smaller stone action, for a card's main action. */
-.lh-plate.lh-btn.lh-btn-sm {
+:is(.lh-plate, .lh-prism).lh-btn.lh-btn-sm {
    min-height: 40px;
    padding: 0 14px;
    font-size: 14px;
 }
 
 @media (pointer: coarse) {
-   .lh-plate.lh-btn.lh-btn-sm {
+   :is(.lh-plate, .lh-prism).lh-btn.lh-btn-sm {
       min-height: 44px;
    }
 }
@@ -1888,17 +1888,6 @@
    white-space: nowrap;
 }
 
-.lh-contact-section .lh-card-link {
-   justify-content: center;
-   margin-left: -6px;
-}
-
-.lh-contact-hint {
-   color: var(--lh-muted);
-   font-family: var(--lh-body);
-   font-size: 13px;
-}
-
 /* The form and the sent state: one stone plate, laid out by its own style. */
 .lh-plate.lh-form {
    align-items: stretch;
@@ -1951,21 +1940,22 @@
    font-size: 13px;
 }
 
-.lh-plate.lh-btn.lh-form-send {
+:is(.lh-plate, .lh-prism).lh-btn.lh-form-send {
    width: 100%;
    margin-top: 4px;
 }
 
-.lh-plate.lh-btn.lh-form-send:disabled {
+:is(.lh-plate, .lh-prism).lh-btn.lh-form-send:disabled {
    cursor: not-allowed;
 }
 
-/* Sending: a small square turning in place (still in Reduced). */
+/* Sending: a small square turning in place (still in Reduced), in the
+   night's ink on the prism Send (round 39). */
 .lh-form-spinner {
    width: 14px;
    height: 14px;
-   border: var(--lh-edge) solid var(--lh-line-hi);
-   border-top-color: var(--lh-text);
+   border: var(--lh-edge) solid rgb(13 18 28 / 0.3);
+   border-top-color: var(--lh-bg);
    animation: spin linear infinite;
 }
 
@@ -1986,28 +1976,44 @@
    font-size: 15px;
 }
 
-/* The push log: a stone box in the command palette's shell look. */
-.lh-contact-section .push-log {
-   border: var(--lh-edge) solid var(--lh-line);
-   border-radius: 0;
+/* The sent state in the search window's look (round 39): the window's
+   double stone edge, its mono field row and key chip, then the result as its
+   detail. Layout here because the palette's own sheet loads only with it. */
+.lh-sent-window {
+   margin: 0;
+   min-width: 0;
    background: var(--lh-bg);
 }
 
-.lh-contact-section .push-log-prompt {
-   border-bottom: var(--lh-edge) solid var(--lh-line);
-   color: var(--lh-lilac);
+.lh-sent-field {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   padding: 12px 14px;
 }
 
-.lh-contact-section .push-log-command {
+.lh-sent-field-text {
+   flex: 1;
+   min-width: 0;
    color: var(--lh-text);
 }
 
-.lh-contact-section .push-log-body {
-   color: var(--lh-muted);
+.lh-sent-key {
+   padding: 3px 7px;
+   font-size: 12px;
 }
 
-.lh-contact-section .push-log-done {
-   color: var(--lh-cyan);
+.lh-sent-detail {
+   display: grid;
+   justify-items: start;
+   gap: 6px;
+   padding: 16px 14px 18px;
+   text-align: left;
+}
+
+/* Send another: the prism action, centred under the window. */
+.lh-prism.lh-sent-again {
+   align-self: center;
 }
 
 /* A toast: a flat stone plate, its icon in the light's colour. */
@@ -2351,7 +2357,7 @@
 }
 
 /* Phones: Download as a square stone action, the arrow alone. */
-.lh-plate.lh-btn.lh-cv-download-icon {
+:is(.lh-plate, .lh-prism).lh-btn.lh-cv-download-icon {
    width: 44px;
    padding: 0;
 }
@@ -2468,6 +2474,18 @@
    transform: none;
 }
 
+/* Desktop's hold to copy is the prism action too (round 39, Tristan): the
+   field paints its face, the label and ring in the night's ink. The edge
+   stays as a clear border, so a scene's landing can still light it. */
+.lh-footer .hold-copy.lh-prism {
+   border-color: transparent;
+   background: var(--lh-lilac);
+   color: var(--lh-bg);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   font-weight: 650;
+}
+
 .lh-footer .hold-copy:focus-visible,
 .lh-footer .slide-contact:focus-visible {
    outline: none;
@@ -2492,12 +2510,18 @@
    color: var(--lh-text);
 }
 
-/* The knob: the stone action, edged in violet. */
-.lh-footer .slide-contact-knob {
-   border: var(--lh-edge) solid var(--lh-violet);
+/* The knob: the prism action (round 39), lit like the hero's See projects;
+   PrismField paints its face, the mail glyph in the night's ink. */
+.lh-footer .slide-contact-knob.lh-prism {
+   display: grid;
+   border: 0;
    border-radius: 0;
-   background: var(--lh-panel-hi);
-   color: var(--lh-text);
+   color: var(--lh-bg);
+   cursor: grab;
+}
+
+.lh-footer .slide-contact-knob.lh-prism:active {
+   cursor: grabbing;
 }
 
 /* The legal lines in muted body text; the credit's links stay underlined. */

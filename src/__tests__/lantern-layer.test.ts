@@ -240,12 +240,38 @@ describe("the Lantern layer (D-27)", () => {
       }
    });
 
-   it("keeps one prismatic action per screen in the hero, and none in the nav", () => {
+   /* Round 39 (D-32, Tristan): every highlighted action is a prism plate, as
+      the hero's See projects; Read CV beside it and the nav's Contact Me stay
+      stone, and so do the error-state reloads. A prism plate always carries
+      its PrismField. */
+   it("lights every highlighted action with the prism, except Read CV and the nav", () => {
       const hero = read("src/components/layout/Header/HeroContent.tsx");
       expect(hero.match(/lh-prism(?![-\w])/g)?.length).toBe(1);
       expect(hero.match(/<PrismField/g)?.length).toBe(1);
       expect(read("src/components/layout/Navigation/NavBar.tsx")).not.toMatch(
          /lh-prism|PrismField/,
       );
+      expect(read("src/components/layout/Footer/HoldToCopy.tsx")).toMatch(
+         /hold-copy lh-prism/,
+      );
+      for (const [path, src] of Object.entries(SOURCES)) {
+         if (!path.endsWith(".tsx")) continue;
+         // Stone edged in violet is gone from content actions.
+         const stone = src.match(/"lh-plate lh-btn(?: lh-btn-sm)?"/g) ?? [];
+         const allowed = [
+            "/src/components/layout/Header/HeroContent.tsx", // Read CV, reload
+            "/src/components/layout/Navigation/NavBar.tsx", // Contact Me
+            "/src/components/layout/DeferredSection.tsx", // reload
+            "/src/components/common/ErrorBoundary.tsx", // reload
+            "/src/pages/projects/ProjectModalBody.tsx", // demo reload
+         ];
+         if (!allowed.includes(path))
+            expect(stone, `${path} has a stone action`).toEqual([]);
+         const plates = src.match(/lh-prism(?![-\w])/g)?.length ?? 0;
+         const fields = src.match(/<PrismField/g)?.length ?? 0;
+         expect(fields, `${path}: a prism plate without its field`).toBe(
+            plates,
+         );
+      }
    });
 });
