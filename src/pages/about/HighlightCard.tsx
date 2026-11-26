@@ -1,15 +1,12 @@
 import { motion, type Variants } from "motion/react";
-import { Briefcase, GraduationCap, Rocket, Trophy } from "lucide-react";
+import { Compass, Gamepad2, Gem, PencilRuler } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import GlossText from "@components/ui/GlossText";
 import { DURATION, EASING } from "@/constants/theme";
 
-const HIGHLIGHT_ICONS: LucideIcon[] = [
-   Briefcase,
-   GraduationCap,
-   Rocket,
-   Trophy,
-];
+// One glyph per About line, in personal.json's order (round 35): where he's
+// headed, how he works, the craft, and what he does for fun.
+const HIGHLIGHT_ICONS: LucideIcon[] = [Compass, PencilRuler, Gem, Gamepad2];
 
 interface HighlightCardProps {
    text: string;
@@ -30,7 +27,7 @@ const cardVariants: Variants = {
 };
 
 const HighlightCard = ({ text, index, isMobile }: HighlightCardProps) => {
-   const Icon = HIGHLIGHT_ICONS[index];
+   const Icon = HIGHLIGHT_ICONS[index % HIGHLIGHT_ICONS.length];
    const cleanText = text.replace(/^[^\s]+\s/, "");
 
    return (

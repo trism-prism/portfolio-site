@@ -1,5 +1,6 @@
 import type { SkillIcon } from "@utils/skillIcons";
 import { getSkillIcon } from "@utils/skillIcons";
+import { getHeroStack } from "@data/skills";
 
 // Geometry of the 320 px frame. About.tsx scales the whole avatar 0.8 on
 // phones, so nothing in here is responsive.
@@ -13,20 +14,12 @@ export const GLYPH_SIZE = 18;
 export const ORBIT_PERIOD = 40;
 
 /**
- * The eight tools he actually ships with, clockwise from 12 o'clock. Names
- * are Skills-registry keys so each glyph is the same brand mark the Skills
- * section renders, in its brand colour on a stone plate (D-28, as the hero).
+ * The first eight of the hero's ranked stack (skills.json `hero_stack`, D-31),
+ * clockwise from 12 o'clock, so the ring and the hero field never disagree.
+ * Each glyph is the brand mark the Skills section renders, in its brand
+ * colour on a stone plate (D-28, as the hero).
  */
-const ORBIT_SKILLS = [
-   "AWS",
-   "Terraform",
-   "GitHub Actions",
-   "Docker",
-   "Python",
-   "Bash",
-   "TypeScript",
-   "Claude Code",
-] as const;
+const ORBIT_SKILLS = getHeroStack().slice(0, 8);
 
 interface OrbitItem {
    name: string;

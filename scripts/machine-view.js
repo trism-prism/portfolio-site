@@ -428,7 +428,8 @@ function buildMarkdown(d) {
       ...sectionLines(d),
       "",
       ...aboutBlock(d),
-      ...impactBlock(personal),
+      // Impact and highlights are the Stats band's numbers: hidden with it.
+      ...(shows(d, "stats") ? impactBlock(personal) : []),
       ...(shows(d, "experience") ? experienceBlock(d.experience) : []),
       ...(shows(d, "projects") ? projectsBlock(d.projects) : []),
       ...(shows(d, "projects") ? openSourceBlock(d.projects) : []),
@@ -449,9 +450,10 @@ function buildMarkdown(d) {
 
 function buildLlmsTxt(d) {
    const { personal, projects, achievements, today } = d;
-   const activeCerts = (achievements.certifications ?? []).filter((c) =>
-      isActive(c, today),
-   );
+   // Hidden with Achievements, like every other section's lines.
+   const activeCerts = shows(d, "achievements")
+      ? (achievements.certifications ?? []).filter((c) => isActive(c, today))
+      : [];
    const awsSamples = inCategory(projects, "Featured").filter(
       (p) => p.organization === "aws-samples",
    );
@@ -470,9 +472,12 @@ function buildLlmsTxt(d) {
          : prsTile.note_coauthored_many?.replaceAll("{count}", coAuthored);
    const credit =
       coAuthored > 0 && coAuthoredNote ? `. ${clean(coAuthoredNote)}` : "";
+   // Impact and highlights are the Stats band's numbers: hidden with it.
+   const statsFacts = shows(d, "stats")
+      ? [...impactLines(personal), ...highlightLines(personal.highlights)]
+      : [];
    const facts = [
-      ...impactLines(personal),
-      ...highlightLines(personal.highlights),
+      ...statsFacts,
       awsSamples.length > 0 &&
          `- Solutions published under aws-samples: ${awsSamples.map((p) => clean(p.title)).join(", ")}`,
       mergedPrs.length > 0 &&
@@ -486,8 +491,7 @@ function buildLlmsTxt(d) {
       "",
       `> ${clean(personal.title)}, based in ${clean(personal.location)}. ${clean(personal.intro)}`,
       "",
-      ...facts,
-      "",
+      ...(facts.length > 0 ? [...facts, ""] : []),
       "## Pages",
       "",
       `- [Full profile](${SITE}index.md): the whole portfolio as Markdown`,

@@ -5,6 +5,7 @@ import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import useMotionPreference from "@hooks/useMotionPreference";
 import MotionPreferenceControl from "@components/ui/MotionPreferenceControl";
 import QuickFacts from "@pages/about/QuickFacts";
+import { getEmployer, getRole } from "@data/personal";
 import ExpandableExtras from "@pages/education/ExpandableExtras";
 import ProjectCard from "@pages/projects/ProjectCard";
 import type { ProjectWithCategory } from "@pages/projects/projectConstants";
@@ -64,9 +65,14 @@ const experience: ProfessionalExperience = {
 
 describe("accessible interactions", () => {
    it("renders the concise role without a duplicate employer suffix", () => {
+      // Against whatever the data says, not one copy (round 34).
+      const role = getRole();
+      const employer = getEmployer();
       render(<QuickFacts isMobile={false} />);
-      expect(screen.getByText("[Role] @ [Employer]")).toBeTruthy();
-      expect(screen.queryByText(/[Employer] @ [Employer]/)).toBeNull();
+      expect(screen.getByText(`${role} @ ${employer}`)).toBeTruthy();
+      expect(
+         screen.queryByText(`${role} @ ${employer} @ ${employer}`),
+      ).toBeNull();
    });
 
    it("uses an explicit project Details button without nesting links in a pseudo-button", () => {

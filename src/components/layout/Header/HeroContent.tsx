@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowDownRight, Download, FileText } from "lucide-react";
 import {
+   getHeroTaglines,
    getIntro,
    getResumeUrl,
    getRoleLabel,
@@ -27,6 +28,9 @@ const CvViewerModal = lazy(
 );
 const RESUME_URL = getResumeUrl();
 const COPY = getUiCopy().hero;
+// Round 36: no taglines. The rotating line stays available; it shows only
+// when personal.json lists at least one.
+const HAS_TAGLINES = getHeroTaglines().length > 0;
 const NBSP = "\u00A0";
 const CTA_TAP = { scale: 0.97 };
 
@@ -111,10 +115,10 @@ const HeroContent = () => {
             </span>
          </motion.div>
 
-         <HeroTagline />
+         {HAS_TAGLINES && <HeroTagline />}
 
-         {/* Intro: what he works on, in two sentences. Replaces the old
-             cycling role labels, which said nothing specific. */}
+         {/* Intro: who he is and what he works on, in his own two lines
+             (round 36). */}
          <motion.p
             className="lh-intro"
             style={{ maxWidth: 680 }}

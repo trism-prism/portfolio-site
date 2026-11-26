@@ -82,7 +82,7 @@ import {
    SiPnpm,
    SiEsbuild,
 } from "react-icons/si";
-import { FaJava, FaAws } from "react-icons/fa";
+import { FaJava } from "react-icons/fa";
 import { TbBrandCSharp, TbBrandVscode, TbApi } from "react-icons/tb";
 import {
    Database,
@@ -145,7 +145,6 @@ export interface SkillIcon {
 }
 
 const BLUE = BLUE_LIGHT;
-const AWS_ORANGE = "#FF9900";
 
 /**
  * Brand glyph + official brand color per skill (Simple Icons / FA / Tabler).
@@ -324,8 +323,6 @@ const SKILL_ICONS: Record<string, SkillIcon> = {
    "Game Development": { Icon: Gamepad2, color: BLUE },
 };
 
-const AWS_ICON: SkillIcon = { Icon: FaAws, color: AWS_ORANGE };
-
-/** Any "AWS ..." name (the avatar's bare "AWS") takes the AWS glyph. */
+/** A skill's glyph and colour; undefined for a name the map doesn't know. */
 export const getSkillIcon = (name: string): SkillIcon | undefined =>
-   SKILL_ICONS[name] ?? (name.startsWith("AWS") ? AWS_ICON : undefined);
+   SKILL_ICONS[name];

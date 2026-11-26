@@ -347,13 +347,8 @@ if (requireRecord(personal, "data/personal.json")) {
          );
       }
    }
+   // May be empty: the hero then leaves the rotating line out (round 36).
    requireStringArray(personal.hero_taglines, "personal.hero_taglines");
-   if (
-      Array.isArray(personal.hero_taglines) &&
-      personal.hero_taglines.length === 0
-   ) {
-      fail("personal.hero_taglines", "must contain at least one tagline");
-   }
    if (requireRecord(personal.contact, "personal.contact")) {
       requireString(personal.contact.github, "personal.contact.github");
    }

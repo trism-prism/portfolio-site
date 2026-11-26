@@ -46,13 +46,19 @@ const factItem: Variants = {
 const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
    const facts = useMemo<Fact[]>(() => {
       const degree = getEducation()[0];
-      // "Master of Computer Applications (MCA)" -> "MCA" without regex
+      // "Master of Computer Applications (MCA)" -> "MCA", and
+      // "B.B.A. in Computer Information Systems" -> "B.B.A.", without regex
       // (Sonar S8786 flags the capture-group pattern for backtracking).
       const title = degree?.title ?? "";
       const open = title.indexOf("(");
       const close = title.indexOf(")", open + 1);
+      const field = title.indexOf(" in ");
       const degreeShort =
-         open !== -1 && close !== -1 ? title.slice(open + 1, close) : title;
+         open !== -1 && close !== -1
+            ? title.slice(open + 1, close)
+            : field !== -1
+              ? title.slice(0, field)
+              : title;
       const copy = getSectionCopy("about").facts;
       return [
          { Icon: MapPin, label: copy.based_in, value: getLocation() },

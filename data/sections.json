@@ -2,13 +2,13 @@
    "about": {
       "nav": "About",
       "title": "About *me*",
-      "subtitle": "[Subtitle: one line about the role]",
+      "subtitle": "Software engineering intern from Leesburg, VA",
       "facts": {
          "based_in": "Based in",
          "role": "Role",
          "role_value": "{role} @ {employer}",
          "education": "Education",
-         "education_value": "{degree}, [School]",
+         "education_value": "Undergraduate @ JMU",
          "languages": "Languages"
       }
    },

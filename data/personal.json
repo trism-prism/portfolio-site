@@ -1,30 +1,25 @@
 {
    "name": "Tristan Morton",
-   "title": "[Role] at [Employer]",
-   "role": "[Role]",
-   "employer": "[Employer]",
-   "location": "[City, Country]",
-   "timezone": "UTC",
-   "intro": "[Two sentences introducing the work: what the focus is and what is built outside work. This sits under the hero headline.]",
-   "role_label": "[Role] @ [Employer]",
-   "hero_taglines": [
-      "[Tagline one.]",
-      "[Tagline two.]",
-      "[Tagline three.]",
-      "[Tagline four.]"
-   ],
-   "headline": "[Headline with one *accent* word.]",
+   "title": "Software Engineering Intern at Formwork",
+   "role": "Software Engineering Intern",
+   "employer": "Formwork",
+   "location": "Leesburg, VA",
+   "timezone": "America/New_York",
+   "intro": "CIS student at JMU and Software Engineering Intern at Formwork. Working across the stack to build polished software and integrate AI to solve business and engineering problems.",
+   "role_label": "Software Engineering Intern @ Formwork",
+   "hero_taglines": [],
+   "headline": "I build *working* software, end to end.",
    "hero_greeting": "Hi, I'm",
-   "availability": "[Availability: what is being worked on right now]",
+   "availability": "Now: looking for a Summer 2027 software engineering internship",
    "contact": {
-      "github": "[username]"
+      "github": "trism-prism"
    },
    "about": {
-      "greeting": "👋 [Greeting that introduces the name].",
-      "current_role": "💼 [Current role: one or two sentences on what the job involves and what is being built right now at the moment, and for whom it is built.]",
-      "specialization": "🚀 [Specialisation: two sentences on the work published or shipped, and where it was merged or used by others.]",
-      "education": "🎓 [Education summary]. {active_aws_certs} active certifications.",
-      "competitive_programming": "🏆 [Competitive programming summary] ({lc_peak} peak rating, top {lc_top} of contestants), {problems_solved} problems solved, {lc_contests} contests."
+      "greeting": "👋 Hi, my name is Tristan Morton.",
+      "aims": "🧭 I grew up in Leesburg, Virginia, and spent part of high school in England. I'm working toward a career in software, especially in AI and machine learning, building things that solve real problems for the people who use them.",
+      "how_i_work": "📐 I like to have a plan before I start, and I learn fastest by building. When something is new to me, I dig in until I understand how it works and when it's worth using.",
+      "craft": "💎 I hold my work to a high standard. Getting something to work is only the first step, and I keep going until it looks and feels finished.",
+      "outside_work": "🎮 Away from work and school, I'm usually building something of my own or playing a single-player RPG."
    },
    "impact": {
       "clients_served": "3",
@@ -184,32 +179,22 @@
    },
    "languages": [
       {
-         "name": "[Language 1]",
-         "level": "[Level]"
-      },
-      {
-         "name": "[Language 2]",
-         "level": "[Level]"
+         "name": "English",
+         "level": "Native"
       }
    ],
    "social_profiles": [
       {
          "id": 1,
          "name": "LinkedIn",
-         "link": "https://example.com/linkedin",
+         "link": "https://www.linkedin.com/in/tristan-morton",
          "icon": "BsLinkedin"
       },
       {
          "id": 2,
          "name": "GitHub",
-         "link": "https://example.com/github",
+         "link": "https://github.com/trism-prism",
          "icon": "FaGithub"
-      },
-      {
-         "id": 3,
-         "name": "Instagram",
-         "link": "https://example.com/instagram",
-         "icon": "FiInstagram"
       }
    ],
    "site": {

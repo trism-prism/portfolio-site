@@ -34,17 +34,16 @@ const About = () => {
    const { title, subtitle } = getSectionCopy("about");
    const { isMobile } = useBreakpoint();
 
+   // Every line after the greeting is a panel, in personal.json's order, so
+   // the copy decides how many there are (round 34: four, no contests line).
    const highlights = useMemo(() => {
       const facts = aboutFacts({
          certifications: getCertifications(),
          coding_platform_stats: getCodingPlatformStats(),
       });
-      return [
-         aboutInfo.current_role,
-         aboutInfo.education,
-         aboutInfo.specialization,
-         aboutInfo.competitive_programming,
-      ].map((line) => fillAbout(line, facts));
+      return Object.entries(aboutInfo)
+         .filter(([key]) => key !== "greeting")
+         .map(([key, line]) => ({ key, text: fillAbout(line, facts) }));
    }, [aboutInfo]);
 
    return (
@@ -113,9 +112,9 @@ const About = () => {
                         gap: 12,
                      }}
                   >
-                     {highlights.map((text, i) => (
+                     {highlights.map(({ key, text }, i) => (
                         <HighlightCard
-                           key={text}
+                           key={key}
                            text={text}
                            index={i}
                            isMobile={isMobile}
