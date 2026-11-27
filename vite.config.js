@@ -115,8 +115,9 @@ function preloadFonts() {
 }
 
 // Content Security Policy as a meta tag, for hosts that cannot send headers.
-// The one third-party origin is EmailJS, which the contact form posts to
-// (round 38); everything else is 'self'. Build only: the dev server's React
+// Two third-party origins: EmailJS, which the contact form posts to (round
+// 38), and the public contributions API the Stats heatmap reads live, as
+// upstream's does (round 48); everything else is 'self'. Build only: the dev server's React
 // Refresh preamble is an inline script.
 const CSP = [
    "default-src 'self'",
@@ -124,7 +125,7 @@ const CSP = [
    "style-src 'self' 'unsafe-inline'",
    "img-src 'self' data:",
    "font-src 'self'",
-   "connect-src 'self' https://api.emailjs.com",
+   "connect-src 'self' https://api.emailjs.com https://github-contributions-api.jogruber.de",
    "object-src 'none'",
    "base-uri 'self'",
    "form-action 'self'",

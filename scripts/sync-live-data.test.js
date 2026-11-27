@@ -18,6 +18,7 @@ const runSync = async ({
    leetcodeWorks = true,
    discussionsWork = true,
    repoStatus = 200,
+   github = null,
    stored = {},
 } = {}) => {
    vi.resetModules();
@@ -35,7 +36,14 @@ const runSync = async ({
    readFileSync.mockImplementation((file) =>
       JSON.stringify(files[basename(file)]),
    );
-   vi.stubGlobal("fetch", async (url) => {
+   vi.stubGlobal("fetch", async (url, init) => {
+      if (
+         url === "https://api.github.com/graphql" &&
+         String(init?.body).includes("contributionsCollection")
+      ) {
+         if (github) return Response.json({ data: { user: github } });
+         throw new Error("GitHub unavailable");
+      }
       if (url === repoApi || url.startsWith(`${repoApi}/`)) {
          return Response.json(
             {},
@@ -82,6 +90,47 @@ const runSync = async ({
    return Object.fromEntries(
       writeJson.mock.calls.map(([file, data]) => [basename(file), data]),
    );
+};
+
+// One user answer: four days (a three-day run), 7 contributions, 2 PRs, and
+// an owned repo's languages, one with GitHub's colour and one without.
+const githubUser = {
+   repositories: {
+      pageInfo: { hasNextPage: false, endCursor: null },
+      nodes: [
+         {
+            languages: {
+               edges: [
+                  {
+                     size: 300,
+                     node: { name: "TypeScript", color: "#3178c6" },
+                  },
+                  { size: 100, node: { name: "Python", color: null } },
+               ],
+            },
+         },
+      ],
+   },
+   contributionsCollection: {
+      totalPullRequestContributions: 2,
+      contributionCalendar: {
+         totalContributions: 7,
+         weeks: [
+            {
+               contributionDays: [
+                  { contributionCount: 0 },
+                  { contributionCount: 4 },
+               ],
+            },
+            {
+               contributionDays: [
+                  { contributionCount: 1 },
+                  { contributionCount: 2 },
+               ],
+            },
+         ],
+      },
+   },
 };
 
 beforeEach(() => {
@@ -178,4 +227,68 @@ it("leaves the LeetCode stats alone when no LeetCode account is configured", asy
       "action-output",
       "complete=true\n",
    );
+});
+
+it("writes the GitHub numbers that moved, with GitHub's language colours", async () => {
+   const stored = {
+      "achievements.json": {
+         coding_platform_stats: {
+            github: { contributions: 1, pull_requests: 1, longest_streak: 1 },
+         },
+      },
+   };
+   const written = await runSync({ github: githubUser, stored });
+   const gh = written["achievements.json"].coding_platform_stats.github;
+   expect(gh).toMatchObject({
+      contributions: 7,
+      pull_requests: 2,
+      longest_streak: 3,
+   });
+   // A language GitHub gives no colour carries none.
+   expect(gh.languages).toEqual([
+      { name: "TypeScript", percent: 75, color: "#3178c6" },
+      { name: "Python", percent: 25 },
+   ]);
+   expect(gh.fetched).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+   // The same answer again changes nothing.
+   expect(await runSync({ github: githubUser, stored: written })).toEqual({});
+});
+
+it("keeps the GitHub card as it is when GitHub fails", async () => {
+   const stored = {
+      "achievements.json": {
+         coding_platform_stats: {
+            github: { contributions: 1, pull_requests: 1, longest_streak: 1 },
+         },
+      },
+   };
+   expect(await runSync({ stored })).toEqual({});
+   expect(appendFileSync).toHaveBeenCalledWith(
+      "action-output",
+      "complete=false\n",
+   );
+});
+
+it("refreshes only the GitHub card with --only=github", async () => {
+   const argv = process.argv;
+   process.argv = [...argv, "--only=github"];
+   try {
+      const written = await runSync({
+         github: githubUser,
+         stored: {
+            "achievements.json": {
+               coding_platform_stats: {
+                  leetcode: { best_rating: "2166" },
+                  github: { contributions: 1 },
+               },
+            },
+         },
+      });
+      const stats = written["achievements.json"].coding_platform_stats;
+      // LeetCode would raise the peak in a full run (the first test).
+      expect(stats.leetcode.best_rating).toBe("2166");
+      expect(stats.github.contributions).toBe(7);
+   } finally {
+      process.argv = argv;
+   }
 });

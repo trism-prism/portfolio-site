@@ -1,8 +1,9 @@
 /* Data and arithmetic for the contribution heatmap in the Stats GitHub card.
-   The day counts are a generated placeholder (placeholderContributions): the
-   site calls no live API. The card headline keeps the totals in the data
-   files, so the heatmap adds only what they do not carry: the grid itself and
-   the current streak. */
+   The day counts come live from the public contributions API, as upstream's
+   heatmap does (round 48, Tristan: "do it the same way that upstream does
+   it"), so the current streak is as of the visit. The card headline keeps the
+   weekly-synced totals, so the heatmap adds only what the sync does not carry:
+   the grid itself and the current streak. */
 import { getStatsCopy } from "@data/personal";
 import { fillTemplate } from "@utils/fillTemplate";
 import { formatCount } from "@utils/format";
@@ -81,6 +82,8 @@ export const fitWeeks = (width: number, weeks: number): number => {
    return Math.max(1, Math.min(weeks, fit));
 };
 const DAY_MS = 86_400_000;
+const API_URL = "https://github-contributions-api.jogruber.de/v4/";
+const TIMEOUT_MS = 10_000;
 const LOCALE = "en-US";
 
 const DATE_FORMAT = new Intl.DateTimeFormat(LOCALE, {
@@ -310,35 +313,18 @@ export const parseContributions = (body: unknown): ContributionDay[] => {
       .sort((a, b) => a.date.localeCompare(b.date));
 };
 
-/* TODO(R-live-data): placeholder series. One year of days ending today (UTC),
-   with counts from a fixed hash so the grid looks the same on every load.
-   Replace with the real source once there is an account to read. */
-export const placeholderContributions = (
-   today: Date = new Date(),
-): ContributionDay[] => {
-   const end = Date.UTC(
-      today.getUTCFullYear(),
-      today.getUTCMonth(),
-      today.getUTCDate(),
-   );
-   return Array.from({ length: 365 }, (_, index) => {
-      const roll = (Math.imul(index + 1, 2_654_435_761) >>> 8) % 100;
-      let count = 0;
-      if (roll >= 85) count = 8 + (roll % 12);
-      else if (roll >= 60) count = 3 + (roll % 5);
-      else if (roll >= 35) count = 1 + (roll % 3);
-      return {
-         date: new Date(end - (364 - index) * DAY_MS)
-            .toISOString()
-            .slice(0, 10),
-         count,
-      };
-   });
-};
-
 const fetchContributions = async (
-   _username: string,
-): Promise<ContributionDay[]> => placeholderContributions();
+   username: string,
+): Promise<ContributionDay[]> => {
+   const response = await fetch(
+      `${API_URL}${encodeURIComponent(username)}?y=last`,
+      { signal: AbortSignal.timeout(TIMEOUT_MS) },
+   );
+   if (!response.ok) {
+      throw new Error(`Contributions request failed (${response.status})`);
+   }
+   return parseContributions(await response.json());
+};
 
 // Module-level cache: the section remounts (lazy loading, error boundary
 // retries) without refetching. A failed request is dropped so a later mount

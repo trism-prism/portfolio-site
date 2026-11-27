@@ -25,8 +25,10 @@
  * Written files are in the repo's Prettier format, so they pass `pnpm format:check`
  * without a separate formatting step.
  *
- * Usage: node scripts/sync-live-data.js
- * Env:   GITHUB_TOKEN (required for GraphQL), GITHUB_USER (default trism-prism),
+ * Usage: node scripts/sync-live-data.js [--only=github]
+ *        (pnpm sync:github: the GitHub card's numbers only)
+ * Env:   GITHUB_TOKEN (required for GraphQL; outside CI, the gh CLI's login is
+ *        used when it is unset), GITHUB_USER (default trism-prism),
  *        LEETCODE_USER (no default: without it the LeetCode refresh is skipped,
  *        and the stats it would write stay as they are)
  *
@@ -34,6 +36,7 @@
  * owner's own accounts; upstream's accounts are never called (AGENTS.md).
  */
 
+import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,7 +56,26 @@ const ACHIEVEMENTS_PATH = resolve(__dirname, "../data/achievements.json");
 const PERSONAL_PATH = resolve(__dirname, "../data/personal.json");
 const GITHUB_USER = process.env.GITHUB_USER || "trism-prism";
 const LEETCODE_USER = process.env.LEETCODE_USER || "";
-const TOKEN = process.env.GITHUB_TOKEN || "";
+// --only=github refreshes the GitHub card's numbers alone.
+const ONLY = process.argv.find((arg) => arg.startsWith("--only="))?.slice(7);
+if (ONLY && ONLY !== "github") {
+   console.error(`unknown --only=${ONLY} (only "github" is supported)`);
+   process.exit(1);
+}
+// Locally, the gh CLI's login stands in for GITHUB_TOKEN. The token stays in
+// memory and is never printed.
+const ghCliToken = () => {
+   if (process.env.CI) return "";
+   try {
+      return execFileSync("gh", ["auth", "token"], {
+         encoding: "utf8",
+         stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+   } catch {
+      return "";
+   }
+};
+const TOKEN = process.env.GITHUB_TOKEN || ghCliToken();
 const ME = GITHUB_USER.toLowerCase();
 // Own repos: Q&A there is self-hosted, not community help.
 const SKIP_DISCUSSION_OWNERS = new Set([ME]);
@@ -440,10 +462,12 @@ async function syncLeetcode(lc, highlights) {
 // (community/github-stats-card-action, github_stats_card.py), so the two
 // surfaces agree: languages by code size across the public, non-fork repos
 // the user owns; contributions, PRs and streaks from the last year's
-// contribution calendar.
+// contribution calendar. The heatmap under them reads the same calendar live
+// (calendarData.ts), as upstream's does. Each language carries GitHub's own
+// colour for it (linguist's), which the card's language bar draws (round 48).
 const GH_REPOS = `repositories(ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,first:100,after:$c){
   pageInfo { hasNextPage endCursor }
-  nodes { languages(first:10,orderBy:{field:SIZE,direction:DESC}){ edges { size node { name } } } } }`;
+  nodes { languages(first:10,orderBy:{field:SIZE,direction:DESC}){ edges { size node { name color } } } } }`;
 const GH_STATS = `query($u:String!,$c:String){ user(login:$u){ ${GH_REPOS}
   contributionsCollection { totalPullRequestContributions
     contributionCalendar { totalContributions weeks { contributionDays { contributionCount } } } } } }`;
@@ -472,9 +496,11 @@ function longestStreak(days) {
 
 function topLanguages(repos) {
    const sizes = new Map();
+   const colors = new Map();
    for (const repo of repos) {
       for (const { size, node } of repo.languages.edges) {
          sizes.set(node.name, (sizes.get(node.name) ?? 0) + size);
+         if (node.color) colors.set(node.name, node.color);
       }
    }
    const total = [...sizes.values()].reduce((a, b) => a + b, 0) || 1;
@@ -484,6 +510,7 @@ function topLanguages(repos) {
       .map(([name, size]) => ({
          name,
          percent: Math.round((size * 1000) / total) / 10,
+         ...(colors.has(name) && { color: colors.get(name) }),
       }));
 }
 
@@ -492,9 +519,11 @@ const drifted = (before, after) =>
    typeof before !== "number" ||
    Math.abs(after - before) / Math.max(before, 1) > STAR_DRIFT;
 
-/** Top languages reordered, or any share moved by LANGUAGE_DRIFT points. */
+/** Top languages reordered or recoloured, or any share moved by
+ *  LANGUAGE_DRIFT points. */
 const languagesMoved = (before = [], after = []) =>
-   before.map((l) => l.name).join() !== after.map((l) => l.name).join() ||
+   before.map((l) => `${l.name}:${l.color}`).join() !==
+      after.map((l) => `${l.name}:${l.color}`).join() ||
    after.some(
       (l, i) =>
          Math.abs(l.percent - (before[i]?.percent ?? 0)) >= LANGUAGE_DRIFT,
@@ -676,15 +705,17 @@ const personal = JSON.parse(readFileSync(PERSONAL_PATH, "utf8"));
 const datasets = [projects, achievements, news, personal];
 const before = JSON.stringify(datasets);
 
-await syncPullRequests(projects.open_source_contributions || []);
-await refreshKnownDiscussions(projects.community_discussions || []);
-await addNewAcceptedDiscussions(projects.community_discussions || []);
-await syncProjectVersions(projects.projects || []);
-if (LEETCODE_USER && achievements.coding_platform_stats?.leetcode) {
-   await syncLeetcode(
-      achievements.coding_platform_stats.leetcode,
-      personal.highlights ?? [],
-   );
+if (!ONLY) {
+   await syncPullRequests(projects.open_source_contributions || []);
+   await refreshKnownDiscussions(projects.community_discussions || []);
+   await addNewAcceptedDiscussions(projects.community_discussions || []);
+   await syncProjectVersions(projects.projects || []);
+   if (LEETCODE_USER && achievements.coding_platform_stats?.leetcode) {
+      await syncLeetcode(
+         achievements.coding_platform_stats.leetcode,
+         personal.highlights ?? [],
+      );
+   }
 }
 if (achievements.coding_platform_stats?.github) {
    await syncGithubStats(achievements.coding_platform_stats.github);

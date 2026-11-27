@@ -23,7 +23,9 @@ export const CAPTION_STYLE: CSSProperties = {
 
 // On the Lantern layer the charts read in the light's lilac (Tristan's pick
 // for drawn signals, round 9) at different strengths, as hex alpha on the
-// token. Top languages alternate strong and weak so neighbours stay distinct.
+// token. Top languages take GitHub's own colours (round 48, like the
+// heatmap's greens: a convention people read); these shades are only for a
+// language GitHub gives no colour, alternating strong and weak.
 const LILAC = LANTERN.lilac;
 export const LANGUAGE_SHADES = [
    LILAC,

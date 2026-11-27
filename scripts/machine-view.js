@@ -200,13 +200,18 @@ const aboutBlock = ({ personal, achievements, today }) => {
    ];
 };
 
-const impactBlock = (personal) => [
-   "## Impact",
-   "",
-   ...impactLines(personal),
-   ...highlightLines(personal.highlights),
-   "",
-];
+// The Stats section: its band's numbers (impact, highlights) and its
+// platform cards, one line a platform. Nothing to say, no heading.
+const statsBlock = ({ personal, achievements }) => {
+   const lines = [
+      ...impactLines(personal),
+      ...highlightLines(personal.highlights),
+      ...Object.entries(achievements.coding_platform_stats ?? {}).map(
+         platformLine(personal.stats?.platforms),
+      ),
+   ];
+   return lines.length > 0 ? ["## Stats", "", ...lines, ""] : [];
+};
 
 function engagementLines(project) {
    const date = project.date ? ` (${clean(project.date)})` : "";
@@ -353,15 +358,12 @@ const platformLine =
       return `- ${link(name ? clean(name) : titleCase(platform), stats.url)}: ${facts}`;
    };
 
-const achievementsBlock = ({ achievements, personal }) => [
+const achievementsBlock = ({ achievements }) => [
    "## Achievements",
    "",
    ...(achievements.achievements ?? []).map(
       (item) =>
          `- ${clean(item.title)}, ${clean(item.organizer)} (${clean(item.date)})`,
-   ),
-   ...Object.entries(achievements.coding_platform_stats ?? {}).map(
-      platformLine(personal.stats?.platforms),
    ),
    "",
 ];
@@ -428,8 +430,8 @@ function buildMarkdown(d) {
       ...sectionLines(d),
       "",
       ...aboutBlock(d),
-      // Impact and highlights are the Stats band's numbers: hidden with it.
-      ...(shows(d, "stats") ? impactBlock(personal) : []),
+      // The Stats band's numbers and platform cards: hidden with it.
+      ...(shows(d, "stats") ? statsBlock(d) : []),
       ...(shows(d, "experience") ? experienceBlock(d.experience) : []),
       ...(shows(d, "projects") ? projectsBlock(d.projects) : []),
       ...(shows(d, "projects") ? openSourceBlock(d.projects) : []),

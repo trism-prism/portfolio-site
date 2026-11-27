@@ -66,7 +66,11 @@ const GitHubCard = ({ username, stats }: Readonly<GitHubCardProps>) => {
                   label: language.name,
                   weight: language.percent,
                   display: `${language.percent}%`,
-                  color: LANGUAGE_SHADES[i % LANGUAGE_SHADES.length],
+                  // GitHub's own colour for the language, as its profile
+                  // draws it (round 48); lilac where GitHub has none.
+                  color:
+                     language.color ??
+                     LANGUAGE_SHADES[i % LANGUAGE_SHADES.length],
                }))}
                scale={100}
             />

@@ -377,7 +377,11 @@ if (requireRecord(personal, "data/personal.json")) {
          requireTemplate(value, `personal.about.${key}`, ABOUT_FACT_KEYS);
       }
    }
-   if (requireRecord(personal.impact, "personal.impact")) {
+   // Optional: without it the Stats band's impact tiles hide.
+   if (
+      personal.impact !== undefined &&
+      requireRecord(personal.impact, "personal.impact")
+   ) {
       for (const field of ["clients_served", "clients_note", "years_at_aws"]) {
          requireString(personal.impact[field], `personal.impact.${field}`);
       }
@@ -1453,6 +1457,11 @@ const checkGithubStats = (stats, path) => {
       const percent = language?.percent;
       if (typeof percent !== "number" || percent < 0 || percent > 100) {
          fail(`${path}.languages[${index}].percent`, "must be 0-100");
+      }
+      // GitHub's own colour for the language (linguist), when it has one.
+      const color = language?.color;
+      if (color !== undefined && !/^#[0-9a-f]{6}$/i.test(color)) {
+         fail(`${path}.languages[${index}].color`, "must be a #rrggbb colour");
       }
    }
 };

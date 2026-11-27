@@ -55,8 +55,9 @@ export interface CodingPlatformStat {
    contributions?: number;
    pull_requests?: number;
    longest_streak?: number;
-   /** GitHub: share of code size across owned public non-fork repos, largest first. */
-   languages?: { name: string; percent: number }[];
+   /** GitHub: share of code size across owned public non-fork repos, largest
+    *  first; `color` is GitHub's own for the language (linguist). */
+   languages?: { name: string; percent: number; color?: string }[];
    /** GitHub: day the numbers above were last refreshed (YYYY-MM-DD). */
    fetched?: string;
 }

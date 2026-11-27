@@ -20,7 +20,8 @@
       "check": "pnpm format:check && pnpm lint && pnpm type-check && pnpm test && pnpm validate:data",
       "type-check": "tsc --noEmit",
       "clean": "rimraf build node_modules/.vite",
-      "resume:build": "node scripts/build-resume.js"
+      "resume:build": "node scripts/build-resume.js",
+      "sync:github": "node scripts/sync-live-data.js --only=github"
    },
    "dependencies": {
       "@emailjs/browser": "^5.0.3",

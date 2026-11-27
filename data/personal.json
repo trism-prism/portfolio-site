@@ -21,34 +21,7 @@
       "craft": "💎 I hold my work to a high standard. Getting something to work is only the first step, and I keep going until it looks and feels finished.",
       "outside_work": "🎮 Away from work and school, I'm usually building something of my own or playing a single-player RPG."
    },
-   "impact": {
-      "clients_served": "3",
-      "clients_note": "[Who the clients are]",
-      "years_at_aws": "2+"
-   },
-   "highlights": [
-      {
-         "value": "3",
-         "label": "[Highlight 1]",
-         "note": "[What the first highlight counts]"
-      },
-      {
-         "value": "7x",
-         "label": "[Highlight 2]",
-         "note": "[What the second highlight counts]"
-      },
-      {
-         "value": "5",
-         "label": "[Highlight 3]",
-         "note": "[What the third highlight counts]"
-      },
-      {
-         "value": "2191",
-         "label": "[Highlight 4]",
-         "note": "[Peak value]",
-         "derived_from": "leetcode_peak"
-      }
-   ],
+   "highlights": [],
    "stats": {
       "headings": {
          "highlights": "Highlights",

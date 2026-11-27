@@ -165,11 +165,10 @@
       "cta_label": "Ask about {title}"
    },
    "stats": {
-      "hidden": true,
       "nav": "Stats",
-      "title": "By the Numbers",
-      "subtitle": "[Subtitle: the numbers in this section]",
-      "blurb": "[Blurb: the numbers in this section]",
+      "title": "Stats",
+      "subtitle": "My GitHub over the last year",
+      "blurb": "Contributions, pull requests and languages from my public GitHub",
       "subsections": {
          "platforms": "Coding Platform Profiles"
       }

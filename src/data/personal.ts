@@ -24,7 +24,9 @@ export const getLanguages = (): { name: string; level: string }[] =>
    personalData.languages;
 export const getAbout = (): Record<string, string> => personalData.about;
 export const getGitHubUsername = (): string => personalData.contact.github;
-export const getImpact = (): ImpactStats => personalData.impact as ImpactStats;
+/** Optional: absent until there are real impact numbers. */
+export const getImpact = (): ImpactStats | undefined =>
+   (personalData as { impact?: ImpactStats }).impact;
 export const getHighlights = (): Highlight[] =>
    personalData.highlights as Highlight[];
 /** Stats band headings and tile copy, plus the platform cards' copy; notes
