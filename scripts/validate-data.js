@@ -808,7 +808,6 @@ const UI_COPY = {
       label: [],
       home: [],
       top_label: [],
-      mark: [],
       navigate_label: ["label"],
       notes: [],
       notes_label: [],

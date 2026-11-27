@@ -316,13 +316,15 @@
 }
 
 .lh-mark {
+   display: inline-grid;
+   place-items: center;
    width: 44px;
    height: 44px;
    padding: 0;
-   font-family: var(--lh-display);
-   font-size: 18px;
-   line-height: 1;
-   color: var(--lh-text);
+}
+
+.lh-mark img {
+   display: block;
 }
 
 /* --- The stack glyphs: each in its brand colour on stone (D-28, T1).

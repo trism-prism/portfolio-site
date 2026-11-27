@@ -1,52 +1,33 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-// Shared with MakerMark.tsx: update the drawing once, then run pnpm brand:icons.
-const maker = JSON.parse(
-   await readFile(new URL("../src/assets/brand/maker.json", import.meta.url)),
-);
+// The browser-tab icons, from the mark (round 53: "TM" in holographic foil
+// with the sword's colours on the mascot's plum tile). tools/brand/mark.py
+// draws public/favicon_io/mark.svg from Young Serif's outlines; this renders
+// it to the PNG and ICO sizes. The app icons (apple-touch, android-chrome)
+// are the avatar, cut by tools/brand/avatar.py: never written here.
 const output = new URL("../public/favicon_io/", import.meta.url);
+const mark = await readFile(new URL("mark.svg", output));
 
-const svg = ({ small = false, app = false } = {}) =>
-   `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
-${app ? `<rect width="100" height="100" fill="${maker.ink}"/><g transform="translate(10 10) scale(.8)">` : ""}
-<path fill="${maker.color}" d="${maker.silhouette}"/>
-${small || !maker.crest ? "" : `<path fill="${maker.ink}" d="${maker.crest}"/>`}
-${maker.visor ? `<path fill="${maker.ink}" d="${maker.visor}"/>` : ""}
-<g fill="${maker.eyeColor}">${maker.eyes
-      .map(({ d }) => `<path d="${d}"/>`)
-      .join("")}</g>
-${app ? "</g>" : ""}
-</svg>`;
+// Rendered large and scaled down, so the gradients and curves stay smooth.
+const render = (size) =>
+   sharp(mark, { density: 72 * 8 })
+      .resize(size, size)
+      .png()
+      .toBuffer();
 
-await writeFile(new URL("maker.svg", output), svg({ small: true }));
-const icons = [
-   ["favicon-16x16.png", 16, false],
-   ["favicon-32x32.png", 32, false],
-   ["apple-touch-icon.png", 180, true],
-   ["android-chrome-192x192.png", 192, true],
-   ["android-chrome-512x512.png", 512, true],
-];
 await Promise.all(
-   icons.map(([name, size, app]) =>
-      sharp(Buffer.from(svg({ small: size <= 24, app })))
-         .resize(size, size)
-         .png()
-         .toFile(fileURLToPath(new URL(name, output))),
+   [
+      ["favicon-16x16.png", 16],
+      ["favicon-32x32.png", 32],
+   ].map(async ([name, size]) =>
+      writeFile(new URL(name, output), await render(size)),
    ),
 );
 
 // ICO supports PNG payloads. Keep 16/32/48px entries for older browser shells.
 const sizes = [16, 32, 48];
-const images = await Promise.all(
-   sizes.map((size) =>
-      sharp(Buffer.from(svg({ small: size <= 24 })))
-         .resize(size, size)
-         .png()
-         .toBuffer(),
-   ),
-);
+const images = await Promise.all(sizes.map(render));
 const header = Buffer.alloc(6 + sizes.length * 16);
 header.writeUInt16LE(1, 2);
 header.writeUInt16LE(sizes.length, 4);
@@ -65,4 +46,4 @@ await writeFile(
    new URL("../public/favicon.ico", import.meta.url),
    Buffer.concat([header, ...images]),
 );
-console.log("Generated Maker browser, Apple, and Android icons.");
+console.log("Generated the tab icons from the mark.");

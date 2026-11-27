@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
    page is swept at six widths by tools/review/sideways.cjs. */
 
 // The site's sources as text. CSS modules don't come back from Vite as text,
-// so they are left to the live sweep (only MakerMark.module.css, upstream's).
+// so they are left to the live sweep (the site has none today).
 const SOURCES = import.meta.glob<string>(
    [
       "/src/**/*.css",

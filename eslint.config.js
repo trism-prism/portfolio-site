@@ -82,8 +82,8 @@ export default [
       },
    },
    {
-      // Review capture scripts: CommonJS run by Node, with page.evaluate callbacks that run in the browser.
-      files: ["tools/review/**/*.cjs"],
+      // Review capture and brand scripts: CommonJS run by Node, with page.evaluate callbacks that run in the browser.
+      files: ["tools/review/**/*.cjs", "tools/brand/**/*.cjs"],
       languageOptions: {
          sourceType: "commonjs",
          globals: {

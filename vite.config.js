@@ -117,8 +117,8 @@ function preloadFonts() {
 // Content Security Policy as a meta tag, for hosts that cannot send headers.
 // Two third-party origins: EmailJS, which the contact form posts to (round
 // 38), and the public contributions API the Stats heatmap reads live, as
-// upstream's does (round 48); everything else is 'self'. Build only: the dev server's React
-// Refresh preamble is an inline script.
+// upstream's does (round 48); everything else is 'self'. Build only: the dev
+// server's React Refresh preamble is an inline script.
 const CSP = [
    "default-src 'self'",
    "script-src 'self'",
@@ -182,6 +182,10 @@ export default defineConfig(() => ({
       sourcemap: false,
       target: "esnext",
       cssCodeSplit: true,
+      // Fonts always ship as files, never as data: URLs, however small (a
+      // fontsource subset such as JetBrains Mono's cyrillic-ext is under the
+      // 4 KB inline limit): the CSP's font-src is 'self' alone.
+      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
       rollupOptions: {
          output: {
             // Function form -- Vite 8's Rolldown bundler dropped object-form

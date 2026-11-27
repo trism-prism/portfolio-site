@@ -5,6 +5,7 @@ import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
 import { DURATION, EASING } from "@/constants/theme";
 import { LANTERN } from "@/constants/lantern";
 import { getUiCopy } from "@data/copyShell";
+import markSrc from "@assets/brand/mark.svg";
 import DesktopNav from "./DesktopNav";
 import type { NavSection } from "./Nav";
 
@@ -90,14 +91,21 @@ const NavBar = ({
                marginRight: "auto",
             }}
          >
-            {/* The mark: initials in the name's face on a stone plate (D-27).
-                Placeholder initials until the real mark is decided. */}
+            {/* The mark on a stone plate (D-27): his initials in the name's
+                face, in holographic foil with the sword's colours (round 53,
+                tools/brand/mark.py). Decoration: the button's label names it. */}
             <button
                onClick={() => onNavigate("hero")}
                className="lh-plate lh-mark"
                aria-label={COPY.top_label}
             >
-               <span aria-hidden="true">{COPY.mark}</span>
+               <img
+                  src={markSrc}
+                  alt=""
+                  width={36}
+                  height={36}
+                  draggable={false}
+               />
             </button>
 
             {/* Desktop nav links + CTA. Contact is the pill, so the link list skips it;
