@@ -109,6 +109,32 @@ if (missingIds.length)
       `data/contact.json email_config is missing ${missingIds.join(", ")}`,
    );
 
+/* 4d. The resume is built from Tristan's .tex and follows its latest commit
+   (PLAN-growth item 4, scripts/build-resume.js). The source check needs the
+   career repo, so it runs only where that is on disk. */
+const cvVersion = JSON.parse(read("public/resume-pages/cv.json")).version;
+if (!cvVersion || cvVersion === "placeholder")
+   finding("resume", "public/resume-pages is still the placeholder");
+else if (cvVersion.endsWith("+local"))
+   finding(
+      "CV",
+      `built from uncommitted changes (${cvVersion}); commit the .tex and run pnpm resume:build`,
+   );
+else {
+   const { RESUME_TEX, sourceVersion } = await import("./build-resume.js");
+   let current = null;
+   try {
+      current = sourceVersion(RESUME_TEX);
+   } catch {
+      /* the career repo isn't here (CI): nothing to compare */
+   }
+   if (current && current !== cvVersion)
+      finding(
+         "CV",
+         `built from ${cvVersion}, the .tex is at ${current}; run pnpm resume:build`,
+      );
+}
+
 /* 5. The page is indexable and named. */
 const index = read("index.html");
 if (/name="robots"\s+content="noindex/i.test(index))

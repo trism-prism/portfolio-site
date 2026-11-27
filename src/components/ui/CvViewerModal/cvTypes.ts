@@ -1,5 +1,5 @@
-/* Shape of public/resume-pages/cv.json, written by scripts/resume-tex.js from
-   the latex-resume sources at the released tag. */
+/* Shape of public/resume-pages/cv.json, written by scripts/build-resume.js from
+   Tristan's resume .tex (scripts/lib/resume-tex.js parses it). */
 
 export type CvInline =
    | string
@@ -26,6 +26,8 @@ export type CvBlock =
 
 export interface CvJson {
    version: string | null;
+   /* the source's last commit date (YYYY-MM-DD), shown as "Updated ..." */
+   updated?: string;
    header: { name: string; tagline: string[]; links: CvInline[][] };
    sections: { title: string; blocks: CvBlock[] }[];
 }

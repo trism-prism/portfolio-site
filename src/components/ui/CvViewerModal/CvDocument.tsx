@@ -26,8 +26,8 @@ import PrismField from "@components/ui/PrismField";
 // On the Lantern layer (D-29, round 20): stone chips for the view, stone
 // icon buttons, the violet-edged stone action for Download; the CV itself
 // stays paper (the web sheet and the PDF pages), squared on a stone edge.
-// Both views come from scripts/prepare-resume.js at deploy time: cv.json is
-// the parsed .tex (web view), page-N.webp the rendered PDF pages. No
+// Both views come from scripts/build-resume.js, committed: cv.json is the parsed
+// .tex (web view), page-N.webp the rendered PDF pages. No
 // client-side PDF machinery, no blur.
 const BASE = import.meta.env.BASE_URL;
 const MANIFEST_URL = `${BASE}resume-pages/manifest.json`;
@@ -97,14 +97,27 @@ const useCvSources = () => {
    return { manifest, cv, failPages };
 };
 
+/* "2026-11-18" as "Nov 18, 2026", read as a calendar date (no time zone). */
+const cvDate = (iso: string) =>
+   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+   });
+
 const statusLabelFor = (
    view: View,
    cv: LoadState<CvJson>,
    manifest: LoadState<Manifest>,
 ) => {
    if (view === "web") {
-      // A CV parsed without a version tag shows no label, not "Loading".
-      return cv.status === "ready" ? (cv.data.version ?? "") : COPY.loading;
+      if (cv.status !== "ready") return COPY.loading;
+      // When the CV was last changed, not its commit hash; none, no label.
+      const { updated } = cv.data;
+      return updated
+         ? fillTemplate(COPY.updated, { date: cvDate(updated) })
+         : "";
    }
    if (manifest.status !== "ready") return COPY.loading;
    const { pages } = manifest.data;

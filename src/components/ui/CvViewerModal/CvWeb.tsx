@@ -6,8 +6,8 @@ import { fillTemplate } from "@utils/fillTemplate";
 import type { CvBlock, CvInline, CvJson } from "./cvTypes";
 import "./cv-viewer.css";
 
-/* The CV as a web page: same sections, order and wording as the released PDF
-   (parsed from its .tex at build time), set as a white sheet in the PDF's
+/* The resume as a web page: same sections, order and wording as the PDF (both
+   built from Tristan's .tex by scripts/build-resume.js), set as a white sheet in the PDF's
    typeface family so it reads like the document, but with real text that
    reflows on a phone, selects, and links. Styles live in .cv-sheet
    (cv-viewer.css). */
@@ -31,6 +31,10 @@ const textOf = (nodes: CvInline[]): string =>
       })
       .join("")
       .slice(0, 80);
+
+/** True when a run is only a link: a project's repo after its name. */
+const linksOnly = (nodes: CvInline[]) =>
+   nodes.every((n) => typeof n !== "string" && n.t === "a");
 
 /** Nodes have no stable ids, so keys come from their position in the parent. */
 const Inline = ({ nodes }: { nodes: CvInline[] }) => (
@@ -86,19 +90,32 @@ const Block = ({ block }: { block: CvBlock }) => {
       case "entry":
          return (
             <div className="cv-entry">
+               {/* As the PDF sets it: "Title – subtitle" (or "Title | link")
+                   on one line, the date on the right; stacked on a phone. */}
                <div className="cv-entry-head">
-                  <span className="cv-entry-title">
-                     <Inline nodes={block.title} />
+                  <span className="cv-entry-name">
+                     <span className="cv-entry-title">
+                        <Inline nodes={block.title} />
+                     </span>
+                     {block.subtitle.length > 0 && (
+                        <>
+                           <span className="cv-entry-sep" aria-hidden="true">
+                              {linksOnly(block.subtitle) ? " | " : " – "}
+                           </span>
+                           <span className="cv-entry-sub">
+                              <Inline nodes={block.subtitle} />
+                           </span>
+                        </>
+                     )}
                   </span>
                   <span className="cv-entry-date">
                      <Inline nodes={block.date} />
                   </span>
-                  <span className="cv-entry-sub">
-                     <Inline nodes={block.subtitle} />
-                  </span>
-                  <span className="cv-entry-meta">
-                     <Inline nodes={block.meta} />
-                  </span>
+                  {block.meta.length > 0 && (
+                     <span className="cv-entry-meta">
+                        <Inline nodes={block.meta} />
+                     </span>
+                  )}
                </div>
                {block.items.length > 0 && (
                   <ul className="cv-bullets">
@@ -178,8 +195,11 @@ const CvWeb = ({ cv }: { cv: CvJson }) => (
    >
       <header className="cv-head">
          <h3 className="cv-name">{cv.header.name}</h3>
-         <p className="cv-tagline">{cv.header.tagline.join("  |  ")}</p>
+         {/* One contact line, as the PDF's: the town, then the links. */}
          <p className="cv-links">
+            {cv.header.tagline.map((part) => (
+               <span key={part}>{part}</span>
+            ))}
             {cv.header.links.map((link) => (
                <span key={textOf(link)}>
                   <Inline nodes={link} />
@@ -195,8 +215,6 @@ const CvWeb = ({ cv }: { cv: CvJson }) => (
             ))}
          </section>
       ))}
-      {/* The PDF carries this line in its page footer (preamble.tex \cfoot). */}
-      <p className="cv-disclaimer">{getUiCopy().footer.disclaimer}</p>
    </article>
 );
 

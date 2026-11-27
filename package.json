@@ -20,7 +20,7 @@
       "check": "pnpm format:check && pnpm lint && pnpm type-check && pnpm test && pnpm validate:data",
       "type-check": "tsc --noEmit",
       "clean": "rimraf build node_modules/.vite",
-      "resume:placeholder": "node scripts/prepare-resume.js"
+      "resume:build": "node scripts/build-resume.js"
    },
    "dependencies": {
       "@emailjs/browser": "^5.0.3",

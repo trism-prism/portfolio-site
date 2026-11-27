@@ -32,7 +32,7 @@
    },
    "hero": {
       "projects_cta": "See projects",
-      "cv_cta": "Read CV",
+      "cv_cta": "Read resume",
       "pdf_cta": "Download PDF",
       "latest": "Latest",
       "latest_pr": "{repo} #{number} merged",
@@ -112,8 +112,8 @@
          },
          "cv": {
             "keywords": "cv resume download pdf",
-            "label": "Download CV",
-            "detail": "The CV as a PDF."
+            "label": "Download resume",
+            "detail": "The resume as a PDF."
          },
          "booking": {
             "keywords": "book a call schedule chat meeting cal",
@@ -151,11 +151,11 @@
       }
    },
    "cv": {
-      "title": "Curriculum Vitae",
-      "close": "Close CV viewer",
-      "unavailable": "The inline viewer could not load the CV.",
-      "download_instead": "Download CV instead",
-      "view_label": "CV view",
+      "title": "Resume",
+      "close": "Close resume viewer",
+      "unavailable": "The inline viewer could not load the resume.",
+      "download_instead": "Download resume instead",
+      "view_label": "Resume view",
       "view_web": "Web",
       "view_pages": "PDF",
       "pages_one": "{count} page",
@@ -165,9 +165,10 @@
       "zoom_in": "Zoom in",
       "open_pdf": "Open the PDF in a new tab",
       "download": "Download PDF",
-      "page_alt": "CV page {page} of {pages}",
-      "sheet_label": "{name} CV",
-      "load_failed": "The CV could not load."
+      "page_alt": "Resume page {page} of {pages}",
+      "sheet_label": "{name} resume",
+      "load_failed": "The resume could not load.",
+      "updated": "Updated {date}"
    },
    "common": {
       "reload": "Reload page"

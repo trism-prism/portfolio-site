@@ -32,7 +32,10 @@
    padding: 36px 44px 40px;
    background: #fff;
    color: #111;
-   font-family: Carlito, Calibri, "Segoe UI", var(--font-sans), sans-serif;
+   /* the PDF's face (ResumeSans is Lato) where the visitor has it, then its
+      nearest humanist sans */
+   font-family:
+      Lato, Carlito, Calibri, "Segoe UI", var(--font-sans), sans-serif;
    font-size: 13.5px;
    line-height: 1.45;
    text-align: left;
@@ -74,17 +77,15 @@
    letter-spacing: 0;
 }
 
-.cv-tagline {
-   margin-top: 4px;
-   white-space: pre-wrap;
-}
-
+/* the PDF's contact line: the town, then the links, spaced rather than
+   split by "|" so a wrapped line never starts with one */
 .cv-links {
    display: flex;
    flex-wrap: wrap;
    justify-content: center;
-   gap: 2px 14px;
-   margin-top: 4px;
+   gap: 2px 16px;
+   margin-top: 6px;
+   font-size: 12.5px;
 }
 
 .cv-section {
@@ -95,10 +96,8 @@
    margin-bottom: 6px;
    padding-bottom: 2px;
    border-bottom: 1px solid #111;
-   font-size: 15px;
+   font-size: 16.5px;
    font-weight: 700;
-   font-variant: small-caps;
-   letter-spacing: 0.02em;
 }
 
 .cv-entry + .cv-entry {
@@ -118,16 +117,6 @@
 .cv-entry-date,
 .cv-entry-meta {
    text-align: right;
-   font-size: 12.5px;
-}
-
-.cv-entry-sub {
-   font-size: 12.5px;
-   font-style: italic;
-}
-
-.cv-entry-meta {
-   font-style: normal;
 }
 
 .cv-bullets,
@@ -170,14 +159,6 @@
    margin-top: 8px;
 }
 
-/* The PDF's page footer line: small, dark gray, centered. */
-.cv-disclaimer {
-   margin-top: 18px;
-   color: #444;
-   font-size: 10.5px;
-   text-align: center;
-}
-
 @media (max-width: 639px) {
    .cv-sheet {
       padding: 22px 16px 26px;
@@ -199,9 +180,13 @@
       color: #444;
    }
 
-   /* One column: role under the company, then dates and place */
+   /* One column: the subtitle under the title, then the date */
+   .cv-entry-sep {
+      display: none;
+   }
+
    .cv-entry-sub {
-      order: 1;
+      display: block;
    }
 
    .cv-bullets li,

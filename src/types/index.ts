@@ -777,6 +777,8 @@ export interface UiCopy {
       page_alt: string;
       sheet_label: string;
       load_failed: string;
+      /* "Updated {date}": when the CV's source last changed */
+      updated: string;
    };
    common: {
       reload: string;
