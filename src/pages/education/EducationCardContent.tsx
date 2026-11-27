@@ -62,7 +62,7 @@ const EducationCardContent = ({
                ) : null
             }
             lines={lines}
-            fallbackIcon={GraduationCap}
+            icon={GraduationCap}
             isMobile={isMobile}
          />
       </TimelineEntry>

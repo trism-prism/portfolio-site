@@ -111,7 +111,7 @@ const TimelineCardContent = ({
             title={item.title}
             meta={item.position ? <EntryMeta>{item.position}</EntryMeta> : null}
             lines={item.summary ? [item.summary] : []}
-            fallbackIcon={Building2}
+            icon={Building2}
             isMobile={isMobile}
          />
       </TimelineEntry>

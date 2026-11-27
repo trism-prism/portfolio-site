@@ -1,14 +1,10 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { getOrgLogo } from "@utils/orgLogos";
 import { ENTRY_INDENT, LOGO_GAP, LOGO_TILE } from "./entryStyles";
 
-// On the Lantern layer (D-29): a stone logo tile, the org in the display
-// face, the role in bone (styles in lantern.css: .lh-org-tile, .lh-org,
-// .lh-role, .lh-entry-text). Every organisation currently gets the neutral
-// placeholder mark (src/utils/orgLogos.tsx).
-const LOGO_SIZE = 30;
-const LOGO_MAX_WIDTH = LOGO_TILE - 8;
+// On the Lantern layer (D-29): a stone tile with the card's icon (no org
+// logos: Tristan, round 54), the org in the display face, the role in bone
+// (styles in lantern.css: .lh-org-tile, .lh-org, .lh-role, .lh-entry-text).
 
 /** The small label at the end of the name row: employment type, CGPA. A
     small stone tag. */
@@ -25,8 +21,8 @@ interface EntryHeaderProps {
    meta?: ReactNode;
    /** Supporting lines under the title (a summary, a department, a board). */
    lines?: string[];
-   /** Shown in the tile when the org has no registered logo. */
-   fallbackIcon: LucideIcon;
+   /** The tile's icon: a building for work, a graduation cap for school. */
+   icon: LucideIcon;
    isMobile: boolean;
 }
 
@@ -38,7 +34,7 @@ const EntryHeader = ({
    title,
    meta,
    lines = [],
-   fallbackIcon: Fallback,
+   icon: Icon,
    isMobile,
 }: Readonly<EntryHeaderProps>) => {
    const indent = isMobile ? 0 : ENTRY_INDENT;
@@ -50,9 +46,7 @@ const EntryHeader = ({
                className="lh-plate lh-org-tile"
                style={{ width: LOGO_TILE, height: LOGO_TILE, flexShrink: 0 }}
             >
-               {getOrgLogo(org, LOGO_SIZE, LOGO_MAX_WIDTH) ?? (
-                  <Fallback size={20} color="currentColor" aria-hidden="true" />
-               )}
+               <Icon size={20} color="currentColor" aria-hidden="true" />
             </div>
             <h3
                className="lh-org"

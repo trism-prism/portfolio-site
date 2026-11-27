@@ -1,7 +1,6 @@
 import { Building2 } from "lucide-react";
 import ModalHeaderShell from "@components/ui/ModalHeaderShell";
 import { getSectionCopy } from "@data/sections";
-import { getOrgLogo } from "@utils/orgLogos";
 import type { ProfessionalExperience } from "@/types";
 
 interface ModalHeaderProps {
@@ -26,9 +25,7 @@ const ModalHeader = ({ experience, onClose, isMobile }: ModalHeaderProps) => {
                className="lh-plate lh-org-tile"
                style={{ width: tile, height: tile, flexShrink: 0 }}
             >
-               {getOrgLogo(experience.company, isMobile ? 16 : 18) ?? (
-                  <Building2 size={isMobile ? 16 : 18} aria-hidden="true" />
-               )}
+               <Building2 size={isMobile ? 16 : 18} aria-hidden="true" />
             </span>
             <div style={{ minWidth: 0 }}>
                <h2
