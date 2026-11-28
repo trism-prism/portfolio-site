@@ -57,6 +57,11 @@ import {
    paintSet,
    relight,
 } from "@components/layout/Footer/scenes/lantern/paint";
+import {
+   clipFrame,
+   clipLength,
+   SEATED,
+} from "@components/layout/Footer/scenes/lantern/seated";
 
 describe("sprite timing", () => {
    it("steps frames at the sheet's rate and wraps", () => {
@@ -211,24 +216,53 @@ describe("lantern scene set", () => {
       expect(ART).toBe(1);
    });
 
-   it("keeps the figure, the lantern and the bench inside the stage, at human scale", () => {
+   it("seats the figure on the bench under the lantern, inside the stage", () => {
       for (const [w, h] of SIZES) {
-         const { figure, lantern, bench, feet, floor, spring } = layoutFor(
-            w,
-            h,
-         );
+         const { figure, lantern, lanterns, bench, feet, floor, spring, mug } =
+            layoutFor(w, h);
          expect(figure.x).toBeGreaterThanOrEqual(0);
-         expect(figure.y + 114).toBe(feet); // feet on the floor, in front of the wall
-         expect(feet).toBeGreaterThan(floor);
-         // the arches stand well above the figure's head
+         expect(figure.x + SEATED.frameWidth).toBeLessThan(w);
+         // boots on the floor, just in front of the bench's feet
+         const boots = figure.y + SEATED.feet.y;
+         expect(boots).toBeGreaterThan(floor);
+         expect(boots).toBeGreaterThanOrEqual(bench.feet);
+         expect(boots).toBeLessThanOrEqual(feet);
+         // it sits on the bench's left half, its seat row on the plank
+         const sx = figure.x + SEATED.feet.x;
+         expect(sx).toBeGreaterThan(bench.x0);
+         expect(sx).toBeLessThan((bench.x0 + bench.x1) / 2);
+         expect(
+            Math.abs(figure.y + SEATED.seatRow - bench.seat),
+         ).toBeLessThanOrEqual(4);
+         // the arches stand well above it, and its lantern hangs above its hood
          expect(feet - spring).toBeGreaterThan(1.3 * 114);
          expect(lantern.y - 13 - 9).toBeGreaterThanOrEqual(0);
+         expect(lantern.y + 9).toBeLessThan(figure.y);
          expect(bench.x1).toBeLessThan(w);
-         // the lantern hangs clear of the sprite's frame
-         expect(lantern.x - 7).toBeGreaterThan(
-            figure.x + sheets.frameWidth - 1,
-         );
+         // the steam rises from the mug in its hands
+         expect(mug.x).toBeGreaterThan(figure.x);
+         expect(mug.y).toBeGreaterThan(figure.y);
+         // every lantern hangs at one height, two to a pier
+         expect(new Set(lanterns.map((l) => l.y)).size).toBe(1);
+         expect(lanterns[0]).toMatchObject({ x: lantern.x, y: lantern.y });
       }
+   });
+
+   it("plays the seated clips: the rest holds, the cheers ends", () => {
+      const rest = SEATED.clips.rest;
+      expect(clipFrame("rest", 0).frame).toBe(rest.start);
+      expect(clipFrame("rest", clipLength("rest")).frame).toBe(rest.start);
+      expect(clipFrame("rest", 1e7).done).toBe(false);
+      for (const c of ["cheers"] as const) {
+         const { start, frames } = SEATED.clips[c];
+         expect(clipFrame(c, 0)).toEqual({ frame: start, done: false });
+         expect(clipFrame(c, clipLength(c) - 1)).toEqual({
+            frame: start + frames - 1,
+            done: false,
+         });
+         expect(clipFrame(c, clipLength(c)).done).toBe(true);
+      }
+      expect(SEATED.frames).toBe(rest.frames + SEATED.clips.cheers.frames);
    });
 
    it("paints the same picture for the same size", () => {

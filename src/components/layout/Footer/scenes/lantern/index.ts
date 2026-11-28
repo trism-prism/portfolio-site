@@ -1,29 +1,26 @@
-/* Footer scene "lantern" (Lantern Hours). The hooded spellblade mascot
-   stands in a covered stone arcade at night, in front of a dark arch, beside
-   a pier that carries a lantern. Rain falls beyond the arches. The set is
-   painted in code on the sprite's own pixel grid (paint.ts). The mascot is
-   the approved idle loop (tools/facet, exported by
-   tools/facet/export_site.py).
+/* Footer scene "lantern" (Lantern Hours). The hooded spellblade mascot sits
+   on an iron bench under a lantern in a covered stone arcade at night, a mug
+   in its hands and its sword leaning on the bench (rounds 75 to 81). Rain
+   falls beyond the arches. The set is painted in code on the sprite's own
+   pixel grid (paint.ts); the figure is the seated sheet (seated.ts).
 
    Three layers, back to front:
    - the set: static, repainted only on a resize, a Reduced change or the
      rare draught that dims the flame;
-   - the weather: rain and steam on their own canvas, redrawn every display
-     frame so drops move a pixel at a time (review round 2: smooth, not
-     stepped);
-   - the mascot's own canvas.
+   - the weather: rain and the mug's steam on their own canvas, redrawn every
+     display frame so drops move a pixel at a time (review round 2: smooth,
+     not stepped);
+   - the figure's own canvas: it rests still and raises the mug to the
+     viewer when the pointer arrives on it or it is tapped (round 81 removed
+     the sip). The steam rises only while it rests.
 
    Lifecycle: mount builds the DOM and returns. The set is painted from the
-   first ResizeObserver callback; once the sprite's sheet is in, ctx.ready()
-   follows. Weather and the draught run only while visible and not Reduced;
-   Reduced is one composed still. */
+   first ResizeObserver callback; once the figure's sheet is in, ctx.ready()
+   follows. Weather, the draught and the figure run only while visible and
+   not Reduced; Reduced is one composed still. */
 
-import {
-   backingScale,
-   createSpritePlayer,
-} from "@components/mascot/spritePlayer";
-import idleSheet from "@assets/mascot/idle.png";
-import sheets from "@assets/mascot/sheets.json";
+import { backingScale } from "@components/mascot/spritePlayer";
+import seatedSheet from "@assets/mascot/mugseat.png";
 import type { FooterSceneMount } from "../types";
 import {
    ambientAt,
@@ -31,17 +28,22 @@ import {
    bayer,
    composeLit,
    drawLantern,
-   levelAt,
+   levelOfAll,
    noise,
    paintSet,
    type SceneSet,
 } from "./paint";
+import { type Clip, clipFrame, SEATED } from "./seated";
 import "./lantern.css";
 
 const POOL = 72; // the lantern's pool radius, art pixels
 const REBUILD_MS = 150;
-const RAIN_DENSITY = 1 / 260; // drops per opening pixel
-const RAIN_SPEED = [38, 60]; // art pixels per second
+const RAIN_DENSITY = 1 / 340; // drops per opening pixel
+// Art pixels per second: near real rain (round 81). At the figure's scale
+// (117 px for about 1.75 m) real rain's 9 m/s is about 600 px/s; this sits
+// between that and the GitHub README's scene.
+const RAIN_SPEED = [320, 460];
+const STREAK = 8; // a drop's streak in art pixels, its tail fainter
 const STEAM_RATE = 0.18; // wisp cycles per second
 const RAIN = ["#9fb2cc", "#5a6a86", "#2a3854"]; // in the pool, at its edge, in the night
 
@@ -76,19 +78,18 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    const viewCtx = view.getContext("2d");
    const weatherCtx = weather.getContext("2d");
 
-   const { frameWidth, frameHeight, loops } = sheets;
-   const player = createSpritePlayer(
-      {
-         src: idleSheet,
-         frameWidth,
-         frameHeight,
-         frames: loops.idle.frames,
-         fps: loops.idle.fps,
-      },
-      { scale: ART },
-   );
-   player.setReduced(reduced);
-   figure.append(player.canvas);
+   // The figure: its own canvas, drawn from the seated sheet.
+   const { frameWidth: fw, frameHeight: fh } = SEATED;
+   const body = document.createElement("canvas");
+   body.className = "sprite-player";
+   body.setAttribute("aria-hidden", "true");
+   figure.append(body);
+   const bodyCtx = body.getContext("2d");
+   const sheet = new Image();
+   let alpha: Uint8ClampedArray | null = null; // the sheet's alpha, for the hover
+   let clip: Clip = "rest";
+   let clipStart = 0; // when the clip began (performance.now())
+   let shown = -1; // the sheet frame on the canvas
 
    let set: SceneSet | null = null;
    let lit: Uint8ClampedArray | null = null;
@@ -96,6 +97,49 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    let drops: Drop[] = [];
    let backing = 1;
    let shownDim: boolean | null = null;
+
+   const drawFigure = (index: number) => {
+      if (!bodyCtx || !sheet.naturalWidth || index === shown) return;
+      shown = index;
+      bodyCtx.imageSmoothingEnabled = false;
+      bodyCtx.clearRect(0, 0, body.width, body.height);
+      bodyCtx.drawImage(
+         sheet,
+         index * fw,
+         0,
+         fw,
+         fh,
+         0,
+         0,
+         fw * backing,
+         fh * backing,
+      );
+   };
+   const sizeFigure = () => {
+      body.width = fw * backing;
+      body.height = fh * backing;
+      body.style.width = `${fw * ART}px`;
+      body.style.height = `${fh * ART}px`;
+      shown = -1;
+   };
+   const rest = (now: number) => {
+      clip = "rest";
+      clipStart = now;
+   };
+   const play = (next: Clip, now: number) => {
+      clip = next;
+      clipStart = now;
+   };
+   // Advance the figure's clock; returns whether the mug is in the lap.
+   const stepFigure = (now: number) => {
+      let at = clipFrame(clip, now - clipStart);
+      if (at.done) {
+         rest(now);
+         at = clipFrame(clip, 0);
+      }
+      drawFigure(at.frame);
+      return clip === "rest";
+   };
 
    // The set: the lit composite and the lantern, flame lit or dimmed.
    const paintSetLayer = (dim: boolean) => {
@@ -121,11 +165,11 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       viewCtx.drawImage(art, 0, 0, w * backing, h * backing);
    };
 
-   // The weather: rain beyond the arches and steam from the mug.
-   const paintWeather = (now: number) => {
+   // The weather: rain beyond the arches and steam from the mug while it rests.
+   const paintWeather = (now: number, steam = true) => {
       if (!set || !weatherCtx) return;
       const { layout, opening } = set;
-      const { w, h, lantern, mug } = layout;
+      const { w, h, lanterns, mug } = layout;
       weatherCtx.clearRect(0, 0, weather.width, weather.height);
       const dot = (x: number, y: number, c: string, k = 1) => {
          if (x < 0 || y < 0 || x >= w || y >= h) return;
@@ -137,8 +181,8 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       if (!reduced) {
          const span = layout.floor + 12;
          for (const d of drops) {
-            const y = Math.floor((d.y0 + d.v * t) % span) - 6;
-            for (let k = 0; k < 4; k++) {
+            const y = Math.floor((d.y0 + d.v * t) % span) - STREAK;
+            for (let k = 0; k < STREAK; k++) {
                const yy = y + k;
                const xx = d.x + Math.floor(yy * 0.08);
                if (
@@ -149,17 +193,17 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
                   !opening[yy * w + xx]
                )
                   continue;
-               const lvl = levelAt(xx, yy, lantern.x, lantern.y, POOL);
+               const lvl = levelOfAll(xx, yy, lanterns, POOL);
                dot(
                   xx,
                   yy,
                   lvl <= 1 ? RAIN[0] : lvl <= 3 ? RAIN[1] : RAIN[2],
-                  ambientAt(layout, xx, yy),
+                  ambientAt(layout, xx, yy) * (k < STREAK / 2 ? 0.6 : 1),
                );
             }
          }
       }
-      for (let s = 0; s < 3; s++) {
+      for (let s = 0; steam && s < 3; s++) {
          const phase = reduced ? 0.3 + s * 0.2 : (t * STEAM_RATE + s / 3) % 1;
          const top = mug.y - 1 - Math.floor(phase * 12);
          for (let k = 0; k < 4; k++) {
@@ -193,6 +237,7 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       art.height = h;
       frame = artCtx ? artCtx.createImageData(w, h) : null;
       backing = backingScale(ART, window.devicePixelRatio || 1);
+      sizeFigure();
       for (const c of [view, weather]) {
          c.width = w * backing;
          c.height = h * backing;
@@ -214,7 +259,8 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       );
       const now = performance.now();
       paintSetLayer(dimAt(now));
-      paintWeather(now);
+      paintWeather(now, clip === "rest");
+      drawFigure(clipFrame(clip, reduced ? 0 : now - clipStart).frame);
    };
 
    // The loop: every display frame while visible and not Reduced.
@@ -223,16 +269,62 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       raf = requestAnimationFrame(tick);
       const dim = dimAt(now);
       if (dim !== shownDim) paintSetLayer(dim);
-      paintWeather(now);
+      paintWeather(now, stepFigure(now));
    };
    const sync = () => {
       const run = visible && !reduced && !dead && set !== null;
-      if (run && !raf) raf = requestAnimationFrame(tick);
+      if (run && !raf) {
+         // Every visit starts at rest, the mug in the lap.
+         rest(performance.now());
+         raf = requestAnimationFrame(tick);
+      }
       if (!run && raf) {
          cancelAnimationFrame(raf);
          raf = 0;
       }
+      if (!run) {
+         clip = "rest";
+         drawFigure(clipFrame("rest", 0).frame);
+      }
    };
+
+   // The pointer on the figure (round 75): it raises the mug to the viewer,
+   // once per arrival, only at rest. Its canvas never takes the pointer, so
+   // the page under it stays clickable: the hit test reads the sheet's own
+   // pixels, with a pixel of slack.
+   let over = false;
+   const hit = (cx: number, cy: number) => {
+      if (!alpha || shown < 0) return false;
+      const r = body.getBoundingClientRect();
+      const x = Math.floor((cx - r.left) / ART);
+      const y = Math.floor((cy - r.top) / ART);
+      if (x < -1 || y < -1 || x > fw || y > fh) return false;
+      const sw = sheet.naturalWidth;
+      for (let dy = -1; dy <= 1; dy++)
+         for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx;
+            const yy = y + dy;
+            if (xx < 0 || yy < 0 || xx >= fw || yy >= fh) continue;
+            if (alpha[yy * sw + shown * fw + xx] > 0) return true;
+         }
+      return false;
+   };
+   const cheers = () => {
+      if (!raf || clip !== "rest") return;
+      play("cheers", performance.now());
+   };
+   const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      const now = raf !== 0 && hit(e.clientX, e.clientY);
+      if (now && !over) cheers();
+      over = now;
+   };
+   const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch" && raf && hit(e.clientX, e.clientY))
+         cheers();
+   };
+   document.addEventListener("pointermove", onMove, { passive: true });
+   document.addEventListener("pointerdown", onDown, { passive: true });
 
    let rebuildTimer = 0;
    const observer = new ResizeObserver((entries) => {
@@ -251,24 +343,42 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    });
    observer.observe(root);
 
-   void player.ready.then(() => {
-      if (!dead) ctx.ready();
+   const loaded = new Promise<void>((done) => {
+      sheet.onload = () => done();
+      sheet.onerror = () => done();
+   });
+   sheet.src = seatedSheet;
+   void loaded.then(() => {
+      if (dead) return;
+      if (sheet.naturalWidth) {
+         const c = document.createElement("canvas");
+         c.width = sheet.naturalWidth;
+         c.height = sheet.naturalHeight;
+         const g = c.getContext("2d");
+         if (g) {
+            g.drawImage(sheet, 0, 0);
+            const d = g.getImageData(0, 0, c.width, c.height).data;
+            alpha = new Uint8ClampedArray(c.width * c.height);
+            for (let i = 0; i < alpha.length; i++) alpha[i] = d[i * 4 + 3];
+         }
+      }
+      shown = -1;
+      drawFigure(clipFrame(clip, 0).frame);
+      ctx.ready();
    });
 
    return {
       setReduced: (next) => {
          if (dead || next === reduced) return;
          reduced = next;
-         player.setReduced(next);
          const now = performance.now();
          paintSetLayer(dimAt(now));
-         paintWeather(now);
          sync();
+         paintWeather(now, clip === "rest");
       },
       setVisible: (next) => {
          if (dead || next === visible) return;
          visible = next;
-         player.setPlaying(next);
          sync();
       },
       destroy: () => {
@@ -277,7 +387,10 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
          sync();
          observer.disconnect();
          window.clearTimeout(rebuildTimer);
-         player.destroy();
+         document.removeEventListener("pointermove", onMove);
+         document.removeEventListener("pointerdown", onDown);
+         sheet.onload = null;
+         sheet.onerror = null;
          root.remove();
       },
    };

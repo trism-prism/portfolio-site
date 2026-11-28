@@ -1,15 +1,16 @@
 /* The lantern scene's set, painted in code on the sprite's own pixel grid.
 
    One art pixel = ART CSS pixels, the mascot sprite's scale. The set and
-   the figure share that grid. At ART = 1 the figure (117 px tall) stands at
-   human scale against the architecture: arch openings about twice its
-   height, stones, bench and mug sized to match (review round 2).
+   the figure share that grid. At ART = 1 the figure (117 px standing, 100
+   seated) is at human scale against the architecture: arch openings about
+   twice its standing height, stones and the bench sized to match (review
+   round 2, round 77).
 
-   The space: a covered stone arcade at night. The figure stands forward on
-   the arcade's floor in front of a dark arch, so it reads against the night.
-   To its right a pier carries a lantern on a scrolled bracket, with a bench
-   and a mug below. Rain falls only beyond the arches. Depth is drawn, not
-   implied:
+   The space: a covered stone arcade at night. A pier carries a lantern on a
+   scrolled bracket, with a bench below, where the figure sits with its mug
+   (round 79). Every pier carries a lantern on each face, so each arch has
+   one on both sides (round 76); the night still frames the group. Rain falls
+   only beyond the arches. Depth is drawn, not implied:
    - piers are pilasters (plinth, impost block, lit and shadowed edges);
    - each arch shows its thickness: the inner face on the side away from the
      viewer, a soffit band under the curve, radial voussoir joints;
@@ -23,13 +24,14 @@ import {
    IRON,
    LANTERN_OY,
 } from "@components/lantern/lanternArt";
+import sheets from "@assets/mascot/sheets.json";
+import { BENCH_ART } from "./benchArt";
 
 export const ART = 1;
 
-// The mascot frame (padded master, tools/facet): its feet rest on this row
-// and its body's centre is this column.
-const FEET_ROW = 114;
-const BODY_CX = 45;
+// The seated figure's frame (tools/facet/mugseat_build.py): where it goes
+// from the lantern's pier and the floor line, and its mug's rim.
+const SEATED = sheets.loops.mugseat;
 
 const OPEN_R = 60; // arch opening radius (opening width 120)
 const PIER_W = 56;
@@ -39,16 +41,33 @@ export interface Layout {
    w: number;
    h: number;
    floor: number; // the wall's base line: the floor starts here
-   feet: number; // where the figure's feet rest, forward on the floor
+   feet: number; // the floor line's front: the arcade's focus sits above it
    spring: number; // the arches spring from this row
-   fx: number; // the figure's opening centre
+   fx: number; // the opening left of the lantern's pier
    pier: number; // centre of the lantern's pier
    vp: { x: number; y: number }; // vanishing point
-   figure: { x: number; y: number };
-   lantern: { x: number; y: number }; // centre of the glass
-   bench: { x0: number; x1: number; seat: number; feet: number };
-   mug: { x: number; y: number };
+   figure: { x: number; y: number }; // the seated figure's frame, top-left
+   lantern: { x: number; y: number }; // centre of the glass: the figure's lantern
+   lanterns: Lamp[]; // every lantern on the stage, the figure's first
+   bench: { x0: number; x1: number; top: number; seat: number; feet: number };
+   mug: { x: number; y: number }; // the left of the rim of the mug in its hands
 }
+
+/** One lantern: its glass centre, the pier it hangs from, and the face it
+    hangs on (-1 the pier's left face, 1 its right). */
+export interface Lamp {
+   x: number;
+   y: number;
+   pier: number;
+   side: -1 | 1;
+}
+
+const LAMP_OUT = PIER_W / 2 + 11; // glass centre from its pier's centre
+
+/* The bench (round 77): a wrought-iron bench with heart scrolls, the rest
+   bench of Hollow Knight's City of Tears as an easter egg Tristan asked for.
+   Generated from his reference and built into benchArt.ts by
+   tools/facet/bench_build.py; it keeps its own iron colours in the pool. */
 
 export const layoutFor = (w: number, h: number): Layout => {
    const floor = h - Math.max(40, Math.round(h * 0.2));
@@ -58,12 +77,28 @@ export const layoutFor = (w: number, h: number): Layout => {
    const fx = cx - 50;
    const pier = fx + BAY / 2;
    const benchFeet = floor + 9;
+   const benchTop = benchFeet - (BENCH_ART.h - 1);
    const bench = {
-      x0: pier - 34,
-      x1: pier + 42,
-      seat: benchFeet - 28,
+      x0: pier - Math.floor(BENCH_ART.w / 2),
+      x1: pier - Math.floor(BENCH_ART.w / 2) + BENCH_ART.w - 1,
+      top: benchTop,
+      seat: benchTop + BENCH_ART.seat,
       feet: benchFeet,
    };
+   const figure = {
+      x: pier + SEATED.place.x,
+      y: floor + SEATED.place.y,
+   };
+   const ly = feet - 124;
+   const lanterns: Lamp[] = [{ x: pier - LAMP_OUT, y: ly, pier, side: -1 }];
+   for (let k = Math.floor(-pier / BAY) - 1; k * BAY + pier < w + BAY; k++) {
+      const p = pier + k * BAY;
+      for (const side of [-1, 1] as const) {
+         if (k === 0 && side === -1) continue;
+         const x = p + side * LAMP_OUT;
+         if (x > -12 && x < w + 12) lanterns.push({ x, y: ly, pier: p, side });
+      }
+   }
    return {
       w,
       h,
@@ -73,10 +108,14 @@ export const layoutFor = (w: number, h: number): Layout => {
       fx,
       pier,
       vp: { x: cx, y: feet - 70 },
-      figure: { x: fx - BODY_CX, y: feet - FEET_ROW },
-      lantern: { x: pier - PIER_W / 2 - 11, y: feet - 124 },
+      figure,
+      lantern: { x: lanterns[0].x, y: ly },
+      lanterns,
       bench,
-      mug: { x: bench.x1 - 18, y: bench.seat - 6 },
+      mug: {
+         x: figure.x + SEATED.mug.x - 2,
+         y: figure.y + SEATED.mug.y,
+      },
    };
 };
 
@@ -101,13 +140,6 @@ const C = {
    slabJoint: "#0f141e",
    slabEdge: "#222c3e",
    wetSky: "#1c2a44",
-   wood: "#4a3a2c",
-   woodTop: "#5a4734",
-   woodShade: "#2e241b",
-   woodLeg: "#2a2119",
-   mug: "#c9b8b0",
-   mugShade: "#8f8079",
-   coffee: "#3a2618",
 } as const;
 
 const hex = (h: string): [number, number, number] => [
@@ -269,32 +301,15 @@ export const paintSet = (w: number, h: number): SceneSet => {
       }
    }
 
-   // Bench in front of the lantern's pier, and the mug on it.
-   const { bench, mug } = layout;
-   for (let x = bench.x0; x <= bench.x1; x++) {
-      put(x, bench.seat, C.woodTop);
-      put(x, bench.seat + 1, C.wood);
-      put(x, bench.seat + 2, C.wood);
-      put(x, bench.seat + 3, C.woodShade);
-   }
-   for (const lx of [bench.x0 + 4, bench.x1 - 5]) {
-      for (let y = bench.seat + 4; y <= bench.feet; y++) {
-         put(lx, y, C.woodLeg);
-         put(lx + 1, y, C.woodLeg);
+   // Bench in front of the lantern's pier; the mug is in the figure's hands.
+   const { bench } = layout;
+   BENCH_ART.rows.forEach((row, ry) => {
+      for (let rx = 0; rx < row.length; rx++) {
+         const k = row.charCodeAt(rx) - 97; // "a" is palette 0, "." is clear
+         if (k >= 0)
+            put(bench.x0 + rx, bench.top + ry, BENCH_ART.palette[k], 0);
       }
-   }
-   for (let y = 0; y < 6; y++) {
-      for (let x = 0; x < 5; x++)
-         put(mug.x + x, mug.y + y, x === 4 ? C.mugShade : C.mug);
-   }
-   for (let x = 1; x <= 3; x++) put(mug.x + x, mug.y, C.coffee);
-   for (const [x, y] of [
-      [5, 1],
-      [6, 2],
-      [6, 3],
-      [5, 4],
-   ])
-      put(mug.x + x, mug.y + y, C.mugShade);
+   });
 
    return { layout, base, lightable, opening };
 };
@@ -350,6 +365,22 @@ export const levelAt = (
    return v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : v < 1.05 ? 3 : NIGHT;
 };
 
+/** The brightest level any lantern gives at (x, y). */
+export const levelOfAll = (
+   x: number,
+   y: number,
+   lamps: readonly Lamp[],
+   radius: number,
+) => {
+   let best = NIGHT;
+   for (const l of lamps) {
+      if (Math.abs(x - l.x) > radius * 1.2) continue;
+      const v = levelAt(x, y, l.x, l.y, radius);
+      if (v < best) best = v;
+   }
+   return best;
+};
+
 /* Away from the lantern the arcade sinks into the night, in dithered steps.
    On a wide stage this frames about three bays around the figure, the way
    the phone does, without zooming out to a row of identical arches (review
@@ -378,16 +409,15 @@ export const composeLit = (
    out: Uint8ClampedArray,
 ) => {
    const { base, lightable, layout } = set;
-   const { w, h, lantern } = layout;
+   const { w, h, lanterns } = layout;
    for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
          const p = y * w + x;
          const i = p * 4;
-         const lvl = lightable[p]
-            ? levelAt(x, y, lantern.x, lantern.y, radius)
-            : NIGHT;
+         const lvl = lightable[p] ? levelOfAll(x, y, lanterns, radius) : NIGHT;
+         // The far pools sink into the night with the arcade around them.
+         const k = ambientAt(layout, x, y);
          if (lvl === NIGHT) {
-            const k = ambientAt(layout, x, y);
             out[i] = base[i] * k;
             out[i + 1] = base[i + 1] * k;
             out[i + 2] = base[i + 2] * k;
@@ -399,38 +429,60 @@ export const composeLit = (
                LEVELS[lvl],
                LEVEL_LIGHT[lvl],
             );
-            out[i] = r;
-            out[i + 1] = g;
-            out[i + 2] = b;
+            out[i] = r * k;
+            out[i + 1] = g * k;
+            out[i + 2] = b * k;
          }
          out[i + 3] = 255;
       }
    }
-   // Wet floor: where the pool is strong, the lantern glints back as broken
+   // Wet floor: where a pool is strong, its lantern glints back as broken
    // cyan dashes, densest straight below it.
    for (let y = layout.floor + 2; y < h; y++) {
       if ((y - layout.floor) % 3 !== 1) continue;
       for (let x = 0; x < w; x++) {
-         if (levelAt(x, y, lantern.x, lantern.y, radius) > 1) continue;
-         const near = 1 - Math.min(1, Math.abs(x - lantern.x) / (radius * 0.5));
-         if (noise(x, y, 5) > 0.12 + 0.5 * near) continue;
+         let near = -1;
+         for (const l of lanterns) {
+            if (Math.abs(x - l.x) > radius * 1.2) continue;
+            if (levelAt(x, y, l.x, l.y, radius) > 1) continue;
+            near = Math.max(
+               near,
+               1 - Math.min(1, Math.abs(x - l.x) / (radius * 0.5)),
+            );
+         }
+         if (near < 0 || noise(x, y, 5) > 0.12 + 0.5 * near) continue;
          const i = (y * w + x) * 4;
-         out[i] = 22;
-         out[i + 1] = 132;
-         out[i + 2] = 164;
+         const k = ambientAt(layout, x, y);
+         out[i] = 22 * k;
+         out[i + 1] = 132 * k;
+         out[i + 2] = 164 * k;
       }
    }
 };
 
 /* ---- the lantern: shared art (src/components/lantern/lanternArt.ts) ---- */
 
-/** The lantern, its chain and its scrolled bracket, drawn last so no light level touches them. */
+/** Every lantern, its chain and its scrolled bracket, drawn last so no light
+    level touches them. A lantern on a pier's right face is the left one
+    mirrored about the pier. `dim` dims the figure's lantern only. */
 export const drawLantern = (
    put: (x: number, y: number, c: string) => void,
    layout: Layout,
    dim: boolean,
 ) => {
-   const { lantern, pier } = layout;
+   layout.lanterns.forEach((lamp, i) => drawLamp(put, lamp, i === 0 && dim));
+};
+
+const drawLamp = (
+   paint: (x: number, y: number, c: string) => void,
+   lamp: Lamp,
+   dim: boolean,
+) => {
+   const { pier, side } = lamp;
+   // Drawn as the left-face lantern, mirrored for the right face.
+   const put = (x: number, y: number, c: string) =>
+      paint(side === -1 ? x : 2 * pier - x, y, c);
+   const lantern = { x: pier - LAMP_OUT, y: lamp.y };
    const top = lantern.y - LANTERN_OY;
    // The prism glass, as the hero's lantern; a flicker dims it to violet.
    drawLanternBody(
