@@ -7,7 +7,7 @@ import { EntryBullets, EntryChipList } from "@components/ui/EntryDetails";
 import TimelineEntry from "@components/ui/TimelineEntry";
 import { getSectionCopy } from "@data/sections";
 import { fillTemplate } from "@utils/fillTemplate";
-import { BLUE_LIGHT } from "@/constants/theme";
+import { SCENE_TINT } from "./scenes/sceneRegistry";
 import TimelineCardScene from "./TimelineCardScene";
 
 const COPY = getSectionCopy("experience");
@@ -18,10 +18,6 @@ interface TimelineCardContentProps {
    onClick?: () => void;
 }
 
-/* The role scenes keep upstream's tint: they draw the upstream owner's
-   engagements and are due to be replaced (REPLACE-BEFORE-PUBLIC), so they
-   aren't restyled. Everything else on the card is on the Lantern layer (D-29). */
-const SCENE_TINT = BLUE_LIGHT;
 const LAYER_ACCENT = "var(--lh-lilac)";
 
 /**

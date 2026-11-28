@@ -7,14 +7,16 @@
          "position": "Internship",
          "company": "Formwork",
          "location": "Remote",
+         "scene": "agent-gateway",
          "summary": "Building and testing a proprietary multi-tenant project management platform used by enterprise clients, from a custom AI agent over MCP to features across its Next.js and Spring Boot stack.",
          "projects": [
             {
                "name": "AI Agent and Platform Releases",
                "date": "Sep 2026 - Present",
+               "scene": "agent-gateway",
                "description": {
                   "1": "Integrated a custom AI agent over MCP into the platform, writing its tool definitions and REST API connections and running accuracy checks before it went live for a general contracting client.",
-                  "2": "Ran a 500+ test-case QA pass and wrote 100+ Linear tickets, diagnosing a JWT auth-caching bug in the Next.js gateway that unblocked a Financials release test run of about 490 cases.",
+                  "2": "Ran a 500+ test-case QA pass and wrote 100+ Linear tickets, diagnosing a JWT auth-caching bug in the Next.js frontend that unblocked a Financials release test run of about 490 cases.",
                   "3": "Implemented a search filtering feature across the Next.js/React and Spring Boot/PostgreSQL modules, shipped to production, and helped audit Liquibase migration flows against source code through CI/CD linting.",
                   "4": "Worked with a team of 7 engineers on the platform's GitHub Actions CI/CD, which ships about 3 releases a week."
                },

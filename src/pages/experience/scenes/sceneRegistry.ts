@@ -2,8 +2,14 @@ import { lazy } from "react";
 import type { ComponentType, LazyExoticComponent } from "react";
 import type { EngagementSceneKey } from "@/types";
 import type { TintProps } from "@pages/projects/covers/kit/sceneTokens";
+import { LANTERN } from "@/constants/lantern";
 
 type EngagementScene = LazyExoticComponent<ComponentType<TintProps>>;
+
+/* The scenes' signal, on the timeline card and in the window: the light's
+   violet. A kit scene needs a saturated signal (K-2; the paler lilac falls
+   under the cover check's tint measure), round 55. */
+export const SCENE_TINT = LANTERN.violet;
 
 /**
  * Animated scene per `scene` key in data/experience.json (on a role or an
@@ -13,11 +19,5 @@ type EngagementScene = LazyExoticComponent<ComponentType<TintProps>>;
  * map lacks.
  */
 export const ENGAGEMENT_SCENES: Record<EngagementSceneKey, EngagementScene> = {
-   "landing-zone": lazy(() => import("./LandingZoneScene")),
-   "security-controls": lazy(() => import("./SecurityControlsScene")),
-   "tf-modernize": lazy(() => import("./TfModernizeScene")),
-   "mlops-loop": lazy(() => import("./MlopsLoopScene")),
-   "consulting-loop": lazy(() => import("./ConsultingLoopScene")),
-   "aws-intern": lazy(() => import("./AwsInternScene")),
-   "intern-devops": lazy(() => import("./InternDevopsScene")),
+   "agent-gateway": lazy(() => import("./FormworkScene")),
 };

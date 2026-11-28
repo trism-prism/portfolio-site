@@ -3,7 +3,8 @@ import { motion } from "motion/react";
 import { FolderGit2 } from "lucide-react";
 import CaseStudyBrief from "@components/ui/CaseStudyBrief";
 import Disclosure from "@components/ui/Disclosure";
-import { BLUE_LIGHT, DURATION, EASING } from "@/constants/theme";
+import { DURATION, EASING } from "@/constants/theme";
+import { SCENE_TINT } from "./scenes/sceneRegistry";
 import type { ExperienceProject } from "@/types";
 import { getSectionCopy } from "@data/sections";
 import ProjectSourceLink from "./ProjectSourceLink";
@@ -41,8 +42,8 @@ const Bullets = ({ items }: { items: string[] }) => (
 
 /* On the Lantern layer (D-29): a stone card with the scene bled to its edge
    behind a stone rule, the name in bone, the four answers, the full list in
-   a stone disclosure, and skills as small stone tags. The scenes keep
-   upstream's tint: they are due to be replaced (REPLACE-BEFORE-PUBLIC). */
+   a stone disclosure, and skills as small stone tags. The scene draws in the
+   light's violet, as on the timeline card (round 55). */
 const ModalProjectCard = ({
    project,
    index,
@@ -67,7 +68,7 @@ const ModalProjectCard = ({
             <div className="lh-card-art" style={row ? ROW_SCENE : undefined}>
                <EngagementScene
                   scene={project.scene}
-                  tint={BLUE_LIGHT}
+                  tint={SCENE_TINT}
                   // No fade: a stone rule parts the scene from the text.
                   style={row ? { height: "100%" } : BANNER}
                />

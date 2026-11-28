@@ -107,14 +107,7 @@ export interface CaseStudy {
 
 // ===== Experience =====
 /** Animated scene keys, one per entry in pages/experience/scenes/sceneRegistry.ts. */
-export type EngagementSceneKey =
-   | "landing-zone"
-   | "security-controls"
-   | "tf-modernize"
-   | "mlops-loop"
-   | "consulting-loop"
-   | "aws-intern"
-   | "intern-devops";
+export type EngagementSceneKey = "agent-gateway";
 
 export interface ExperienceProject {
    name: string;
