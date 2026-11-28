@@ -1,51 +1,37 @@
 [
    {
-      "id": 7,
-      "key": "forward-deployed",
-      "title": "[Focus area 1]",
+      "id": 1,
+      "key": "full-stack",
+      "title": "Full-Stack Projects",
       "list": [
-         "[Point 1]",
-         "[Point 2]",
-         "[Point 3]",
-         "[Point 4]",
-         "[Point 5]",
-         "[Point 6]"
+         "React 19 and Next.js 16 frontends",
+         "ASP.NET Core, Spring Boot, FastAPI, and Node.js API with Websockets",
+         "PostgreSQL, pgvector, and IndexedDB",
+         "Sign-in with rotating refresh tokens and OAuth"
       ]
    },
    {
-      "id": 1,
-      "key": "landing-zones",
-      "title": "[Focus area 2]",
-      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
-   },
-   {
       "id": 2,
-      "key": "iac-cicd",
-      "title": "[Focus area 3]",
-      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
+      "key": "agent-tooling",
+      "title": "AI Agents & Developer Tooling",
+      "list": [
+         "MCP server configuration over REST APIs",
+         "AI-DLC: CLAUDE.md, skills, hooks, subagents",
+         "Multi-agent autonomous spec-driven workflows",
+         "Integrated RAG-based AI architecture",
+         "Agentic data-extraction and analysis"
+      ]
    },
    {
       "id": 3,
-      "key": "cloud-networking",
-      "title": "[Focus area 4]",
-      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
-   },
-   {
-      "id": 4,
-      "key": "mlops-genai",
-      "title": "[Focus area 5]",
-      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
-   },
-   {
-      "id": 5,
-      "key": "agent-tooling",
-      "title": "[Focus area 6]",
-      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
-   },
-   {
-      "id": 6,
-      "key": "full-stack",
-      "title": "[Focus area 7]",
-      "list": ["[Point 1]", "[Point 2]", "[Point 3]", "[Point 4]", "[Point 5]"]
+      "key": "data-analysis",
+      "title": "Data Analysis & Statistics",
+      "list": [
+         "ETL pipelines from public APIs and event feeds",
+         "Statistical modeling with pandas and statsmodels",
+         "Out-of-sample forecasting and calibration",
+         "Machine learning with scikit-learn and XGBoost",
+         "Anomaly detection with Streamlit dashboards"
+      ]
    }
 ]

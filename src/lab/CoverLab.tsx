@@ -13,6 +13,14 @@ import useFreezeAnimations from "@hooks/useFreezeAnimations";
 import { listProjectCovers } from "@pages/projects/covers/coverRegistry";
 import { BASE_GRADIENT } from "@pages/projects/covers/kit/sceneTokens";
 import { enableLabClock, setLabTime } from "@utils/sceneClock";
+import type { ServiceKey } from "@/types";
+import ServiceAnimation from "@pages/services/ServiceAnimation";
+import {
+   ART_COLUMN,
+   ART_COLUMN_WIDE,
+   SCENE_SIGNAL,
+   isWideArt,
+} from "@pages/services/servicesConstants";
 import "@fontsource-variable/geist-mono";
 import "../index.css";
 
@@ -27,6 +35,9 @@ import "../index.css";
  *   /lab/covers.html?ref=GateScene&variant=git
  *       any scene file by name, registered or not (upstream's reference
  *       scenes stay drawable after their projects are cut, K-16)
+ *   /lab/covers.html?service=full-stack
+ *       a focus-area scene (services.json key), in its card's art column at
+ *       the desktop scale, on the scene's lilac signal
  *   /lab/covers.html?list          every registered cover, as JSON in #list
  *
  * &clock=lab holds every loop on the lab clock: window.__labRemount() starts
@@ -57,13 +68,44 @@ const sceneFile = (name: string) => {
 };
 const FILL: CSSProperties = { position: "absolute", inset: 0 };
 
+/* A focus-area scene in its card's art column, at the desktop scale; the
+   column's dot lattice and prism light are left out so the scene reads
+   alone. The id and data attribute match a cover slot's, so clip.cjs and
+   covers.cjs find it the same way. */
+const ServiceSlot = ({ serviceKey }: { serviceKey: ServiceKey }) => (
+   <div
+      id="slot"
+      style={{
+         position: "relative",
+         overflow: "hidden",
+         width: isWideArt(serviceKey) ? ART_COLUMN_WIDE : ART_COLUMN,
+         height: 230,
+         display: "flex",
+         alignItems: "center",
+         justifyContent: "center",
+         background: "#0d121c",
+      }}
+   >
+      {/* fills the column, as the card's art column does: ServiceAnimation
+          fits its scale to its parent's width */}
+      <div
+         data-cover-scene=""
+         style={{ width: "100%", display: "flex", justifyContent: "center" }}
+      >
+         <ServiceAnimation serviceKey={serviceKey} color={SCENE_SIGNAL} />
+      </div>
+   </div>
+);
+
 export const Slot = ({
    slug,
    refName,
    refVariant,
    tint,
    width,
+   service,
 }: {
+   service: ServiceKey | null;
    slug: string;
    refName: string | null;
    refVariant?: string;
@@ -121,6 +163,7 @@ export const Slot = ({
       };
    }, []);
    const [byName] = useState(() => (refName ? sceneFile(refName) : null));
+   if (service) return <ServiceSlot key={mount} serviceKey={service} />;
    const registered = COVERS.find((c) => c.slug === slug);
    const cover = byName ? { Scene: byName, variant: refVariant } : registered;
    if (!cover) return <p id="error">No cover for {refName ?? slug}.</p>;
@@ -174,6 +217,7 @@ if (root && params.has("list")) {
             refVariant={params.get("variant") ?? undefined}
             tint={params.get("tint") ?? "#f0a43a"}
             width={Number(params.get("width") ?? 360)}
+            service={(params.get("service") as ServiceKey | null) ?? null}
          />
       </MotionPreferenceProvider>,
    );

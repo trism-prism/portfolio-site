@@ -156,11 +156,10 @@
       }
    },
    "services": {
-      "hidden": true,
       "nav": "Focus Areas",
       "title": "Focus Areas",
-      "subtitle": "[Subtitle: what the work covers]",
-      "blurb": "[Blurb: the areas the work covers]",
+      "subtitle": "What I work on",
+      "blurb": "My areas of focus, for work and my own projects.",
       "cta": "Ask me about this",
       "cta_label": "Ask about {title}"
    },

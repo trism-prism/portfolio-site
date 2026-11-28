@@ -428,14 +428,7 @@ export interface SkillsFile extends SkillsData {
 // ===== Services =====
 /** Stable service id: picks the card's icon and canvas, so the title stays
  *  free to change. validate-data.js checks it against ServiceAnimation. */
-export type ServiceKey =
-   | "forward-deployed"
-   | "landing-zones"
-   | "iac-cicd"
-   | "cloud-networking"
-   | "mlops-genai"
-   | "agent-tooling"
-   | "full-stack";
+export type ServiceKey = "agent-tooling" | "full-stack" | "data-analysis";
 
 export interface Service {
    id: number;

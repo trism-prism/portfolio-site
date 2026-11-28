@@ -18,6 +18,65 @@
    pointer-events: none;
 }
 
+/* The light behind a scene: the lamplight's prism light (D-28, as .lh-pool
+   on the hero), cyan at the scene's centre, violet further out, peach at the
+   rim, in 4 px dots that thin out with distance; not a glow (C-2). Faint at
+   rest and brighter while the card is hovered or holds focus, as upstream's
+   cards do (Tristan, round 61). */
+.service-art-light {
+   --art-r: 75%;
+   position: absolute;
+   inset: 0;
+   opacity: 0.2;
+   pointer-events: none;
+   transition: opacity 0.2s ease;
+   background: radial-gradient(
+      circle at 50% 50%,
+      var(--lh-cyan) 0,
+      var(--lh-cyan) calc(var(--art-r) * 0.08),
+      var(--lh-violet) calc(var(--art-r) * 0.32),
+      var(--lh-peach) calc(var(--art-r) * 0.6)
+   );
+   -webkit-mask-image:
+      radial-gradient(circle, #000 1px, transparent 1.3px),
+      radial-gradient(
+         circle at 50% 50%,
+         #000 0,
+         rgb(0 0 0 / 0.75) calc(var(--art-r) * 0.3),
+         rgb(0 0 0 / 0.35) calc(var(--art-r) * 0.6),
+         transparent var(--art-r)
+      );
+   mask-image:
+      radial-gradient(circle, #000 1px, transparent 1.3px),
+      radial-gradient(
+         circle at 50% 50%,
+         #000 0,
+         rgb(0 0 0 / 0.75) calc(var(--art-r) * 0.3),
+         rgb(0 0 0 / 0.35) calc(var(--art-r) * 0.6),
+         transparent var(--art-r)
+      );
+   -webkit-mask-size:
+      4px 4px,
+      100% 100%;
+   mask-size:
+      4px 4px,
+      100% 100%;
+   -webkit-mask-repeat: repeat, no-repeat;
+   mask-repeat: repeat, no-repeat;
+   -webkit-mask-composite: source-in;
+   mask-composite: intersect;
+}
+
+.service-card:has(:focus-visible) .service-art-light {
+   opacity: 0.55;
+}
+
+@media (hover: hover) {
+   .service-card:hover .service-art-light {
+      opacity: 0.55;
+   }
+}
+
 .service-list {
    display: flex;
    flex-direction: column;
@@ -25,7 +84,7 @@
    gap: 6px;
 }
 
-/* Seven cards: the lead card (first in services.json, the wide scene) spans
+/* The lead card (first in services.json, the wide scene) spans
    the first row at its own height, then three even rows of two that each
    take the tallest card's height. The lead card's list runs in two columns
    so it does not stretch across the row. */

@@ -2,8 +2,10 @@ import { ArrowRight } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 import type { Service } from "@/types";
 import useBreakpoint from "@hooks/useBreakpoint";
+import useMotionPreference from "@hooks/useMotionPreference";
+import usePointerTilt from "@hooks/usePointerTilt";
 import useSectionNavigation from "@hooks/useSectionNavigation";
-import { EASING } from "@/constants/theme";
+import { DURATION, EASING } from "@/constants/theme";
 import { getSectionCopy } from "@data/sections";
 import { fillTemplate } from "@utils/fillTemplate";
 import {
@@ -31,16 +33,26 @@ const bentoEntry: Variants = {
    },
 };
 
+/* Upstream's lift under the pointer or focus. */
+const HOVER_LIFT = {
+   y: -6,
+   transition: { duration: DURATION.quick, ease: EASING.brisk },
+};
+
 /**
  * A focus area on the Lantern layer (D-29): a stone plate with its scene
- * behind a stone rule. The card isn't a control, so it doesn't tilt, lift or
- * light up under the pointer (M-4, C-2); "Ask me about this" is the lilac
- * text action. The scenes keep their drawing; only their signal colour moves
- * off upstream's blues.
+ * behind a stone rule; "Ask me about this" is the lilac text action. Like
+ * upstream's cards (Tristan, round 61), it tilts toward the pointer, lifts,
+ * and the light behind its scene brightens; none of it on touch or in
+ * Reduced. The scenes keep their drawing; only their signal colour moves off
+ * upstream's blues.
  */
 const ServiceCard = ({ service }: ServiceCardProps) => {
    const { isMobile } = useBreakpoint();
+   const { reducedMotion } = useMotionPreference();
    const { navigateToSection } = useSectionNavigation();
+   const tilt = usePointerTilt();
+   const lift = reducedMotion ? undefined : HOVER_LIFT;
    const IconComponent = SERVICE_ICONS[service.key];
    // The wide-scene card leads the grid across the full row (services.css).
    const lead = isWideArt(service.key);
@@ -50,6 +62,11 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
       <motion.article
          className={`lh-plate lh-service service-card${lead ? " service-card--lead" : ""}${isMobile ? " is-stacked" : ""}`}
          variants={bentoEntry}
+         style={tilt.style}
+         onPointerMove={tilt.onPointerMove}
+         onPointerLeave={tilt.onPointerLeave}
+         whileHover={lift}
+         whileFocus={lift}
       >
          <div
             className="lh-service-art service-art"
@@ -58,6 +75,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
                minHeight: isMobile ? ART_STRIP_HEIGHT : "auto",
             }}
          >
+            <div aria-hidden="true" className="service-art-light" />
             <ServiceAnimation
                serviceKey={service.key}
                color={SCENE_SIGNAL}

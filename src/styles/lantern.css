@@ -1483,7 +1483,8 @@
    rules are scoped under .lh-services) ===== */
 
 /* A focus area: a stone plate, its scene behind a stone rule (beside the copy
-   on wider screens, above it on phones). Not a control: no lift or light. */
+   on wider screens, above it on phones). It tilts, lifts and lights its scene
+   under the pointer, as upstream's cards do (Tristan, round 61). */
 .lh-plate.lh-service {
    display: flex;
    align-items: stretch;

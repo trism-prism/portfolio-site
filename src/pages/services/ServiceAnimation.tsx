@@ -5,13 +5,9 @@ import useFreezeAnimations from "@hooks/useFreezeAnimations";
 import useMotionPreference from "@hooks/useMotionPreference";
 import usePauseOffscreen from "@hooks/usePauseOffscreen";
 import useSceneClock from "@hooks/useSceneClock";
-import FdeAnim from "./animations/FdeAnim";
-import GovernanceAnim from "./animations/GovernanceAnim";
-import PipelineAnim from "./animations/PipelineAnim";
-import NetworkAnim from "./animations/NetworkAnim";
-import MlopsLoopAnim from "./animations/MlopsLoopAnim";
-import AgentToolAnim from "./animations/AgentToolAnim";
-import StackAnim from "./animations/StackAnim";
+import DataAnalysisAnim from "./animations/DataAnalysisAnim";
+import AgentLoopAnim from "./animations/AgentLoopAnim";
+import FullStackAnim from "./animations/FullStackAnim";
 import {
    ART_CANVAS,
    ART_CANVAS_WIDE,
@@ -34,17 +30,13 @@ interface ServiceAnimationProps {
  * below, one per line, and fails on any service whose key this map lacks.
  */
 const ANIM_MAP: Record<ServiceKey, React.FC<{ color: string }>> = {
-   "forward-deployed": FdeAnim,
-   "landing-zones": GovernanceAnim,
-   "iac-cicd": PipelineAnim,
-   "cloud-networking": NetworkAnim,
-   "mlops-genai": MlopsLoopAnim,
-   "agent-tooling": AgentToolAnim,
-   "full-stack": StackAnim,
+   "agent-tooling": AgentLoopAnim,
+   "full-stack": FullStackAnim,
+   "data-analysis": DataAnalysisAnim,
 };
 
 // A canvas mounts only while its card sits within this distance of the
-// viewport (as the project covers do), so the seven loops stop once the
+// viewport (as the project covers do), so the loops stop once the
 // section scrolls away instead of running for the rest of the session.
 const ART_MOUNT_MARGIN = "300px 0px";
 
