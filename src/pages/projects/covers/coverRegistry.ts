@@ -19,6 +19,10 @@ const ExitLoopScene = lazy(() => import("./scenes/ExitLoopScene"));
 const DeferralScene = lazy(() => import("./scenes/DeferralScene"));
 const SharedHookScene = lazy(() => import("./scenes/SharedHookScene"));
 const LeaseHandoffScene = lazy(() => import("./scenes/LeaseHandoffScene"));
+const RankedDigestScene = lazy(() => import("./scenes/RankedDigestScene"));
+const SpikeMapScene = lazy(() => import("./scenes/SpikeMapScene"));
+const UpsetStudyScene = lazy(() => import("./scenes/UpsetStudyScene"));
+const RiskCheckScene = lazy(() => import("./scenes/RiskCheckScene"));
 
 type ProjectCover = {
    Scene: SceneComponent;
@@ -38,11 +42,11 @@ const COVER_BY_SLUG: Record<string, ProjectCover> = {
    gengarate: { Scene: TokenRotationScene },
    "lucid-blocks-coop": { Scene: LeaseHandoffScene },
    "prism-studio-kit": { Scene: SharedHookScene },
-   "internship-scout-agent": { Scene: StandIn },
+   "internship-scout-agent": { Scene: RankedDigestScene },
    "docs-qa-copilot": { Scene: CitedAnswerScene },
-   "cfb-upset-study": { Scene: StandIn },
-   tripwire: { Scene: StandIn },
-   "heart-disease-prediction": { Scene: StandIn },
+   "cfb-upset-study": { Scene: UpsetStudyScene },
+   tripwire: { Scene: SpikeMapScene },
+   "heart-disease-prediction": { Scene: RiskCheckScene },
    syncboard: { Scene: StandIn },
    "the-last-signal": { Scene: StandIn },
    "crumble-rumble": { Scene: StandIn },
