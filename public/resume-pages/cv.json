@@ -1,6 +1,6 @@
 {
-   "version": "499c9d8",
-   "updated": "2026-11-18",
+   "version": "c4ceb67",
+   "updated": "2026-11-27",
    "header": {
       "name": "Tristan Morton",
       "tagline": ["Leesburg, VA (willing to relocate)"],
@@ -68,7 +68,7 @@
                   },
                   {
                      "text": [
-                        "Executed a 500+ test-case QA pass and authored 100+ Linear tickets, diagnosing a JWT auth-caching bug in the Next.js gateway where persisted tokens overwrote active sessions, unblocking a ~490-case Financials release test run"
+                        "Executed a 500+ test-case QA pass and authored 100+ Linear tickets, diagnosing a JWT auth-caching bug in the Next.js frontend where persisted tokens overwrote active sessions, unblocking a ~490-case Financials release test run"
                      ],
                      "sub": []
                   },
