@@ -15,6 +15,10 @@ const StandIn = lazy(() => import("./kit/StandIn"));
 const TokenRotationScene = lazy(() => import("./scenes/TokenRotationScene"));
 const CitedAnswerScene = lazy(() => import("./scenes/CitedAnswerScene"));
 const RayWalkScene = lazy(() => import("./scenes/RayWalkScene"));
+const ExitLoopScene = lazy(() => import("./scenes/ExitLoopScene"));
+const DeferralScene = lazy(() => import("./scenes/DeferralScene"));
+const SharedHookScene = lazy(() => import("./scenes/SharedHookScene"));
+const LeaseHandoffScene = lazy(() => import("./scenes/LeaseHandoffScene"));
 
 type ProjectCover = {
    Scene: SceneComponent;
@@ -28,12 +32,12 @@ type ProjectCover = {
  * one, it shows the kit's stand-in (pnpm check:public lists those).
  */
 const COVER_BY_SLUG: Record<string, ProjectCover> = {
-   minivmm: { Scene: StandIn },
+   minivmm: { Scene: ExitLoopScene },
    "2d-visibility-engine": { Scene: RayWalkScene },
-   kiln: { Scene: StandIn },
+   kiln: { Scene: DeferralScene },
    gengarate: { Scene: TokenRotationScene },
-   "lucid-blocks-coop": { Scene: StandIn },
-   "prism-studio-kit": { Scene: StandIn },
+   "lucid-blocks-coop": { Scene: LeaseHandoffScene },
+   "prism-studio-kit": { Scene: SharedHookScene },
    "internship-scout-agent": { Scene: StandIn },
    "docs-qa-copilot": { Scene: CitedAnswerScene },
    "cfb-upset-study": { Scene: StandIn },

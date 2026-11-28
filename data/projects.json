@@ -220,7 +220,7 @@
          "category": "Community",
          "source": "public",
          "title": "prism-studio-kit",
-         "description": "Workspace kit for Claude Code and OpenAI Codex on Windows, made because agents sharing the same folders overlapped or failed to work together, which led to duplicated work, bloated instructions, poisoned context and drift. Deterministic scripts, linters and hooks steer the agents instead of ever-longer instruction files, and an external-repo mode keeps personal tooling out of employer and client repositories.",
+         "description": "Workspace kit for Claude Code and OpenAI Codex on Windows, made because agents sharing the same folders overlapped or failed to work together, which led to duplicated work, bloated instructions, poisoned context and drift. Deterministic scripts, linters and hooks steer the agents instead of ever-longer instruction files.",
          "date": "November 2026",
          "status": "complete",
          "tools_tech": [
@@ -233,9 +233,8 @@
          "features": [
             "Layered instruction files: one for agent behaviour, one for the workspace's layout",
             "Node hooks shared by Claude Code and Codex, with no external dependencies",
-            "External-repo mode that keeps personal hooks and linters out of client repositories",
             "Doctor script that catches instruction drift and draft sprawl",
-            "Checker for .docx, .xlsx, .pptx and .pdf deliverables"
+            "Checker for .docx and .xlsx deliverables"
          ],
          "github": "https://github.com/trism-prism/prism-studio-kit",
          "live": ""
