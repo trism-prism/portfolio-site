@@ -1,7 +1,7 @@
 import { motion, type MotionStyle, type Variants } from "motion/react";
 import { EASING } from "@/constants/theme";
 import useMotionPreference from "@hooks/useMotionPreference";
-import { VIEWPORT_MARGIN } from "@utils/animations";
+import useReveal from "@hooks/useReveal";
 import {
    DRAW_S,
    FIGURE_H,
@@ -98,6 +98,7 @@ const StatFigure = ({
    height,
 }: Readonly<StatFigureProps>) => {
    const { reducedMotion } = useMotionPreference();
+   const reveal = useReveal({ initial: reducedMotion ? "visible" : "hidden" });
 
    // Keyed on the setting: `initial` is read once, so a switch to Reduced
    // before the tile scrolls in remounts the figure at its end state rather
@@ -110,9 +111,7 @@ const StatFigure = ({
          viewBox={`0 0 ${figure.width} ${FIGURE_H}`}
          width={(figure.width * height) / FIGURE_H}
          height={height}
-         initial={reducedMotion ? "visible" : "hidden"}
-         whileInView="visible"
-         viewport={{ once: true, margin: VIEWPORT_MARGIN }}
+         {...reveal}
          style={{ display: "block", overflow: "visible", marginBottom: 6 }}
       >
          {figure.parts.map((part) =>

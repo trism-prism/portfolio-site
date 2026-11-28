@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
-import { sectionRevealEnhanced, VIEWPORT_MARGIN } from "@utils/animations";
+import { sectionRevealEnhanced } from "@utils/animations";
 import useBreakpoint from "@hooks/useBreakpoint";
+import useReveal from "@hooks/useReveal";
 import SectionHeader from "@components/ui/SectionHeader";
 import type { ContentSectionId } from "@/constants/sections";
 
@@ -21,6 +22,7 @@ const PageSection = ({
    maxWidth,
 }: PageSectionProps) => {
    const { isMobile } = useBreakpoint();
+   const reveal = useReveal();
 
    return (
       <motion.div
@@ -28,9 +30,7 @@ const PageSection = ({
          style={{
             padding: isMobile ? "64px 16px" : "96px 24px",
          }}
-         initial="hidden"
-         whileInView="visible"
-         viewport={{ once: true, margin: VIEWPORT_MARGIN }}
+         {...reveal}
          variants={sectionRevealEnhanced}
       >
          {maxWidth ? (

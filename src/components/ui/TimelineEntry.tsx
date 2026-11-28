@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { motion, type Variants } from "motion/react";
 import { MapPin } from "lucide-react";
 import useBreakpoint from "@hooks/useBreakpoint";
-import { staggerItem, VIEWPORT_MARGIN } from "@utils/animations";
+import useReveal from "@hooks/useReveal";
+import { staggerItem } from "@utils/animations";
 import { isPresent, shortMonths, splitDateRange } from "@utils/dateRange";
 import { formatPlace } from "@utils/format";
 import { getSectionCopy } from "@data/sections";
@@ -109,10 +110,10 @@ const Present = () => (
  * node. Desktop: date column, node on the rail (drawn by TimelineSpine),
  * card with its art or list in a column on the right. Below desktop the column becomes a strip on top (art) or moves
  * into the body (a list); phones also drop the date column for a date row.
- * Each layout keeps its own viewport trigger and key: after a resize across
- * the breakpoint the parent is already "visible", so a late-mounting child
- * would stay "hidden", and the desktop entry's parked x offset would carry
- * into the phone card.
+ * Each layout keeps its own key, so the desktop entry's parked x offset never
+ * carries into the phone card. They share one reveal (useReveal): a layout
+ * that mounts after a resize across the breakpoint, once the row has been
+ * seen, animates straight in rather than waiting on a trigger already spent.
  */
 const TimelineEntry = ({
    date,
@@ -124,6 +125,7 @@ const TimelineEntry = ({
    footer,
 }: Readonly<TimelineEntryProps>) => {
    const { isTablet } = useBreakpoint();
+   const reveal = useReveal();
    const { start, end } = splitDateRange(shortMonths(date));
    const active = isPresent(date);
    const place = location ? formatPlace(location) : "";
@@ -226,9 +228,7 @@ const TimelineEntry = ({
             key="mobile"
             layout="position"
             variants={staggerItem}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: VIEWPORT_MARGIN }}
+            {...reveal}
             transition={LAYOUT_TRANSITION}
          >
             {card}
@@ -242,9 +242,7 @@ const TimelineEntry = ({
          layout="position"
          style={ROW}
          variants={desktopEntry}
-         initial="hidden"
-         whileInView="visible"
-         viewport={{ once: true, margin: VIEWPORT_MARGIN }}
+         {...reveal}
          transition={LAYOUT_TRANSITION}
       >
          <div style={DATE_COLUMN}>

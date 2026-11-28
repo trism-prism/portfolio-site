@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { motion, type Variants } from "motion/react";
+import useReveal from "@hooks/useReveal";
 import { MapPin, Briefcase, GraduationCap, Languages } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -44,6 +45,7 @@ const factItem: Variants = {
  * sentence case (T-1), values in the body face.
  */
 const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
+   const reveal = useReveal({ margin: "0px 0px -80px 0px" });
    const facts = useMemo<Fact[]>(() => {
       const degree = getEducation()[0];
       // "Master of Computer Applications (MCA)" -> "MCA", and
@@ -97,9 +99,7 @@ const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
             marginTop: isMobile ? 40 : 56,
             paddingTop: isMobile ? 24 : 32,
          }}
-         initial="hidden"
-         whileInView="visible"
-         viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+         {...reveal}
       >
          {facts.map(({ Icon, label, value }, index) => (
             <motion.div

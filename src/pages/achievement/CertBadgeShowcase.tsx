@@ -1,9 +1,10 @@
 import { motion } from "motion/react";
-import { fadeInUp, VIEWPORT_MARGIN } from "@utils/animations";
+import { fadeInUp } from "@utils/animations";
 import type { Certification } from "@/types";
 import { getSectionCopy } from "@data/sections";
 import { fillTemplate } from "@utils/fillTemplate";
 import useBreakpoint from "@hooks/useBreakpoint";
+import useReveal from "@hooks/useReveal";
 import { isCertActive, sortActiveFirst } from "@utils/certStatus";
 import CertBadge from "./CertBadge";
 
@@ -13,6 +14,7 @@ interface CertBadgeShowcaseProps {
 
 const CertBadgeShowcase = ({ certifications }: CertBadgeShowcaseProps) => {
    const { isMobile } = useBreakpoint();
+   const reveal = useReveal();
    const badgeSize = isMobile ? 90 : 120;
    // Expired badges stay visible (with their Expired tag) but go last, and the
    // heading count only covers the active ones.
@@ -24,9 +26,7 @@ const CertBadgeShowcase = ({ certifications }: CertBadgeShowcaseProps) => {
          <motion.h3
             className="lh-subhead"
             style={{ marginBottom: 28 }}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: VIEWPORT_MARGIN }}
+            {...reveal}
             variants={fadeInUp}
          >
             {getSectionCopy("achievements").subsections.certifications}

@@ -1,11 +1,8 @@
 import { motion } from "motion/react";
-import {
-   staggerContainer,
-   staggerItem,
-   VIEWPORT_MARGIN,
-} from "@utils/animations";
+import { staggerContainer, staggerItem } from "@utils/animations";
 import AnimatedCounter from "@components/ui/AnimatedCounter";
 import useBreakpoint from "@hooks/useBreakpoint";
+import useReveal from "@hooks/useReveal";
 import StatFigure from "./StatFigure";
 import type { Stat, StatsGroup } from "./statsGroups";
 import { CAPTION_STYLE } from "./statsTokens";
@@ -54,35 +51,36 @@ const StatGroup = ({
    heading: string;
    stats: Stat[];
    isMobile: boolean;
-}) => (
-   <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <h3 className="lh-subhead">{heading}</h3>
-      <motion.div
-         variants={staggerContainer}
-         initial="hidden"
-         whileInView="visible"
-         viewport={{ once: true, margin: VIEWPORT_MARGIN }}
-         style={{
-            display: "grid",
-            // minmax(0, 1fr) on mobile so long mono values can shrink instead
-            // of blowing the track out (see CLAUDE.md mobile-grid gotcha).
-            gridTemplateColumns: isMobile
-               ? "repeat(2, minmax(0, 1fr))"
-               : "repeat(auto-fit, minmax(170px, 1fr))",
-            gap: isMobile ? 12 : 16,
-         }}
-      >
-         {stats.map((stat, index) => (
-            <StatTile
-               key={stat.label}
-               stat={stat}
-               index={index}
-               isMobile={isMobile}
-            />
-         ))}
-      </motion.div>
-   </div>
-);
+}) => {
+   const reveal = useReveal();
+   return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+         <h3 className="lh-subhead">{heading}</h3>
+         <motion.div
+            variants={staggerContainer}
+            {...reveal}
+            style={{
+               display: "grid",
+               // minmax(0, 1fr) on mobile so long mono values can shrink instead
+               // of blowing the track out (see CLAUDE.md mobile-grid gotcha).
+               gridTemplateColumns: isMobile
+                  ? "repeat(2, minmax(0, 1fr))"
+                  : "repeat(auto-fit, minmax(170px, 1fr))",
+               gap: isMobile ? 12 : 16,
+            }}
+         >
+            {stats.map((stat, index) => (
+               <StatTile
+                  key={stat.label}
+                  stat={stat}
+                  index={index}
+                  isMobile={isMobile}
+               />
+            ))}
+         </motion.div>
+      </div>
+   );
+};
 
 interface StatsBandProps {
    groups: readonly StatsGroup[];

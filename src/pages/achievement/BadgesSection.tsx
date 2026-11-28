@@ -2,9 +2,10 @@ import { useId, useState } from "react";
 import { motion } from "motion/react";
 import type { LearningBadge } from "@/types";
 import { getSectionCopy } from "@data/sections";
-import { fadeInUp, VIEWPORT_MARGIN } from "@utils/animations";
+import { fadeInUp } from "@utils/animations";
 import { fillTemplate } from "@utils/fillTemplate";
 import useBreakpoint from "@hooks/useBreakpoint";
+import useReveal from "@hooks/useReveal";
 import useScrollAnchor from "@pages/news/useScrollAnchor";
 import RailBadge from "./RailBadge";
 import PrismField from "@components/ui/PrismField";
@@ -26,6 +27,8 @@ const COPY = getSectionCopy("achievements");
 const BadgesSection = ({ badges }: BadgesSectionProps) => {
    const { isMobile } = useBreakpoint();
    const [expanded, setExpanded] = useState(false);
+   const headingReveal = useReveal();
+   const gridReveal = useReveal();
    const gridId = useId();
    // "Show less" pulls the content below upwards; hold the button in place.
    const holdScroll = useScrollAnchor("achievements");
@@ -43,9 +46,7 @@ const BadgesSection = ({ badges }: BadgesSectionProps) => {
          <motion.h3
             className="lh-subhead"
             style={{ marginBottom: 28 }}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: VIEWPORT_MARGIN }}
+            {...headingReveal}
             variants={fadeInUp}
          >
             {COPY.subsections.badges}
@@ -56,9 +57,7 @@ const BadgesSection = ({ badges }: BadgesSectionProps) => {
              grid, in Full as in Reduced: no rail (M-4 has no marquees). */}
          <motion.div
             id={gridId}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: VIEWPORT_MARGIN }}
+            {...gridReveal}
             variants={fadeInUp}
             style={{
                display: "flex",

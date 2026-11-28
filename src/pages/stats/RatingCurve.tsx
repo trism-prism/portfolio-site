@@ -5,6 +5,7 @@ import { getStatsCopy } from "@data/personal";
 import { fillTemplate } from "@utils/fillTemplate";
 import { DURATION, EASING, MONO_FONT } from "@/constants/theme";
 import useMotionPreference from "@hooks/useMotionPreference";
+import useReveal from "@hooks/useReveal";
 import { LANTERN } from "@/constants/lantern";
 
 const COPY = getStatsCopy().platforms.leetcode;
@@ -104,6 +105,11 @@ interface RatingCurveProps {
 /** Contest rating over every attended contest, with the peak marked. */
 const RatingCurve = ({ history, color }: Readonly<RatingCurveProps>) => {
    const { reducedMotion } = useMotionPreference();
+   const reveal = useReveal({
+      margin: "0px",
+      amount: 0.5,
+      initial: reducedMotion ? "visible" : "hidden",
+   });
 
    const chart = useMemo(
       () => (history.length < 2 ? null : buildChart(history)),
@@ -116,11 +122,7 @@ const RatingCurve = ({ history, color }: Readonly<RatingCurveProps>) => {
       : "translate(10px, -50%)";
 
    return (
-      <motion.div
-         initial={reducedMotion ? "visible" : "hidden"}
-         whileInView="visible"
-         viewport={{ once: true, amount: 0.5 }}
-      >
+      <motion.div {...reveal}>
          <span className="sr-only">
             {fillTemplate(COPY.rating_summary, {
                first: chart.firstRating,

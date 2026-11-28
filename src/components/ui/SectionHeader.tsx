@@ -1,5 +1,5 @@
 import { motion, type Variants } from "motion/react";
-import { VIEWPORT_MARGIN } from "@utils/animations";
+import useReveal from "@hooks/useReveal";
 import { DURATION, EASING, MAX_WIDTH } from "@/constants/theme";
 import { CONTENT_SECTIONS, type ContentSectionId } from "@/constants/sections";
 import AccentText from "./AccentText";
@@ -46,6 +46,7 @@ const ruleReveal: Variants = {
 /* On the Lantern layer (D-27, D-29): a cyan lamp before the eyebrow, the
    title in the display face, a stone rule (styles in lantern.css, .lh-head). */
 const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
+   const reveal = useReveal();
    const sectionIndex = CONTENT_SECTIONS.findIndex(
       ({ id }) => id === sectionId,
    );
@@ -57,9 +58,7 @@ const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
             maxWidth: MAX_WIDTH,
          }}
          variants={headerContainer}
-         initial="hidden"
-         whileInView="visible"
-         viewport={{ once: true, margin: VIEWPORT_MARGIN }}
+         {...reveal}
       >
          {subtitle && (
             <motion.div

@@ -1,7 +1,8 @@
 import { motion } from "motion/react";
+import useReveal from "@hooks/useReveal";
 import type { Achievement } from "@/types";
 import { getSectionCopy } from "@data/sections";
-import { fadeInUp, VIEWPORT_MARGIN } from "@utils/animations";
+import { fadeInUp } from "@utils/animations";
 import { isPodium } from "./achievementConstants";
 import CompetitionResult from "./CompetitionResult";
 import "./achievements.css";
@@ -11,6 +12,7 @@ interface CompetitionsSectionProps {
 }
 
 const CompetitionsSection = ({ achievements }: CompetitionsSectionProps) => {
+   const reveal = useReveal();
    if (achievements.length === 0) return null;
 
    const podiumFinishes = achievements.filter((item) => isPodium(item.title));
@@ -27,9 +29,7 @@ const CompetitionsSection = ({ achievements }: CompetitionsSectionProps) => {
          <motion.h3
             className="lh-subhead"
             style={{ marginBottom: 24 }}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: VIEWPORT_MARGIN }}
+            {...reveal}
             variants={fadeInUp}
          >
             {copy.subsections.competitions}

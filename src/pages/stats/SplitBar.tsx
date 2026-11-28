@@ -3,6 +3,7 @@ import type { Variants } from "motion/react";
 import { EASING, MONO_FONT } from "@/constants/theme";
 import { LANTERN } from "@/constants/lantern";
 import useMotionPreference from "@hooks/useMotionPreference";
+import useReveal from "@hooks/useReveal";
 import { CAPTION_STYLE, type SplitSegment } from "./statsTokens";
 
 // The whole bar grows from the left once it is in view, one node for every
@@ -27,13 +28,16 @@ interface SplitBarProps {
 /** A stacked share bar with a legend: top languages, solved by difficulty. */
 const SplitBar = ({ heading, segments, scale }: Readonly<SplitBarProps>) => {
    const { reducedMotion } = useMotionPreference();
+   const reveal = useReveal({
+      margin: "0px",
+      amount: 0.6,
+      initial: reducedMotion ? "visible" : "hidden",
+   });
    const total = scale ?? segments.reduce((sum, { weight }) => sum + weight, 0);
 
    return (
       <motion.div
-         initial={reducedMotion ? "visible" : "hidden"}
-         whileInView="visible"
-         viewport={{ once: true, amount: 0.6 }}
+         {...reveal}
          style={{ display: "flex", flexDirection: "column", gap: 10 }}
       >
          <span style={CAPTION_STYLE}>{heading}</span>

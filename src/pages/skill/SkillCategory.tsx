@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { motion, type Variants } from "motion/react";
-import { VIEWPORT_MARGIN } from "@utils/animations";
+import useReveal from "@hooks/useReveal";
 import { DURATION, EASING } from "@/constants/theme";
 import SkillTagGroup from "./SkillTagGroup";
 
@@ -34,12 +34,9 @@ const ruleVariants: Variants = {
  * (no rails: M-4 has no marquees).
  */
 const SkillCategory = ({ label, items, glyph: Glyph }: SkillCategoryProps) => {
+   const reveal = useReveal();
    return (
-      <motion.div
-         initial="hidden"
-         whileInView="visible"
-         viewport={{ once: true, margin: VIEWPORT_MARGIN }}
-      >
+      <motion.div {...reveal}>
          <motion.h3
             className="lh-rule-head"
             style={{ marginBottom: 24 }}

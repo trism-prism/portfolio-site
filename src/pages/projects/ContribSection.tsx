@@ -1,10 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { motion } from "motion/react";
-import {
-   staggerContainer,
-   staggerItem,
-   VIEWPORT_MARGIN,
-} from "@utils/animations";
+import useReveal from "@hooks/useReveal";
+import { staggerContainer, staggerItem } from "@utils/animations";
 
 interface ContribSectionProps<T extends { url: string }> {
    icon: ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
@@ -21,26 +18,27 @@ const ContribSection = <T extends { url: string }>({
    label,
    items,
    renderItem,
-}: ContribSectionProps<T>) => (
-   <>
-      <p className="lh-contrib-label">
-         <Icon size={14} aria-hidden />
-         {label}
-      </p>
-      <motion.div
-         className="contribution-grid"
-         variants={staggerContainer}
-         initial="hidden"
-         whileInView="visible"
-         viewport={{ once: true, margin: VIEWPORT_MARGIN }}
-      >
-         {items.map((item) => (
-            <motion.div key={item.url} variants={staggerItem}>
-               {renderItem(item)}
-            </motion.div>
-         ))}
-      </motion.div>
-   </>
-);
+}: ContribSectionProps<T>) => {
+   const reveal = useReveal();
+   return (
+      <>
+         <p className="lh-contrib-label">
+            <Icon size={14} aria-hidden />
+            {label}
+         </p>
+         <motion.div
+            className="contribution-grid"
+            variants={staggerContainer}
+            {...reveal}
+         >
+            {items.map((item) => (
+               <motion.div key={item.url} variants={staggerItem}>
+                  {renderItem(item)}
+               </motion.div>
+            ))}
+         </motion.div>
+      </>
+   );
+};
 
 export default ContribSection;
