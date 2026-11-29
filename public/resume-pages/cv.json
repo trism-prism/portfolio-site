@@ -1,6 +1,6 @@
 {
-   "version": "c4ceb67",
-   "updated": "2026-11-27",
+   "version": "7913fa7",
+   "updated": "2026-11-29",
    "header": {
       "name": "Tristan Morton",
       "tagline": ["Leesburg, VA (willing to relocate)"],
@@ -10,6 +10,13 @@
                "t": "a",
                "href": "mailto:tristanjmorton@gmail.com",
                "c": ["tristanjmorton@gmail.com"]
+            }
+         ],
+         [
+            {
+               "t": "a",
+               "href": "https://tristanmorton.com",
+               "c": ["tristanmorton.com"]
             }
          ],
          [
