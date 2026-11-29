@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ABOUT_FACT_KEYS } from "./lib/about-facts.js";
 import { DATA_FILES, contentDir } from "./lib/data-files.js";
-import { SECTION_CONTENT } from "./lib/presence.js";
+import { SECTION_CONTENT, presentSectionIds } from "./lib/presence.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -695,12 +695,17 @@ if (sectionEntries.map(([id]) => id).join() !== [...sectionIds].join()) {
       `must list the sections in page order (${SECTIONS_SOURCE})`,
    );
 }
+// A section that shows needs its subtitle. One that doesn't (News until it has
+// items) may leave it out until then.
+const shownSections = new Set(presentSectionIds([...sectionIds], data));
 for (const [id, copy] of sectionEntries) {
    const path = `sections.${id}`;
    if (!requireRecord(copy, path)) continue;
    requireString(copy.nav, `${path}.nav`);
    requireString(copy.title, `${path}.title`);
-   requireString(copy.subtitle, `${path}.subtitle`);
+   if (shownSections.has(id) || copy.subtitle !== undefined) {
+      requireString(copy.subtitle, `${path}.subtitle`);
+   }
    if (copy.blurb !== undefined) requireString(copy.blurb, `${path}.blurb`);
    // "Hidden for now": the section stays off the site even with content.
    if (copy.hidden !== undefined && typeof copy.hidden !== "boolean") {
@@ -831,7 +836,6 @@ const UI_COPY = {
    },
    footer: {
       copyright: ["year", "name"],
-      disclaimer: [],
       easter_egg: [],
       end_line: [],
       hold_copy: ["email"],
@@ -945,14 +949,19 @@ if (requireArray(glossary, "glossary")) {
 }
 
 // "How it's built" notes (data/annotations.json), keyed by the pin ids in
-// src/constants/annotations.ts.
+// src/constants/annotations.ts. An empty file means no notes yet.
 const ANNOTATIONS_SOURCE = "src/constants/annotations.ts";
-for (const [id, copy] of requireKeyedEntries(
-   annotations,
-   "annotations",
-   readSourceKeys(ANNOTATIONS_SOURCE, /\bid: "([a-z-]+)"/g),
-   ANNOTATIONS_SOURCE,
-)) {
+const noNotes =
+   requireRecord(annotations, "annotations") &&
+   Object.keys(annotations).length === 0;
+for (const [id, copy] of noNotes
+   ? []
+   : requireKeyedEntries(
+        annotations,
+        "annotations",
+        readSourceKeys(ANNOTATIONS_SOURCE, /\bid: "([a-z-]+)"/g),
+        ANNOTATIONS_SOURCE,
+     )) {
    if (!requireRecord(copy, `annotations.${id}`)) continue;
    requireString(copy.title, `annotations.${id}.title`);
    requireString(copy.body, `annotations.${id}.body`);

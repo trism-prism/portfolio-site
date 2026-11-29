@@ -41,7 +41,6 @@
    },
    "footer": {
       "copyright": "© {year} {name}. All rights reserved.",
-      "disclaimer": "[Disclaimer: views are the author's own and not an employer's.]",
       "easter_egg": "You found the secret! Thanks for exploring.",
       "end_line": "You've reached the bottom.",
       "hold_copy": "Hold to copy {email}",

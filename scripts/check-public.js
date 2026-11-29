@@ -24,14 +24,18 @@ const tracked = execFileSync("git", ["ls-files"], {
 const findings = [];
 const finding = (rule, detail) => findings.push(`${rule}: ${detail}`);
 
-/* 1. No bracketed placeholder left in the content. */
+/* 1. No bracketed placeholder left in the content. A pattern's character
+   classes are brackets too, so regex fields are not read as copy. */
+const REGEX_FIELDS = new Set(["validation_pattern"]);
 const strings = (value) =>
    typeof value === "string"
       ? [value]
       : Array.isArray(value)
         ? value.flatMap(strings)
         : value && typeof value === "object"
-          ? Object.values(value).flatMap(strings)
+          ? Object.entries(value)
+               .filter(([key]) => !REGEX_FIELDS.has(key))
+               .flatMap(([, field]) => strings(field))
           : [];
 for (const name of DATA_FILES) {
    const text = strings(JSON.parse(read(`data/${name}.json`)));
@@ -62,9 +66,19 @@ const CREDIT = new Set([
    "public/LICENSE.txt",
    "src/components/layout/Footer/FooterCredit.tsx",
 ]);
+/* Upstream's cover scenes stay in the repo as the reference new covers are
+   drawn from (K-16; Tristan, 2026-11-29: they may be pushed, a visitor to the
+   site must not see them). Nothing the site builds imports them (rule 4), so
+   the project names in them are allowed. */
+const REFERENCE = new Set(
+   Object.keys(
+      JSON.parse(read("docs/redesign/covers/kit-constants.json")).reference,
+   ),
+);
 for (const file of tracked) {
    if (
       CREDIT.has(file) ||
+      REFERENCE.has(file) ||
       file.startsWith("docs/") ||
       file === "scripts/check-public.js"
    )

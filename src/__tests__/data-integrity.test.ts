@@ -91,7 +91,7 @@ describe("portfolio data invariants", () => {
       );
       for (const badge of badges) {
          expect(badge.imageUrl).toMatch(/^\/[\w./-]+\.(svg|png|webp)$/);
-         expect(badge.badgeUrl).toMatch(/^https:\/\/example\.com\/badges\//);
+         expect(badge.badgeUrl).toMatch(/^https:\/\//);
       }
    });
 

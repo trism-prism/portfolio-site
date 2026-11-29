@@ -39,6 +39,10 @@ export const SECTION_CONTENT = {
    contact: () => true,
 };
 
+/** "How it's built" shows its button only when there are notes to pin. */
+export const hasBuildNotes = (annotations) =>
+   Object.keys(annotations ?? {}).length > 0;
+
 /** The section ids, in page order, that show: content and not hidden. */
 export const presentSectionIds = (ids, data) =>
    ids.filter(

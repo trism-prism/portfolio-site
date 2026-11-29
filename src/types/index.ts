@@ -444,7 +444,8 @@ interface SectionCopy {
    nav: string;
    /** May mark ONE word as *accent* (Instrument Serif italic). */
    title: string;
-   subtitle: string;
+   /** Every section that shows has one (validate-data.js). */
+   subtitle?: string;
    /** One line under the section's entry in the desktop "More" menu. */
    blurb?: string;
 }
@@ -676,7 +677,6 @@ export interface UiCopy {
    };
    footer: {
       copyright: string;
-      disclaimer: string;
       easter_egg: string;
       /** May mark ONE word as *accent*, like a section title. */
       end_line: string;

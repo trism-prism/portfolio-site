@@ -162,7 +162,6 @@ const Footer = () => {
                <p>
                   {fillTemplate(COPY.copyright, { year: CURRENT_YEAR, name })}
                </p>
-               <p>{COPY.disclaimer}</p>
                <FooterCredit />
             </div>
          </div>

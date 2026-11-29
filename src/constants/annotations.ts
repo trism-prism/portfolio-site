@@ -3,7 +3,8 @@
    their pin once they mount. The title and body of each note live in
    data/annotations.json, keyed by id; every claim there is checkable in this
    repo. validate-data.js reads the ids below and fails on copy without a pin
-   or a pin without copy. */
+   or a pin without copy. An empty annotations.json means there are no notes
+   yet: the nav and the search offer no "How it's built" button. */
 import annotationCopy from "@content/annotations.json";
 import { getUiCopy } from "@data/ui";
 
@@ -16,8 +17,9 @@ export interface Annotation {
    body: string;
 }
 
-type AnnotationId = keyof typeof annotationCopy;
-type PinTarget = Pick<Annotation, "selector" | "match"> & { id: AnnotationId };
+type PinTarget = Pick<Annotation, "selector" | "match"> & { id: string };
+const NOTES: Partial<Record<string, Pick<Annotation, "title" | "body">>> =
+   annotationCopy;
 
 /* Pins in reading order. */
 const PINS: PinTarget[] = [
@@ -41,11 +43,9 @@ const PINS: PinTarget[] = [
    { id: "contact", selector: "#contact form" },
 ];
 
-export const ANNOTATIONS: Annotation[] = PINS.map(
-   ({ id, selector, match }) => ({
-      id,
-      selector,
-      match,
-      ...annotationCopy[id],
-   }),
+export const ANNOTATIONS: Annotation[] = PINS.flatMap(
+   ({ id, selector, match }) => {
+      const note = NOTES[id];
+      return note ? [{ id, selector, match, ...note }] : [];
+   },
 );

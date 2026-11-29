@@ -1,6 +1,4 @@
-import { useState } from "react";
 import type { LearningBadge } from "@/types";
-import { credlyThumb } from "@utils/credlyThumb";
 import { fillTemplate } from "@utils/fillTemplate";
 import { getSectionCopy } from "@data/sections";
 import { newTabLabel } from "@data/ui";
@@ -19,14 +17,11 @@ interface RailBadgeProps {
 const NAME_PAD = 44;
 
 /**
- * A learning badge: the same link, alt text and Credly thumbnail as
- * CertBadge. On the Lantern layer (D-29) the badges sit still in a wrapped
- * grid (no rail: M-4 has no marquees) and don't spring on hover.
+ * A learning badge: the same link and alt text as CertBadge. On the Lantern
+ * layer (D-29) the badges sit still in a wrapped grid (no rail: M-4 has no
+ * marquees) and don't spring on hover.
  */
 const RailBadge = ({ badge, size }: RailBadgeProps) => {
-   // If the CDN's resized variant fails (transient 5xx / cold cache on newly
-   // synced badges), fall back to the original full-size URL once.
-   const [useOriginal, setUseOriginal] = useState(false);
    const [nameRef, nameCut] = useNameCut<HTMLSpanElement>();
    const artScale = badgeArtScale("badge", badge);
 
@@ -58,8 +53,7 @@ const RailBadge = ({ badge, size }: RailBadgeProps) => {
             }}
          >
             <img
-               src={useOriginal ? badge.imageUrl : credlyThumb(badge.imageUrl)}
-               onError={() => setUseOriginal(true)}
+               src={badge.imageUrl}
                alt={badge.name}
                loading="lazy"
                width={size}

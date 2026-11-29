@@ -176,7 +176,6 @@
       "hidden": true,
       "nav": "News",
       "title": "News",
-      "subtitle": "[Subtitle: news, newest first]",
       "blurb": "Recent releases, merges and milestones",
       "filters": {
          "all": "All",

@@ -517,6 +517,27 @@
    --f: 27px;
 }
 
+/* The picture's window: the porthole's face, cut to the same steps. */
+.lh-disc-view {
+   --f: 27px;
+   position: absolute;
+   inset: var(--lh-edge);
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   overflow: hidden;
+   clip-path: polygon(
+      var(--f) 0,
+      calc(100% - var(--f)) 0,
+      100% var(--f),
+      100% calc(100% - var(--f)),
+      calc(100% - var(--f)) 100%,
+      var(--f) 100%,
+      0 calc(100% - var(--f)),
+      0 var(--f)
+   );
+}
+
 /* The stack ring's tiles: stone, each glyph in its brand colour (as the hero). */
 .lh-orbit-tile {
    color: var(--brand, var(--lh-muted));

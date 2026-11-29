@@ -7,3 +7,4 @@ export function presentSectionIds(
    ids: readonly string[],
    data: Record<string, unknown>,
 ): string[];
+export function hasBuildNotes(annotations: unknown): boolean;

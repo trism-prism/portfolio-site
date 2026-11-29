@@ -9,7 +9,7 @@ import type { ContentSectionId } from "@/constants/sections";
 interface PageSectionProps {
    id: ContentSectionId;
    title: string;
-   subtitle: string;
+   subtitle?: string;
    children: ReactNode;
    maxWidth?: number;
 }

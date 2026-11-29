@@ -1,12 +1,10 @@
 import AvatarFace from "./AvatarFace";
 import { AVATAR_SIZE, DISC_DIAMETER } from "./devAvatarData";
 
-/** Portrait: the illustrated face (AvatarFace) follows the pointer inside a
-    fixed stone porthole, its corners stepped like every plate (D-27). The
-    face is drawn larger and sunk, so its shoulders always run off the
-    porthole's lower edge, even as it leans. */
-const FACE = Math.round(DISC_DIAMETER * 1.2);
-const SINK = Math.round(DISC_DIAMETER * 0.16);
+/** Portrait: the picture (AvatarFace) leans with the pointer inside a fixed
+    stone porthole, its corners stepped like every plate (D-27). The picture
+    is drawn a little larger than its window, so its edges never show. */
+const FACE = Math.round(DISC_DIAMETER * 1.1);
 const AvatarMark = () => (
    <div
       className="lh-plate lh-disc"
@@ -15,10 +13,9 @@ const AvatarMark = () => (
          inset: (AVATAR_SIZE - DISC_DIAMETER) / 2,
          overflow: "hidden",
          cursor: "default",
-         alignItems: "flex-end",
       }}
    >
-      <div style={{ marginBottom: -SINK, flexShrink: 0 }}>
+      <div className="lh-disc-view">
          <AvatarFace size={FACE} />
       </div>
    </div>

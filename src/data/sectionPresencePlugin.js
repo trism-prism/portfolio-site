@@ -4,13 +4,15 @@ import { normalizePath } from "vite";
 import { contentDir } from "../../scripts/lib/data-files.js";
 import {
    SECTION_CONTENT,
+   hasBuildNotes,
    presentSectionIds,
 } from "../../scripts/lib/presence.js";
 
 /* Build-time list of the content sections that have something to show
    (scripts/lib/presence.js), served as virtual:section-presence. Counting
    happens here so the first load never ships the data files just to count
-   them. src/constants/sections.ts filters the page order by it.
+   them. src/constants/sections.ts filters the page order by it. It also says
+   whether there are any "How it's built" notes, for the nav and the search.
    Registered in vite.config.js. */
 
 const MODULE_ID = "virtual:section-presence";
@@ -24,6 +26,7 @@ const FILES = [
    "services",
    "news",
    "sections",
+   "annotations",
 ];
 
 export default function sectionPresence() {
@@ -45,7 +48,10 @@ export default function sectionPresence() {
             data[name] = JSON.parse(readFileSync(fileOf(name), "utf8"));
          }
          const present = presentSectionIds(Object.keys(SECTION_CONTENT), data);
-         return `export const PRESENT_SECTIONS = ${JSON.stringify(present)};`;
+         return [
+            `export const PRESENT_SECTIONS = ${JSON.stringify(present)};`,
+            `export const HAS_BUILD_NOTES = ${hasBuildNotes(data.annotations)};`,
+         ].join("\n");
       },
       handleHotUpdate({ file, server }) {
          if (!FILES.some((name) => normalizePath(fileOf(name)) === file))

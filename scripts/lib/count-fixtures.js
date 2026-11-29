@@ -6,6 +6,130 @@
 
 const take = (list, n) => (Array.isArray(list) ? list.slice(0, n) : list);
 
+/* News and Achievements are empty at launch, and their sections still have to
+   be checked with items, so these stand in. Fixtures only: nothing ships. */
+const SAMPLES = {
+   news: [
+      {
+         date: "2026-11-13",
+         type: "community",
+         text: "[News line 1 417: One sentence of detail goes here. Another sentence of detail goes here.]",
+         link: "https://example.com/news/1",
+         impact: "minor",
+      },
+      {
+         date: "2026-11-10",
+         type: "community",
+         text: "[News line 2 418: One sentence of detail goes here. Another sentence of detail goes here.]",
+         link: "https://example.com/news/2",
+         impact: "minor",
+      },
+      {
+         date: "2026-11-07",
+         type: "community",
+         text: "[News line 3 419: a short line]",
+         link: "https://example.com/news/3",
+         impact: "minor",
+      },
+   ],
+   certifications: [
+      {
+         id: 1,
+         name: "[Certification name 1]",
+         type: "[Type]",
+         issuer: "[Issuer]",
+         issueDate: "2026-09-20",
+         badgeId: "placeholder-badge-1",
+         badgeUrl: "https://example.com/badges/placeholder-badge-1",
+         level: "Intermediate",
+         expiryDate: "2029-09-19",
+         imageUrl: "/badge-placeholder.svg",
+      },
+      {
+         id: 2,
+         name: "[Certification name 2]",
+         type: "[Type]",
+         issuer: "[Issuer]",
+         issueDate: "2026-08-10",
+         badgeId: "placeholder-badge-2",
+         badgeUrl: "https://example.com/badges/placeholder-badge-2",
+         level: "Foundational",
+         expiryDate: "2029-08-09",
+         imageUrl: "/badge-placeholder.svg",
+      },
+      {
+         id: 3,
+         name: "[Certification name 3]",
+         type: "[Type]",
+         issuer: "[Issuer]",
+         issueDate: "2026-06-30",
+         badgeId: "placeholder-badge-3",
+         badgeUrl: "https://example.com/badges/placeholder-badge-3",
+         level: "Intermediate",
+         expiryDate: "2029-06-29",
+         imageUrl: "/badge-placeholder.svg",
+      },
+   ],
+   learning_badges: [
+      {
+         id: 1,
+         name: "[Badge name 7]",
+         type: "[Type]",
+         issuer: "[Issuer]",
+         issueDate: "2026-01-17",
+         badgeId: "placeholder-badge-7",
+         badgeUrl: "https://example.com/badges/placeholder-badge-7",
+         expiryDate: "2026-07-16",
+         imageUrl: "/badge-placeholder.svg",
+      },
+      {
+         id: 2,
+         name: "[Badge name 8]",
+         type: "[Type]",
+         issuer: "[Issuer]",
+         issueDate: "2025-12-07",
+         badgeId: "placeholder-badge-8",
+         badgeUrl: "https://example.com/badges/placeholder-badge-8",
+         level: "Foundational",
+         imageUrl: "/badge-placeholder.svg",
+      },
+      {
+         id: 3,
+         name: "[Badge name 9]",
+         type: "[Type]",
+         issuer: "[Issuer]",
+         issueDate: "2025-10-27",
+         badgeId: "placeholder-badge-9",
+         badgeUrl: "https://example.com/badges/placeholder-badge-9",
+         imageUrl: "/badge-placeholder.svg",
+      },
+   ],
+   achievements: [
+      {
+         id: 1,
+         title: "1st Place - [Event name 1]",
+         organizer: "[Organizer]",
+         date: "June 2026",
+         type: "Competition",
+      },
+      {
+         id: 2,
+         title: "1st Place - [Event name 2]",
+         organizer: "[Organizer]",
+         date: "March 2026",
+         type: "Competition",
+      },
+      {
+         id: 3,
+         title: "2nd Place - [Event name 3]",
+         organizer: "[Organizer]",
+         date: "December 2025",
+         type: "Competition",
+      },
+   ],
+};
+const orSample = (list, name) => (list?.length === 0 ? SAMPLES[name] : list);
+
 /** A copy of `data` (every content file by name) with `n` items of each kind. */
 export const countFixture = (data, n) => {
    const copy = structuredClone(data);
@@ -32,12 +156,21 @@ export const countFixture = (data, n) => {
       n,
    );
    copy.education = take(copy.education, n);
-   copy.news = take(copy.news, n);
+   copy.news = take(orSample(copy.news, "news"), n);
    copy.services = take(copy.services, n);
 
-   achievements.certifications = take(achievements.certifications, n);
-   achievements.learning_badges = take(achievements.learning_badges, n);
-   achievements.achievements = take(achievements.achievements, n);
+   achievements.certifications = take(
+      orSample(achievements.certifications, "certifications"),
+      n,
+   );
+   achievements.learning_badges = take(
+      orSample(achievements.learning_badges, "learning_badges"),
+      n,
+   );
+   achievements.achievements = take(
+      orSample(achievements.achievements, "achievements"),
+      n,
+   );
    if (n === 0) achievements.coding_platform_stats = {};
 
    for (const [key, value] of Object.entries(skills)) {

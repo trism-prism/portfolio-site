@@ -445,8 +445,6 @@ function buildMarkdown(d) {
       "",
       ...contactLines(d),
       "",
-      clean(d.ui.footer.disclaimer),
-      "",
    ].join("\n");
 }
 
@@ -513,8 +511,6 @@ function buildLlmsTxt(d) {
       "## Contact",
       "",
       ...contactLines(d),
-      "",
-      clean(d.ui.footer.disclaimer),
       "",
    ].join("\n");
 }

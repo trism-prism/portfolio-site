@@ -20,7 +20,7 @@ export const getHeroTaglines = (): string[] => personal.hero_taglines;
 export const getHeadline = (): string => personal.headline;
 /** The words before the name in the hero headline ("Hi, I'm"). */
 export const getHeroGreeting = (): string => personal.hero_greeting;
-/** The latest released resume PDF (latex-resume GitHub release asset). */
+/** The resume PDF (public/resume.pdf, written by scripts/build-resume.js). */
 export const getResumeUrl = (): string => personal.site.resume_url;
 
 /** The site chrome copy the first screen draws: skip link, nav, hero, error

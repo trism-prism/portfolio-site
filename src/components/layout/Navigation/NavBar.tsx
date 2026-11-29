@@ -2,6 +2,7 @@ import { memo, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, ScanEye, Search, X } from "lucide-react";
 import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
+import { HAS_BUILD_NOTES } from "virtual:section-presence";
 import { DURATION, EASING } from "@/constants/theme";
 import { LANTERN } from "@/constants/lantern";
 import { getUiCopy } from "@data/copyShell";
@@ -117,16 +118,18 @@ const NavBar = ({
                      activeSection={activeSection}
                      onNavigate={onNavigate}
                   />
-                  <button
-                     type="button"
-                     onClick={toggleAnnotations}
-                     className={`lh-plate lh-chip annotations-trigger${annotationsOn ? " is-on" : ""}`}
-                     aria-pressed={annotationsOn}
-                     title={COPY.notes_label}
-                  >
-                     <ScanEye size={14} aria-hidden="true" />
-                     <span>{COPY.notes}</span>
-                  </button>
+                  {HAS_BUILD_NOTES && (
+                     <button
+                        type="button"
+                        onClick={toggleAnnotations}
+                        className={`lh-plate lh-chip annotations-trigger${annotationsOn ? " is-on" : ""}`}
+                        aria-pressed={annotationsOn}
+                        title={COPY.notes_label}
+                     >
+                        <ScanEye size={14} aria-hidden="true" />
+                        <span>{COPY.notes}</span>
+                     </button>
+                  )}
                   <button
                      type="button"
                      onClick={onOpenPalette}
@@ -151,15 +154,17 @@ const NavBar = ({
                 so a tap never leaves the button stuck in its hover colour. */}
             {isMobile && (
                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <button
-                     type="button"
-                     onClick={toggleAnnotations}
-                     className={`lh-plate lh-icon annotations-trigger${annotationsOn ? " is-on" : ""}`}
-                     aria-pressed={annotationsOn}
-                     aria-label={COPY.notes_label}
-                  >
-                     <ScanEye size={18} aria-hidden="true" />
-                  </button>
+                  {HAS_BUILD_NOTES && (
+                     <button
+                        type="button"
+                        onClick={toggleAnnotations}
+                        className={`lh-plate lh-icon annotations-trigger${annotationsOn ? " is-on" : ""}`}
+                        aria-pressed={annotationsOn}
+                        aria-label={COPY.notes_label}
+                     >
+                        <ScanEye size={18} aria-hidden="true" />
+                     </button>
+                  )}
                   <button
                      type="button"
                      onClick={onOpenPalette}

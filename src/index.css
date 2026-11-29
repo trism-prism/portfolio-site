@@ -597,21 +597,6 @@ html[data-motion="reduced"] .avatar-face {
    animation: none;
 }
 
-/* Wink on hover or tap: three ink ticks pop off the temple. */
-.avatar-face-sparks {
-   position: absolute;
-   left: 76%;
-   top: 16%;
-   width: 9%;
-   height: 16%;
-   overflow: visible;
-   pointer-events: none;
-   /* Ink ticks in the comic; light here, the bust sits on a dark disc */
-   stroke: var(--color-text-primary);
-   stroke-width: 2.4;
-   stroke-linecap: round;
-}
-
 /* ===== The travelling mascot's heading places (Mascot.tsx) ===== */
 /* An anchor at the right end of the rule's top edge; the frame's box and the
    canvas (with room for the spell) hang from it, sized and offset by script. */

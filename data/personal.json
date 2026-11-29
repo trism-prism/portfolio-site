@@ -25,7 +25,7 @@
    "stats": {
       "headings": {
          "highlights": "Highlights",
-         "impact": "At [Employer]",
+         "impact": "Customer work",
          "delivery": "Delivery & credentials",
          "open_source": "Open source",
          "competitive": "Competitive programming"
@@ -35,16 +35,13 @@
             "label": "Customer engagements"
          },
          "years_at_aws": {
-            "label": "Years at [Employer]",
-            "note": "[Note]"
+            "label": "Years in role"
          },
          "speaker_certs": {
-            "label": "Speaker certifications",
-            "note": "[Note]"
+            "label": "Speaker certifications"
          },
          "talks": {
-            "label": "Talks & samples",
-            "note": "[Note]"
+            "label": "Talks & samples"
          },
          "projects": {
             "label": "Projects shipped",

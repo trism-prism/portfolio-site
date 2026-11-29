@@ -1,8 +1,6 @@
-import { useState } from "react";
 import { motion } from "motion/react";
 import { EASING } from "@/constants/theme";
 import { VIEWPORT_MARGIN } from "@utils/animations";
-import { credlyThumb } from "@utils/credlyThumb";
 import { fillTemplate } from "@utils/fillTemplate";
 import { getSectionCopy } from "@data/sections";
 import { newTabLabel } from "@data/ui";
@@ -71,9 +69,6 @@ const CertBadge = ({
    size,
    entranceDelay,
 }: CertBadgeProps) => {
-   // If the CDN's resized variant fails (transient 5xx / cold cache on newly
-   // synced badges), fall back to the original full-size URL once.
-   const [useOriginal, setUseOriginal] = useState(false);
    const [nameRef, nameCut] = useNameCut<HTMLSpanElement>();
    const artScale = badgeArtScale("certification", { issuer, name });
    const expiryMeta = getExpiryMeta(expiryDate);
@@ -121,8 +116,7 @@ const CertBadge = ({
                }}
             >
                <img
-                  src={useOriginal ? imageUrl : credlyThumb(imageUrl)}
-                  onError={() => setUseOriginal(true)}
+                  src={imageUrl}
                   alt={name}
                   loading="lazy"
                   width={size}

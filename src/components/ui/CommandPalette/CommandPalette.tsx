@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Command } from "cmdk";
 import { NAV_SECTIONS } from "@/constants/sections";
+import { HAS_BUILD_NOTES } from "virtual:section-presence";
 import { getContactOptions } from "@data/contact";
 import { getSectionCopy } from "@data/sections";
 import { getResumeUrl, getSocialProfiles } from "@data/personal";
@@ -200,18 +201,22 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                close();
             },
          },
-         {
-            id: "notes",
-            label: ROWS.notes.label,
-            detail: annotationsOn
-               ? ROWS.notes.detail_hide
-               : ROWS.notes.detail_show,
-            keywords: words(ROWS.notes.keywords),
-            onSelect: () => {
-               toggleAnnotations();
-               close();
-            },
-         },
+         ...(HAS_BUILD_NOTES
+            ? [
+                 {
+                    id: "notes",
+                    label: ROWS.notes.label,
+                    detail: annotationsOn
+                       ? ROWS.notes.detail_hide
+                       : ROWS.notes.detail_show,
+                    keywords: words(ROWS.notes.keywords),
+                    onSelect: () => {
+                       toggleAnnotations();
+                       close();
+                    },
+                 },
+              ]
+            : []),
       ];
 
       const feeds: Entry[] = [
