@@ -49,7 +49,8 @@ describe("parseCv", () => {
    it("starts a new link at a line break in the contact block", () => {
       const twoLines = TEX.replace(
          String.raw`{ada@example.org} \textbar{} \href`,
-         String.raw`{ada@example.org}\\href`,
+         // the break (two backslashes), then \href
+         String.raw`{ada@example.org}\\\href`,
       );
       expect(twoLines).not.toBe(TEX);
       expect(parseCv(twoLines).header.links).toEqual(parsed.header.links);
