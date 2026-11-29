@@ -10,7 +10,7 @@ import { PUBLIC_DATA_FILES, contentDir } from "./lib/data-files.js";
 import { newsHash } from "./lib/news-hash.js";
 import { presentSectionIds } from "./lib/presence.js";
 
-const SITE = "https://example.com/";
+const SITE = "https://www.tristanmorton.com/";
 
 // Generated text stays plain: every dash punctuation char (en/em dash
 // included) becomes "-", emoji are dropped.
