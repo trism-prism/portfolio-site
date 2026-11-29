@@ -1,8 +1,8 @@
-import constants from "../../../docs/redesign/covers/kit-constants.json";
+import constants from "../../../scripts/lib/kit-constants.json";
 
 /* The static half of the cover standard (STYLE-SPEC §9, K-1 to K-14): what a
    cover's source may contain, from the values measured on upstream's kit
-   (docs/redesign/covers/kit-constants.json). The cover lab checks the
+   (scripts/lib/kit-constants.json). The cover lab checks the
    rendered half (tools/review/covers.cjs). Returns one line per fault. */
 
 const { allowed } = constants;

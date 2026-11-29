@@ -66,19 +66,17 @@ const CREDIT = new Set([
    "public/LICENSE.txt",
    "src/components/layout/Footer/FooterCredit.tsx",
 ]);
+const KIT = "scripts/lib/kit-constants.json";
 /* Upstream's cover scenes stay in the repo as the reference new covers are
    drawn from (K-16; Tristan, 2026-11-29: they may be pushed, a visitor to the
    site must not see them). Nothing the site builds imports them (rule 4), so
-   the project names in them are allowed. */
-const REFERENCE = new Set(
-   Object.keys(
-      JSON.parse(read("docs/redesign/covers/kit-constants.json")).reference,
-   ),
-);
+   the project names in them are allowed, and in the list of them (KIT). */
+const REFERENCE = new Set(Object.keys(JSON.parse(read(KIT)).reference));
 for (const file of tracked) {
    if (
       CREDIT.has(file) ||
       REFERENCE.has(file) ||
+      file === KIT ||
       file.startsWith("docs/") ||
       file === "scripts/check-public.js"
    )

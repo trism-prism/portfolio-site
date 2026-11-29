@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import constants from "../../docs/redesign/covers/kit-constants.json";
+import constants from "../../scripts/lib/kit-constants.json";
 import { lintCover } from "./helpers/coverLint";
 
 /* The cover standard (STYLE-SPEC §9). New covers live in covers/scenes/ and

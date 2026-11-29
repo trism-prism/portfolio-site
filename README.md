@@ -2,12 +2,12 @@
 
 Tristan Morton's portfolio site. It is a modified version of
 [portfolio-react](https://github.com/Sagargupta16/portfolio-react) by Sagar
-Gupta, taken from commit `83b9cab` and licensed GPL-3.0. All text and art in it
-are placeholders until the design is settled; see `NOTICE.md` for what was
-changed and removed.
+Gupta, taken from commit `83b9cab` and licensed GPL-3.0; see `NOTICE.md` for
+what was changed and removed.
 
 React 19, Vite 8, Tailwind v4 and Motion. The site reads its content from
-`data/*.json` and calls no outside service.
+`data/*.json`. In the browser it calls two outside services: EmailJS for the
+contact form and a public contributions API for the GitHub calendar.
 
 ## Run
 
@@ -19,8 +19,9 @@ pnpm test
 pnpm validate:data
 ```
 
-`scripts/check.ps1 -Tier fast|quick|full` runs the checks in order (types and
-lint; plus tests and data validation; plus the build).
+`scripts/check.ps1 -Tier fast|quick|full` runs the checks in order (formatting,
+lint and types; plus data validation and tests; plus the dependency audit and
+the build).
 
 ## Credit and license
 
