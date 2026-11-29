@@ -44,3 +44,9 @@ docs/redesign/references/
 
 # Count fixtures for the dev server (tools/review/fixtures/make.mjs .fixture <n>)
 .fixture/
+
+# Working material (the design record, content guides and art tools): local
+# only, as upstream keeps its own working files out of the repository. The
+# site builds and passes its checks without it.
+/docs/
+/tools/
