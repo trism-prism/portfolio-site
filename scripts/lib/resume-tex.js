@@ -278,6 +278,11 @@ const parseHeader = (src) => {
    const { args, end } = readArgs(src, at + "\\header".length, 2);
    const parts = [[]];
    for (const node of parseInline(args[1])) {
+      /* a line break in the contact block separates entries too */
+      if (node.t === "br") {
+         parts.push([]);
+         continue;
+      }
       if (typeof node !== "string" || !node.includes("|")) {
          parts.at(-1).push(node);
          continue;

@@ -46,6 +46,15 @@ describe("parseCv", () => {
       ]);
    });
 
+   it("starts a new link at a line break in the contact block", () => {
+      const twoLines = TEX.replace(
+         String.raw`{ada@example.org} \textbar{} \href`,
+         String.raw`{ada@example.org}\\href`,
+      );
+      expect(twoLines).not.toBe(TEX);
+      expect(parseCv(twoLines).header.links).toEqual(parsed.header.links);
+   });
+
    it("makes dated lines entries and undated lines rows", () => {
       expect(parsed.sections.map((s) => s.title)).toEqual([
          "Education",
