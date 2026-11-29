@@ -5,13 +5,15 @@ import CaseStudyBrief from "@components/ui/CaseStudyBrief";
 import Disclosure from "@components/ui/Disclosure";
 import { DURATION, EASING } from "@/constants/theme";
 import { SCENE_TINT } from "./scenes/sceneRegistry";
-import type { ExperienceProject } from "@/types";
+import type { EngagementSceneKey, ExperienceProject } from "@/types";
 import { getSectionCopy } from "@data/sections";
 import ProjectSourceLink from "./ProjectSourceLink";
 import EngagementScene from "./scenes/EngagementScene";
 
 interface ModalProjectCardProps {
    project: ExperienceProject;
+   /** The scene to show: the engagement's own, or the role's (ModalContent). */
+   scene?: EngagementSceneKey;
    index: number;
    /** Scene in a column beside the text: a lone engagement in the wide dialog. */
    row?: boolean;
@@ -46,6 +48,7 @@ const Bullets = ({ items }: { items: string[] }) => (
    light's violet, as on the timeline card (round 55). */
 const ModalProjectCard = ({
    project,
+   scene,
    index,
    row = false,
 }: ModalProjectCardProps) => {
@@ -64,10 +67,10 @@ const ModalProjectCard = ({
          }}
          className={row ? "lh-plate lh-card is-row" : "lh-plate lh-card"}
       >
-         {project.scene && (
+         {scene && (
             <div className="lh-card-art" style={row ? ROW_SCENE : undefined}>
                <EngagementScene
-                  scene={project.scene}
+                  scene={scene}
                   tint={SCENE_TINT}
                   // No fade: a stone rule parts the scene from the text.
                   style={row ? { height: "100%" } : BANNER}

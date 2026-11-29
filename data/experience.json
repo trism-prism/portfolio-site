@@ -13,7 +13,6 @@
             {
                "name": "AI Agent and Platform Releases",
                "date": "Sep 2026 - Present",
-               "scene": "agent-gateway",
                "description": {
                   "1": "Integrated a custom AI agent over MCP into the platform, writing its tool definitions and REST API connections and running accuracy checks before it went live for a general contracting client.",
                   "2": "Ran a 500+ test-case QA pass and wrote 100+ Linear tickets, diagnosing a JWT auth-caching bug in the Next.js frontend that unblocked a Financials release test run of about 490 cases.",

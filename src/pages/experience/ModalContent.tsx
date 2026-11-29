@@ -59,6 +59,12 @@ const ModalContent = ({ experience, isMobile }: ModalContentProps) => {
                <ModalProjectCard
                   key={proj.name}
                   project={proj}
+                  // A lone engagement follows the role's scene, so one key
+                  // swaps the card and the window together.
+                  scene={
+                     proj.scene ??
+                     (projects.length === 1 ? experience.scene : undefined)
+                  }
                   index={i}
                   row={wide && projects.length === 1}
                />

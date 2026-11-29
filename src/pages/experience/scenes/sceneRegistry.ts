@@ -20,4 +20,5 @@ export const SCENE_TINT = LANTERN.violet;
  */
 export const ENGAGEMENT_SCENES: Record<EngagementSceneKey, EngagementScene> = {
    "agent-gateway": lazy(() => import("./FormworkScene")),
+   "qa-run": lazy(() => import("./FormworkQaScene")),
 };

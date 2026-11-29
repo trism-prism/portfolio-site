@@ -107,7 +107,7 @@ export interface CaseStudy {
 
 // ===== Experience =====
 /** Animated scene keys, one per entry in pages/experience/scenes/sceneRegistry.ts. */
-export type EngagementSceneKey = "agent-gateway";
+export type EngagementSceneKey = "agent-gateway" | "qa-run";
 
 export interface ExperienceProject {
    name: string;
@@ -119,7 +119,8 @@ export interface ExperienceProject {
    /** Short label for the link, defaults to "Source" when omitted. */
    linkLabel?: string;
    case_study?: CaseStudy;
-   /** Animated scene of what was built, as a banner on its details card. */
+   /** Animated scene of what was built, as a banner on its details card. A
+    *  role's only engagement shows the role's scene when it names none. */
    scene?: EngagementSceneKey;
 }
 
