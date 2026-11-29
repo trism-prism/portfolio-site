@@ -11,7 +11,7 @@ vi.mock("node:fs", async (original) => ({
 vi.mock("./lib/write-json.js", () => ({ writeJson: vi.fn() }));
 
 const peakHighlight = { derived_from: "leetcode_peak", value: "2166" };
-const otherHighlight = { derived_from: "aws_samples", value: "3" };
+const otherHighlight = { value: "3" };
 const repoApi = "https://api.github.com/repos/fixture/versionless";
 
 const runSync = async ({

@@ -128,8 +128,8 @@ export interface InternalContribution {
    title: string;
    type: "talk" | "publication" | "program";
    year?: string;
-   /** How many talks, publications or ambassador levels one generic line
-    *  stands for (default 1). */
+   /** How many talks or publications one generic line stands for
+    *  (default 1). */
    count?: number;
 }
 
@@ -179,13 +179,13 @@ export interface Highlight {
    value: string;
    label: string;
    note?: string;
-   derived_from?: "aws_samples" | "tfc_ambassador" | "leetcode_peak";
+   derived_from?: "leetcode_peak";
 }
 
 export interface ImpactStats {
    clients_served: string;
    clients_note: string;
-   years_at_aws: string;
+   years_in_role: string;
 }
 
 /** Stats band groups, each headed by a dashed rule. */
@@ -195,7 +195,7 @@ type StatsGroupKey =
 /** Derived Stats band tiles; their values are computed from data/. */
 export type StatsTileKey =
    | "clients_served"
-   | "years_at_aws"
+   | "years_in_role"
    | "speaker_certs"
    | "talks"
    | "projects"

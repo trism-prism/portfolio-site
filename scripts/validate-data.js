@@ -382,7 +382,7 @@ if (requireRecord(personal, "data/personal.json")) {
       personal.impact !== undefined &&
       requireRecord(personal.impact, "personal.impact")
    ) {
-      for (const field of ["clients_served", "clients_note", "years_at_aws"]) {
+      for (const field of ["clients_served", "clients_note", "years_in_role"]) {
          requireString(personal.impact[field], `personal.impact.${field}`);
       }
    }
@@ -419,7 +419,7 @@ const STATS_GROUPS = [
 ];
 const STATS_TILE_PLACEHOLDERS = {
    clients_served: [],
-   years_at_aws: [],
+   years_in_role: [],
    speaker_certs: [],
    talks: [],
    projects: ["featured"],
@@ -1350,22 +1350,9 @@ if (requireRecord(projects, "projects")) {
 }
 
 // Highlights restate counts kept elsewhere in data/. derived_from names the
-// count a value must equal, derived the way the profile README derives it,
-// so the tile cannot drift from the entries behind it.
+// count a value must equal, so the tile cannot drift from the entries behind
+// it.
 const HIGHLIGHT_COUNTS = {
-   aws_samples: () =>
-      String(
-         allProjects.filter((p) => p?.organization === "aws-samples").length,
-      ),
-   tfc_ambassador: () => {
-      const titles = (experience?.professional_experience ?? []).flatMap(
-         (job) => (job?.internal_achievements ?? []).map((a) => a?.title),
-      );
-      const count = titles
-         .map((title) => /^(\d+)x TFC Ambassador\b/.exec(title ?? "")?.[1])
-         .find(Boolean);
-      return count ? `${count}x` : "(no Nx TFC Ambassador entry)";
-   },
    // The peak rating the weekly sync keeps in the LeetCode stats.
    leetcode_peak: () =>
       String(achievements?.coding_platform_stats?.leetcode?.best_rating ?? ""),

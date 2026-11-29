@@ -85,10 +85,6 @@ const highlightFigure = (
 ) => {
    const count = countOf(value);
    switch (derived_from) {
-      case "aws_samples":
-         return glyphs(["repo", count]);
-      case "tfc_ambassador":
-         return pips(count);
       case "leetcode_peak":
          return curve(ratings);
       default:
@@ -96,8 +92,8 @@ const highlightFigure = (
    }
 };
 
-// Credly issuer names are long ("Amazon Web Services Training and
-// Certification", "AWS Worldwide Field Enablement"); the tiles need one word.
+// Issuer names can be long ("Amazon Web Services Training and
+// Certification"); the tiles need one word.
 const shortIssuer = (issuer: string) =>
    /amazon web services|^aws\b/i.test(issuer) ? "AWS" : issuer.split(" ")[0];
 
@@ -153,7 +149,7 @@ export const statsGroups = (): StatsGroup[] => {
    // Optional: without it the impact tiles have no number and hide.
    const impactData = getImpact();
    const clientsServed = impactData?.clients_served ?? "";
-   const yearsAt = impactData?.years_at_aws ?? "";
+   const yearsAt = impactData?.years_in_role ?? "";
 
    // Talks and published samples are tagged by `type` on the experience
    // entries, so this count tracks the timeline instead of restating it.
@@ -251,7 +247,7 @@ export const statsGroups = (): StatsGroup[] => {
             note: impactData?.clients_note,
          },
          tile(
-            "years_at_aws",
+            "years_in_role",
             yearsAt,
             years(countOf(yearsAt), yearsAt.includes("+")),
          ),
