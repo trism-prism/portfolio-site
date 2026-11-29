@@ -9,18 +9,24 @@
    - the ledge, where it rests: the top of the T's crossbar. After the cast
      it waves, vanishes, and reappears sitting there; without the intro it
      is simply there.
-   On the 2x grid (P-1), except phones, where a 2x mascot is half the screen
-   wide: there it is drawn at 1x (D-24). */
+   Its size (round 90): a step below the lockup's 2x grid, as 2x read too big
+   beside the other places, and 1x on phones (D-24). */
 
 import sheets from "@assets/mascot/sheets.json";
 
-export const MASCOT_ART = 2;
-/** Phones (round 4): half size. */
+/** The size aimed for, in CSS px per art px. */
+export const MASCOT_ART = 1.5;
+/** Phones (round 4): drawn at 1x. */
 export const MASCOT_ART_NARROW = 1;
 /** Below this viewport width the mascot is drawn at 1x. */
 export const NARROW_BELOW = 768;
-export const mascotArt = (vw: number) =>
-   vw < NARROW_BELOW ? MASCOT_ART_NARROW : MASCOT_ART;
+/** CSS px per art px. On a scaled screen it is the size nearest the aim that
+    keeps every art pixel a whole number of device pixels; at 100 % there is
+    none between 1x and 2x, so the aim is drawn as it is. */
+export const mascotArt = (vw: number, dpr = 1) => {
+   if (vw < NARROW_BELOW) return MASCOT_ART_NARROW;
+   return dpr > 1 ? Math.round(MASCOT_ART * dpr) / dpr : MASCOT_ART;
+};
 
 export const IDLE = {
    w: sheets.frameWidth,
@@ -73,7 +79,7 @@ export const mascotHome = (
    dpr = 1,
    avoid: { left: number; top: number; bottom: number }[] = [],
 ): MascotHome => {
-   const art = mascotArt(vw);
+   const art = mascotArt(vw, dpr);
    const w = IDLE.w * art;
    const h = IDLE.h * art;
    const feet = IDLE.feet * art;
@@ -89,9 +95,11 @@ export const mascotHome = (
          .filter((r) => r.bottom > top && r.top < top + h)
          .map((r) => r.left - 16),
    );
-   if (art === MASCOT_ART && edge - 16 >= w) {
+   if (art !== MASCOT_ART_NARROW && edge - 16 >= w) {
       const left = clamp(edge - w, 16, Math.max(16, vw - w - 16));
-      return { mode: "beside", art, x: snap(left, dpr), y: snap(top, dpr) };
+      // Rounded down, so it never creeps into the clearance beside the text.
+      const x = Math.floor(left * dpr) / dpr;
+      return { mode: "beside", art, x, y: snap(top, dpr) };
    }
    // Under the name, at its left edge, in the night: the rest of the hero
    // arrives once it has gone (lanternIntro's heroAtUnder).

@@ -354,9 +354,9 @@ html.intro-active .hero-lockup-line:not(.is-lighting) {
    color: #1b2030;
 }
 
-/* The mascot on the hero (intro rounds 3 and 4, HeroMascot.tsx): placed by
-   script on the ground or on the T, on the 2x grid (1x on phones), raised
-   above the night while the intro runs. */
+/* The mascot on the hero (intro rounds 3 and 4, HeroMascot.tsx): placed and
+   sized by script on the ground or on the T, raised above the night while the
+   intro runs. */
 .hero-mascot {
    position: absolute;
    left: 0;
@@ -421,9 +421,10 @@ html.intro-active .hero-mascot {
    text-wrap: balance;
 }
 
-/* Phones: leave the perched mascot's width (.mascot-perch: 78px, 60px from
-   640px down), its right offset and 8px of air free, so a long title or
-   eyebrow wraps instead of running under him. */
+/* Phones: leave free the room upstream's perched mascot took (78px, 60px from
+   640px down, plus its right offset and 8px of air), so a long title or
+   eyebrow wraps. The two headings with a place for the travelling mascot leave
+   its own width and 8px of air instead (below). */
 @media (max-width: 767px) {
    .section-header-heading h2,
    .section-header-eyebrow {
@@ -435,6 +436,23 @@ html.intro-active .hero-mascot {
    .section-header-heading h2,
    .section-header-eyebrow {
       max-width: calc(100% - 68px - clamp(4px, 4%, 48px));
+   }
+}
+
+/* The mascot's own width at each place, plus 8px of air: at Contact its hood
+   reaches up beside the eyebrow and its wider scarf sits beside the title. */
+@media (max-width: 767px) {
+   .section-header[data-mascot="projects"] .section-header-heading h2,
+   .section-header[data-mascot="projects"] .section-header-eyebrow {
+      max-width: calc(100% - 72px);
+   }
+
+   .section-header[data-mascot="contact"] .section-header-eyebrow {
+      max-width: calc(100% - 78px);
+   }
+
+   .section-header[data-mascot="contact"] .section-header-heading h2 {
+      max-width: calc(100% - 104px);
    }
 }
 
@@ -594,37 +612,37 @@ html[data-motion="reduced"] .avatar-face {
    stroke-linecap: round;
 }
 
-/* ===== Mascot: perched on the active section's heading rule ===== */
+/* ===== The travelling mascot's heading places (Mascot.tsx) ===== */
+/* An anchor at the right end of the rule's top edge; the frame's box and the
+   canvas (with room for the spell) hang from it, sized and offset by script. */
 .mascot-perch {
-   --mascot-h: 104px;
    position: absolute;
-   top: 50%;
-   right: clamp(4px, 4%, 48px);
-   width: calc(var(--mascot-h) * 0.75);
+   top: calc(50% - var(--lh-edge) / 2);
+   right: 0;
+   width: 0;
    height: 0;
    pointer-events: none;
 }
 
-@media (max-width: 640px) {
-   .mascot-perch {
-      --mascot-h: 80px;
-   }
+.mascot-frame,
+.mascot-canvas {
+   position: absolute;
+   max-width: none;
 }
 
-.mascot {
-   position: absolute;
-   inset: 0;
-   pointer-events: auto;
-   cursor: pointer;
+.mascot-canvas {
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   visibility: hidden;
 }
 
-.mascot-frame {
-   position: absolute;
-   left: 0;
-   width: 100%;
-   height: var(--mascot-h);
-   background-size: 800% 100%;
-   background-repeat: no-repeat;
+.mascot-canvas[data-shown] {
+   visibility: visible;
+}
+
+/* The footer's figure while the travelling one is still vanishing: never two. */
+html[data-mascot-leaving] [data-mascot-seat] {
+   visibility: hidden;
 }
 
 /* ===== Command palette and notes triggers (nav) =====

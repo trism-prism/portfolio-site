@@ -88,6 +88,51 @@
             "x": -57,
             "y": -92
          }
+      },
+      "place-projects": {
+         "frames": 11,
+         "frameWidth": 75,
+         "frameHeight": 117,
+         "clips": {
+            "rest": {
+               "start": 0,
+               "frames": 1,
+               "hold": [1000]
+            },
+            "gesture": {
+               "start": 1,
+               "frames": 10,
+               "hold": [100, 100, 110, 120, 140, 700, 120, 110, 100, 100]
+            }
+         },
+         "kind": "stand",
+         "anchor": {
+            "x": 29,
+            "y": 115
+         }
+      },
+      "place-contact": {
+         "frames": 16,
+         "frameWidth": 108,
+         "frameHeight": 105,
+         "clips": {
+            "rest": {
+               "start": 0,
+               "frames": 5,
+               "hold": [110, 110, 130, 110, 110, 110, 130, 110],
+               "sequence": [0, 1, 2, 1, 0, 3, 4, 3]
+            },
+            "gesture": {
+               "start": 5,
+               "frames": 11,
+               "hold": [100, 100, 110, 120, 140, 800, 140, 120, 110, 100, 100]
+            }
+         },
+         "kind": "seat",
+         "anchor": {
+            "x": 39,
+            "y": 66
+         }
       }
    }
 }

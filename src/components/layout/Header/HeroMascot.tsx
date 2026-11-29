@@ -5,12 +5,26 @@ import waveSrc from "@assets/mascot/wave.png";
 import seatSrc from "@assets/mascot/seat.png";
 import seatWaveSrc from "@assets/mascot/seatwave.png";
 import useMotionPreference from "@hooks/useMotionPreference";
+import { loadImage, pixels } from "@components/mascot/pixels";
 import { frameAt } from "@components/mascot/spritePlayer";
+import {
+   bayer,
+   drawSpelled,
+   PAD,
+   putPixel,
+   type SpellFx,
+} from "@components/mascot/spell";
 import {
    isMascotHeld,
    registerMascot,
    type MascotPose,
 } from "@utils/heroMascotBridge";
+import {
+   getShownPlace,
+   registerPlace,
+   useShownPlace,
+   watchMascotTravel,
+} from "@utils/mascotState";
 import {
    CAST,
    IDLE,
@@ -20,46 +34,22 @@ import {
    onSprite,
    seatWaveAt,
    seatShadow,
-   dissolveAt,
-   hash2,
    mascotHome,
    mascotLedge,
    nightCopy,
    routineAt,
    routineEnd,
+   ROUTINE,
    type MascotHome,
    type RoutineFrame,
 } from "./mascotHome";
 
-const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const bayer = (x: number, y: number) =>
-   (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
-
-/** Room around the cast frame for the spell's particles, in art px. */
-const PAD = { l: 16, r: 16, t: 44, b: 8 };
 const STAGE_W = CAST.frameWidth + PAD.l + PAD.r;
 const STAGE_H = CAST.frameHeight + PAD.t + PAD.b;
-/** The spell's colours: the Prismblade's (canon). */
-const PRISM = [
-   [0x04, 0xc6, 0xf3],
-   [0xac, 0x67, 0xf4],
-   [0xfc, 0xb2, 0x8e],
-   [0xf1, 0xf8, 0xfb],
-];
 /** The contact shadow's ink, on the cream letter: the night's own ink. */
 const SHADOW_INK = [0x1b, 0x20, 0x30];
-/** How long one particle lives, as a share of the dissolve. */
-const MOTE_LIFE = 0.5;
 
 type Clip = "idle" | "cast" | "wave" | "seat" | "seatwave";
-
-const loadImage = (src: string) =>
-   new Promise<HTMLImageElement | null>((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = src;
-   });
 
 interface Sheet {
    lit: Uint8ClampedArray;
@@ -70,16 +60,6 @@ interface Sheet {
    ox: number; // where this sheet's frame sits inside the cast frame
    oy: number;
 }
-
-const pixels = (img: HTMLImageElement) => {
-   const c = document.createElement("canvas");
-   c.width = img.width;
-   c.height = img.height;
-   const g = c.getContext("2d");
-   if (!g) return null;
-   g.drawImage(img, 0, 0);
-   return g.getImageData(0, 0, img.width, img.height).data;
-};
 
 /** The top of the T's crossbar: the first letter of the name, measured by
     its ink, in CSS px from the section's top left. */
@@ -113,7 +93,8 @@ const measureBar = (lines: HTMLElement, sr: DOMRect) => {
 };
 
 /**
- * The mascot on the hero (intro rounds 3 and 4). During the intro it casts
+ * The mascot on the hero (intro rounds 3 and 4), its home until the scroll
+ * takes it elsewhere (rounds 82 to 88). During the intro it casts
  * the spark from the ground; then it waves, vanishes in a fleeting aura of
  * prismatic particles and reappears sitting on the T of the name, where it
  * rests. Without the intro it is simply sitting there. It holds still off
@@ -121,8 +102,7 @@ const measureBar = (lines: HTMLElement, sr: DOMRect) => {
  * from assistive technology.
  *
  * One canvas: the cast frame (every clip shares it) plus room for the
- * spell's particles, on the 2x grid (1x on phones), moved between its two
- * places.
+ * spell's particles, sized by mascotArt, moved between its two places.
  */
 const HeroMascot = ({
    sectionRef,
@@ -138,6 +118,13 @@ const HeroMascot = ({
       reducedRef.current = reducedMotion;
       syncRef.current();
    }, [reducedMotion]);
+
+   // This mascot is the one that travels: the page's scroll decides where it
+   // is, and here it leaves the T or comes back to it.
+   useEffect(() => watchMascotTravel(reducedMotion), [reducedMotion]);
+   const here = useShownPlace() === "hero";
+   const hereRef = useRef<(here: boolean) => void>(() => {});
+   useEffect(() => hereRef.current(here), [here]);
 
    useEffect(() => {
       const canvas = canvasRef.current;
@@ -161,6 +148,7 @@ const HeroMascot = ({
 
       let dead = false;
       let unregister: (() => void) | null = null;
+      let unplace: (() => void) | null = null;
       let sheets: Record<Clip, Sheet> | null = null;
       let home: MascotHome | null = null;
       let ground = { x: 0, y: 0 }; // the cast frame's top left on the ground
@@ -174,7 +162,10 @@ const HeroMascot = ({
       let pose: { clip: Clip; frame: number } = held0
          ? { clip: "idle", frame: 0 }
          : { clip: "seat", frame: 0 };
-      let fx: RoutineFrame["fx"] = { kind: "none", t: 0 };
+      let fx: SpellFx = { kind: "none", t: 0 };
+      // Away: the travelling mascot is at another place (rounds 82 to 88).
+      let away = false;
+      let travel = -1; // ms into its vanish or appear here, or -1
       let light = held0 ? 0 : 1;
       let routine = -1; // ms into the routine, or -1 before it starts
       let greet = -1; // ms into the seated wave the pointer started, or -1
@@ -185,113 +176,44 @@ const HeroMascot = ({
       let last = 0;
       let shown = "";
 
-      const put = (X: number, Y: number, c: ArrayLike<number>, a = 255) => {
-         if (X < 0 || Y < 0 || X >= STAGE_W || Y >= STAGE_H) return;
-         const di = (Y * STAGE_W + X) * 4;
-         img.data[di] = c[0];
-         img.data[di + 1] = c[1];
-         img.data[di + 2] = c[2];
-         img.data[di + 3] = a;
-      };
-
       const draw = () => {
          if (!sheets) return;
-         const key = `${place}:${pose.clip}:${pose.frame}:${light}:${fx.kind}:${fx.t.toFixed(3)}:${canvas.width}`;
+         const key = `${away}:${place}:${pose.clip}:${pose.frame}:${light}:${fx.kind}:${fx.t.toFixed(3)}:${canvas.width}`;
          if (key === shown) return;
          shown = key;
          const s = sheets[pose.clip];
-         const d = img.data;
-         d.fill(0);
+         img.data.fill(0);
          seen.fill(0);
-         const f = Math.min(pose.frame, Math.floor(s.w / s.fw) - 1);
-         const lightNow = place === "ledge" ? 1 : light;
-         const motes: [number, number, number, number][] = []; // x, y, colour, fade
-         // On the ledge, a contact shadow on the bar first; the sprite covers its top row.
-         if (place === "ledge" && fx.kind !== "vanish") {
-            const k = fx.kind === "appear" ? fx.t : 1;
-            for (const [x, y, dens] of shadow) {
-               const X = x + PAD.l;
-               const Y = y + PAD.t;
-               if (bayer(X, Y) < dens * k) put(X, Y, SHADOW_INK);
-            }
-         }
-         for (let y = 0; y < s.fh; y++) {
-            for (let x = 0; x < s.fw; x++) {
-               const si = (y * s.w + f * s.fw + x) * 4;
-               if (!s.lit[si + 3]) continue;
-               const X = x + s.ox + PAD.l;
-               const Y = y + s.oy + PAD.t;
-               if (fx.kind !== "none") {
-                  const th = dissolveAt(
-                     X,
-                     Y,
-                     (y + s.oy) / CAST.frameHeight,
-                     fx.kind,
-                  );
-                  const gone = fx.kind === "vanish" ? th <= fx.t : th > fx.t;
-                  // one pixel in five leaves (or arrives) as a particle
-                  if (hash2(X * 3 + 1, Y * 5 + 2) < 0.2) {
-                     const age =
-                        fx.kind === "vanish"
-                           ? (fx.t - th) / MOTE_LIFE
-                           : (th - fx.t) / MOTE_LIFE;
-                     if (age > 0 && age < 1) {
-                        const drift =
-                           (hash2(X, Y + 9) - 0.5) *
-                           (fx.kind === "vanish" ? 12 : 18);
-                        const rise =
-                           fx.kind === "vanish"
-                              ? 16 + hash2(X + 4, Y) * 26
-                              : 10 + hash2(X + 4, Y) * 20;
-                        motes.push([
-                           X + drift * age,
-                           Y - rise * age,
-                           (X + Y) & 3,
-                           age,
-                        ]);
-                     }
-                  }
-                  if (gone) continue;
+         if (!away) {
+            const f = Math.min(pose.frame, Math.floor(s.w / s.fw) - 1);
+            const lightNow = place === "ledge" ? 1 : light;
+            const out = { data: img.data, w: STAGE_W, h: STAGE_H };
+            // On the ledge, a contact shadow on the bar first; the sprite
+            // covers its top row.
+            if (place === "ledge" && fx.kind !== "vanish") {
+               const k = fx.kind === "appear" ? fx.t : 1;
+               for (const [x, y, dens] of shadow) {
+                  const X = x + PAD.l;
+                  const Y = y + PAD.t;
+                  if (bayer(X, Y) < dens * k) putPixel(out, X, Y, SHADOW_INK);
                }
-               const src = bayer(X, Y) < lightNow ? s.lit : s.dim;
-               const di = (Y * STAGE_W + X) * 4;
-               d[di] = src[si];
-               d[di + 1] = src[si + 1];
-               d[di + 2] = src[si + 2];
-               d[di + 3] = src[si + 3];
-               seen[Y * STAGE_W + X] = 1;
             }
-         }
-         // The aura: a dithered prismatic outline as the spell takes it, and
-         // as it settles on the ledge.
-         const aura =
-            fx.kind === "vanish"
-               ? Math.max(0, 1 - fx.t / 0.4) * 0.75
-               : fx.kind === "appear"
-                 ? Math.max(0, Math.sin(Math.PI * fx.t)) * 0.6
-                 : 0;
-         if (aura > 0) {
-            for (let Y = 1; Y < STAGE_H - 1; Y++)
-               for (let X = 1; X < STAGE_W - 1; X++) {
-                  const i = Y * STAGE_W + X;
-                  if (
-                     seen[i] ||
-                     !(
-                        seen[i - 1] ||
-                        seen[i + 1] ||
-                        seen[i - STAGE_W] ||
-                        seen[i + STAGE_W]
-                     )
-                  )
-                     continue;
-                  if (bayer(X, Y) < aura)
-                     put(X, Y, PRISM[((X >> 1) + (Y >> 1)) & 3]);
-               }
-         }
-         for (const [mx, my, c, age] of motes) {
-            const X = Math.round(mx);
-            const Y = Math.round(my);
-            if (bayer(X, Y) < 1 - age * 0.85) put(X, Y, PRISM[c]);
+            drawSpelled(
+               out,
+               seen,
+               {
+                  w: s.fw,
+                  h: s.fh,
+                  x: s.ox + PAD.l,
+                  y: s.oy + PAD.t,
+                  sweep: CAST.frameHeight,
+                  sweepAt: s.oy,
+                  index: (x, y) => (y * s.w + f * s.fw + x) * 4,
+                  alpha: s.lit,
+                  pick: (X, Y) => (bayer(X, Y) < lightNow ? s.lit : s.dim),
+               },
+               fx,
+            );
          }
          sg.putImageData(img, 0, 0);
          ctx.imageSmoothingEnabled = false;
@@ -323,6 +245,11 @@ const HeroMascot = ({
          raf = requestAnimationFrame(tick);
          const dt = now - last;
          last = now;
+         if (travel >= 0) {
+            travel += dt;
+            stepTravel();
+            return;
+         }
          if (routine >= 0 && routine < routineEnd) {
             routine += dt;
             apply(routineAt(routine));
@@ -366,13 +293,18 @@ const HeroMascot = ({
          const play =
             !dead &&
             !!sheets &&
-            (inRoutine ||
-               greet >= 0 ||
-               (!held && onScreen && !document.hidden && !reducedRef.current));
+            (travel >= 0 ||
+               (!away &&
+                  (inRoutine ||
+                     greet >= 0 ||
+                     (!held &&
+                        onScreen &&
+                        !document.hidden &&
+                        !reducedRef.current))));
          if (!play) {
             cancelAnimationFrame(raf);
             raf = 0;
-            if (!held && !inRoutine && reducedRef.current) {
+            if (!held && !away && !inRoutine && reducedRef.current) {
                pose =
                   place === "ledge"
                      ? { clip: "seat", frame: 0 }
@@ -386,6 +318,63 @@ const HeroMascot = ({
          raf = requestAnimationFrame(tick);
       };
       syncRef.current = sync;
+
+      /** The ledge's seat at rest, where every journey leaves and returns. */
+      const seated = () => {
+         if (place !== "ledge") {
+            place = "ledge";
+            position();
+         }
+         pose = { clip: "seat", frame: 0 };
+      };
+      // One step of its vanish or appear here.
+      const stepTravel = () => {
+         const going = fx.kind === "vanish";
+         const t = travel / (going ? ROUTINE.vanishMs : ROUTINE.appearMs);
+         if (t < 1) {
+            fx = { kind: fx.kind, t };
+            draw();
+            return;
+         }
+         travel = -1;
+         fx = { kind: "none", t: 0 };
+         away = going;
+         elapsed = 0;
+         draw();
+         sync();
+      };
+      const onPage = () => {
+         const r = canvas.getBoundingClientRect();
+         return r.bottom > 0 && r.top < window.innerHeight;
+      };
+      // What another place waits on before the mascot moves there.
+      const inView = () => !away && onPage();
+      // Whether the mascot is here. The intro's own routine comes first; off
+      // screen and in Reduced there is no spell to watch.
+      let here = true;
+      const setHere = (next: boolean) => {
+         if (dead || !sheets || held || next === here) return;
+         const watched = onPage();
+         here = next;
+         routine = routineEnd;
+         greet = -1;
+         light = 1;
+         seated();
+         if (!watched || reducedRef.current) {
+            travel = -1;
+            away = !next;
+            fx = { kind: "none", t: 0 };
+            elapsed = 0;
+            draw();
+         } else {
+            away = false;
+            travel = 0;
+            fx = { kind: next ? "appear" : "vanish", t: 0 };
+            draw();
+         }
+         sync();
+      };
+      hereRef.current = setHere;
 
       const measure = () => {
          const lines = section.querySelector<HTMLElement>(".hero-lockup-lines");
@@ -538,9 +527,12 @@ const HeroMascot = ({
                      });
                   }
                   sync();
+                  setHere(getShownPlace() === "hero");
                },
             });
+            unplace = registerPlace("hero", inView);
             sync();
+            setHere(getShownPlace() === "hero");
          };
          const fonts = document.fonts;
          if (fonts?.load)
@@ -553,7 +545,8 @@ const HeroMascot = ({
       // pointer (the name and links under it stay clickable). Only at rest
       // on the ledge, and never in Reduced.
       const hit = (cx: number, cy: number) => {
-         if (!sheets || place !== "ledge" || pose.clip === "wave") return false;
+         if (!sheets || away || travel >= 0) return false;
+         if (place !== "ledge" || pose.clip === "wave") return false;
          const cr = canvas.getBoundingClientRect();
          const x = (cx - cr.left) / art - PAD.l;
          const y = (cy - cr.top) / art - PAD.t;
@@ -604,6 +597,8 @@ const HeroMascot = ({
          window.removeEventListener("pointerdown", onDown);
          document.removeEventListener("visibilitychange", sync);
          unregister?.();
+         unplace?.();
+         hereRef.current = () => {};
          delete section.dataset.mascot;
          syncRef.current = () => {};
       };

@@ -70,6 +70,8 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    weather.className = "ln-set ln-weather";
    const figure = document.createElement("div");
    figure.className = "ln-figure";
+   // The travelling mascot hands over to this figure (utils/mascotState).
+   figure.dataset.mascotSeat = "";
    root.append(view, weather, figure);
    el.append(root);
 

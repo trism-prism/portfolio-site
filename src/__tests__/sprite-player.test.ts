@@ -462,13 +462,25 @@ describe("lantern intro", () => {
       expect(edgeFor(400)).toBeCloseTo(68);
    });
 
-   it("draws on a 2x grid, and the lockup's lantern and the mascot share it (1x mascot on phones)", () => {
+   it("draws the intro and the lockup's lantern on a shared 2x grid", () => {
       expect(INTRO_ART).toBe(2);
       expect(LOCKUP_ART).toBe(INTRO_ART);
-      expect(MASCOT_ART).toBe(INTRO_ART);
-      expect(mascotArt(1280)).toBe(2);
-      expect(mascotArt(768)).toBe(2);
-      expect(mascotArt(400)).toBe(1);
+   });
+
+   it("draws the mascot a step smaller, on whole device pixels where the screen is scaled (round 90)", () => {
+      expect(MASCOT_ART).toBe(1.5);
+      expect(mascotArt(1280)).toBe(1.5);
+      expect(mascotArt(768)).toBe(1.5);
+      for (const dpr of [1.25, 1.5, 1.75, 2, 2.5, 3]) {
+         const art = mascotArt(1280, dpr);
+         expect(art).toBeLessThan(INTRO_ART);
+         expect(art).toBeGreaterThan(1);
+         expect(Math.abs(art * dpr - Math.round(art * dpr))).toBeLessThan(1e-9);
+      }
+      // 150 %: two device pixels an art pixel; 200 %: three
+      expect(mascotArt(1280, 1.5) * 1.5).toBeCloseTo(2);
+      expect(mascotArt(1280, 2)).toBe(1.5);
+      expect(mascotArt(400, 3)).toBe(1);
    });
 });
 
@@ -482,7 +494,7 @@ describe("mascot home", () => {
          102,
       );
       expect(home.mode).toBe("beside");
-      expect(home.art).toBe(2);
+      expect(home.art).toBe(MASCOT_ART);
       expect(home.x + IDLE.w * MASCOT_ART).toBeLessThanOrEqual(403);
       expect(home.x).toBeGreaterThanOrEqual(16);
       // feet on the ground, inside the first screen

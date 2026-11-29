@@ -32,9 +32,9 @@ const PINS: PinTarget[] = [
    },
    { id: "headline", selector: "#hero h1" },
    { id: "bust", selector: ".avatar-face" },
-   // The perch and its .mascot box are zero-height anchors on the heading
-   // rule; the sprite frame is the only box with a size.
-   { id: "mascot", selector: ".mascot-frame" },
+   // The heading place the travelling mascot is at: its perch is a zero-size
+   // anchor on the rule, and the sprite's frame box is the one with a size.
+   { id: "mascot", selector: ".mascot-frame[data-shown]" },
    { id: "news", selector: ".news-graph" },
    { id: "projects", selector: ".project-grid" },
    { id: "contributions", selector: ".contribution-grid" },
