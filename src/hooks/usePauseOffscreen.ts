@@ -115,13 +115,17 @@ const usePauseOffscreen = (
          }
       };
       // Motion starts its animations a frame or two after React commits, so
-      // look again on the next two frames and once more a little later.
+      // look again two frames on and once more a little later. Each look
+      // walks the host's whole subtree and recalculates its style, so a burst
+      // of calls (a lazy section mounting while away) shares one set of looks.
       const sweep = () => {
+         if (frame) return;
          pause();
-         cancelAnimationFrame(frame);
          frame = requestAnimationFrame(() => {
-            pause();
-            frame = requestAnimationFrame(pause);
+            frame = requestAnimationFrame(() => {
+               frame = 0;
+               pause();
+            });
          });
          window.clearTimeout(timer);
          timer = window.setTimeout(pause, 400);
@@ -148,7 +152,10 @@ const usePauseOffscreen = (
       // Lazy chunks start loops after mount, so a host that is already away
       // catches them as they arrive.
       const mutations = new MutationObserver(() => {
-         if (offscreen) sweep();
+         if (!offscreen) return;
+         // one look after the burst settles
+         window.clearTimeout(timer);
+         timer = window.setTimeout(pause, 150);
       });
       mutations.observe(el, { childList: true, subtree: true });
 

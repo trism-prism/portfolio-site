@@ -1,5 +1,6 @@
 import {
    Suspense,
+   startTransition,
    useCallback,
    useEffect,
    useRef,
@@ -13,6 +14,8 @@ import useSectionNavigation from "@hooks/useSectionNavigation";
 import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
 import { getUiCopy } from "@data/copyShell";
 import { fillTemplate } from "@utils/fillTemplate";
+import { queueIdleMount } from "@utils/idleMount";
+import { useIntroDone } from "@utils/introState";
 
 const COPY = getUiCopy().section;
 
@@ -57,7 +60,15 @@ const DeferredSection = ({
    const { loadThrough } = useSectionNavigation();
    const index = CONTENT_SECTIONS.findIndex((section) => section.id === id);
    const shouldRender = nearViewport || index <= loadThrough;
+   const introDone = useIntroDone();
    usePauseOffscreen(sectionRef, SECTION_MARGIN);
+
+   // A transition, so React builds the section in slices between frames and
+   // a scroll in progress keeps moving (note 6).
+   const mount = useCallback(
+      () => startTransition(() => setNearViewport(true)),
+      [],
+   );
 
    useEffect(() => {
       const element = sectionRef.current;
@@ -65,7 +76,7 @@ const DeferredSection = ({
       const observer = new IntersectionObserver(
          (entries) => {
             if (entries.some((entry) => entry.isIntersecting)) {
-               setNearViewport(true);
+               mount();
                observer.disconnect();
             }
          },
@@ -73,7 +84,13 @@ const DeferredSection = ({
       );
       observer.observe(element);
       return () => observer.disconnect();
-   }, [shouldRender]);
+   }, [shouldRender, mount]);
+
+   // Idle time after the intro builds the sections ahead of the reader.
+   useEffect(() => {
+      if (shouldRender || !introDone) return;
+      return queueIdleMount(index, mount);
+   }, [shouldRender, introDone, index, mount]);
 
    const placeholder = <SectionLoader label={label} loading={shouldRender} />;
 
