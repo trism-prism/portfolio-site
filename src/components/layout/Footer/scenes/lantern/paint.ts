@@ -142,11 +142,22 @@ const C = {
    wetSky: "#1c2a44",
 } as const;
 
-const hex = (h: string): [number, number, number] => [
-   parseInt(h.slice(1, 3), 16),
-   parseInt(h.slice(3, 5), 16),
-   parseInt(h.slice(5, 7), 16),
-];
+/* Parsed once per colour: the set paints every pixel of the stage, and
+   parsing the same few dozen strings per pixel was most of its cost (unified
+   direction, note 6). The picture is unchanged. */
+const HEX = new Map<string, [number, number, number]>();
+const hex = (h: string): [number, number, number] => {
+   let v = HEX.get(h);
+   if (!v) {
+      v = [
+         parseInt(h.slice(1, 3), 16),
+         parseInt(h.slice(3, 5), 16),
+         parseInt(h.slice(5, 7), 16),
+      ];
+      HEX.set(h, v);
+   }
+   return v;
+};
 
 /** Small, stable hash noise in [0, 1). */
 export const noise = (x: number, y: number, s = 0) => {

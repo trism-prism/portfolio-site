@@ -53,8 +53,30 @@ interface Drop {
    v: number;
 }
 
-const rgb = (c: string) =>
-   [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+/* A drop's fill for a colour at a strength, built once and reused: the rain
+   asks for the same few hundred every frame (note 6). Same colours as
+   before; the cache empties if a long session ever fills it. */
+const RGB = new Map<string, number[]>();
+const rgb = (c: string) => {
+   let v = RGB.get(c);
+   if (!v) {
+      v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+      RGB.set(c, v);
+   }
+   return v;
+};
+const FILLS = new Map<string, string>();
+const fillOf = (c: string, k: number) => {
+   const key = `${c}${k}`;
+   let fill = FILLS.get(key);
+   if (!fill) {
+      const [r, g, b] = rgb(c);
+      fill = `rgb(${r * k} ${g * k} ${b * k})`;
+      if (FILLS.size > 4096) FILLS.clear();
+      FILLS.set(key, fill);
+   }
+   return fill;
+};
 
 export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    let reduced = ctx.reduced;
@@ -175,8 +197,7 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       weatherCtx.clearRect(0, 0, weather.width, weather.height);
       const dot = (x: number, y: number, c: string, k = 1) => {
          if (x < 0 || y < 0 || x >= w || y >= h) return;
-         const [r, g, b] = rgb(c);
-         weatherCtx.fillStyle = `rgb(${r * k} ${g * k} ${b * k})`;
+         weatherCtx.fillStyle = fillOf(c, k);
          weatherCtx.fillRect(x * backing, y * backing, backing, backing);
       };
       const t = now / 1000;
