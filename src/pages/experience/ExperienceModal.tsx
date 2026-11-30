@@ -43,7 +43,12 @@ const ExperienceModal = ({ experience, onClose }: Props) => {
          isMobile={isMobile}
          titleId="experience-modal-title"
          // Wide enough for two engagements side by side (ModalContent).
-         maxWidth={MAX_WIDTH_WIDE}
+         // One engagement reads as the project window does: 720 px with its
+         // scene across the top; two engagements keep the wide two-across
+         // dialog (B4, prelaunch review).
+         maxWidth={
+            (experience?.projects?.length ?? 0) > 1 ? MAX_WIDTH_WIDE : undefined
+         }
       >
          {experience && (
             <>

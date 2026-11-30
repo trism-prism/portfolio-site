@@ -1,5 +1,6 @@
 import { useRef, useMemo, type CSSProperties } from "react";
 import { motion, useInView } from "motion/react";
+import useMotionPreference from "@hooks/useMotionPreference";
 
 type TagName = "h1" | "h2" | "h3" | "h4" | "p" | "span";
 
@@ -50,6 +51,21 @@ const CharacterReveal = ({
    }, [text]);
 
    const MotionTag = motionTags[as];
+   const { reducedMotion } = useMotionPreference();
+
+   // Reduced shows the line whole: Motion's Reduced keeps opacity fades, and a
+   // letter-by-letter fade reads as typing (B1, prelaunch review; M-3).
+   if (reducedMotion) {
+      const Tag = as;
+      return (
+         <Tag
+            className={className}
+            style={{ display: "inline-block", ...style }}
+         >
+            {text}
+         </Tag>
+      );
+   }
 
    let charIndex = 0;
 

@@ -15,8 +15,6 @@ interface ModalProjectCardProps {
    /** The scene to show: the engagement's own, or the role's (ModalContent). */
    scene?: EngagementSceneKey;
    index: number;
-   /** Scene in a column beside the text: a lone engagement in the wide dialog. */
-   row?: boolean;
 }
 
 const LAYER_ACCENT = "var(--lh-lilac)";
@@ -27,9 +25,6 @@ const BANNER: CSSProperties = {
    aspectRatio: "16 / 9",
    maxHeight: 336,
 };
-
-// Row layout: the scene edge to edge on the left, as on the timeline cards.
-const ROW_SCENE: CSSProperties = { flex: "0 0 44%", minHeight: 300 };
 
 const Bullets = ({ items }: { items: string[] }) => (
    <ul
@@ -46,12 +41,7 @@ const Bullets = ({ items }: { items: string[] }) => (
    behind a stone rule, the name in bone, the four answers, the full list in
    a stone disclosure, and skills as small stone tags. The scene draws in the
    light's violet, as on the timeline card (round 55). */
-const ModalProjectCard = ({
-   project,
-   scene,
-   index,
-   row = false,
-}: ModalProjectCardProps) => {
+const ModalProjectCard = ({ project, scene, index }: ModalProjectCardProps) => {
    // Integer keys ("1", "2", ... "10") enumerate in numeric order on their
    // own; a string sort put "10" before "2".
    const bullets = Object.values(project.description);
@@ -65,15 +55,15 @@ const ModalProjectCard = ({
             duration: DURATION.default,
             ease: EASING.cinematic,
          }}
-         className={row ? "lh-plate lh-card is-row" : "lh-plate lh-card"}
+         className="lh-plate lh-card"
       >
          {scene && (
-            <div className="lh-card-art" style={row ? ROW_SCENE : undefined}>
+            <div className="lh-card-art">
                <EngagementScene
                   scene={scene}
                   tint={SCENE_TINT}
                   // No fade: a stone rule parts the scene from the text.
-                  style={row ? { height: "100%" } : BANNER}
+                  style={BANNER}
                />
             </div>
          )}

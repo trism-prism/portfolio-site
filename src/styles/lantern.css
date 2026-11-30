@@ -168,6 +168,12 @@
    white-space: nowrap;
 }
 
+/* An action's icon keeps its size: in a narrow column, flex would shrink the
+   svg to a speck before the nowrap label gives way (A2, prelaunch review). */
+:is(.lh-btn, .lh-chip, .lh-link) > svg {
+   flex-shrink: 0;
+}
+
 .lh-chip {
    min-height: 36px;
    padding: 0 12px;
@@ -234,6 +240,10 @@
    transition: color 0.15s ease;
 }
 
+/* The nav's section labels and its More trigger are bare buttons (the pill
+   behind the active one is decoration), so they take the links' bone focus,
+   not upstream's blue default (A3, prelaunch review; D-27). */
+.lh-nav-label:focus-visible,
 .lh-link:focus-visible {
    outline: 2px solid var(--lh-text);
    outline-offset: 2px;
@@ -310,8 +320,11 @@
       border-color 0.3s ease;
 }
 
+/* Scrolled, the bar is the night itself: at 0.92 the copy passing under it
+   showed through, and a blur would be glassmorphism (§10) (A7, prelaunch
+   review). */
 .lh-nav.is-scrolled {
-   background: rgb(13 18 28 / 0.92);
+   background: var(--lh-bg);
    border-bottom-color: var(--lh-line);
 }
 
@@ -867,18 +880,8 @@
    cursor: default;
 }
 
-.lh-plate.lh-card.is-row {
-   display: flex;
-   align-items: stretch;
-}
-
 .lh-card-art {
    border-bottom: var(--lh-edge) solid var(--lh-line);
-}
-
-.lh-card.is-row .lh-card-art {
-   border-bottom: 0;
-   border-right: var(--lh-edge) solid var(--lh-line);
 }
 
 .lh-card-name {
@@ -1609,6 +1612,13 @@
    color: var(--lh-text);
    font-family: var(--lh-display);
    font-weight: 400;
+   /* Young Serif's figures hang below a line-height of 1; the counter's roll
+      masks to the line box plus half this band each side (default 0.25em),
+      so the tails were cut mid-roll (B6, prelaunch review). */
+   --number-flow-mask-height: 0.6em;
+   /* Lining figures in the metrics: Young Serif's old-style ones hung below
+      the line beside the mono labels (D7, prelaunch review). */
+   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .lh-stats .lh-stat-value span span {
@@ -2194,10 +2204,12 @@
    backdrop-filter: none;
 }
 
+/* One frame, as the details and CV windows (D6, prelaunch review: was a
+   6px stone band round a doubled window edge). */
 .lh-plate.lh-palette {
    position: fixed;
    display: block;
-   padding: 6px;
+   padding: 0;
    border: 0;
    border-radius: 0;
    background: var(--lh-line);
@@ -2208,10 +2220,7 @@
 }
 
 .lh-window {
-   margin: 4px;
-   border: var(--lh-edge) solid var(--lh-line-hi);
-   outline: var(--lh-edge) solid var(--lh-line);
-   outline-offset: 2px;
+   margin: 0;
 }
 
 .lh-window-field {
@@ -2366,6 +2375,8 @@
    and the PDF pages), squared on a stone edge, as the document it is. ===== */
 .lh-cv-toolbar {
    border-bottom: var(--lh-edge) solid var(--lh-line);
+   /* sticky under the title (B5): the panel, so the sheet passes beneath */
+   background: var(--lh-panel);
 }
 
 .lh-cv-status,

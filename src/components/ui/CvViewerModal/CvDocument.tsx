@@ -1,6 +1,7 @@
 import {
    useCallback,
    useEffect,
+   useRef,
    useState,
    type Dispatch,
    type ReactNode,
@@ -167,6 +168,24 @@ interface CvToolbarProps extends ZoomControlsProps {
    statusLabel: string;
 }
 
+/* The toolbar holds under the window's sticky title, so the view toggle and
+   Download stay in reach at the end of the CV (B5, prelaunch review). The
+   title's height varies (it wraps on phones), so it's measured. */
+const useStickyUnderHead = () => {
+   const ref = useRef<HTMLDivElement>(null);
+   const [top, setTop] = useState(0);
+   useEffect(() => {
+      const head = ref.current
+         ?.closest(".lh-dialog-scroll")
+         ?.querySelector<HTMLElement>(".lh-dialog-head");
+      if (!head) return;
+      const observer = new ResizeObserver(() => setTop(head.offsetHeight));
+      observer.observe(head);
+      return () => observer.disconnect();
+   }, []);
+   return [ref, top] as const;
+};
+
 const CvToolbar = ({
    isMobile,
    view,
@@ -175,67 +194,83 @@ const CvToolbar = ({
    statusLabel,
    zoomIdx,
    setZoomIdx,
-}: CvToolbarProps) => (
-   <div
-      className="cv-toolbar lh-cv-toolbar"
-      style={{ padding: isMobile ? "10px 14px" : "10px 20px" }}
-   >
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-         {showToggle && (
-            <fieldset className="cv-view-toggle" aria-label={COPY.view_label}>
-               <button
-                  type="button"
-                  className="lh-plate lh-filter"
-                  aria-pressed={view === "web"}
-                  onClick={() => onViewChange("web")}
+}: CvToolbarProps) => {
+   const [toolbarRef, stickyTop] = useStickyUnderHead();
+   return (
+      <div
+         ref={toolbarRef}
+         className="cv-toolbar lh-cv-toolbar"
+         style={{
+            padding: isMobile ? "10px 14px" : "10px 20px",
+            position: "sticky",
+            top: stickyTop,
+            zIndex: 9,
+         }}
+      >
+         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            {showToggle && (
+               <fieldset
+                  className="cv-view-toggle"
+                  aria-label={COPY.view_label}
                >
-                  <FileText size={13} aria-hidden="true" />
-                  {COPY.view_web}
-               </button>
-               <button
-                  type="button"
-                  className="lh-plate lh-filter"
-                  aria-pressed={view === "pages"}
-                  onClick={() => onViewChange("pages")}
+                  <button
+                     type="button"
+                     className="lh-plate lh-filter"
+                     aria-pressed={view === "web"}
+                     onClick={() => onViewChange("web")}
+                  >
+                     <FileText size={13} aria-hidden="true" />
+                     {COPY.view_web}
+                  </button>
+                  <button
+                     type="button"
+                     className="lh-plate lh-filter"
+                     aria-pressed={view === "pages"}
+                     onClick={() => onViewChange("pages")}
+                  >
+                     <FileImage size={13} aria-hidden="true" />
+                     {COPY.view_pages}
+                  </button>
+               </fieldset>
+            )}
+            {!isMobile && <span className="lh-cv-status">{statusLabel}</span>}
+         </div>
+         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            {view === "pages" && (
+               <ZoomControls
+                  isMobile={isMobile}
+                  zoomIdx={zoomIdx}
+                  setZoomIdx={setZoomIdx}
+               />
+            )}
+            {/* Phones on the pages view: zoom takes this slot, so the toolbar
+             stays one row; Download still gets the PDF (B5, prelaunch review). */}
+            {!(isMobile && view === "pages") && (
+               <a
+                  href={RESUME_PDF}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={COPY.open_pdf}
+                  className="lh-plate lh-icon lh-cv-tool"
                >
-                  <FileImage size={13} aria-hidden="true" />
-                  {COPY.view_pages}
-               </button>
-            </fieldset>
-         )}
-         {!isMobile && <span className="lh-cv-status">{statusLabel}</span>}
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-         {view === "pages" && (
-            <ZoomControls
-               isMobile={isMobile}
-               zoomIdx={zoomIdx}
-               setZoomIdx={setZoomIdx}
-            />
-         )}
-         <a
-            href={RESUME_PDF}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={COPY.open_pdf}
-            className="lh-plate lh-icon lh-cv-tool"
-         >
-            <ExternalLink size={14} />
-         </a>
-         {/* Phones: the download arrow alone; it says download, and the PDF
+                  <ExternalLink size={14} />
+               </a>
+            )}
+            {/* Phones: the download arrow alone; it says download, and the PDF
              chip beside it already says PDF (round 20). */}
-         <a
-            href={RESUME_DOWNLOAD_URL}
-            className={`lh-prism lh-btn lh-btn-sm${isMobile ? " lh-cv-download-icon" : ""}`}
-            aria-label={isMobile ? COPY.download : undefined}
-         >
-            <PrismField />
-            <Download size={isMobile ? 16 : 14} aria-hidden="true" />
-            {!isMobile && COPY.download}
-         </a>
+            <a
+               href={RESUME_DOWNLOAD_URL}
+               className={`lh-prism lh-btn lh-btn-sm${isMobile ? " lh-cv-download-icon" : ""}`}
+               aria-label={isMobile ? COPY.download : undefined}
+            >
+               <PrismField />
+               <Download size={isMobile ? 16 : 14} aria-hidden="true" />
+               {!isMobile && COPY.download}
+            </a>
+         </div>
       </div>
-   </div>
-);
+   );
+};
 
 interface CvWebViewProps {
    cv: CvJson | null;

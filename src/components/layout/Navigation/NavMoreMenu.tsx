@@ -140,6 +140,7 @@ const NavMoreMenu = ({
             animate={{
                color: activeInMenu || open ? LANTERN.text : inactiveColor,
             }}
+            className="lh-nav-label"
             style={{ ...labelStyle, display: "inline-flex", gap: 4 }}
             aria-expanded={open}
             aria-controls={panelId}

@@ -11,17 +11,14 @@ import DeferredSection from "@components/layout/DeferredSection";
 import ErrorBoundary from "@components/common/ErrorBoundary";
 import ScrollProgress from "@components/ui/ScrollProgress";
 import BackToTop from "@components/ui/BackToTop";
-import MotionPreferenceControl from "@components/ui/MotionPreferenceControl";
 import CommandPaletteHost from "@components/ui/CommandPalette/CommandPaletteHost";
 import AnnotationsHost from "@components/ui/Annotations/AnnotationsHost";
 import { BreakpointProvider } from "@hooks/BreakpointProvider";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import { SectionNavigationProvider } from "@hooks/SectionNavigationProvider";
-import useMediaQuery from "@hooks/useMediaQuery";
 import useMotionPreference from "@hooks/useMotionPreference";
 import useLenisOnDemand from "@hooks/useLenisOnDemand";
 import { CONTENT_SECTIONS } from "@/constants/sections";
-import { MEDIA_QUERIES } from "@/constants/theme";
 import { getUiCopy } from "@data/copyShell";
 
 const LENIS_OPTIONS = {
@@ -38,18 +35,6 @@ const LENIS_OPTIONS = {
    // useLenisOnDemand runs the frame loop only while a smooth scroll moves.
    autoRaf: false,
 };
-
-// Site-wide floating stack field (>= 1280px). Lazy so the skill glyph
-// registry stays out of the entry bundle, and rendered only at that width, so
-// narrower screens never request its chunk.
-const StackFieldBackdrop = lazy(
-   () => import("@components/layout/StackFieldBackdrop"),
-);
-
-/* Truthy on purpose: ErrorBoundary treats a falsy fallback as "not provided"
-   and renders its full "Something went wrong" panel. A failed field chunk
-   should leave the flanks empty, not replace the page. */
-const OMIT_BACKDROP = <></>;
 
 // Below every section, so it stays out of the entry bundle too. The fallback
 // holds roughly the footer's height, so a deep link to the last section lands
@@ -98,7 +83,6 @@ const SmoothScroll = ({ children }: { children: ReactNode }) => {
 };
 
 const AppContent = () => {
-   const wide = useMediaQuery(MEDIA_QUERIES.wide);
    return (
       <SmoothScroll>
          <SectionNavigationProvider>
@@ -106,15 +90,6 @@ const AppContent = () => {
                <ScrollProgress />
                <IntroSplash />
                <AmbientBackground />
-               {/* Fixed at z-0 before the page wrapper in DOM order: above the
-                ambient glows (z -1), below every section (painted later). */}
-               {wide && (
-                  <ErrorBoundary fallback={OMIT_BACKDROP}>
-                     <Suspense fallback={null}>
-                        <StackFieldBackdrop />
-                     </Suspense>
-                  </ErrorBoundary>
-               )}
                <div className="relative min-h-dvh">
                   <a href="#main-content" className="skip-link">
                      {getUiCopy().skip_link}
@@ -143,7 +118,6 @@ const AppContent = () => {
                      </Suspense>
                   </ErrorBoundary>
                   <BackToTop />
-                  <MotionPreferenceControl />
                   <CommandPaletteHost />
                   <AnnotationsHost />
                </div>

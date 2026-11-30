@@ -7,6 +7,7 @@ import useScrollLock from "@hooks/useScrollLock";
 import { getUiCopy } from "@data/copyShell";
 import { fillTemplate } from "@utils/fillTemplate";
 import type { NavSection } from "./Nav";
+import MotionPreferenceControl from "@components/ui/MotionPreferenceControl";
 
 const COPY = getUiCopy().nav;
 
@@ -152,6 +153,9 @@ const MobileMenu = ({
                            </motion.button>
                         );
                      })}
+                     {/* The motion switch lives here on phones, not in a
+                         fixed corner over the page (A6, prelaunch review). */}
+                     <MotionPreferenceControl className="mobile-menu-motion" />
                   </div>
                </motion.div>
             </motion.div>

@@ -153,19 +153,19 @@ interface HeroStackFieldProps {
 }
 
 /**
- * Floating stack field inside the hero for phones and tablets: the six
+ * Floating stack field inside the hero, at every width: the six
  * top-ranked hero_stack glyphs as flat tiles in the hero's empty corners,
  * drifting on their own loops and sliding outward as the page scrolls.
  * Decorative only (aria-hidden, no pointer events, z-0 under the copy). The
  * in-app motion preference is the only gate: Reduced keeps the tiles visible
- * and still. From 1280px up StackFieldBackdrop owns the field instead.
+ * and still. (The page-wide flank layer above 1344px was removed: D2,
+ * prelaunch review.)
  */
 const HeroStackField = ({ hostRef }: HeroStackFieldProps) => {
    const { reducedMotion } = useMotionPreference();
-   const wide = useMediaQuery(MEDIA_QUERIES.wide);
    const canHover = useMediaQuery(MEDIA_QUERIES.hover);
 
-   if (wide || placements.length === 0) return null;
+   if (placements.length === 0) return null;
 
    return (
       <div

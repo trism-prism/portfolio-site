@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 import type { Service } from "@/types";
 import useBreakpoint from "@hooks/useBreakpoint";
+import useMediaQuery from "@hooks/useMediaQuery";
 import useMotionPreference from "@hooks/useMotionPreference";
 import usePointerTilt from "@hooks/usePointerTilt";
 import useSectionNavigation from "@hooks/useSectionNavigation";
@@ -57,10 +58,15 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
    // The wide-scene card leads the grid across the full row (services.css).
    const lead = isWideArt(service.key);
    const artColumn = lead ? ART_COLUMN_WIDE : ART_COLUMN;
+   // From 1024 px the other cards sit two to a row; side by side there, the
+   // scene was squeezed into a strip, so they stack as on phones (B3,
+   // prelaunch review). The lead card spans the row and keeps its side art.
+   const halfRow = useMediaQuery("(min-width: 1024px)") && !lead;
+   const stacked = isMobile || halfRow;
 
    return (
       <motion.article
-         className={`lh-plate lh-service service-card${lead ? " service-card--lead" : ""}${isMobile ? " is-stacked" : ""}`}
+         className={`lh-plate lh-service service-card${lead ? " service-card--lead" : ""}${stacked ? " is-stacked" : ""}`}
          variants={bentoEntry}
          style={tilt.style}
          onPointerMove={tilt.onPointerMove}
@@ -71,15 +77,15 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
          <div
             className="lh-service-art service-art"
             style={{
-               width: isMobile ? "100%" : artColumn,
-               minHeight: isMobile ? ART_STRIP_HEIGHT : "auto",
+               width: stacked ? "100%" : artColumn,
+               minHeight: stacked ? ART_STRIP_HEIGHT : "auto",
             }}
          >
             <div aria-hidden="true" className="service-art-light" />
             <ServiceAnimation
                serviceKey={service.key}
                color={SCENE_SIGNAL}
-               compact={isMobile}
+               compact={stacked}
             />
          </div>
 

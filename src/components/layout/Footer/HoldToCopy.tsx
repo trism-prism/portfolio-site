@@ -162,10 +162,17 @@ const HoldToCopy = ({ email, events }: HoldToCopyProps) => {
                }}
             />
          </svg>
-         <span aria-live="polite">
-            {feedback.state === "idle"
-               ? fillTemplate(COPY.hold_copy, { email })
-               : HOLD_LABEL[feedback.state]}
+         {/* The idle label stays in the cell, hidden, so the control keeps its
+             width when a shorter message replaces it (A5, prelaunch review). */}
+         <span className="hold-copy-label">
+            <span className="hold-copy-sizer" aria-hidden="true">
+               {fillTemplate(COPY.hold_copy, { email })}
+            </span>
+            <span aria-live="polite">
+               {feedback.state === "idle"
+                  ? fillTemplate(COPY.hold_copy, { email })
+                  : HOLD_LABEL[feedback.state]}
+            </span>
          </span>
       </button>
    );

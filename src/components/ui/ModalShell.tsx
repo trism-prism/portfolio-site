@@ -108,6 +108,7 @@ const ModalShell = ({
                   justifyContent: "center",
                   // Phones keep the bottom-anchored sheet but get breathing
                   // room from the screen edges; desktop pads all around.
+                  // (Docking it was tried and declined: E1, prelaunch review.)
                   padding: isMobile
                      ? "12px 12px max(16px, env(safe-area-inset-bottom))"
                      : 20,

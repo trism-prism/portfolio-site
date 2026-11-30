@@ -34,14 +34,16 @@ const BREAKPOINTS = {
    sm: 640,
    md: 768,
    lg: 1024,
-   xl: 1280,
+   flanks: 1344,
 } as const;
 
 export const MEDIA_QUERIES = {
    mobile: `(max-width: ${BREAKPOINTS.md - 1}px)`,
    tablet: `(max-width: ${BREAKPOINTS.lg - 1}px)`,
-   /** Flanks beside the 896px hero column are wide enough for 40px tiles. */
-   wide: `(min-width: ${BREAKPOINTS.xl}px)`,
+   /** Wide enough that the gutter beside the 1152px section column clears a
+    *  44px corner control (BackToTop); narrower, it covered copy (A6,
+    *  prelaunch review). */
+   flanks: `(min-width: ${BREAKPOINTS.flanks}px)`,
    /** The primary pointer can hover: the gate for pointer-driven decoration. */
    hover: "(hover: hover)",
    /** Touch-first primary pointer: the gate for 44px hit areas. */

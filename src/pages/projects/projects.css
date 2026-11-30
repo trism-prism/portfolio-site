@@ -38,6 +38,15 @@
    flex-shrink: 0;
 }
 
+/* In the details window the cover is a wide strip, so the overview starts
+   above the fold (16:10 took ~450 of the window's ~680 px at 1280; B4,
+   prelaunch review). The scenes fit any box, as the spotlight shows. */
+@media (min-width: 768px) {
+   [role="dialog"] .project-cover {
+      aspect-ratio: 12 / 5;
+   }
+}
+
 .project-card-body {
    display: flex;
    flex-direction: column;

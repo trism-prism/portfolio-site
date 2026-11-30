@@ -89,6 +89,7 @@ const DesktopNav = ({
                   whileFocus={LABEL_HOVER}
                   animate={{ color: isActive ? LABEL_ACTIVE : TEXT_INACTIVE }}
                   transition={LABEL_TRANSITION}
+                  className="lh-nav-label"
                   style={LABEL_STYLE}
                   aria-current={isActive ? "location" : undefined}
                   aria-label={fillTemplate(getUiCopy().nav.navigate_label, {

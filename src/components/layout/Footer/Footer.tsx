@@ -19,6 +19,7 @@ import {
    type FooterSceneId,
 } from "./scenes/types";
 import "./footer.css";
+import MotionPreferenceControl from "@components/ui/MotionPreferenceControl";
 
 const COPY = getUiCopy().footer;
 const CURRENT_YEAR = new Date().getFullYear();
@@ -163,6 +164,8 @@ const Footer = () => {
                   {fillTemplate(COPY.copyright, { year: CURRENT_YEAR, name })}
                </p>
                <FooterCredit />
+               {/* The motion switch, in the page's flow (A6, prelaunch review). */}
+               <MotionPreferenceControl className="footer-motion" />
             </div>
          </div>
       </footer>

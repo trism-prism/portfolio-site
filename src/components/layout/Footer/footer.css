@@ -111,10 +111,17 @@
    flex-direction: column;
    align-items: center;
    gap: 2px;
-   max-width: min(232px, calc(100vw - 134px));
+   /* (was min(232px, 100vw - 134px): room for the corner controls, gone
+      below the flanks width since A6) */
+   max-width: 232px;
    font-size: 11px;
    line-height: 1.4;
    color: rgb(var(--ch-text) / 0.56);
+}
+
+/* The motion switch closes the row (A6). */
+.footer-motion {
+   margin-top: 12px;
 }
 
 .footer-legal p:first-child {
@@ -153,6 +160,19 @@
 
 .hold-copy:active {
    transform: scale(0.98);
+}
+
+/* Both labels share one cell, so the widest (the idle one) sets the width. */
+.hold-copy-label {
+   display: inline-grid;
+}
+
+.hold-copy-label > * {
+   grid-area: 1 / 1;
+}
+
+.hold-copy-sizer {
+   visibility: hidden;
 }
 
 @media (min-width: 768px) {

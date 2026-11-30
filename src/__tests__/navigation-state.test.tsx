@@ -34,9 +34,6 @@ vi.mock("@pages/stats/Stats", () => ({
 vi.mock("@components/layout/AmbientBackground", () => ({
    default: () => null,
 }));
-vi.mock("@components/layout/StackFieldBackdrop", () => ({
-   default: () => null,
-}));
 vi.mock("@components/layout/Header/HeroStackField", () => ({
    default: () => null,
 }));

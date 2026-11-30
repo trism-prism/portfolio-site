@@ -4,12 +4,11 @@ import { getSkillIcon } from "@utils/skillIcons";
 import { getHeroStack } from "@data/skills";
 
 /**
- * Geometry and timing of the floating stack field. Two layers share it:
- * HeroStackField (phones and tablets: six corner tiles inside the hero) and
- * StackFieldBackdrop (>= 1280px: twelve tiles in the viewport flanks on a
- * fixed layer, recycling through the page as it scrolls). Every table is
- * deterministic, so nothing re-measures on resize and the drift loops never
- * restart. Item i of the ranked hero_stack takes slot i in either table.
+ * Geometry and timing of the floating stack field: HeroStackField's six
+ * corner tiles inside the hero, at every width (the page-wide flank layer
+ * was removed: D2, prelaunch review). Every table is deterministic, so
+ * nothing re-measures on resize and the drift loops never restart. Item i of
+ * the ranked hero_stack takes slot i.
  */
 
 /** Corner lane inside the hero; percentages of the hero section. */
@@ -57,71 +56,14 @@ export const isTopLane = (slot: HeroStackSlot) => slot.y < 50;
  */
 export const TOP_LANE_FADE = 32;
 
-/** Flank slot for the fixed site-wide layer (>= 1280px). */
-export interface FlankSlot {
-   side: "left" | "right";
-   /** Gap between the viewport edge and the tile, px. */
-   edge: number;
-   /** Rest position along the band at scroll 0: 0 is the top, 1 the bottom. */
-   rest: number;
-   /** Scroll parallax: fraction of the scroll distance the tile travels. */
-   speed: number;
-   /** Pointer parallax travel at the viewport edge, px; larger reads nearer. */
-   depth: number;
-   /** One drift cycle, seconds. */
-   period: number;
-}
-
-/**
- * The vertical band tiles recycle through, px from the viewport edges: under
- * the 64px nav, above the fixed motion control and BackToTop (32px inset,
- * 44px tall). Tiles fade over the last `fade` px at both ends so the jump
- * from one end to the other is never seen.
- */
-export const FLANK_BAND = { top: 80, bottom: 96, fade: 80 } as const;
-
-/**
- * Scroll progress where the field starts fading out and how far the fade
- * runs. The footer columns sit on a 1280px grid whose text reaches the
- * flanks below 1370px, so the tiles are gone before the footer arrives.
- */
-export const END_FADE = { start: 0.95, span: 0.04 } as const;
-
-/**
- * Twelve flank slots alternating sides. `edge + depth` stays <= 32, so a
- * tile's furthest reach (edge + 44 tile + 5 drift + depth) is 81px. The
- * 1152px section column leaves less than that between 1280px and about
- * 1330px (61px at 1280px with a scrollbar), so StackFieldBackdrop pulls a
- * tile toward the screen edge there. The tiles on one side share one
- * scroll speed and sit an even 0.14 of the band apart, so they keep their
- * spacing as they recycle: tiles at different speeds in a 60px flank slid
- * through each other. The sides differ in speed, and pointer depth still
- * varies per tile, so the flanks keep their layered read.
- */
-export const FLANK_SLOTS: readonly FlankSlot[] = [
-   { side: "left", edge: 16, rest: 0.14, speed: 0.32, depth: 9, period: 11 },
-   { side: "right", edge: 20, rest: 0.2, speed: 0.38, depth: 5, period: 12 },
-   { side: "left", edge: 24, rest: 0.28, speed: 0.32, depth: 6, period: 13 },
-   { side: "right", edge: 14, rest: 0.34, speed: 0.38, depth: 10, period: 10 },
-   { side: "left", edge: 14, rest: 0.42, speed: 0.32, depth: 4, period: 14 },
-   { side: "right", edge: 24, rest: 0.48, speed: 0.38, depth: 7, period: 9 },
-   { side: "left", edge: 20, rest: 0.56, speed: 0.32, depth: 8, period: 12.5 },
-   { side: "right", edge: 16, rest: 0.62, speed: 0.38, depth: 5, period: 13.5 },
-   { side: "left", edge: 12, rest: 0.7, speed: 0.32, depth: 7, period: 9.5 },
-   { side: "right", edge: 22, rest: 0.76, speed: 0.38, depth: 9, period: 10.5 },
-   { side: "left", edge: 22, rest: 0.84, speed: 0.32, depth: 5, period: 11.5 },
-   { side: "right", edge: 12, rest: 0.9, speed: 0.38, depth: 6, period: 12.8 },
-];
-
 export interface TileSize {
    tile: number;
    glyph: number;
    radius: number;
 }
 
-/** 44px tiles in the flanks, a 32px cut in the hero corners. */
-export const TILE_SIZES: Record<"wide" | "compact", TileSize> = {
-   wide: { tile: 44, glyph: 20, radius: 12 },
+/** A 32px tile in the hero corners. */
+export const TILE_SIZES: Record<"compact", TileSize> = {
    compact: { tile: 32, glyph: 15, radius: 9 },
 };
 
@@ -184,8 +126,8 @@ export interface Placement<S> {
 }
 
 /**
- * The MotionValues both layers hand each tile: page scroll and the two
- * pointer springs. StackFieldBackdrop adds its own on top.
+ * The MotionValues the field hands each tile: page scroll and the two
+ * pointer springs.
  */
 export interface FieldValues {
    scrollY: MotionValue<number>;

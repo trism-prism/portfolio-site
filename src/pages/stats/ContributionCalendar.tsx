@@ -97,6 +97,22 @@ interface ContributionCalendarProps {
  *  scrolls sideways (S-6). On phones it is four number tiles instead, no
  *  chart (round 18, B). Data loads live; on any failure the heatmap stays out
  *  of the card. */
+/* A count with a word after it ("1 day") sets the word at half size, as the
+   headline counters do ("11 days", AnimatedCounter); other values ("Nov
+   2026") stay as written (E3, prelaunch review). */
+const COUNT_WITH_UNIT = /^([\d.,]+)(\s+\p{L}+)$/u;
+
+const TileValue = ({ value }: { value: string }) => {
+   const match = COUNT_WITH_UNIT.exec(value);
+   if (!match) return <span>{value}</span>;
+   return (
+      <span>
+         {match[1]}
+         <span style={{ fontSize: "0.5em", fontWeight: 600 }}>{match[2]}</span>
+      </span>
+   );
+};
+
 const ContributionCalendar = ({
    username,
 }: Readonly<ContributionCalendarProps>) => {
@@ -246,7 +262,7 @@ const ContributionCalendar = ({
                      <dt className="lh-stat-note">{tile.label}</dt>
                      <dd className="lh-stat-value">
                         {tile.value ? (
-                           <span>{tile.value}</span>
+                           <TileValue value={tile.value} />
                         ) : (
                            <span className="skeleton cal-fact-skeleton" />
                         )}

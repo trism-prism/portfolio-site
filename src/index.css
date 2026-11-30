@@ -479,6 +479,12 @@ html.intro-active .hero-mascot {
    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
 }
 
+/* The motion switch under the phone menu's sections (A6). */
+.mobile-menu-motion {
+   align-self: flex-start;
+   margin: 14px 0 0 16px;
+}
+
 .mobile-nav-link {
    display: flex;
    align-items: center;

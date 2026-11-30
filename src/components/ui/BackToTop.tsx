@@ -1,24 +1,27 @@
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronUp } from "lucide-react";
-import useBreakpoint from "@hooks/useBreakpoint";
+import useMediaQuery from "@hooks/useMediaQuery";
 import useScrolledPast from "@hooks/useScrolledPast";
 import useSectionNavigation from "@hooks/useSectionNavigation";
-import { DURATION, EASING } from "@/constants/theme";
+import { DURATION, EASING, MEDIA_QUERIES } from "@/constants/theme";
 import { getUiCopy } from "@data/copyShell";
 
 const SCROLL_THRESHOLD_PX = 500;
 
-/* On the Lantern layer (D-29, small pieces): a stone icon plate, the twin
-   of the motion control in the other corner. It fades in and out; no lift,
-   scale or shadow (M-4); the plate's own hover brightens the glyph. */
+/* On the Lantern layer (D-29, small pieces): a stone icon plate in the
+   bottom-right corner. It fades in and out; no lift, scale or shadow (M-4);
+   the plate's own hover brightens the glyph. Only where the gutter beside
+   the section column clears it (the flanks width): narrower, it covered copy
+   and tags, and the nav's TM mark already scrolls to the top (A6, prelaunch
+   review). */
 const BackToTop = () => {
-   const { isMobile } = useBreakpoint();
+   const roomy = useMediaQuery(MEDIA_QUERIES.flanks);
    const visible = useScrolledPast(SCROLL_THRESHOLD_PX);
    const { navigateToSection } = useSectionNavigation();
 
    return (
       <AnimatePresence>
-         {visible && (
+         {roomy && visible && (
             <motion.button
                type="button"
                className="lh-plate lh-icon"
@@ -29,8 +32,8 @@ const BackToTop = () => {
                transition={{ duration: DURATION.quick, ease: EASING.brisk }}
                style={{
                   position: "fixed",
-                  bottom: isMobile ? 20 : 32,
-                  right: isMobile ? 20 : 32,
+                  bottom: 32,
+                  right: 32,
                   zIndex: 30,
                }}
                aria-label={getUiCopy().back_to_top}

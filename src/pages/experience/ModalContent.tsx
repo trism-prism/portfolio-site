@@ -16,10 +16,11 @@ interface ModalContentProps {
 
 const ModalContent = ({ experience, isMobile }: ModalContentProps) => {
    const { isTablet } = useBreakpoint();
-   // Desktop uses the wide dialog: two engagements a row, or one engagement
-   // with its scene beside the text; below desktop everything stacks.
-   const wide = !isMobile && !isTablet;
    const projects = experience.projects ?? [];
+   // Desktop with two or more engagements uses the wide dialog, two a row;
+   // one engagement uses the 720 px window with its scene across the top, as
+   // the project window does (B4, prelaunch review); below desktop it stacks.
+   const wide = !isMobile && !isTablet && projects.length > 1;
    const contributions = experience.internal_contributions ?? [];
    const achievements = experience.internal_achievements ?? [];
 
@@ -46,10 +47,9 @@ const ModalContent = ({ experience, isMobile }: ModalContentProps) => {
          <div
             style={{
                display: "grid",
-               gridTemplateColumns:
-                  wide && projects.length > 1
-                     ? "repeat(2, minmax(0, 1fr))"
-                     : "minmax(0, 1fr)",
+               gridTemplateColumns: wide
+                  ? "repeat(2, minmax(0, 1fr))"
+                  : "minmax(0, 1fr)",
                alignItems: "start",
                gap: 20,
                marginBottom: projects.length > 0 ? 20 : 0,
@@ -66,7 +66,6 @@ const ModalContent = ({ experience, isMobile }: ModalContentProps) => {
                      (projects.length === 1 ? experience.scene : undefined)
                   }
                   index={i}
-                  row={wide && projects.length === 1}
                />
             ))}
          </div>
