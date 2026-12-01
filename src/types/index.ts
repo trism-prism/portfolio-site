@@ -310,12 +310,8 @@ export interface StatsCopy {
 /** Hand-set: shipping or in production, early or partial, or finished. */
 export type ProjectStatus = "active" | "beta" | "complete";
 
-/** Project filter chips; every category but All is also a project category. */
-export type ProjectFilter =
-   "All" | "Featured" | "Community" | "Collab" | "Others";
-
-/** A project's category: its filter chip and its cover's signal colour. */
-export type ProjectCategory = Exclude<ProjectFilter, "All">;
+/** A project's category: its group on the page and its cover's signal colour. */
+export type ProjectCategory = "Featured" | "Community" | "Collab" | "Others";
 
 /** Whether the project's repo is public; a private project links no repo. */
 export type ProjectSource = "public" | "private";
@@ -462,10 +458,6 @@ interface ProjectSearchCopy {
    order_newest: string;
    empty_title: string;
    empty_body: string;
-   reset: string;
-   filter_label: string;
-   filter_count_one: string;
-   filter_count_many: string;
 }
 
 /** Project modal labels. `demos` titles each case-study demo, keyed by the
@@ -540,7 +532,7 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
          live_label: string;
       };
       search: ProjectSearchCopy;
-      filters: Record<ProjectFilter, string>;
+      filters: Record<ProjectCategory, string>;
       card: { spotlight: string };
       /** Open source banner group labels, by PR or discussion status. */
       open_source: Record<

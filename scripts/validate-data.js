@@ -603,10 +603,6 @@ const SECTION_EXTRAS = {
          order_newest: [],
          empty_title: [],
          empty_body: ["total"],
-         reset: [],
-         filter_label: [],
-         filter_count_one: ["filter", "count"],
-         filter_count_many: ["filter", "count"],
       },
       card: { spotlight: [] },
       open_source: {

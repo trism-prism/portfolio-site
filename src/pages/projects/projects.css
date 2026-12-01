@@ -3,23 +3,16 @@
    flex-wrap: wrap;
    align-items: center;
    justify-content: space-between;
-   gap: 16px 24px;
-   margin-bottom: 16px;
+   gap: 12px 24px;
+   margin-bottom: 32px;
 }
 
-.project-filters {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 8px;
-}
-
+/* Beside the field on desks: the count over the order, right-aligned. */
 .project-results-summary {
    display: flex;
-   flex-wrap: wrap;
-   align-items: center;
-   justify-content: space-between;
-   gap: 4px 16px;
-   margin-bottom: 24px;
+   flex-direction: column;
+   align-items: flex-end;
+   gap: 4px;
    color: var(--color-text-secondary);
    font-family: var(--font-mono);
    font-size: 12px;
@@ -493,16 +486,22 @@ html:not([data-motion="reduced"]) .compare-slider:active .compare-knob {
    }
 }
 
-/* Phones (spec 6.05): compact tabs, so All, Featured, Community and Others
-   hold one row at 400. */
+/* Phones: the field takes the row; the count and order share the next. */
 @media (max-width: 767px) {
-   .project-filters {
-      gap: 6px;
+   .project-results-summary {
+      flex-basis: 100%;
+      flex-direction: row;
+      justify-content: space-between;
    }
+}
 
-   .project-filters .lh-plate.lh-chip.lh-filter {
-      gap: 5px;
-      padding: 0 8px;
-      font-size: 13px;
-   }
+/* Every project shows, one headed group per category (Tristan, 2026-12-01). */
+.project-groups {
+   display: flex;
+   flex-direction: column;
+   gap: 56px;
+}
+
+.project-group > .lh-subhead {
+   margin-bottom: 24px;
 }

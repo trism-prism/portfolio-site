@@ -88,23 +88,23 @@ describe("navigation and persistent UI state", () => {
       }
    }, 15_000);
 
-   it("preserves the real project filter when motion changes", async () => {
+   it("keeps the project search when motion changes", async () => {
       render(<App />);
       fireEvent.click(
          screen.getByRole("button", { name: "Navigate to Projects" }),
       );
-      const all = await screen.findByRole(
-         "button",
-         { name: /^All \(\d+ projects\)$/ },
+      const field = await screen.findByRole(
+         "textbox",
+         { name: "Search projects" },
          { timeout: 5000 },
       );
-      fireEvent.click(all);
+      fireEvent.change(field, { target: { value: "rust" } });
       fireEvent.click(screen.getByRole("button", { name: /^Motion mode:/ }));
       await waitFor(() =>
          expect(document.documentElement.dataset.motion).toBe("reduced"),
       );
-      expect(all.isConnected).toBe(true);
-      expect(all.getAttribute("aria-pressed")).toBe("true");
+      expect(field.isConnected).toBe(true);
+      expect((field as HTMLInputElement).value).toBe("rust");
       expect(globalThis.location.hash).toBe("#projects");
    });
 

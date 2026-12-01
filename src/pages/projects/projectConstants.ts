@@ -5,29 +5,27 @@ import {
 import { getSectionCopy } from "@data/sections";
 import type {
    Project,
-   ProjectFilter,
+   ProjectCategory,
    OpenSourceContribution,
    CommunityDiscussion,
 } from "@/types";
 
-/* Chip order. These are ids: each one's on-screen label is
+/* Group order on the page. These are ids: each one's on-screen label is
    projects.filters in data/sections.json. */
-export const FILTERS = [
-   "All",
+export const GROUPS = [
    "Featured",
    "Community",
    "Collab",
    "Others",
-] as const satisfies readonly ProjectFilter[];
+] as const satisfies readonly ProjectCategory[];
 
 const FILTER_LABELS = getSectionCopy("projects").filters;
 
-/** Every filter chip but "All" is also a project category. */
 export type { ProjectCategory } from "@/types";
 
-/** The on-screen name of a filter chip or project category. */
-export const filterLabel = (filter: ProjectFilter): string =>
-   FILTER_LABELS[filter];
+/** The on-screen name of a project category. */
+export const filterLabel = (category: ProjectCategory): string =>
+   FILTER_LABELS[category];
 
 export interface CategoryColors {
    /** The category's colour: its label, and its cover's signal (K-2). */

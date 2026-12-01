@@ -82,14 +82,9 @@
          "order_spotlight": "Spotlight, then newest",
          "order_newest": "Newest first",
          "empty_title": "No matching projects",
-         "empty_body": "Try another name or technology, or reset the filters to explore all {total} projects.",
-         "reset": "Reset filters",
-         "filter_label": "Filter projects",
-         "filter_count_one": "{filter} ({count} project)",
-         "filter_count_many": "{filter} ({count} projects)"
+         "empty_body": "Try another name or technology, or clear the search to see all {total} projects."
       },
       "filters": {
-         "All": "All",
          "Featured": "Featured",
          "Community": "Community",
          "Collab": "Collab",

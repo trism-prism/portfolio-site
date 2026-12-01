@@ -13,8 +13,8 @@ interface ProjectGridProps {
 }
 
 /**
- * Responsive card grid: 1 column on phones, 2 on tablet, 3 on wide desktop.
- * On a filter change popLayout lifts the leaving cards out of the flow, the
+ * One group's responsive card grid: 1 column on phones, 2 on tablet, 3 on wide desktop.
+ * On a search change popLayout lifts the leaving cards out of the flow, the
  * survivors glide to their new slots and the newcomers rise into the gaps.
  * Memoized: Projects passes memoized props, so a search keystroke's urgent
  * render skips the grid until the deferred filter result changes. Cards are
@@ -38,7 +38,7 @@ const ProjectGrid = ({
    return (
       // On the Lantern layer (D-29) the cards are stone plates: no pointer
       // light on their borders (C-2).
-      <div className="project-grid" id="project-results">
+      <div className="project-grid">
          <AnimatePresence mode="popLayout">
             {projects.map((project, idx) => (
                <ProjectCard

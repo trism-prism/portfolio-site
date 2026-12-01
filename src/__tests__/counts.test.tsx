@@ -108,14 +108,8 @@ describe("sections at small counts", () => {
          const { container } = await renderSection("projects/Projects", n, [
             "projects",
          ]);
-         /* chips show with two or more categories, and then the grid opens
-            on Featured (on All when Featured is empty; PLAN-growth §3.3) */
-         const list = fixture(n).projects.projects;
-         const categories = new Set(list.map((p) => p.category));
-         const featured = list.filter((p) => p.category === "Featured");
-         const shown =
-            categories.size >= 2 && featured.length ? featured.length : n;
-         expect(container.querySelectorAll(".lh-project")).toHaveLength(shown);
+         /* every project shows, grouped by category (no tabs) */
+         expect(container.querySelectorAll(".lh-project")).toHaveLength(n);
       },
       20_000,
    );
