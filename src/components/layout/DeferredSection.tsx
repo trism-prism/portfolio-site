@@ -78,7 +78,10 @@ const DeferredSection = ({
                observer.disconnect();
             }
          },
-         { rootMargin: "400px 0px" },
+         // A screen ahead: a fast scroll reaches a section 400 px off in
+         // about 160 ms, too soon for its chunk and build, so it swapped in
+         // on screen and shifted what follows (CLS up to 1 in perf.cjs).
+         { rootMargin: "100% 0px" },
       );
       observer.observe(element);
       return () => observer.disconnect();

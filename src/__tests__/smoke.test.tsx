@@ -105,7 +105,7 @@ describe("application shell", () => {
       expect(screen.queryByText("Skills section")).toBeNull();
       const approaching = observers.find(
          ({ options, elements }) =>
-            options?.rootMargin === "400px 0px" &&
+            options?.rootMargin === "100% 0px" &&
             elements.some((element) => element.id === "skills"),
       );
       expect(approaching).toBeDefined();

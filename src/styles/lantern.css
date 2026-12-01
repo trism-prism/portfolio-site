@@ -440,7 +440,8 @@ body {
    font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* --- The world (spec 3.1; answers 4 to 6): World.tsx paints it. --- */
+/* --- The world (Tristan, 2026-12-01): World.tsx paints it, each depth at
+   its own rate (World.tsx RATE), moved by transform from --sy. --- */
 .world {
    --sy: 0;
    position: fixed;
@@ -459,28 +460,32 @@ body {
    will-change: transform;
 }
 
-.world-l1 {
-   transform: translate3d(0, calc(var(--sy) * -0.12px), 0);
+.world-far {
+   transform: translate3d(0, calc(var(--sy) * -0.08px), 0);
 }
 
-.world-l2 {
-   transform: translate3d(0, calc(var(--sy) * -0.25px), 0);
+.world-halls {
+   transform: translate3d(0, calc(var(--sy) * -0.3px), 0);
 }
 
-.world-l1 > div {
+.world-flanks {
+   transform: translate3d(0, calc(var(--sy) * -0.55px), 0);
+}
+
+.world-far > div,
+.world-halls > div {
    position: absolute;
    top: 0;
    left: 0;
-   width: 100%;
    background-repeat: no-repeat;
    image-rendering: pixelated;
 }
 
-.world-l1 > .world-hall {
+.world-halls > .world-hall {
    background-repeat: repeat-y;
 }
 
-.world-l2 > div {
+.world-flanks > div {
    position: absolute;
    top: 0;
    bottom: 0;
@@ -492,27 +497,19 @@ body {
    left: 0;
 }
 
+/* The right flank is the left one mirrored. */
 .world-flank-r {
    right: 0;
+   transform: scaleX(-1);
 }
 
-/* The flanks feather into the column (answer 4): never a hard clip. */
-@media (max-width: 1279px) {
-   .world-l2 > div {
-      opacity: 0.8;
-   }
-}
-
+/* The rain's canvas also carries the scrim behind the reading column (one
+   layer, not two): feathered at both sides, 35 %, so the copy keeps its
+   contrast over the world. */
 .world-weather {
    position: absolute;
    inset: 0;
    image-rendering: pixelated;
-}
-
-/* L4: a light scrim behind the reading column, feathered at both sides. */
-.world-scrim {
-   position: absolute;
-   inset: 0;
    background: linear-gradient(
       90deg,
       transparent,
@@ -523,9 +520,96 @@ body {
 }
 
 @media (max-width: 1199px) {
-   .world-scrim {
+   .world-weather {
       background: rgb(8 11 18 / 0.3);
    }
+}
+
+/* The flank lanterns' light, over the page: a faint wash of each glow's
+   colour, so it lands on the cards beside each lantern as on the stone,
+   flickering (the two sides out of step). Plain alpha, no blend mode, and
+   two strips only as wide as the light reaches: a blended full-screen
+   layer cost every scroll frame. Reduced holds it steady. */
+.world-light {
+   --sy: 0;
+   position: fixed;
+   top: 0;
+   bottom: 0;
+   width: 0;
+   z-index: 2;
+   overflow: hidden;
+   pointer-events: none;
+   animation: world-flicker 5.3s steps(1, end) infinite;
+}
+
+.world-light-l {
+   left: 0;
+}
+
+.world-light-r {
+   right: 0;
+   animation-duration: 6.1s;
+   animation-delay: -2.4s;
+}
+
+.world-light-track {
+   position: absolute;
+   top: 0;
+   left: 0;
+   width: 100%;
+   transform: translate3d(0, calc(var(--sy) * -0.55px), 0);
+   will-change: transform;
+}
+
+.world-glow {
+   position: absolute;
+   width: 520px;
+   height: 520px;
+   background: radial-gradient(
+      circle,
+      rgb(4 198 243 / 0.07) 0,
+      rgb(172 103 244 / 0.04) 30%,
+      rgb(172 103 244 / 0.014) 52%,
+      transparent 70%
+   );
+}
+
+.world-light-l .world-glow {
+   transform: translate(-50%, -50%);
+}
+
+.world-light-r .world-glow {
+   transform: translate(50%, -50%);
+}
+
+/* A lantern's draught: mostly steady, a few quick dips. */
+@keyframes world-flicker {
+   0%,
+   100% {
+      opacity: 1;
+   }
+   37% {
+      opacity: 0.86;
+   }
+   39% {
+      opacity: 1;
+   }
+   61% {
+      opacity: 0.72;
+   }
+   62% {
+      opacity: 0.94;
+   }
+   64% {
+      opacity: 1;
+   }
+   88% {
+      opacity: 0.9;
+   }
+}
+
+html[data-motion="reduced"] .world-light {
+   animation: none;
 }
 
 /* Behind the hero's unboxed bio only, the scrim thickens to 65 %. */

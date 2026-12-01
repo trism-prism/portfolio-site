@@ -53,3 +53,32 @@ const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** 4x4 ordered-dither threshold in [0, 1). */
 export const bayer = (x: number, y: number) =>
    (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
+
+/* ---- lantern light (the footer's rule, shared with the page's world) ---- */
+
+/** A light's hue as 0 to 1 per channel. */
+export type Tint = readonly [number, number, number];
+export const tintOf = (h: string): Tint => {
+   const [r, g, b] = hex(h);
+   return [r / 255, g / 255, b / 255];
+};
+export const LIGHT = {
+   cyan: tintOf("#04c6f3"),
+   violet: tintOf("#ac67f4"),
+   peach: tintOf("#fcb28e"),
+} as const;
+
+/** A night colour as lantern light of `light`'s hue lands on it: k = 0
+    (none) to 1 (full). Mostly multiplied, so stone keeps its own texture
+    and joints. */
+export const relight = (
+   r: number,
+   g: number,
+   b: number,
+   k: number,
+   light: Tint = LIGHT.cyan,
+): [number, number, number] => [
+   Math.min(255, r * (1 + 2.6 * k * light[0]) + 16 * k * light[0]),
+   Math.min(255, g * (1 + 2.6 * k * light[1]) + 16 * k * light[1]),
+   Math.min(255, b * (1 + 2.6 * k * light[2]) + 16 * k * light[2]),
+];

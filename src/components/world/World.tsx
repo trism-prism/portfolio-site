@@ -1,108 +1,224 @@
 import { useEffect, useRef } from "react";
 import useMotionPreference from "@hooks/useMotionPreference";
 import {
+   FLANK_LAMP_OUT,
+   FLANK_LAMPS,
+   FLANK_OVERHANG,
    FLANK_TILE,
    HALL_TILE,
-   paintFlank,
+   paintFar,
+   paintFlankTile,
    paintHallTile,
    paintStripA,
    paintStripB,
-   paintZone1,
+   paintTop,
    type Canvas,
+   type Painting,
 } from "./paintWorld";
 import { createWeather } from "./weather";
 
-/* The world behind the page (spec 3.1; answers 4, 5, 6): fixed, behind
-   everything, pointer-events none, decorative.
-   - L0: the night's gradient, still.
-   - L1 (0.12x): the zones and strips, placed from the sections' real
-     positions so the vault cap closes over About's foot, the hall runs from
-     Experience to Stats, and the ground-floor arches meet the footer.
-   - L2 (0.25x): the flanks' pilasters, from 768 px (a 44 px trim) and full
-     with dim sconces from 1280.
-   - L3: rain over Zone 1, motes in Zone 2 (weather.ts); none in Reduced.
-   - L4: a light feathered scrim behind the column (answer 4: cards carry
-     the dense copy, so the scrim stays 35 %).
-   One passive scroll handler writes --sy on this element alone; only
-   transforms move. Reduced holds every layer at 0. */
+/* The world behind the page (Tristan, 2026-12-01; paintWorld.ts): fixed,
+   behind everything, decorative, pointer-events none.
+   - far (0.08x): the skyline sinking into fog;
+   - halls (0.3x): the towers and bridge round the hero, the great vault
+     into the hall, the hall's storeys of lancet windows, and the cloister
+     arcade that the footer continues; placed from the sections' real
+     positions, so the vault falls at About's foot and the arcade meets the
+     footer;
+   - rain (weather.ts): three depths, heavier as the page descends;
+   - flanks (0.55x, from 768 px): near pillars with lanterns;
+   - the light (.world-light, above the page): each flank lantern's glow,
+     a faint wash of its colour, so its light lands on the cards beside it
+     too, flickering; two strips only as wide as the lanterns' reach.
+   One passive scroll handler writes --sy on the world and the light; only
+   transforms move. Each layer is painted in slices across frames (no long
+   task), once per width. Reduced holds every layer at 0, the rain off and
+   the lanterns steady. */
 
-const L1_RATE = 0.12;
-const L2_RATE = 0.25;
-const STRIP_A = 320;
-const STRIP_B = 480;
+const RATE = { far: 0.08, halls: 0.3, flanks: 0.55 } as const;
+const STRIP_A = 420;
+const STRIP_B = 560;
 const COLUMN = 1040;
+const SLICE_MS = 8;
+/** How far a flank lantern's light reaches past its glass (.world-glow). */
+const GLOW_REACH = 260;
 
-/* A data URL: the site's CSP allows data: images, not blob:. */
+/** Runs a painter in slices of about SLICE_MS, a task each. */
+const run = (painting: Painting, alive: () => boolean) =>
+   new Promise<Canvas | null>((resolve) => {
+      const step = () => {
+         if (!alive()) return resolve(null);
+         const t0 = performance.now();
+         let r = painting.next();
+         while (!r.done && performance.now() - t0 < SLICE_MS)
+            r = painting.next();
+         if (r.done) resolve(r.value);
+         else window.setTimeout(step, 0);
+      };
+      window.setTimeout(step, 0);
+   });
+
+const toCanvas = (el: HTMLCanvasElement, c: Canvas) => {
+   el.width = c.w;
+   el.height = c.h;
+   el.style.width = `${c.w}px`;
+   el.style.height = `${c.h}px`;
+   if (!c.w || !c.h) return;
+   el.getContext("2d")?.putImageData(
+      new ImageData(
+         new Uint8ClampedArray(c.data.buffer as ArrayBuffer),
+         c.w,
+         c.h,
+      ),
+      0,
+      0,
+   );
+};
+
+/** A painting as a data URL (the CSP allows data: images, not blob:),
+    encoded off the main thread: toBlob, then a FileReader. As a background
+    image it is rasterised once into its layer's tiles, where a canvas
+    would be a composited layer of its own. */
 const toUrl = (c: Canvas) =>
    new Promise<string>((resolve) => {
+      if (!c.w || !c.h) return resolve("");
       const el = document.createElement("canvas");
-      el.width = c.w;
-      el.height = c.h;
-      const ctx = el.getContext("2d");
-      if (!ctx || !c.w || !c.h) return resolve("");
-      const img = ctx.createImageData(c.w, c.h);
-      img.data.set(c.data);
-      ctx.putImageData(img, 0, 0);
-      resolve(el.toDataURL("image/png"));
+      toCanvas(el, c);
+      el.toBlob((blob) => {
+         if (!blob) return resolve("");
+         const reader = new FileReader();
+         reader.onload = () => resolve(String(reader.result));
+         reader.onerror = () => resolve("");
+         reader.readAsDataURL(blob);
+      }, "image/png");
    });
+
+const show = (el: HTMLElement, url: string, w: number, h: number) => {
+   el.style.backgroundImage = url ? `url(${url})` : "";
+   el.style.width = `${w}px`;
+   el.style.height = `${h}px`;
+};
 
 const docTop = (id: string) => {
    const el = document.getElementById(id);
    return el ? el.getBoundingClientRect().top + window.scrollY : null;
 };
 
+const flankWidth = (vw: number) => {
+   const room = Math.max(0, Math.floor((vw - COLUMN) / 2));
+   if (vw >= 1280) return Math.min(440, room);
+   return vw >= 768 ? 44 : 0;
+};
+
 const World = () => {
    const rootRef = useRef<HTMLDivElement>(null);
-   const l1Ref = useRef<HTMLDivElement>(null);
-   const l2Ref = useRef<HTMLDivElement>(null);
+   const lightLRef = useRef<HTMLDivElement>(null);
+   const lightRRef = useRef<HTMLDivElement>(null);
    const weatherRef = useRef<HTMLCanvasElement>(null);
    const { reducedMotion } = useMotionPreference();
 
    useEffect(() => {
       const root = rootRef.current;
-      const l1 = l1Ref.current;
-      const l2 = l2Ref.current;
+      const lightL = lightLRef.current;
+      const lightR = lightRRef.current;
       const rainCanvas = weatherRef.current;
-      if (!root || !l1 || !l2 || !rainCanvas) return;
-      let dead = false;
-      let paintedW = 0;
-      let layoutTimer = 0;
-      let zones = { rainTo: 0, motesFrom: 0, motesTo: 0 };
-      const weather = createWeather(rainCanvas, () => zones);
+      if (!root || !lightL || !lightR || !rainCanvas) return;
+      const q = <T extends Element>(sel: string, from: Element = root) =>
+         from.querySelector<T>(sel);
+      const far = q<HTMLElement>(".world-far > div");
+      const top = q<HTMLElement>(".world-top");
+      const stripA = q<HTMLElement>(".world-strip-a");
+      const hall = q<HTMLElement>(".world-hall");
+      const stripB = q<HTMLElement>(".world-strip-b");
+      const halls = q<HTMLElement>(".world-halls");
+      const flankL = q<HTMLElement>(".world-flank-l");
+      const flankR = q<HTMLElement>(".world-flank-r");
+      const flanks = q<HTMLElement>(".world-flanks");
+      const glowsL = q<HTMLElement>(".world-light-track", lightL);
+      const glowsR = q<HTMLElement>(".world-light-track", lightR);
+      if (!far || !top || !stripA || !hall || !stripB || !halls) return;
+      if (!flankL || !flankR || !flanks || !glowsL || !glowsR) return;
 
-      const el = (cls: string) => l1.querySelector<HTMLElement>(cls);
+      let dead = false;
+      const alive = () => !dead;
+      let paintedW = 0;
+      let hallReady = false;
+      let topH = 0;
+      let fw = 0;
+      let layoutTimer = 0;
+      let depth = 0; // how far down the page, 0 to 1, for the rain
+      const weather = createWeather(rainCanvas, () => ({
+         depth,
+         flank: fw,
+      }));
+
       const place = () => {
          layoutTimer = 0;
          const vh = window.innerHeight;
+         const vw = document.documentElement.clientWidth;
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
-         const ly = (d: number) => Math.round(vh / 2 + L1_RATE * (d - vh / 2));
+         const ly = (d: number) =>
+            Math.round(vh / 2 + RATE.halls * (d - vh / 2));
          const aboutEnd = (docTop("experience") ?? docTop("about") ?? vh) || vh;
-         const contact = docTop("contact") ?? max;
          const footer = document
             .querySelector("footer")
             ?.getBoundingClientRect().top;
          const footerTop =
             footer === undefined ? max + vh : footer + window.scrollY;
-         // The first screen is always the upper tower: the hero never shows
-         // the vault cap, even where the slow layer would bring it in early.
-         const aTop = Math.max(vh, ly(aboutEnd) - STRIP_A / 2);
+         // The first screen is always the towers and the bridge.
+         const aTop = Math.min(
+            Math.max(vh, ly(aboutEnd) - STRIP_A / 2),
+            topH || vh,
+         );
          const bTop = Math.max(aTop + STRIP_A, ly(footerTop) - STRIP_B);
-         const set = (cls: string, top: number, height: number) => {
-            const n = el(cls);
-            if (!n) return;
+         const move = (el: HTMLElement, y: number) => {
             // A transform, not top: moving it never counts as a layout shift.
-            n.style.transform = `translateY(${top}px)`;
-            n.style.height = `${Math.max(0, height)}px`;
+            el.style.transform = `translateY(${y}px)`;
          };
-         set(".world-zone1", 0, aTop);
-         set(".world-strip-a", aTop, STRIP_A);
-         set(".world-hall", aTop + STRIP_A, bTop - aTop - STRIP_A);
-         set(".world-strip-b", bTop, STRIP_B);
-         l1.style.height = `${bTop + STRIP_B + vh}px`;
-         l2.style.height = `${vh + L2_RATE * max + vh}px`;
-         // Weather by the page's scroll: rain until About ends, motes from
-         // Experience until Contact.
-         zones = { rainTo: aboutEnd, motesFrom: aboutEnd, motesTo: contact };
+         move(stripA, aTop);
+         move(hall, aTop + STRIP_A);
+         move(stripB, bTop);
+         // The hall: its storey repeated down to the arcade.
+         const hallH = hallReady ? Math.max(0, bTop - aTop - STRIP_A) : 0;
+         hall.style.width = `${vw}px`;
+         hall.style.height = `${hallH}px`;
+         halls.style.height = `${bTop + STRIP_B + vh}px`;
+         // The flanks and their light run the page's length at their rate.
+         const flankH = vh + RATE.flanks * max + vh;
+         flanks.style.height = `${flankH}px`;
+         // each side's light is a strip as wide as its lanterns' reach, so
+         // the layer over the page stays small
+         for (const el of [lightL, lightR])
+            el.style.width = fw ? `${fw + FLANK_LAMP_OUT + GLOW_REACH}px` : "0";
+         glowsL.style.height = `${flankH}px`;
+         glowsR.style.height = `${flankH}px`;
+         const lamps: number[] = [];
+         for (let t = 0; t < flankH; t += FLANK_TILE)
+            for (const y of FLANK_LAMPS) lamps.push(t + y);
+         for (const [el, side] of [
+            [glowsL, "left"],
+            [glowsR, "right"],
+         ] as const) {
+            if (!fw) {
+               el.replaceChildren();
+               continue;
+            }
+            if (el.childElementCount !== lamps.length) {
+               el.replaceChildren(
+                  ...lamps.map(() => {
+                     const g = document.createElement("div");
+                     g.className = "world-glow";
+                     return g;
+                  }),
+               );
+            }
+            [...el.children].forEach((g, i) => {
+               const s = (g as HTMLElement).style;
+               s.top = `${lamps[i]}px`;
+               s[side] = `${fw + FLANK_LAMP_OUT}px`;
+            });
+         }
+         onScroll();
       };
       const queuePlace = () => {
          window.clearTimeout(layoutTimer);
@@ -114,43 +230,36 @@ const World = () => {
          if (vw === paintedW) return;
          paintedW = vw;
          const vh = window.innerHeight;
-         const flank = Math.max(
-            0,
-            Math.min(440, Math.floor((vw - COLUMN) / 2)),
-         );
-         const flankW = vw >= 1280 ? flank : vw >= 768 ? 44 : 0;
-         const sconce = vw >= 1280;
-         const jobs: [string, Canvas][] = [
-            [".world-zone1", paintZone1(vw, Math.max(vh, 1200))],
-            [".world-strip-a", paintStripA(vw, STRIP_A)],
-            [".world-hall", paintHallTile(vw)],
-            [".world-strip-b", paintStripB(vw, STRIP_B)],
-         ];
-         const flanks: [HTMLElement | null, Canvas][] = [
-            [
-               l2.querySelector(".world-flank-l"),
-               paintFlank(flankW, -1, sconce),
-            ],
-            [l2.querySelector(".world-flank-r"), paintFlank(flankW, 1, sconce)],
-         ];
-         const next = await Promise.all([
-            ...jobs.map(([, c]) => toUrl(c)),
-            ...flanks.map(([, c]) => toUrl(c)),
-         ]);
+         const max = Math.max(0, document.documentElement.scrollHeight - vh);
+         fw = flankWidth(vw);
+         topH = Math.round(Math.max(vh * 1.4, 1100));
+         // the flanks first: the tile is small and the light depends on it
+         const tile = await run(paintFlankTile(fw), alive);
+         if (!tile) return;
+         const url = await toUrl(tile);
          if (dead) return;
-         jobs.forEach(([cls], i) => {
-            const n = el(cls);
-            if (n) n.style.backgroundImage = next[i] ? `url(${next[i]})` : "";
-         });
-         flanks.forEach(([n], i) => {
-            if (!n) return;
-            const u = next[jobs.length + i];
-            n.style.width = `${flankW}px`;
-            n.style.backgroundImage = u && flankW ? `url(${u})` : "";
-            n.style.backgroundSize = `${flankW}px ${FLANK_TILE}px`;
-         });
-         const hall = el(".world-hall");
-         if (hall) hall.style.backgroundSize = `${vw}px ${HALL_TILE}px`;
+         for (const el of [flankL, flankR]) {
+            el.style.width = fw ? `${fw + FLANK_OVERHANG}px` : "0";
+            el.style.backgroundImage = url ? `url(${url})` : "";
+         }
+         place();
+         const farH = Math.round(vh + RATE.far * max + 200);
+         const jobs: [HTMLElement, Painting][] = [
+            [far, paintFar(vw, farH, Math.round(vh * 0.92))],
+            [top, paintTop(vw, topH)],
+            [stripA, paintStripA(vw, STRIP_A)],
+            [hall, paintHallTile(vw)],
+            [stripB, paintStripB(vw, STRIP_B)],
+         ];
+         for (const [el, painting] of jobs) {
+            const c = await run(painting, alive);
+            if (!c) return;
+            const u = await toUrl(c);
+            if (dead) return;
+            show(el, u, c.w, c.h);
+         }
+         hall.style.backgroundSize = `${vw}px ${HALL_TILE}px`;
+         hallReady = true;
          place();
          root.dataset.ready = "";
       };
@@ -159,16 +268,22 @@ const World = () => {
       const paintTimer = window.setTimeout(() => void paint(), 300);
 
       let frame = 0;
-      const onScroll = () => {
+      function onScroll() {
          frame ||= requestAnimationFrame(() => {
             frame = 0;
-            root.style.setProperty("--sy", String(window.scrollY));
+            const y = reducedMotion ? 0 : window.scrollY;
+            root!.style.setProperty("--sy", String(y));
+            lightL!.style.setProperty("--sy", String(y));
+            lightR!.style.setProperty("--sy", String(y));
+            const max = Math.max(
+               1,
+               document.documentElement.scrollHeight - window.innerHeight,
+            );
+            depth = Math.min(1, window.scrollY / max);
          });
-      };
-      if (!reducedMotion) {
-         window.addEventListener("scroll", onScroll, { passive: true });
-         onScroll();
-      } else root.style.setProperty("--sy", "0");
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
       weather.setReduced(reducedMotion);
       const onResize = () => {
          queuePlace();
@@ -193,20 +308,38 @@ const World = () => {
    }, [reducedMotion]);
 
    return (
-      <div ref={rootRef} className="world" aria-hidden="true">
-         <div ref={l1Ref} className="world-layer world-l1">
-            <div className="world-zone1" />
-            <div className="world-strip-a" />
-            <div className="world-hall" />
-            <div className="world-strip-b" />
+      <>
+         <div ref={rootRef} className="world" aria-hidden="true">
+            <div className="world-layer world-far">
+               <div />
+            </div>
+            <div className="world-layer world-halls">
+               <div className="world-top" />
+               <div className="world-strip-a" />
+               <div className="world-hall" />
+               <div className="world-strip-b" />
+            </div>
+            <canvas ref={weatherRef} className="world-weather" />
+            <div className="world-layer world-flanks">
+               <div className="world-flank-l" />
+               <div className="world-flank-r" />
+            </div>
          </div>
-         <div ref={l2Ref} className="world-layer world-l2">
-            <div className="world-flank-l" />
-            <div className="world-flank-r" />
+         <div
+            ref={lightLRef}
+            className="world-light world-light-l"
+            aria-hidden="true"
+         >
+            <div className="world-light-track" />
          </div>
-         <canvas ref={weatherRef} className="world-weather" />
-         <div className="world-scrim" />
-      </div>
+         <div
+            ref={lightRRef}
+            className="world-light world-light-r"
+            aria-hidden="true"
+         >
+            <div className="world-light-track" />
+         </div>
+      </>
    );
 };
 

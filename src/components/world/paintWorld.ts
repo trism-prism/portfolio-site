@@ -1,49 +1,30 @@
-/* The page's world behind the reading column (spec 3.1; answers 4, 5, 6),
-   drawn in code from the footer cloister's stone (stone.ts) on its 1x grid,
-   so it is cut from the same stone as the courtyard it descends into.
+/* The page's world, painted in code (Tristan, 2026-12-01): a rain-soaked
+   city of stone at night, lit by lanterns, that the page descends through
+   into the footer's cloister. Mood: City of Tears and Dead Cells, a touch
+   of Shadow Keep's walls; every shape here is original. It is cut from the
+   footer's own stone (stone.ts: palette, noise, dither, light) on its 1x
+   grid, so the descent ends in the same courtyard.
 
-   L1, the distant architecture, is three zones and two strips (answer 5):
-   - Zone 1, the upper tower: open sky with sparse stars, far spires and a
-     battlement line (Hero and About);
-   - Strip A, the vault cap: a wide arch lintel with ribs closes the sky;
-   - Zone 2, the cloister hall: a repeating 640 px tile of tall pointed
-     windows on the night between broad piers (Experience to Stats);
-   - Strip B, the ground-floor arches: the windows widen and drop to the
-     footer's own arch size and bay, with a faint floor bounce (Contact).
-   L2, the midground, is a 1000 px tile of fluted pilaster for each flank
-   with one dim sconce, lit only on its own stone (answer 6).
+   Four depths, slowest first:
+   - far: the city's skyline: towers and spires, needle and dome tops, thin
+     bridges, a few lit windows, sinking into fog under a soft glow;
+   - halls (L2): the tower tops that frame the hero, a high bridge hung with
+     lanterns; a great pointed arch into the hall; the hall's tall lancet
+     windows between engaged columns, each column with a lantern; then the
+     cloister arcade at the footer's own bay, which the footer continues;
+   - flanks (L3): near pillars at the page's sides, banded, with a lantern
+     on a bracket every half tile and chains slung between them.
+   Openings stay transparent, so each depth shows the ones behind it (and
+   the rain falls through them).
 
-   Luminance (answer 4): broad fills stay in the abyss range (#080b12 to
-   #121826); only rims and edges reach the 18-22 % highlight cap. The only
-   light is the sconces' own, local to their pilaster. Pure and
-   deterministic (P-6): every painter returns RGBA for a given size. */
+   Every painter is a generator that yields every few rows, so World.tsx
+   can paint a layer across frames without a long task; the same size
+   always paints the same picture (P-6). */
 
-import { bayer, noise } from "./stone";
+import { drawLanternBody, IRON } from "@components/lantern/lanternArt";
+import { bayer, C, hex, LIGHT, noise, relight, type Tint } from "./stone";
 
-type RGB = [number, number, number];
-const rgb = (h: string): RGB => [
-   parseInt(h.slice(1, 3), 16),
-   parseInt(h.slice(3, 5), 16),
-   parseInt(h.slice(5, 7), 16),
-];
-
-/* The world's palette: the cloister's night, pushed down to sit behind copy. */
-const W = {
-   void: rgb("#080b12"),
-   far: rgb("#101623"), // far silhouettes
-   mid: rgb("#121826"), // nearer silhouettes, piers: the fill cap (answer 4)
-   wall: rgb("#111723"), // the hall's wall
-   sky: rgb("#0a0f1a"), // the night through a window
-   skyDeep: rgb("#080b12"),
-   joint: rgb("#0c111b"),
-   rim: rgb("#26324a"), // highlight cap, low end (answer 4)
-   rimHi: rgb("#314261"), // highlight cap, high end
-   star: rgb("#2c3850"),
-   iron: rgb("#2b2433"),
-   glass: rgb("#04c6f3"),
-   glow: rgb("#0b627e"),
-   bounce: rgb("#0e3b50"),
-} as const;
+type RGB = readonly [number, number, number];
 
 export interface Canvas {
    w: number;
@@ -51,253 +32,944 @@ export interface Canvas {
    data: Uint8ClampedArray;
 }
 
+/** A lantern's light: the glass centre and the pool's radius. */
+export interface Lamp {
+   x: number;
+   y: number;
+   r: number;
+}
+
+export type Painting = Generator<void, Canvas, void>;
+
+const ROWS_PER_SLICE = 24;
+
 const make = (w: number, h: number): Canvas => ({
    w,
    h,
    data: new Uint8ClampedArray(Math.max(0, w * h * 4)),
 });
 
-const put = (c: Canvas, x: number, y: number, col: RGB, a = 255) => {
+const put = (c: Canvas, x: number, y: number, col: RGB) => {
    if (x < 0 || y < 0 || x >= c.w || y >= c.h) return;
    const i = (y * c.w + x) * 4;
    c.data[i] = col[0];
    c.data[i + 1] = col[1];
    c.data[i + 2] = col[2];
-   c.data[i + 3] = a;
+   c.data[i + 3] = 255;
+};
+const putHex = (c: Canvas) => (x: number, y: number, h: string) =>
+   put(c, x, y, hex(h));
+const clear = (c: Canvas, x: number, y: number) => {
+   if (x < 0 || y < 0 || x >= c.w || y >= c.h) return;
+   c.data[(y * c.w + x) * 4 + 3] = 0;
 };
 
-const span = (c: Canvas, x0: number, x1: number, y: number, col: RGB) => {
-   for (let x = Math.max(0, x0); x < Math.min(c.w, x1); x++) put(c, x, y, col);
+const scale = (col: RGB, k: number): RGB => [
+   Math.round(col[0] * k),
+   Math.round(col[1] * k),
+   Math.round(col[2] * k),
+];
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+
+/* A small seeded generator, so each layout is the same on every load. */
+const seeded = (seed: number) => {
+   let s = seed;
+   return () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+   };
 };
 
-/** A pointed (two-centred) arch's half-width at height `up` above spring. */
-const pointedHalf = (r: number, up: number) => {
-   // Two arcs of radius r, centred r * 0.5 to either side of the axis.
-   const k = r * 0.5;
-   const dy = up;
-   if (dy >= Math.sqrt(r * r - k * k)) return -1;
-   return Math.sqrt(r * r - dy * dy) - k;
+/* ---- palette ---- */
+const P = {
+   skyTop: hex("#070a12"),
+   sky: [hex("#080c15"), hex("#0a0f1a"), hex("#0b111e"), hex("#0d1423")],
+   fog: hex("#0c1220"),
+   fogLow: hex("#090d17"),
+   glow: [hex("#0f1729"), hex("#121b30")],
+   star: hex("#2c3850"),
+   starHi: hex("#4a5b80"),
+   back: hex("#0e1422"),
+   backRim: hex("#151d30"),
+   front: hex("#121a2a"),
+   frontRim: hex("#1d2740"),
+   winOff: hex("#0b0f19"),
+   winCyan: hex("#0f5f7a"),
+   winViolet: hex("#3d3278"),
+} as const;
+
+/* The stone at a depth: the cloister's own colours, darker further back. */
+const stoneAt = (k: number) => ({
+   stone: C.stone.map((h) => scale(hex(h), k)),
+   joint: scale(hex(C.joint), k),
+   ring: C.ring.map((h) => scale(hex(h), k)),
+   ringJoint: scale(hex(C.ringJoint), k),
+   soffit: scale(hex(C.soffit), k),
+   lit: scale(hex(C.pierLit), k),
+   shade: scale(hex(C.pierShade), k),
+   block: scale(hex(C.block), k),
+   blockTop: scale(hex(C.blockTop), k),
+   blockUnder: scale(hex(C.blockUnder), k),
+   plinth: scale(hex(C.plinth), k),
+});
+type Stone = ReturnType<typeof stoneAt>;
+
+/** Ashlar 16 x 8, staggered, quiet tonal noise; joints. */
+const ashlar = (s: Stone, x: number, y: number, seed = 1): RGB => {
+   const course = Math.floor(y / 8);
+   const off = (course % 2) * 8;
+   if (y % 8 === 7 || mod(x + off, 16) === 15) return s.joint;
+   const n = noise(Math.floor((x + off) / 16) * 31 + course * 17, 0, seed);
+   return s.stone[Math.floor(n * 3)];
 };
 
-/* ---- Zone 1: the upper tower ---- */
-export const paintZone1 = (w: number, h: number): Canvas => {
-   const c = make(w, h);
-   // Sparse stars in the upper half, deterministic.
-   for (let y = 0; y < h * 0.55; y += 3)
-      for (let x = 0; x < w; x += 3)
-         if (noise(x, y, 11) < 0.012) put(c, x, y, W.star);
-   // Far spires: a few towers, centred on narrow screens.
-   const towers =
-      w < 768
-         ? [{ x: Math.round(w / 2), tw: 36, top: Math.round(h * 0.18) }]
-         : [0.08, 0.2, 0.5, 0.8, 0.92].map((f, i) => ({
-              x: Math.round(w * f),
-              tw: 28 + (i % 2) * 14,
-              top: Math.round(h * (0.14 + ((i * 7) % 5) * 0.05)),
-           }));
-   for (const t of towers) {
-      const spire = Math.round(t.tw * 1.6);
-      for (let y = t.top - spire; y < h; y++) {
-         const half =
-            y < t.top
-               ? Math.round(((y - (t.top - spire)) / spire) * (t.tw / 2))
-               : Math.round(t.tw / 2);
-         span(c, t.x - half, t.x + half, y, W.far);
-         // the moon side catches a rim
-         if (y >= t.top - spire + 2 && noise(t.x, y, 3) < 0.7)
-            put(c, t.x - half, y, W.rim);
-         // a lit slit window or two
-         if (y > t.top + 20 && y < t.top + 32 && Math.abs(0) === 0)
-            span(c, t.x - 1, t.x + 1, y, W.joint);
+/* ---- light ---- */
+
+const LEVELS = [0.46, 0.3, 0.17, 0.07];
+const LEVEL_LIGHT: readonly Tint[] = [
+   LIGHT.cyan,
+   LIGHT.violet,
+   LIGHT.violet,
+   LIGHT.peach,
+];
+const NIGHT = LEVELS.length;
+
+/** Lights every opaque pixel in the lamps' pools (the brightest pool wins),
+    as the footer's lanterns light the cloister: dithered steps, the pool
+    hanging below the glass. */
+function* light(c: Canvas, lamps: readonly Lamp[]): Generator<void> {
+   if (!lamps.length) return;
+   const level = new Uint8Array(c.w * c.h).fill(NIGHT);
+   for (const l of lamps) {
+      const y0 = Math.max(0, Math.floor(l.y - l.r * 0.7));
+      const y1 = Math.min(c.h, Math.ceil(l.y + l.r * 1.6));
+      const x0 = Math.max(0, Math.floor(l.x - l.r));
+      const x1 = Math.min(c.w, Math.ceil(l.x + l.r));
+      for (let y = y0; y < y1; y++) {
+         const below = y - (l.y + l.r * 0.35);
+         const dy = below < 0 ? below * 1.5 : below * 0.6;
+         for (let x = x0; x < x1; x++) {
+            const p = y * c.w + x;
+            if (!c.data[p * 4 + 3]) continue;
+            const dx = x - l.x;
+            const v =
+               Math.sqrt(dx * dx + dy * dy) / l.r + (bayer(x, y) - 0.5) * 0.18;
+            const lv =
+               v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.8 ? 2 : v < 1.05 ? 3 : 4;
+            if (lv < level[p]) level[p] = lv;
+         }
+         if (y % ROWS_PER_SLICE === 0) yield;
       }
    }
-   // The battlements across the zone's foot.
-   const wall = h - 90;
-   for (let y = wall; y < h; y++) {
+   for (let p = 0; p < level.length; p++) {
+      const lv = level[p];
+      if (lv === NIGHT) continue;
+      const i = p * 4;
+      const [r, g, b] = relight(
+         c.data[i],
+         c.data[i + 1],
+         c.data[i + 2],
+         LEVELS[lv],
+         LEVEL_LIGHT[lv],
+      );
+      c.data[i] = r;
+      c.data[i + 1] = g;
+      c.data[i + 2] = b;
+      if (p % (c.w * ROWS_PER_SLICE * 4) === 0) yield;
+   }
+}
+
+/** The footer's lantern (prism glass) hanging on a chain from (x, top). */
+const hangLantern = (c: Canvas, x: number, top: number, glassY: number) => {
+   const ph = putHex(c);
+   for (let y = top; y < glassY - 13; y++)
+      ph(x, y, y % 2 ? IRON.mid : IRON.dark);
+   drawLanternBody(ph, x, glassY, "lit", 0, "prism");
+};
+
+/** A lantern on an iron bracket out from a wall face at `face`, reaching
+    `dir` (-1 left, 1 right); the glass hangs `reach` px out. */
+const bracketLantern = (
+   c: Canvas,
+   face: number,
+   y: number,
+   dir: -1 | 1,
+   reach = 14,
+): Lamp => {
+   const gx = face + dir * reach;
+   const arm = y - 19;
+   const ph = putHex(c);
+   for (
+      let x = Math.min(face, gx - dir * 2);
+      x <= Math.max(face, gx - dir * 2);
+      x++
+   ) {
+      ph(x, arm - 1, IRON.edge);
+      ph(x, arm, IRON.mid);
+      ph(x, arm + 1, IRON.dark);
+   }
+   for (let k = 0; k <= 5; k++) {
+      ph(face + dir * (5 - k), arm + 2 + k, IRON.mid);
+      ph(face + dir * (5 - k), arm + 3 + k, IRON.dark);
+   }
+   for (let yy = arm - 3; yy <= arm + 9; yy++) ph(face, yy, IRON.dark);
+   hangLantern(c, gx, arm + 1, y);
+   return { x: gx, y, r: 0 };
+};
+
+/* ---- far: the skyline ---- */
+
+type Roof = "needle" | "dome" | "crown";
+
+const tower = (
+   c: Canvas,
+   x0: number,
+   top: number,
+   tw: number,
+   body: RGB,
+   rim: RGB,
+   roof: Roof,
+   windows: boolean,
+   horizon: number,
+) => {
+   const x1 = x0 + tw;
+   for (let y = Math.max(0, top); y < c.h; y++)
+      for (let x = x0; x < x1; x++) put(c, x, y, x >= x1 - 1 ? rim : body);
+   const cx = x0 + Math.floor(tw / 2);
+   if (roof === "needle") {
+      const rh = Math.round(tw * 1.9 + 6);
+      for (let k = 0; k < rh; k++) {
+         const half = Math.round((tw / 2) * (1 - k / rh));
+         for (let x = cx - half; x <= cx + half; x++)
+            put(c, x, top - k, x === cx + half ? rim : body);
+      }
+      for (let k = 0; k < 5; k++) put(c, cx, top - rh - k, rim);
+      // pinnacles at the corners
+      for (const px of [x0, x1 - 2])
+         for (let k = 0; k < 7; k++) {
+            put(c, px, top - k, body);
+            if (k < 4) put(c, px + 1, top - k, body);
+         }
+   } else if (roof === "dome") {
+      const r = tw / 2;
+      const dh = Math.round(tw * 0.7);
+      for (let k = 0; k < dh; k++) {
+         const half = Math.round(r * Math.sqrt(Math.max(0, 1 - (k / dh) ** 2)));
+         for (let x = cx - half; x <= cx + half; x++)
+            put(c, x, top - k, x === cx + half ? rim : body);
+      }
+      const nh = Math.round(tw * 1.1);
+      for (let k = 0; k < nh; k++)
+         put(c, cx, top - dh - k, k % 9 === 4 ? rim : body);
+      for (let x = cx - 1; x <= cx + 1; x++)
+         put(c, x, top - dh - Math.round(nh * 0.35), rim);
+   } else {
+      for (let x = x0; x < x1; x++)
+         if (mod(x - x0, 4) < 2) put(c, x, top - 1, body);
+      for (let x = x0; x < x1; x++)
+         if (mod(x - x0, 4) < 2) put(c, x, top - 2, body);
+      if (tw > 20)
+         for (let k = 0; k < tw; k++) {
+            const half = Math.round(3 * (1 - k / tw));
+            for (let x = cx - half; x <= cx + half; x++)
+               put(c, x, top - 2 - k, body);
+         }
+   }
+   if (!windows) return;
+   for (let wy = top + 7; wy < horizon + 30; wy += 10)
+      for (let wx = x0 + 3; wx < x1 - 3; wx += 5) {
+         const n = noise(wx, wy, 21);
+         const col = n < 0.07 ? P.winCyan : n < 0.11 ? P.winViolet : P.winOff;
+         for (let k = 0; k < 3; k++) put(c, wx, wy + k, col);
+      }
+};
+
+const bridge = (
+   c: Canvas,
+   xa: number,
+   xb: number,
+   y: number,
+   body: RGB,
+   rim: RGB,
+) => {
+   const span = xb - xa;
+   const depth = Math.min(22, Math.round(span * 0.2));
+   for (let x = xa; x < xb; x++) {
+      const t = (x - xa) / span;
+      const thick = 3 + Math.round((depth - 3) * (1 - Math.sin(Math.PI * t)));
+      for (let k = 0; k < thick; k++) put(c, x, y + k, k === 0 ? rim : body);
+      if (mod(x - xa, 4) === 0) {
+         put(c, x, y - 1, body);
+         put(c, x, y - 2, body);
+      }
+      put(c, x, y - 3, body);
+   }
+};
+
+/** The skyline, `horizon` rows down. */
+export function* paintFar(w: number, h: number, horizon: number): Painting {
+   const c = make(w, h);
+   const gx = w * 0.7;
+   const gy = horizon * 0.5;
+   const gr = Math.max(220, Math.min(w, 1100) * 0.42);
+   for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-         const merlon = Math.floor(x / 14) % 2 === 0;
-         if (y < wall + 10 && !merlon) continue;
+         const b = bayer(x, y) - 0.5;
+         let col: RGB;
+         if (y < horizon) {
+            const t = y / horizon;
+            const k = Math.min(3, Math.max(0, Math.floor(t * 4 + b)));
+            col = t < 0.08 ? P.skyTop : P.sky[k];
+            const d = Math.hypot(x - gx, (y - gy) * 1.4) / gr + b * 0.25;
+            if (d < 1) col = d < 0.5 ? P.glow[1] : P.glow[0];
+            if (t < 0.72) {
+               const s = noise(x, y, 11);
+               if (s < 0.0011) col = noise(x, y, 12) < 0.25 ? P.starHi : P.star;
+            }
+         } else {
+            const t = (y - horizon) / Math.max(1, h - horizon);
+            col = t + b * 0.3 < 0.5 ? P.fog : P.fogLow;
+         }
+         put(c, x, y, col);
+      }
+      if (y % ROWS_PER_SLICE === 0) yield;
+   }
+   const rnd = seeded(97);
+   // The back row: lower, narrower, no windows.
+   for (let x = -20; x < w + 40;) {
+      const tw = 10 + Math.floor(rnd() * 22);
+      const th = horizon * (0.18 + rnd() * 0.3);
+      const roof: Roof =
+         rnd() < 0.45 ? "needle" : rnd() < 0.5 ? "dome" : "crown";
+      tower(
+         c,
+         x,
+         Math.round(horizon - th),
+         tw,
+         P.back,
+         P.backRim,
+         roof,
+         false,
+         horizon,
+      );
+      x += tw + 6 + Math.floor(rnd() * 40);
+   }
+   yield;
+   // The front row: taller, windows lit here and there, bridges between.
+   let prev: { right: number; top: number } | null = null;
+   for (let x = -10; x < w + 40;) {
+      const tw = 16 + Math.floor(rnd() * 30);
+      const tall = rnd() < 0.2;
+      const th = horizon * (tall ? 0.55 + rnd() * 0.3 : 0.24 + rnd() * 0.3);
+      const top = Math.round(horizon - th);
+      const roof: Roof =
+         rnd() < 0.5 ? "needle" : rnd() < 0.55 ? "dome" : "crown";
+      tower(c, x, top, tw, P.front, P.frontRim, roof, true, horizon);
+      if (prev && x - prev.right > 18 && x - prev.right < 150 && rnd() < 0.5) {
+         const by = Math.max(prev.top, top) + 24 + Math.floor(rnd() * 60);
+         if (by < horizon - 20)
+            bridge(c, prev.right, x, by, P.front, P.frontRim);
+      }
+      prev = { right: x + tw, top };
+      x += tw + 14 + Math.floor(rnd() * 70);
+      yield;
+   }
+   // The city sinks into the fog: dissolve toward it below the horizon, and
+   // a faint band of mist across the towers' lower floors.
+   for (let y = Math.max(0, horizon - 120); y < h; y++) {
+      const k = (y - (horizon - 40)) / 200;
+      const band = Math.abs(y - (horizon - 80)) < 14;
+      for (let x = 0; x < w; x++) {
+         const b = bayer(x, y);
+         if (b < k) put(c, x, y, k > 0.8 ? P.fogLow : P.fog);
+         else if (band && b < 0.22) put(c, x, y, P.glow[0]);
+      }
+      if (y % ROWS_PER_SLICE === 0) yield;
+   }
+   return c;
+}
+
+/* ---- halls (L2) ---- */
+
+const HALL_K = 0.66; // the halls' stone, a step back from the footer's
+const ARCADE_K = 0.9;
+
+/** The towers' width at each side of the page, by the page's width. */
+export const sideTowerW = (w: number) =>
+   w >= 1280
+      ? Math.min(380, Math.round((w - 1040) / 2) + 60)
+      : w >= 768
+        ? 72
+        : 28;
+
+/** Two arcs of radius r centred r/2 apart: a pointed arch's half-width at
+    `up` rows above its spring, or -1 above the apex. */
+const pointedHalf = (r: number, up: number) => {
+   const k = r * 0.5;
+   if (up >= Math.sqrt(r * r - k * k)) return -1;
+   return Math.sqrt(r * r - up * up) - k;
+};
+
+/** Darkens every opaque pixel by f(x, y) (1 keeps it): the stone sinking
+    into the dark away from the light. */
+function* shade(
+   c: Canvas,
+   f: (x: number, y: number) => number,
+): Generator<void> {
+   for (let y = 0; y < c.h; y++) {
+      for (let x = 0; x < c.w; x++) {
+         const i = (y * c.w + x) * 4;
+         if (!c.data[i + 3]) continue;
+         const k = f(x, y);
+         c.data[i] *= k;
+         c.data[i + 1] *= k;
+         c.data[i + 2] *= k;
+      }
+      if (y % ROWS_PER_SLICE === 0) yield;
+   }
+}
+
+/** A lancet window cut into stone and open onto what lies behind: a
+    splayed reveal, a mullion, a transom and a round of tracery in the
+    point, a sill. */
+const LIT_GLASS = [
+   hex("#0b2a3a"),
+   hex("#0f3b50"),
+   hex("#1a2453"),
+   hex("#2a2a63"),
+];
+const lancet = (
+   c: Canvas,
+   s: Stone,
+   cx: number,
+   top: number,
+   bottom: number,
+   half: number,
+   lit = false,
+) => {
+   const r = half * 2;
+   const spring = top + Math.round(Math.sqrt(r * r - (r / 2) ** 2));
+   for (let y = top; y < bottom; y++) {
+      const hw = y >= spring ? half : pointedHalf(r, spring - y);
+      if (hw < 0) continue;
+      for (let x = Math.ceil(cx - hw); x <= Math.floor(cx + hw); x++) {
+         const fromL = x - (cx - hw);
+         const fromR = cx + hw - x;
+         if (fromL < 2) put(c, x, y, s.shade);
+         else if (fromR < 3) put(c, x, y, s.soffit);
+         else if (lit) {
+            // lamplight inside, thickening toward the sill, cyan into violet
+            const t = (y - top) / (bottom - top);
+            const b = bayer(x, y);
+            if (b < 0.3 + 0.55 * t)
+               put(
+                  c,
+                  x,
+                  y,
+                  LIT_GLASS[Math.min(3, Math.floor(t * 3.2 + b * 0.8))],
+               );
+            else clear(c, x, y);
+         } else clear(c, x, y);
+      }
+   }
+   if (half >= 8) {
+      for (let y = spring; y < bottom; y++) {
+         put(c, cx, y, s.block);
+         put(c, cx + 1, y, s.shade);
+      }
+      const ty = spring + Math.round((bottom - spring) * 0.55);
+      for (let x = cx - half + 2; x < cx + half - 1; x++) {
+         put(c, x, ty, s.blockTop);
+         put(c, x, ty + 1, s.block);
+      }
+      const tr = Math.max(3, Math.round(half * 0.42));
+      const tcy = spring - Math.round(tr * 0.9);
+      for (let a = 0; a < 360; a += 4) {
+         const t = (a * Math.PI) / 180;
+         put(
+            c,
+            Math.round(cx + tr * Math.cos(t)),
+            Math.round(tcy + tr * Math.sin(t)),
+            s.block,
+         );
+      }
+   }
+   for (let x = cx - half - 3; x <= cx + half + 3; x++) {
+      put(c, x, bottom, s.blockTop);
+      put(c, x, bottom + 1, s.block);
+      put(c, x, bottom + 2, s.block);
+      put(c, x, bottom + 3, s.blockUnder);
+   }
+};
+
+/** A cornice: a top lit row, a moulded band, a shadowed underside. */
+const cornice = (
+   c: Canvas,
+   s: Stone,
+   x0: number,
+   x1: number,
+   y: number,
+   deep = 7,
+) => {
+   for (let x = x0; x < x1; x++)
+      for (let k = 0; k < deep; k++)
+         put(
+            c,
+            x,
+            y + k,
+            k === 0
+               ? s.blockTop
+               : k === deep - 1
+                 ? s.blockUnder
+                 : k === 2
+                   ? s.ring[1]
+                   : s.block,
+         );
+};
+
+/** A gargoyle under a ledge, its head out toward `dir`: a crouched
+    silhouette in shadowed stone, an eye socket, a spout. */
+const GARGOYLE = [
+   "..ssss......",
+   ".ssssss.....",
+   "sssssssss...",
+   "ssssbbssss..",
+   ".sssssssssss",
+   "..ss..ss..e.",
+];
+const gargoyle = (c: Canvas, s: Stone, x: number, y: number, dir: -1 | 1) => {
+   GARGOYLE.forEach((row, ry) => {
+      for (let rx = 0; rx < row.length; rx++) {
+         const ch = row[rx];
+         if (ch === ".") continue;
+         const col =
+            ch === "b"
+               ? s.joint
+               : ch === "e"
+                 ? s.soffit
+                 : ry === 0
+                   ? s.blockTop
+                   : s.block;
+         put(c, x + dir * rx, y + ry, col);
+      }
+   });
+};
+
+/** A short balustrade on a cornice: rail, balusters, plinth. */
+const balustrade = (c: Canvas, s: Stone, x0: number, x1: number, y: number) => {
+   for (let x = x0; x < x1; x++) {
+      put(c, x, y, s.blockTop);
+      put(c, x, y + 1, s.block);
+      const m = mod(x - x0, 7);
+      for (let k = 2; k < 13; k++)
+         if (m === 2 || m === 3 || (m === 1 && k > 4 && k < 10))
+            put(c, x, y + k, m === 3 ? s.shade : s.block);
+      put(c, x, y + 13, s.block);
+   }
+};
+
+/* A hanging banner, Shadow Keep's: dark violet cloth with a lilac border,
+   a diamond device, a swallowtail foot. */
+const CLOTH = hex("#24183a");
+const CLOTH_LIT = hex("#2f2150");
+const TRIM = hex("#4b3a73");
+const DEVICE = hex("#7e68b8");
+const banner = (
+   c: Canvas,
+   cx: number,
+   top: number,
+   len: number,
+   half: number,
+) => {
+   const rod = hex(IRON.mid);
+   for (let x = cx - half - 3; x <= cx + half + 3; x++) put(c, x, top, rod);
+   for (let y = top + 1; y < top + len; y++) {
+      const tail = y - (top + len - half);
+      for (let x = cx - half; x <= cx + half; x++) {
+         const d = Math.abs(x - cx);
+         if (tail > 0 && d < tail) continue;
+         const edge = d >= half - 1 || y < top + 3;
+         put(c, x, y, edge ? TRIM : x < cx - 1 ? CLOTH_LIT : CLOTH);
+      }
+   }
+   const dy = top + Math.round(len * 0.42);
+   const r = Math.max(3, Math.round(half * 0.5));
+   for (let k = -r; k <= r; k++) {
+      const w = r - Math.abs(k);
+      for (let x = cx - w; x <= cx + w; x++)
+         put(c, x, dy + k, Math.abs(x - cx) === w ? DEVICE : TRIM);
+   }
+};
+
+/** The top of the descent, behind the hero and About: a great buttressed
+    tower at each side, its windows open onto the skyline, ledges on
+    gargoyles; a high bridge between them, a balustrade along it and
+    lanterns hung from it. Everything between stays open onto the city. */
+export function* paintTop(w: number, h: number): Painting {
+   const c = make(w, h);
+   const s = stoneAt(HALL_K);
+   const tw = sideTowerW(w);
+   const deck = Math.round(Math.min(110, h * 0.1));
+   const windowLamps: Lamp[] = [];
+   const STEP = 170;
+   const edgeAt = (y: number) =>
+      tw - 18 + Math.min(3, Math.floor(y / STEP)) * 8;
+   for (let y = 0; y < h; y++) {
+      const edge = edgeAt(y);
+      for (let x = 0; x < w; x++) {
+         const d = Math.min(x, w - 1 - x);
+         if (d >= edge) continue;
+         let col = ashlar(s, x, y, 4);
+         // quoins: long and short blocks up the inner corner, a shade lighter
+         if (
+            d >= edge - 12 &&
+            d < edge - 2 &&
+            Math.floor(y / 8) % 2 === 0 &&
+            d >= edge - (Math.floor(y / 16) % 2 ? 12 : 7)
+         )
+            col = y % 8 === 7 ? s.joint : s.ring[0];
+         if (d >= edge - 2) col = s.lit;
+         put(c, x, y, col);
+      }
+      if (y % ROWS_PER_SLICE === 0) yield;
+   }
+   // ledges where the buttress steps out, each on a gargoyle
+   for (let k = 1; k * STEP < h; k++) {
+      const y = k * STEP - 7;
+      const edge = edgeAt(k * STEP);
+      cornice(c, s, 0, edge + 4, y);
+      cornice(c, s, w - edge - 4, w, y);
+      if (tw >= 60) {
+         gargoyle(c, s, edge + 3, y + 7, 1);
+         gargoyle(c, s, w - edge - 4, y + 7, -1);
+      }
+   }
+   yield;
+   // windows open onto the city, stacked up each tower
+   if (tw >= 60) {
+      const half = tw >= 200 ? 20 : tw >= 120 ? 14 : 8;
+      const xs = tw >= 200 ? [0.3, 0.68] : [0.5];
+      for (let y = 150; y + 220 < h; y += 340)
+         for (const f of xs) {
+            const lx = Math.round(tw * f) - 10;
+            for (const x of [lx, w - lx]) {
+               const lit = noise(x, y, 31) < 0.45;
+               lancet(c, s, x, y, y + 200, half, lit);
+               if (lit) windowLamps.push({ x, y: y + 150, r: 70 });
+            }
+         }
+   }
+   yield;
+   // The bridge: a balustrade, a deck, a ring of voussoirs under its arch.
+   const xa = tw - 18;
+   const xb = w - tw + 18;
+   const span = xb - xa;
+   const rise = Math.min(70, Math.round(span * 0.09));
+   const underAt = (x: number) => {
+      const t = (x - xa) / span;
+      return deck + 12 + Math.round(rise * (1 - Math.sin(Math.PI * t)));
+   };
+   for (let x = xa; x < xb; x++) {
+      const under = underAt(x);
+      for (let y = deck; y <= under; y++) {
+         let col = ashlar(s, x, y, 5);
+         if (y === deck) col = s.blockTop;
+         else if (under - y < 7) {
+            const t = (x - xa) / span;
+            col =
+               (x + Math.round(t * 40)) % 11 === 0
+                  ? s.ringJoint
+                  : s.ring[Math.floor(x / 11) % 2];
+         } else if (under - y < 9) col = s.soffit;
+         put(c, x, y, col);
+      }
+   }
+   balustrade(c, s, xa, xb, deck - 14);
+   yield;
+   // Lanterns hung from the bridge, clear of the hero's own at the centre.
+   const lamps: Lamp[] = [];
+   const xs =
+      w >= 1280
+         ? [xa + 46, w * 0.27, w * 0.73, xb - 46]
+         : w >= 768
+           ? [xa + 40, xb - 40]
+           : [w * 0.12, w * 0.88];
+   xs.forEach((lx, i) => {
+      const x = Math.round(lx);
+      const under = underAt(x);
+      const gy = under + 40 + (i % 2) * 36;
+      hangLantern(c, x, under + 1, gy);
+      lamps.push({ x, y: gy, r: 110 });
+   });
+   // the stone darkens upward, away from the bridge's lanterns and the city's glow
+   yield* shade(c, (_, y) => 0.62 + 0.38 * Math.min(1, y / (h * 0.8)));
+   yield* light(c, [...lamps, ...windowLamps]);
+   return c;
+}
+
+/** The way into the hall: a great shallow vault across the page (a span
+    this wide can only be a four-centred arch), a ring of voussoirs, the
+    wall above it, a lantern on a long chain at its crown. */
+export function* paintStripA(w: number, h: number): Painting {
+   const c = make(w, h);
+   const s = stoneAt(HALL_K);
+   const tw = sideTowerW(w) - 18;
+   const half = w / 2 - tw;
+   const spring = Math.round(h * 0.7);
+   const rise = spring - 36; // the crown 36 rows from the top
+   const cx = w / 2;
+   for (let y = 0; y < h; y++) {
+      const up = spring - y;
+      const hw =
+         y >= spring
+            ? half
+            : up < rise
+              ? half * Math.sqrt(1 - (up / rise) ** 2)
+              : -1;
+      for (let x = 0; x < w; x++) {
+         const d = Math.abs(x - cx);
+         if (hw > 0 && d < hw) continue;
+         let col = ashlar(s, x, y, 6);
+         // the ring: 18 rows deep, measured on the ellipse
+         const e = Math.hypot((x - cx) / half, Math.max(0, up) / rise);
+         if (y < spring && e < 1 + 18 / rise) {
+            const seg =
+               (Math.atan2(Math.max(0, up) / rise, (x - cx) / half) / Math.PI) *
+               41;
+            col =
+               seg - Math.floor(seg) < 0.1
+                  ? s.ringJoint
+                  : s.ring[Math.floor(seg) % 2];
+            if (e < 1 + 3 / rise) col = s.soffit;
+         }
+         if (y >= spring && y < spring + 8 && d < half + 10)
+            col = y === spring ? s.blockTop : s.block;
+         if (d >= half && d < half + 2 && y >= spring) col = s.lit;
+         put(c, x, y, col);
+      }
+      if (y % ROWS_PER_SLICE === 0) yield;
+   }
+   // the keystone, and the crown's lantern
+   const crown = spring - rise;
+   for (let y = crown - 20; y < crown + 4; y++)
+      for (let x = Math.round(cx) - 9; x <= Math.round(cx) + 9; x++)
          put(
             c,
             x,
             y,
-            y === wall || (y === wall + 10 && !merlon) ? W.rim : W.mid,
+            y === crown - 20
+               ? s.blockTop
+               : Math.abs(x - cx) > 8
+                 ? s.joint
+                 : s.block,
          );
-      }
-   }
+   const gy = Math.min(h - 20, crown + 90);
+   hangLantern(c, Math.round(cx), crown + 4, gy);
+   yield* shade(c, (_, y) => 0.7 + 0.3 * (y / h));
+   yield* light(c, [{ x: Math.round(cx), y: gy, r: 140 }]);
    return c;
-};
+}
 
-/* ---- Strip A: the vault cap (about 320 px) ---- */
-export const paintStripA = (w: number, h: number): Canvas => {
-   const c = make(w, h);
-   const cx = w / 2;
-   const r = Math.max(w * 0.6, 320);
-   for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-         // a shallow arch whose soffit rises from the strip's foot
-         const d = Math.hypot(x - cx, (h + r * 0.55 - y) * 1.2);
-         if (d > r) put(c, x, y, W.mid);
-         else if (d > r - 6) put(c, x, y, d > r - 1 ? W.rim : W.wall);
-      }
-   }
-   // Ribs: radial joints across the band.
-   for (let k = -6; k <= 6; k++) {
-      const a = Math.PI / 2 + k * 0.14;
-      for (let t = r - 40; t < r + 80; t++) {
-         const x = Math.round(cx + Math.cos(a) * t);
-         const y = Math.round(h + r * 0.55 - (Math.sin(a) * t) / 1.2);
-         put(c, x, y, W.joint);
-      }
-   }
-   // Corbel capitals at the flanks as the hall begins.
-   for (const x0 of [0, w - 40])
-      for (let y = h - 30; y < h; y++) span(c, x0, x0 + 40, y, W.wall);
-   return c;
-};
+/** The hall's window pitch, by the page's width. */
+const hallPitch = (w: number) => (w >= 1280 ? 240 : w >= 768 ? 200 : 150);
+export const HALL_TILE = 600;
 
-/* ---- Zone 2: the cloister hall, a 640 px repeating tile ---- */
-export const HALL_TILE = 640;
-export const paintHallTile = (w: number): Canvas => {
+/** One storey of the hall, to repeat down the page: a cornice on
+    gargoyles, tall lancet windows open onto the city, engaged columns
+    between them hung with banners, each with a lantern on its face, and a
+    gallery with a balustrade along the windows' feet. */
+export function* paintHallTile(w: number): Painting {
    const h = HALL_TILE;
    const c = make(w, h);
-   const bay = w < 768 ? w : 200;
-   const r = w < 768 ? Math.min(90, w * 0.22) : 70;
-   const spring = 180; // where the window's arch springs, from the tile top
-   const sill = 560;
-   const offset = Math.round((w % bay) / 2);
+   const s = stoneAt(HALL_K);
+   const pitch = hallPitch(w);
+   const half = Math.round(pitch * 0.17);
+   const cw = Math.round(pitch * 0.12);
+   const origin = Math.round(w / 2);
+   const gallery = 512;
    for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-         const bx = ((((x - offset) % bay) + bay) % bay) - bay / 2; // from the bay's axis
-         let col: RGB = W.wall;
-         // ashlar joints on the wall, very quiet
-         if (y % 16 === 15 || (x + (Math.floor(y / 16) % 2) * 16) % 32 === 31)
-            col = W.joint;
-         // the window: a tall pointed opening onto the night
-         let half = -1;
-         if (y >= spring && y < sill) half = r * 0.5;
-         else if (y < spring) half = pointedHalf(r, spring - y);
-         if (half >= 0) {
-            const ax = Math.abs(bx);
-            if (ax < half) {
-               col = (y + x) % 2 === 0 || bayer(x, y) > 0.3 ? W.sky : W.skyDeep;
-               if (noise(x, y, 5) < 0.004) col = W.star;
-            } else if (ax < half + 3) {
-               col = ax < half + 1 && bx < 0 ? W.rim : W.mid;
-            }
+         let col = ashlar(s, x, y, 7);
+         // engaged columns midway between windows
+         const m = mod(x - origin - pitch / 2, pitch);
+         const fromCol = Math.min(m, pitch - m);
+         if (fromCol <= cw && y >= 12) {
+            const left = m > pitch / 2;
+            col = ashlar(s, x, y + 3, 8);
+            if (fromCol > cw - 2) col = left ? s.lit : s.shade;
+            else if (fromCol < 2) col = s.ring[0];
+            if (y >= 58 && y < 70) col = y === 58 ? s.blockTop : s.block;
          }
-         // the sill
-         if (y >= sill && y < sill + 4 && Math.abs(bx) < r * 0.5 + 6)
-            col = y === sill ? W.rim : W.mid;
          put(c, x, y, col);
       }
+      if (y % ROWS_PER_SLICE === 0) yield;
    }
-   return c;
-};
-
-/* ---- Strip B: the ground-floor arches (about 480 px), the footer's own
-   opening (radius 60) and bay (176), springing lower down the strip. ---- */
-export const paintStripB = (w: number, h: number): Canvas => {
-   const c = make(w, h);
-   const OPEN_R = 60;
-   const BAY = 176;
-   const offset = Math.round(w / 2 - 50);
-   for (let y = 0; y < h; y++) {
-      const t = y / h; // 0 at the top, 1 where the footer begins
-      const r = Math.round(36 + t * (OPEN_R - 36));
-      const spring = Math.round(h * 0.25 + t * h * 0.35);
-      for (let x = 0; x < w; x++) {
-         const bx = (((x - offset) % BAY) + BAY) % BAY;
-         const dx = bx < BAY / 2 ? bx : bx - BAY;
-         let col: RGB = W.wall;
-         if (y % 8 === 7 || (x + (Math.floor(y / 8) % 2) * 8) % 16 === 15)
-            col = W.joint;
-         const inside =
-            Math.abs(dx) < r && (y >= spring || Math.hypot(dx, spring - y) < r);
-         if (inside) col = bayer(x, y) < 0.5 ? W.sky : W.skyDeep;
-         else if (Math.abs(dx) < r + 3 && y > spring - r - 3) col = W.mid;
-         // the floor's cool bounce rising from below, dithered
-         if (t > 0.7 && !inside && bayer(x, y) < (t - 0.7) * 0.9)
-            col = W.bounce;
-         put(c, x, y, col);
-      }
+   cornice(c, s, 0, w, 0, 12);
+   cornice(c, s, 0, w, gallery, 10);
+   balustrade(c, s, 0, w, gallery - 14);
+   const lamps: Lamp[] = [];
+   const n = Math.ceil(w / pitch) + 1;
+   for (let k = -n; k <= n; k++) {
+      const wx = origin + k * pitch;
+      if (wx + half > -pitch && wx - half < w + pitch)
+         lancet(c, s, wx, 84, gallery - 18, half);
+      const col = Math.round(wx + pitch / 2);
+      if (col < -40 || col > w + 40) continue;
+      if (pitch >= 200)
+         gargoyle(c, s, col - 6 * (k % 2 ? 1 : -1), 12, k % 2 ? 1 : -1);
+      if (mod(k, 2) === 0)
+         banner(c, col, 80, 150, Math.max(7, Math.round(cw * 0.7)));
+      lamps.push({ ...bracketLantern(c, col - cw, 330, -1, 12), r: 100 });
+      yield;
    }
+   // darker toward the storey's top, away from the lanterns
+   yield* shade(c, (_, y) => 0.68 + 0.32 * Math.min(1, y / 420));
+   yield* light(c, lamps);
    return c;
-};
+}
 
-/* ---- L2: a flank's pilaster, a 1000 px tile with one dim sconce ---- */
-export const FLANK_TILE = 1000;
-export const paintFlank = (
-   w: number,
-   side: -1 | 1,
-   sconce: boolean,
-): Canvas => {
-   const h = FLANK_TILE;
+/* The footer's arcade (Footer/scenes/lantern/paint.ts): its arch radius,
+   pier and bay, aligned as the footer aligns them, so the cloister the page
+   descends into is the one the footer opens on. */
+const OPEN_R = 60;
+const PIER_W = 56;
+const BAY = OPEN_R * 2 + PIER_W;
+
+/** The ground floor: the cloister's arcade at the footer's bay, lanterns on
+    every pier, the openings onto the night, sinking to black at its foot,
+    where the footer's own arcade takes over. */
+export function* paintStripB(w: number, h: number): Painting {
    const c = make(w, h);
-   if (w <= 0) return c;
-   const pw = Math.min(w, w < 80 ? w : 72); // the pilaster's width
-   // the pilaster hugs the outer edge; a wider flank shows a recessed bay
-   const px0 = side < 0 ? 0 : w - pw;
-   const sy = 420; // the sconce's glass, from the tile top
+   const s = stoneAt(ARCADE_K);
+   const fx = Math.round(w / 2) - 50;
+   const floor = h - 60;
+   const sill = floor - 8;
+   const spring = Math.round(floor * 0.48);
+   const openingOf = (x: number) => fx + Math.round((x - fx) / BAY) * BAY;
    for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-         const inP = x >= px0 && x < px0 + pw;
-         if (!inP) {
-            if (w >= 300) {
-               // a recessed side arch bay beyond the pilaster
-               const bx = side < 0 ? x - pw : w - pw - x;
-               const bayW = w - pw;
-               const axis = bayW / 2;
-               const half = pointedHalf(axis * 0.8, 260 - (y % 1000));
-               const open =
-                  (y % 1000 >= 260 &&
-                     y % 1000 < 900 &&
-                     Math.abs(bx - axis) < axis * 0.4) ||
-                  (y % 1000 < 260 && half >= 0 && Math.abs(bx - axis) < half);
-               if (open) put(c, x, y, bayer(x, y) < 0.5 ? W.sky : W.skyDeep);
-               else put(c, x, y, W.mid);
-            }
+         const oc = openingOf(x);
+         const dx = x - oc;
+         const pierX = Math.abs(Math.abs(dx) - BAY / 2);
+         const ad = Math.hypot(dx, spring - y);
+         const open =
+            y < sill && Math.abs(dx) < OPEN_R && (y >= spring || ad < OPEN_R);
+         if (open) {
+            if (y < spring && ad > OPEN_R - 5) put(c, x, y, s.soffit);
             continue;
          }
-         const lx = x - px0;
-         let col: RGB = W.mid;
-         // flutes: shallow vertical grooves
-         if (pw >= 40 && lx > 6 && lx < pw - 6 && (lx - 6) % 8 === 0)
-            col = W.joint;
-         // the lit and shadowed edges, as the cloister's piers
-         if (lx < 2) col = side < 0 ? W.void : W.rim;
-         if (lx >= pw - 2) col = side < 0 ? W.rim : W.void;
-         // capital and plinth bands every tile
-         if (y % 500 < 6) col = y % 500 === 0 ? W.rim : W.wall;
+         let col = ashlar(s, x, y, 1);
+         if (y < spring && ad < OPEN_R + 9 && Math.abs(dx) < OPEN_R + 9) {
+            const seg = (Math.atan2(spring - y, dx) / Math.PI) * 11;
+            col =
+               seg - Math.floor(seg) < 0.12 || ad > OPEN_R + 8
+                  ? s.ringJoint
+                  : s.ring[Math.floor(seg) % 2];
+         }
+         if (pierX <= PIER_W / 2 && y >= spring) {
+            const fromLeft = dx > 0 ? dx - OPEN_R : dx + BAY - OPEN_R;
+            if (fromLeft >= 0 && fromLeft < 2) col = s.lit;
+            if (fromLeft >= PIER_W - 3) col = s.shade;
+         }
+         if (pierX <= PIER_W / 2 + 4 && y >= spring - 6 && y < spring)
+            col =
+               y === spring - 6
+                  ? s.blockTop
+                  : y === spring - 1
+                    ? s.blockUnder
+                    : s.block;
+         if (y >= sill) col = y === sill ? s.blockTop : s.plinth;
          put(c, x, y, col);
       }
+      if (y % ROWS_PER_SLICE === 0) yield;
    }
-   if (sconce && w >= 60) {
-      // a dim sconce on the pilaster's face: bracket, cage, a cyan glass, and
-      // a dithered bounce no wider than 64 px, on its own stone only
-      const gx = px0 + Math.round(pw / 2);
-      for (let dy = -32; dy <= 32; dy++)
-         for (let dx = -32; dx <= 32; dx++) {
-            const d = Math.hypot(dx, dy) / 32;
-            const x = gx + dx;
-            const y = sy + dy;
-            if (d >= 1 || x < px0 || x >= px0 + pw) continue;
-            if (bayer(x, y) < (1 - d) * 0.35) put(c, x, y, W.glow);
-         }
-      for (let y = sy - 8; y < sy + 7; y++)
-         for (let x = gx - 3; x <= gx + 3; x++) {
-            const edge = Math.abs(x - gx) === 3 || y === sy - 8 || y === sy + 6;
-            put(
-               c,
-               x,
-               y,
-               edge
-                  ? W.iron
-                  : Math.abs(x - gx) < 2 && y > sy - 6
-                    ? W.glass
-                    : W.glow,
-            );
-         }
+   const lamps: Lamp[] = [];
+   const ly = spring + 40;
+   for (
+      let k = Math.floor(-fx / BAY) - 1;
+      fx + BAY / 2 + k * BAY < w + BAY;
+      k++
+   ) {
+      const pier = fx + BAY / 2 + k * BAY;
+      for (const side of [-1, 1] as const) {
+         const face = pier + (side * PIER_W) / 2;
+         const lamp = bracketLantern(c, face, ly, side, 11);
+         lamps.push({ ...lamp, r: 84 });
+      }
+   }
+   yield;
+   yield* light(c, lamps);
+   // its foot sinks into the night the footer rises from
+   for (let y = floor - 40; y < h; y++) {
+      const k = (y - (floor - 40)) / 100;
+      for (let x = 0; x < w; x++) if (bayer(x, y) < k) put(c, x, y, P.fogLow);
+      if (y % ROWS_PER_SLICE === 0) yield;
    }
    return c;
-};
+}
+
+/* ---- flanks (L3) ---- */
+
+export const FLANK_TILE = 960;
+/** Where each flank's lanterns hang in a tile: rows, from its top. */
+export const FLANK_LAMPS = [220, 700];
+/** The tile reaches this far past the flank, over the page's edge, so a
+    lantern on the pillar's face hangs out toward the page (behind it). */
+export const FLANK_OVERHANG = 24;
+/** A flank lantern's glass, from the flank's inner edge. */
+export const FLANK_LAMP_OUT = 14;
+
+/** A near pillar at the inner edge of the left flank (`fw` wide), banded,
+    a lantern reaching from its face toward the page every half tile; on
+    wide flanks a second pillar at the outer edge and chains slung between
+    the two. The right flank is this one mirrored. */
+export function* paintFlankTile(fw: number): Painting {
+   const h = FLANK_TILE;
+   const c = make(fw ? fw + FLANK_OVERHANG : 0, h);
+   if (!fw) return c;
+   const s = stoneAt(0.85);
+   const pw = Math.min(fw, fw >= 200 ? 84 : 56);
+   const x0 = fw - pw;
+   const outer = fw >= 260 ? 46 : 0;
+   for (let y = 0; y < h; y++) {
+      for (let x = 0; x < fw; x++) {
+         const inPillar = x >= x0;
+         const inOuter = outer > 0 && x < outer;
+         if (!inPillar && !inOuter) continue;
+         let col = ashlar(s, x, y, 9);
+         const band = mod(y, 480);
+         if (band < 14)
+            col =
+               band === 0 ? s.blockTop : band === 13 ? s.blockUnder : s.block;
+         if (inPillar) {
+            if (x >= fw - 3)
+               col = s.lit; // the face toward the page
+            else if (x < x0 + 4 && x0 > 0) col = s.shade;
+         } else if (x >= outer - 3) col = s.lit;
+         put(c, x, y, col);
+      }
+      if (y % ROWS_PER_SLICE === 0) yield;
+   }
+   // a gargoyle under each band, out toward the page
+   if (fw >= 100) for (const by of [14, 494]) gargoyle(c, s, fw - 2, by, 1);
+   const lamps: Lamp[] = FLANK_LAMPS.map((ly) => ({
+      ...bracketLantern(c, fw - 1, ly, 1, FLANK_LAMP_OUT),
+      r: 120,
+   }));
+   if (outer) {
+      // chains slung from pillar to pillar
+      for (const cy of [440, 920]) {
+         const xa = outer;
+         const xb = x0;
+         for (let x = xa; x < xb; x++) {
+            const t = (x - xa) / (xb - xa);
+            const y = Math.round(
+               cy + Math.sin(Math.PI * t) * Math.min(60, (xb - xa) * 0.25),
+            );
+            put(c, x, y, x % 3 ? hex(IRON.mid) : hex(IRON.dark));
+         }
+      }
+   }
+   yield* light(c, lamps);
+   return c;
+}

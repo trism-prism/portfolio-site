@@ -119,7 +119,7 @@ export const layoutFor = (w: number, h: number): Layout => {
    };
 };
 
-import { bayer, C, hex, noise } from "@components/world/stone";
+import { bayer, C, hex, noise, relight } from "@components/world/stone";
 
 export { bayer, noise };
 
@@ -291,20 +291,9 @@ const CYAN = tint("#04c6f3");
 const VIOLET = tint("#ac67f4");
 const PEACH = tint("#fcb28e");
 
-/** A night colour as lantern light of `light`'s hue lands on it: k = 0
-    (none) to 1 (full). Mostly multiplied, so stone keeps its own texture
-    and joints. */
-export const relight = (
-   r: number,
-   g: number,
-   b: number,
-   k: number,
-   light: Tint = CYAN,
-): [number, number, number] => [
-   Math.min(255, r * (1 + 2.6 * k * light[0]) + 16 * k * light[0]),
-   Math.min(255, g * (1 + 2.6 * k * light[1]) + 16 * k * light[1]),
-   Math.min(255, b * (1 + 2.6 * k * light[2]) + 16 * k * light[2]),
-];
+/* relight lives with the stone (stone.ts): the page's world lights its
+   lanterns' pools with the same rule. */
+export { relight };
 
 const LEVELS = [0.74, 0.5, 0.3, 0.14]; // from the heart of the pool outward
 const LEVEL_LIGHT: readonly Tint[] = [CYAN, VIOLET, VIOLET, PEACH];

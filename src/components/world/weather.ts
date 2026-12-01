@@ -1,26 +1,61 @@
-/* L3, the weather (spec 3.1; answer 6), one canvas over the world and under
-   the page: light diagonal rain while the upper tower (Hero, About) is in
-   view, 16 streaks on phones and 24 on desks at about 0.2; in the hall
-   (Experience to Stats) no rain, only up to 10 dust motes drifting near the
-   flanks at 0.14. Smooth, as weather is (M-1), capped at 30 fps, at most 40
-   particles, stopped in a hidden tab, in Reduced and between zones. */
+/* The rain (Tristan, 2026-12-01): one canvas over the world's halls and
+   under its flanks and the page, so it falls through every window and
+   arch, and never over a card. Three depths: far (short, dim, slow), mid,
+   and near (long, brighter, fast, only beside the column, in the flanks).
+   It thickens as the page descends, from about half to all of it, so the
+   footer's close-up rain is where the world was already heading. A slight
+   slant, the footer's. 30 fps, at most 110 streaks (60 on phones),
+   stopped in a hidden tab and in Reduced. */
 
 import { backingScale } from "@components/mascot/spritePlayer";
 
-interface Zones {
-   /** Page scroll positions: rain until rainTo, motes from..to. */
-   rainTo: number;
-   motesFrom: number;
-   motesTo: number;
+interface State {
+   /** How far down the page, 0 to 1. */
+   depth: number;
+   /** The flanks' width: near rain only falls there. */
+   flank: number;
 }
 
 const FRAME_MS = 1000 / 30;
-const RAIN = "rgb(49 66 97 / 0.9)"; // the highlight cap's high end
-const MOTE = "rgb(143 152 170 / 0.14)";
+const SLANT = 0.08; // px across per px down, as the footer's rain
+
+interface Depth {
+   desk: number;
+   phone: number;
+   speed: [number, number];
+   len: [number, number];
+   colour: string;
+   near?: boolean;
+}
+
+const DEPTHS: Depth[] = [
+   {
+      desk: 60,
+      phone: 38,
+      speed: [150, 210],
+      len: [4, 6],
+      colour: "rgb(52 68 100 / 0.7)",
+   },
+   {
+      desk: 34,
+      phone: 22,
+      speed: [300, 380],
+      len: [8, 11],
+      colour: "rgb(78 98 140 / 0.65)",
+   },
+   {
+      desk: 16,
+      phone: 0,
+      speed: [540, 660],
+      len: [14, 18],
+      colour: "rgb(124 144 186 / 0.55)",
+      near: true,
+   },
+];
 
 export const createWeather = (
    canvas: HTMLCanvasElement,
-   zones: () => Zones,
+   state: () => State,
 ) => {
    const ctx = canvas.getContext("2d");
    let reduced = false;
@@ -29,15 +64,16 @@ export const createWeather = (
    let w = 0;
    let h = 0;
    let scale = 1;
-   type P = { x: number; y: number; v: number };
-   let rain: P[] = [];
-   let motes: P[] = [];
+   type Drop = { x: number; y: number; v: number; len: number };
+   let layers: Drop[][] = [];
    // deterministic seeds, so every load starts the same
    let seed = 7;
    const rnd = () => {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
    };
+   const nearX = (flank: number) =>
+      rnd() < 0.5 ? rnd() * flank : w - rnd() * flank;
 
    const size = () => {
       w = window.innerWidth;
@@ -47,97 +83,88 @@ export const createWeather = (
       canvas.height = h * scale;
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
-      const n = w < 768 ? 16 : 24;
-      rain = Array.from({ length: n }, () => ({
-         x: rnd() * w,
-         y: rnd() * h,
-         v: 220 + rnd() * 120,
-      }));
-      const flank = Math.max(40, (w - 1040) / 2);
-      motes = Array.from({ length: w < 768 ? 6 : 10 }, (_, i) => ({
-         x: i % 2 ? w - rnd() * flank : rnd() * flank,
-         y: rnd() * h,
-         v: 6 + rnd() * 8,
-      }));
-   };
-
-   const which = () => {
-      const z = zones();
-      const y = window.scrollY;
-      if (y < z.rainTo) return "rain";
-      if (y + h > z.motesFrom && y < z.motesTo) return "motes";
-      return "none";
+      const phone = w < 768;
+      const { flank } = state();
+      layers = DEPTHS.map((d) =>
+         Array.from({ length: phone ? d.phone : d.desk }, () => ({
+            x: d.near ? nearX(flank) : rnd() * w,
+            y: rnd() * h,
+            v: d.speed[0] + rnd() * (d.speed[1] - d.speed[0]),
+            len: Math.round(d.len[0] + rnd() * (d.len[1] - d.len[0])),
+         })),
+      );
    };
 
    const draw = (dt: number) => {
       if (!ctx) return;
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      const kind = which();
-      if (kind === "rain") {
-         ctx.fillStyle = RAIN;
-         ctx.globalAlpha = 0.2;
-         for (const p of rain) {
-            p.y += p.v * dt;
-            p.x += p.v * dt * 0.25;
-            if (p.y > h) {
-               p.y = -4;
-               p.x = rnd() * w;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const { depth, flank } = state();
+      // from about half the rain at the top of the page to all of it
+      const share = 0.45 + 0.55 * Math.min(1, depth * 1.15);
+      layers.forEach((drops, li) => {
+         const d = DEPTHS[li];
+         if (d.near && flank < 24) return;
+         ctx.fillStyle = d.colour;
+         const n = Math.round(drops.length * share);
+         for (let i = 0; i < drops.length; i++) {
+            const p = drops[i];
+            p.y += (p.v * dt) / 1000;
+            p.x -= (SLANT * p.v * dt) / 1000;
+            if (p.y - p.len > h || p.x < -4) {
+               p.y = -p.len - rnd() * h * 0.2;
+               p.x = d.near ? nearX(flank) : rnd() * (w + h * SLANT);
             }
+            if (i >= n) continue;
+            // a streak in two runs, a pixel apart: the slant at 1x
+            const half = Math.ceil(p.len / 2);
             const x = Math.round(p.x);
             const y = Math.round(p.y);
-            ctx.fillRect(x, y, 1, 2);
-            ctx.fillRect(x + 1, y + 2, 1, 2);
+            ctx.fillRect(x * scale, (y - p.len) * scale, scale, half * scale);
+            ctx.fillRect(
+               (x - 1) * scale,
+               (y - p.len + half) * scale,
+               scale,
+               (p.len - half) * scale,
+            );
          }
-      } else if (kind === "motes") {
-         ctx.fillStyle = MOTE;
-         ctx.globalAlpha = 1;
-         for (const p of motes) {
-            p.y -= p.v * dt;
-            if (p.y < -2) p.y = h + 2;
-            ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
-         }
-      }
-      ctx.globalAlpha = 1;
-      return kind;
+      });
    };
 
    const tick = (now: number) => {
-      raf = 0;
-      if (reduced || document.hidden) return;
-      const dt = Math.min(0.1, (now - last) / 1000);
-      if (now - last >= FRAME_MS) {
-         last = now;
-         draw(dt);
-      }
       raf = requestAnimationFrame(tick);
+      if (now - last < FRAME_MS) return;
+      const dt = last ? Math.min(100, now - last) : FRAME_MS;
+      last = now;
+      draw(dt);
    };
-   const start = () => {
-      if (raf || reduced || document.hidden) return;
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
-   };
-   const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      ctx?.clearRect(0, 0, canvas.width, canvas.height);
-   };
-   const onVis = () => (document.hidden ? stop() : start());
 
+   const sync = () => {
+      const run = !reduced && !document.hidden;
+      if (run && !raf) {
+         last = 0;
+         raf = requestAnimationFrame(tick);
+      } else if (!run && raf) {
+         cancelAnimationFrame(raf);
+         raf = 0;
+      }
+      if (reduced && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+   };
+
+   const onResize = () => size();
    size();
-   window.addEventListener("resize", size, { passive: true });
-   document.addEventListener("visibilitychange", onVis);
+   window.addEventListener("resize", onResize, { passive: true });
+   document.addEventListener("visibilitychange", sync);
 
    return {
       setReduced: (next: boolean) => {
          reduced = next;
-         if (reduced) stop();
-         else start();
+         sync();
       },
       destroy: () => {
-         stop();
-         window.removeEventListener("resize", size);
-         document.removeEventListener("visibilitychange", onVis);
+         cancelAnimationFrame(raf);
+         raf = 0;
+         window.removeEventListener("resize", onResize);
+         document.removeEventListener("visibilitychange", sync);
       },
    };
 };
