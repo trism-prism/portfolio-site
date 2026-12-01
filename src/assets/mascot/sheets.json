@@ -89,28 +89,6 @@
             "y": -92
          }
       },
-      "place-projects": {
-         "frames": 11,
-         "frameWidth": 75,
-         "frameHeight": 117,
-         "clips": {
-            "rest": {
-               "start": 0,
-               "frames": 1,
-               "hold": [1000]
-            },
-            "gesture": {
-               "start": 1,
-               "frames": 10,
-               "hold": [100, 100, 110, 120, 140, 700, 120, 110, 100, 100]
-            }
-         },
-         "kind": "stand",
-         "anchor": {
-            "x": 29,
-            "y": 115
-         }
-      },
       "place-contact": {
          "frames": 16,
          "frameWidth": 108,
@@ -135,26 +113,26 @@
          }
       },
       "host-about": {
-         "frames": 9,
+         "frames": 13,
          "frameWidth": 97,
-         "frameHeight": 106,
+         "frameHeight": 115,
          "clips": {
             "rest": {
                "start": 0,
-               "frames": 4,
-               "hold": [800, 800, 800, 800],
-               "sequence": [0, 1, 2, 3]
+               "frames": 2,
+               "hold": [1600, 1600],
+               "sequence": [0, 1]
             },
             "gesture": {
-               "start": 4,
-               "frames": 5,
-               "hold": [110, 120, 700, 120, 110]
+               "start": 2,
+               "frames": 11,
+               "hold": [100, 100, 110, 120, 140, 700, 140, 120, 110, 100, 100]
             }
          },
          "kind": "seat",
          "anchor": {
-            "x": 44,
-            "y": 65
+            "x": 48,
+            "y": 61
          }
       },
       "host-experience": {
@@ -270,6 +248,29 @@
          "anchor": {
             "x": 39,
             "y": 71
+         }
+      },
+      "host-projects": {
+         "frames": 13,
+         "frameWidth": 108,
+         "frameHeight": 118,
+         "clips": {
+            "rest": {
+               "start": 0,
+               "frames": 4,
+               "hold": [600, 600, 600, 600],
+               "sequence": [0, 1, 2, 3]
+            },
+            "gesture": {
+               "start": 4,
+               "frames": 9,
+               "hold": [110, 120, 140, 900, 140, 120, 110, 100, 100]
+            }
+         },
+         "kind": "stand",
+         "anchor": {
+            "x": 52,
+            "y": 116
          }
       }
    }

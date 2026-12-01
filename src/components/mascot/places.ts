@@ -1,12 +1,14 @@
 /* The companion's section hosts (spec 3.2): each a rest loop and one hover
    gesture, drawn on its heading's ledge at 1 art px per CSS px (answer 7).
 
-   - projects: standing guard, the sword planted; the gesture is a salute.
    - contact: seated with a sealed letter, the crossed foot tapping; the
      gesture holds the letter out.
-   - about, experience, education, skills, services (Focus Areas), stats:
-     built for the spec by tools/facet/gs_build.py from PixelLab runs, with
-     their breath and props drawn there.
+   - about, experience, education, skills, projects, services (Focus
+     Areas), stats: built by tools/facet/gs_build.py from PixelLab runs,
+     with their breath and props drawn there. About sketches in a book and
+     shows the page (a glowing doodle on it); Projects kneels tinkering
+     with a sparking gadget and holds it up, lit in the prism's colours
+     (Tristan, 2026-12-01).
 
    Pure. */
 
@@ -31,15 +33,14 @@ export interface PlaceSheet {
    anchor: { x: number; y: number };
 }
 
-/* Every section's host (spec 3.2): the two approved places, and the six
-   built for this spec by tools/facet/gs_build.py (Focus Areas is the
-   services section). */
+/* Every section's host (spec 3.2): Contact's approved place, and the seven
+   built by tools/facet/gs_build.py (Focus Areas is the services section). */
 export const PLACE_SHEETS = {
    about: sheets.loops["host-about"] as PlaceSheet,
    experience: sheets.loops["host-experience"] as PlaceSheet,
    education: sheets.loops["host-education"] as PlaceSheet,
    skills: sheets.loops["host-skills"] as PlaceSheet,
-   projects: sheets.loops["place-projects"] as PlaceSheet,
+   projects: sheets.loops["host-projects"] as PlaceSheet,
    services: sheets.loops["host-focus"] as PlaceSheet,
    stats: sheets.loops["host-stats"] as PlaceSheet,
    contact: sheets.loops["place-contact"] as PlaceSheet,
