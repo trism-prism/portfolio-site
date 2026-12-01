@@ -5,16 +5,21 @@
    arrives). */
 .footer {
    position: relative;
-   background: var(--color-bg-primary);
+   background: linear-gradient(transparent, var(--lh-abyss) 300px);
 }
 
 /* The scene fills this box. pan-y leaves vertical scrolling to the page;
    pinch-zoom keeps zoom working over the picture. */
+/* The seamless join (spec 6.10, answer 5): the scene rises out of the
+   world over its top 96 px, so no horizontal line divides Contact from the
+   arches. */
 .footer-stage {
    position: relative;
    height: 300px;
    overflow: hidden;
    touch-action: pan-y pinch-zoom;
+   -webkit-mask-image: linear-gradient(transparent, black 96px);
+   mask-image: linear-gradient(transparent, black 96px);
 }
 
 .footer-scene {

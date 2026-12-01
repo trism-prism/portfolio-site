@@ -108,7 +108,7 @@ body {
    font-family: var(--font-sans);
    /* Inter: cv11 single-storey a, ss03 round quotes and commas. */
    font-feature-settings: "cv11", "ss03", "calt";
-   background-color: var(--color-bg-primary);
+   background-color: transparent;
    color: var(--color-text-primary);
    line-height: 1.65;
    /* clip, not hidden: hidden would turn body into a scroll container again

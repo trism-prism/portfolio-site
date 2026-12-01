@@ -433,8 +433,9 @@ html {
    background: var(--lh-abyss);
 }
 
+/* body stays transparent: a background here would paint over the world. */
 body {
-   background: var(--lh-abyss);
+   background: transparent;
    color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 15px;
@@ -453,6 +454,112 @@ body {
 /* Figures that line up: dates, counts, timestamps (spec 2.2). */
 .lh-tabular {
    font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* --- The world (spec 3.1; answers 4 to 6): World.tsx paints it. --- */
+.world {
+   --sy: 0;
+   position: fixed;
+   inset: 0;
+   z-index: -1;
+   overflow: hidden;
+   pointer-events: none;
+   background: var(--lh-abyss);
+}
+
+.world-layer {
+   position: absolute;
+   top: 0;
+   left: 0;
+   width: 100%;
+   will-change: transform;
+}
+
+.world-l1 {
+   transform: translate3d(0, calc(var(--sy) * -0.12px), 0);
+}
+
+.world-l2 {
+   transform: translate3d(0, calc(var(--sy) * -0.25px), 0);
+}
+
+.world-l1 > div {
+   position: absolute;
+   left: 0;
+   width: 100%;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+}
+
+.world-l1 > .world-hall {
+   background-repeat: repeat-y;
+}
+
+.world-l2 > div {
+   position: absolute;
+   top: 0;
+   bottom: 0;
+   background-repeat: repeat-y;
+   image-rendering: pixelated;
+}
+
+.world-flank-l {
+   left: 0;
+}
+
+.world-flank-r {
+   right: 0;
+}
+
+/* The flanks feather into the column (answer 4): never a hard clip. */
+@media (max-width: 1279px) {
+   .world-l2 > div {
+      opacity: 0.8;
+   }
+}
+
+.world-weather {
+   position: absolute;
+   inset: 0;
+   image-rendering: pixelated;
+}
+
+/* L4: a light scrim behind the reading column, feathered at both sides. */
+.world-scrim {
+   position: absolute;
+   inset: 0;
+   background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(8 11 18 / 0.35) calc(50% - 560px),
+      rgb(8 11 18 / 0.35) calc(50% + 560px),
+      transparent
+   );
+}
+
+@media (max-width: 1199px) {
+   .world-scrim {
+      background: rgb(8 11 18 / 0.3);
+   }
+}
+
+/* Behind the hero's unboxed bio only, the scrim thickens to 65 %. */
+.hero-content > .lh-intro {
+   position: relative;
+}
+
+.hero-content > .lh-intro::before {
+   content: "";
+   position: absolute;
+   inset: -24px -40px;
+   z-index: -1;
+   background: radial-gradient(
+      closest-side,
+      rgb(8 11 18 / 0.65),
+      rgb(8 11 18 / 0.65) 70%,
+      transparent
+   );
+   pointer-events: none;
 }
 
 /* --- Sizes --- */

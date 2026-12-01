@@ -11,7 +11,7 @@ const SOURCES = import.meta.glob<string>(
    [
       "/src/styles/lantern.css",
       "/src/components/layout/Header/*.tsx",
-      "/src/components/layout/AmbientBackground.tsx",
+      "/src/components/world/World.tsx",
       "/src/components/layout/Navigation/*.tsx",
       "/src/components/ui/MotionPreferenceControl.tsx",
       "/src/components/ui/SectionHeader.tsx",
@@ -83,7 +83,7 @@ const ON_LAYER = [
    "src/components/layout/Navigation/MobileMenu.tsx",
    "src/components/ui/CommandPalette/CommandPalette.tsx",
    "src/components/ui/MotionPreferenceControl.tsx",
-   "src/components/layout/AmbientBackground.tsx",
+   "src/components/world/World.tsx",
    // About, the first section on the layer (D-29).
    "src/pages/about/About.tsx",
    "src/pages/about/HighlightCard.tsx",

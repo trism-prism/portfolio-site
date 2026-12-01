@@ -57,7 +57,7 @@ const Hero = () => {
          // reserves both lanes once the section is allowed to grow.
          className="relative min-h-dvh overflow-hidden flex items-start md:items-center justify-center"
       >
-         {/* Dot texture comes from the site-wide AmbientBackground; the
+         {/* The world behind is World.tsx; the
              lantern's light falls on the hero's ground in dots (D-27). */}
          <div className="lh-pool" aria-hidden="true" />
          <HeroContent />

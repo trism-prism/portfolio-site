@@ -5,7 +5,7 @@ import "@utils/chunkReload";
 import "@utils/sceneClock";
 import Nav from "@components/layout/Navigation/Nav";
 import Hero from "@components/layout/Header/Hero";
-import AmbientBackground from "@components/layout/AmbientBackground";
+import World from "@components/world/World";
 import DeferredSection from "@components/layout/DeferredSection";
 import ErrorBoundary from "@components/common/ErrorBoundary";
 import ScrollProgress from "@components/ui/ScrollProgress";
@@ -87,7 +87,7 @@ const AppContent = () => {
          <SectionNavigationProvider>
             <ErrorBoundary>
                <ScrollProgress />
-               <AmbientBackground />
+               <World />
                <div className="relative min-h-dvh">
                   <a href="#main-content" className="skip-link">
                      {getUiCopy().skip_link}
