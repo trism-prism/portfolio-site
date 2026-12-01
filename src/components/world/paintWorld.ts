@@ -24,7 +24,7 @@
 import { drawLanternBody, IRON } from "@components/lantern/lanternArt";
 import { bayer, C, hex, LIGHT, noise, relight, type Tint } from "./stone";
 
-type RGB = readonly [number, number, number];
+export type RGB = readonly [number, number, number];
 
 export interface Canvas {
    w: number;
@@ -43,13 +43,13 @@ export type Painting = Generator<void, Canvas, void>;
 
 const ROWS_PER_SLICE = 24;
 
-const make = (w: number, h: number): Canvas => ({
+export const make = (w: number, h: number): Canvas => ({
    w,
    h,
    data: new Uint8ClampedArray(Math.max(0, w * h * 4)),
 });
 
-const put = (c: Canvas, x: number, y: number, col: RGB) => {
+export const put = (c: Canvas, x: number, y: number, col: RGB) => {
    if (x < 0 || y < 0 || x >= c.w || y >= c.h) return;
    const i = (y * c.w + x) * 4;
    c.data[i] = col[0];
@@ -57,19 +57,19 @@ const put = (c: Canvas, x: number, y: number, col: RGB) => {
    c.data[i + 2] = col[2];
    c.data[i + 3] = 255;
 };
-const putHex = (c: Canvas) => (x: number, y: number, h: string) =>
+export const putHex = (c: Canvas) => (x: number, y: number, h: string) =>
    put(c, x, y, hex(h));
-const clear = (c: Canvas, x: number, y: number) => {
+export const clear = (c: Canvas, x: number, y: number) => {
    if (x < 0 || y < 0 || x >= c.w || y >= c.h) return;
    c.data[(y * c.w + x) * 4 + 3] = 0;
 };
 
-const scale = (col: RGB, k: number): RGB => [
+export const scale = (col: RGB, k: number): RGB => [
    Math.round(col[0] * k),
    Math.round(col[1] * k),
    Math.round(col[2] * k),
 ];
-const mod = (a: number, n: number) => ((a % n) + n) % n;
+export const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 /* A small seeded generator, so each layout is the same on every load. */
 const seeded = (seed: number) => {
@@ -99,7 +99,7 @@ const P = {
 } as const;
 
 /* The stone at a depth: the cloister's own colours, darker further back. */
-const stoneAt = (k: number) => ({
+export const stoneAt = (k: number) => ({
    stone: C.stone.map((h) => scale(hex(h), k)),
    joint: scale(hex(C.joint), k),
    ring: C.ring.map((h) => scale(hex(h), k)),
@@ -112,10 +112,10 @@ const stoneAt = (k: number) => ({
    blockUnder: scale(hex(C.blockUnder), k),
    plinth: scale(hex(C.plinth), k),
 });
-type Stone = ReturnType<typeof stoneAt>;
+export type Stone = ReturnType<typeof stoneAt>;
 
 /** Ashlar 16 x 8, staggered, quiet tonal noise; joints. */
-const ashlar = (s: Stone, x: number, y: number, seed = 1): RGB => {
+export const ashlar = (s: Stone, x: number, y: number, seed = 1): RGB => {
    const course = Math.floor(y / 8);
    const off = (course % 2) * 8;
    if (y % 8 === 7 || mod(x + off, 16) === 15) return s.joint;
@@ -137,7 +137,11 @@ const NIGHT = LEVELS.length;
 /** Lights every opaque pixel in the lamps' pools (the brightest pool wins),
     as the footer's lanterns light the cloister: dithered steps, the pool
     hanging below the glass. */
-function* light(c: Canvas, lamps: readonly Lamp[]): Generator<void> {
+export function* light(
+   c: Canvas,
+   lamps: readonly Lamp[],
+   strength = 1,
+): Generator<void> {
    if (!lamps.length) return;
    const level = new Uint8Array(c.w * c.h).fill(NIGHT);
    for (const l of lamps) {
@@ -169,7 +173,7 @@ function* light(c: Canvas, lamps: readonly Lamp[]): Generator<void> {
          c.data[i],
          c.data[i + 1],
          c.data[i + 2],
-         LEVELS[lv],
+         LEVELS[lv] * strength,
          LEVEL_LIGHT[lv],
       );
       c.data[i] = r;
@@ -180,7 +184,12 @@ function* light(c: Canvas, lamps: readonly Lamp[]): Generator<void> {
 }
 
 /** The footer's lantern (prism glass) hanging on a chain from (x, top). */
-const hangLantern = (c: Canvas, x: number, top: number, glassY: number) => {
+export const hangLantern = (
+   c: Canvas,
+   x: number,
+   top: number,
+   glassY: number,
+) => {
    const ph = putHex(c);
    for (let y = top; y < glassY - 13; y++)
       ph(x, y, y % 2 ? IRON.mid : IRON.dark);
@@ -432,13 +441,13 @@ function* shade(
 /** A lancet window cut into stone and open onto what lies behind: a
     splayed reveal, a mullion, a transom and a round of tracery in the
     point, a sill. */
-const LIT_GLASS = [
+export const LIT_GLASS = [
    hex("#0b2a3a"),
    hex("#0f3b50"),
    hex("#1a2453"),
    hex("#2a2a63"),
 ];
-const lancet = (
+export const lancet = (
    c: Canvas,
    s: Stone,
    cx: number,
@@ -503,7 +512,7 @@ const lancet = (
 };
 
 /** A cornice: a top lit row, a moulded band, a shadowed underside. */
-const cornice = (
+export const cornice = (
    c: Canvas,
    s: Stone,
    x0: number,
@@ -537,7 +546,13 @@ const GARGOYLE = [
    ".sssssssssss",
    "..ss..ss..e.",
 ];
-const gargoyle = (c: Canvas, s: Stone, x: number, y: number, dir: -1 | 1) => {
+export const gargoyle = (
+   c: Canvas,
+   s: Stone,
+   x: number,
+   y: number,
+   dir: -1 | 1,
+) => {
    GARGOYLE.forEach((row, ry) => {
       for (let rx = 0; rx < row.length; rx++) {
          const ch = row[rx];
@@ -556,7 +571,13 @@ const gargoyle = (c: Canvas, s: Stone, x: number, y: number, dir: -1 | 1) => {
 };
 
 /** A short balustrade on a cornice: rail, balusters, plinth. */
-const balustrade = (c: Canvas, s: Stone, x0: number, x1: number, y: number) => {
+export const balustrade = (
+   c: Canvas,
+   s: Stone,
+   x0: number,
+   x1: number,
+   y: number,
+) => {
    for (let x = x0; x < x1; x++) {
       put(c, x, y, s.blockTop);
       put(c, x, y + 1, s.block);
@@ -574,7 +595,7 @@ const CLOTH = hex("#24183a");
 const CLOTH_LIT = hex("#2f2150");
 const TRIM = hex("#4b3a73");
 const DEVICE = hex("#7e68b8");
-const banner = (
+export const banner = (
    c: Canvas,
    cx: number,
    top: number,

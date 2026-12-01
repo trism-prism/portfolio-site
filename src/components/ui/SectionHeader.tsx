@@ -1,10 +1,11 @@
+import { useRef } from "react";
 import { motion, type Variants } from "motion/react";
 import useReveal from "@hooks/useReveal";
 import { DURATION, EASING, MAX_WIDTH } from "@/constants/theme";
-import Ledge from "./Ledge";
 import { CONTENT_SECTIONS, type ContentSectionId } from "@/constants/sections";
 import AccentText from "./AccentText";
 import Mascot from "./Mascot";
+import SectionBridge from "./SectionBridge";
 
 interface Props {
    sectionId: ContentSectionId;
@@ -35,21 +36,21 @@ const titleReveal: Variants = {
    },
 };
 
-const ruleReveal: Variants = {
-   hidden: { opacity: 0, scaleX: 0 },
+const bridgeReveal: Variants = {
+   hidden: { opacity: 0 },
    visible: {
       opacity: 1,
-      scaleX: 1,
-      transition: { duration: 0.6, ease: EASING.cinematic },
+      transition: { duration: 0.5, ease: EASING.cinematic },
    },
 };
 
-/* A section's heading bar (spec 3.2, answer 7): the mono eyebrow, then the
-   title in the display face, a 1 px slate rule and, flush right on the
-   title's baseline, the pixel stone ledge where the companion waits. On
-   phones a title that wraps takes the rule's room, so no stub is left. */
+/* A section's heading (Tristan, 2026-12-01): the title in the display face
+   standing on a stone bridge (SectionBridge), whose deck the companion
+   perches on at its right end and whose carved band carries the mono
+   eyebrow. On phones the title wraps left of the companion. */
 const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
    const reveal = useReveal();
+   const titleRef = useRef<HTMLHeadingElement>(null);
    const sectionIndex = CONTENT_SECTIONS.findIndex(
       ({ id }) => id === sectionId,
    );
@@ -64,22 +65,8 @@ const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
          variants={headerContainer}
          {...reveal}
       >
-         {subtitle && (
-            <motion.div
-               className="section-header-eyebrow"
-               variants={badgeReveal}
-            >
-               <span aria-hidden="true" className="lh-lamp" />
-               {sectionIndex >= 0 && (
-                  <span aria-hidden="true" className="section-header-number">
-                     {String(sectionIndex + 1).padStart(2, "0")} /
-                  </span>
-               )}
-               {subtitle}
-            </motion.div>
-         )}
          <div className="section-header-heading">
-            <h2 className="display-heading">
+            <h2 ref={titleRef} className="display-heading">
                {/* Keep room for descenders inside the animated clipping area. */}
                <motion.span
                   variants={titleReveal}
@@ -89,17 +76,32 @@ const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
                </motion.span>
             </h2>
             <div className="section-header-tail" aria-hidden="true">
-               <motion.span
-                  className="section-header-rule"
-                  variants={ruleReveal}
-                  style={{ transformOrigin: "left" }}
-               />
                <div className="section-header-ledge">
-                  <Ledge />
                   <Mascot sectionId={sectionId} />
                </div>
             </div>
          </div>
+         <motion.div variants={bridgeReveal}>
+            <SectionBridge sectionId={sectionId} titleRef={titleRef}>
+               {subtitle && (
+                  <motion.div
+                     className="section-header-eyebrow"
+                     variants={badgeReveal}
+                  >
+                     <span aria-hidden="true" className="lh-lamp" />
+                     {sectionIndex >= 0 && (
+                        <span
+                           aria-hidden="true"
+                           className="section-header-number"
+                        >
+                           {String(sectionIndex + 1).padStart(2, "0")} /
+                        </span>
+                     )}
+                     {subtitle}
+                  </motion.div>
+               )}
+            </SectionBridge>
+         </motion.div>
       </motion.div>
    );
 };

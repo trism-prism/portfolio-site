@@ -392,21 +392,14 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    text-wrap: balance;
 }
 
-/* The rule and the ledge sit on the title's baseline: the rule's line is
-   the ledge's top. A wrapped title takes the rule's room (it shrinks to 0). */
+/* The companion's ledge: an anchor at the deck's right end, where the
+   bridge (SectionBridge) begins under the heading row. */
 .section-header-tail {
    display: flex;
    flex: 1 1 0;
-   align-items: flex-start;
+   justify-content: flex-end;
+   align-self: flex-end;
    min-width: var(--ledge-w);
-   margin-bottom: 0.32em;
-   font-size: var(--fs-h2);
-}
-
-.section-header-rule {
-   flex: 1 1 0;
-   min-width: 0;
-   height: 1px;
 }
 
 .section-header-ledge {
@@ -414,13 +407,55 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    position: relative;
    flex: none;
    width: var(--ledge-w);
-   height: 12px;
+   height: 0;
 }
 
-.section-header-ledge > .section-ledge {
-   display: block;
+/* The bridge: its stone painted on a canvas that reaches up behind the
+   title's foot (for the post lantern), its band holding the eyebrow. */
+.section-bridge {
+   position: relative;
+   width: 100%;
+}
+
+.section-bridge-art {
+   position: absolute;
+   left: 0;
    image-rendering: pixelated;
    image-rendering: crisp-edges;
+   pointer-events: none;
+}
+
+.section-bridge-band {
+   position: absolute;
+   left: 14px;
+   right: 14px;
+   display: flex;
+   align-items: center;
+}
+
+.section-bridge-band .section-header-eyebrow {
+   margin: 0;
+   padding: 3px 0;
+   font-size: 12.5px;
+}
+
+.section-bridge-glow {
+   position: absolute;
+   width: 140px;
+   height: 140px;
+   margin: -70px 0 0 -70px;
+   pointer-events: none;
+   background: radial-gradient(
+      circle,
+      rgb(4 198 243 / 0.14) 0,
+      rgb(172 103 244 / 0.06) 38%,
+      transparent 70%
+   );
+   animation: world-flicker 5.3s steps(1, end) infinite;
+}
+
+html[data-motion="reduced"] .section-bridge-glow {
+   animation: none;
 }
 
 .section-header {

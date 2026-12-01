@@ -1096,11 +1096,6 @@ html[data-motion="reduced"] .lh-pool {
    color: inherit;
 }
 
-.section-header.lh-head .section-header-rule {
-   height: 1px;
-   background: var(--lh-line);
-}
-
 /* When the eyebrow wraps (phones), the lamp and number stay on its first line. */
 .section-header.lh-head .section-header-eyebrow {
    align-items: flex-start;
