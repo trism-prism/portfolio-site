@@ -595,31 +595,185 @@ const CLOTH = hex("#24183a");
 const CLOTH_LIT = hex("#2f2150");
 const TRIM = hex("#4b3a73");
 const DEVICE = hex("#7e68b8");
+export type BannerCut = "swallow" | "point" | "fringe";
+export type BannerDevice = "diamond" | "ring" | "cross";
+
 export const banner = (
    c: Canvas,
    cx: number,
    top: number,
    len: number,
    half: number,
+   cut: BannerCut = "swallow",
+   device: BannerDevice = "diamond",
 ) => {
    const rod = hex(IRON.mid);
    for (let x = cx - half - 3; x <= cx + half + 3; x++) put(c, x, top, rod);
    for (let y = top + 1; y < top + len; y++) {
-      const tail = y - (top + len - half);
+      const fromFoot = y - (top + len - half);
       for (let x = cx - half; x <= cx + half; x++) {
          const d = Math.abs(x - cx);
-         if (tail > 0 && d < tail) continue;
+         if (cut === "swallow" && fromFoot > 0 && d < fromFoot) continue;
+         if (cut === "point" && fromFoot > 0 && d > half - fromFoot) continue;
          const edge = d >= half - 1 || y < top + 3;
-         put(c, x, y, edge ? TRIM : x < cx - 1 ? CLOTH_LIT : CLOTH);
+         let col = edge ? TRIM : x < cx - 1 ? CLOTH_LIT : CLOTH;
+         if (cut === "fringe" && y >= top + len - 4) {
+            if (mod(x - cx, 2) === 1) continue;
+            col = TRIM;
+         }
+         put(c, x, y, col);
       }
    }
    const dy = top + Math.round(len * 0.42);
    const r = Math.max(3, Math.round(half * 0.5));
-   for (let k = -r; k <= r; k++) {
-      const w = r - Math.abs(k);
-      for (let x = cx - w; x <= cx + w; x++)
-         put(c, x, dy + k, Math.abs(x - cx) === w ? DEVICE : TRIM);
+   for (let k = -r; k <= r; k++)
+      for (let x = cx - r; x <= cx + r; x++) {
+         const dx = Math.abs(x - cx);
+         const ad = Math.abs(k);
+         const on =
+            device === "diamond"
+               ? dx + ad === r
+               : device === "ring"
+                 ? Math.abs(Math.round(Math.hypot(dx, ad)) - r) === 0
+                 : dx === 0 || ad === 0;
+         const fill = device === "diamond" && dx + ad < r;
+         if (on) put(c, x, dy + k, DEVICE);
+         else if (fill) put(c, x, dy + k, TRIM);
+      }
+};
+
+/** A banner on its own, as a sprite (World.tsx sways it in a breeze). */
+export const BANNER_VARIANTS: [BannerCut, BannerDevice][] = [
+   ["swallow", "diamond"],
+   ["point", "ring"],
+   ["fringe", "cross"],
+];
+export const paintBanner = (variant: number, len: number, half: number) => {
+   const [cut, device] = BANNER_VARIANTS[variant % BANNER_VARIANTS.length];
+   const c = make(half * 2 + 7, len + 1);
+   banner(c, half + 3, 0, len, half, cut, device);
+   return c;
+};
+
+/** A niche with a hooded statue in it, `cx` its axis, `top` its crown. */
+export const niche = (c: Canvas, s: Stone, cx: number, top: number) => {
+   const hw = 7;
+   const h = 34;
+   for (let y = top; y < top + h; y++)
+      for (let x = cx - hw; x <= cx + hw; x++) {
+         const dx = x - cx;
+         const up = top + hw - y;
+         if (up > 0 && Math.hypot(dx, up) > hw) continue;
+         put(
+            c,
+            x,
+            y,
+            Math.abs(dx) === hw || (up > 0 && Math.hypot(dx, up) > hw - 1.2)
+               ? s.soffit
+               : s.joint,
+         );
+      }
+   // the statue: a hooded figure in pale stone, lit from the left
+   const fig = [
+      "..sss..",
+      ".sssss.",
+      ".sddds.",
+      "..sss..",
+      ".sssss.",
+      "sssssss",
+      "sssssss",
+      ".sssss.",
+      ".sssss.",
+      ".sssss.",
+      ".sssss.",
+      ".sssss.",
+      "sssssss",
+   ];
+   fig.forEach((row, ry) => {
+      for (let rx = 0; rx < row.length; rx++) {
+         const ch = row[rx];
+         if (ch === ".") continue;
+         put(
+            c,
+            cx - 3 + rx,
+            top + 6 + ry * 2,
+            ch === "d" ? s.joint : rx < 3 ? s.ring[1] : s.block,
+         );
+         put(
+            c,
+            cx - 3 + rx,
+            top + 7 + ry * 2,
+            ch === "d" ? s.joint : rx < 3 ? s.ring[1] : s.block,
+         );
+      }
+   });
+   for (let x = cx - hw - 1; x <= cx + hw + 1; x++) {
+      put(c, x, top + h, s.blockTop);
+      put(c, x, top + h + 1, s.blockUnder);
    }
+};
+
+/** A round window, `lit` with lamplight or open onto the city, a
+    quatrefoil of tracery. */
+export const oculus = (
+   c: Canvas,
+   s: Stone,
+   cx: number,
+   cy: number,
+   r: number,
+   lit: boolean,
+) => {
+   for (let y = cy - r - 2; y <= cy + r + 2; y++)
+      for (let x = cx - r - 2; x <= cx + r + 2; x++) {
+         const d = Math.hypot(x - cx, y - cy);
+         if (d > r + 2) continue;
+         if (d > r) {
+            put(c, x, y, s.ring[0]);
+            continue;
+         }
+         const tracery =
+            Math.abs(x - cx) < 1 ||
+            Math.abs(y - cy) < 1 ||
+            Math.abs(d - r * 0.5) < 0.8;
+         if (tracery) put(c, x, y, s.block);
+         else if (lit)
+            put(
+               c,
+               x,
+               y,
+               LIT_GLASS[
+                  Math.min(
+                     3,
+                     Math.floor(
+                        ((y - cy + r) / (2 * r)) * 3.2 + bayer(x, y) * 0.8,
+                     ),
+                  )
+               ],
+            );
+         else clear(c, x, y);
+      }
+};
+
+/** A prism crystal in an iron sconce, its foot at (x, y): another light. */
+const CRYSTAL = [
+   hex("#f1f8fb"),
+   hex("#04c6f3"),
+   hex("#ac67f4"),
+   hex("#fcb28e"),
+];
+export const sconce = (c: Canvas, x: number, y: number) => {
+   const iron = [hex(IRON.mid), hex(IRON.dark)];
+   for (let k = 0; k < 7; k++) {
+      put(c, x - 4 + k, y + 8, iron[0]);
+      put(c, x - 3 + k, y + 9, iron[1]);
+   }
+   ["..w..", ".cwv.", "ccwvv", "ccwvp", ".cvp.", "..p.."].forEach((row, ry) => {
+      for (let rx = 0; rx < row.length; rx++) {
+         const ch = row[rx];
+         if (ch === ".") continue;
+         put(c, x - 2 + rx, y + 2 + ry, CRYSTAL["wcvp".indexOf(ch)]);
+      }
+   });
 };
 
 /** The top of the descent, behind the hero and About: a great buttressed
@@ -791,6 +945,23 @@ export function* paintStripA(w: number, h: number): Painting {
    return c;
 }
 
+/** Where the hall's banners hang in a storey (sprites, so they can sway):
+    under the cornice on every other column. */
+export const hallBanners = (w: number) => {
+   const pitch = hallPitch(w);
+   const cw = Math.round(pitch * 0.12);
+   const origin = Math.round(w / 2);
+   const out: { x: number; y: number; len: number; half: number }[] = [];
+   const n = Math.ceil(w / pitch) + 1;
+   for (let k = -n; k <= n; k++) {
+      if (mod(k, 2) !== 0) continue;
+      const x = Math.round(origin + k * pitch + pitch / 2);
+      if (x < -40 || x > w + 40) continue;
+      out.push({ x, y: 80, len: 150, half: Math.max(7, Math.round(cw * 0.7)) });
+   }
+   return out;
+};
+
 /** The hall's window pitch, by the page's width. */
 const hallPitch = (w: number) => (w >= 1280 ? 240 : w >= 768 ? 200 : 150);
 export const HALL_TILE = 600;
@@ -832,15 +1003,24 @@ export function* paintHallTile(w: number): Painting {
    const n = Math.ceil(w / pitch) + 1;
    for (let k = -n; k <= n; k++) {
       const wx = origin + k * pitch;
-      if (wx + half > -pitch && wx - half < w + pitch)
-         lancet(c, s, wx, 84, gallery - 18, half);
+      if (wx + half > -pitch && wx - half < w + pitch) {
+         // every third window lamplit, the rest open onto the city; a
+         // round window over each, lit over the open ones
+         const lit = mod(k, 3) === 1;
+         lancet(c, s, wx, 84, gallery - 18, half, lit);
+         oculus(c, s, wx, 44, Math.min(12, Math.round(half * 0.55)), !lit);
+         if (lit) lamps.push({ x: wx, y: 300, r: 70 });
+         else lamps.push({ x: wx, y: 44, r: 34 });
+      }
       const col = Math.round(wx + pitch / 2);
       if (col < -40 || col > w + 40) continue;
       if (pitch >= 200)
          gargoyle(c, s, col - 6 * (k % 2 ? 1 : -1), 12, k % 2 ? 1 : -1);
+      // banners (sprites, hallBanners) on the even columns; a statue in a
+      // niche on the odd ones; a lantern on every other column
+      if (mod(k, 2) === 1) niche(c, s, col, 150);
       if (mod(k, 2) === 0)
-         banner(c, col, 80, 150, Math.max(7, Math.round(cw * 0.7)));
-      lamps.push({ ...bracketLantern(c, col - cw, 330, -1, 12), r: 100 });
+         lamps.push({ ...bracketLantern(c, col - cw, 330, -1, 12), r: 100 });
       yield;
    }
    // darker toward the storey's top, away from the lanterns
@@ -912,6 +1092,12 @@ export function* paintStripB(w: number, h: number): Painting {
       k++
    ) {
       const pier = fx + BAY / 2 + k * BAY;
+      // every other pier carries a pair of lanterns; the bare ones a
+      // statue in a niche above the impost (and a banner, a sprite)
+      if (mod(k, 2) !== 0) {
+         niche(c, s, pier, spring - 46);
+         continue;
+      }
       for (const side of [-1, 1] as const) {
          const face = pier + (side * PIER_W) / 2;
          const lamp = bracketLantern(c, face, ly, side, 11);
@@ -928,6 +1114,29 @@ export function* paintStripB(w: number, h: number): Painting {
    }
    return c;
 }
+
+/** Where the arcade's banners hang (sprites): on each bare pier's face,
+    from just under its impost. */
+export const arcadeBanners = (w: number, h: number) => {
+   const fx = Math.round(w / 2) - 50;
+   const floor = h - 60;
+   const spring = Math.round(floor * 0.48);
+   const out: { x: number; y: number; len: number; half: number }[] = [];
+   for (
+      let k = Math.floor(-fx / BAY) - 1;
+      fx + BAY / 2 + k * BAY < w + BAY;
+      k++
+   ) {
+      if (mod(k, 2) === 0) continue;
+      out.push({
+         x: Math.round(fx + BAY / 2 + k * BAY),
+         y: spring + 4,
+         len: 110,
+         half: 9,
+      });
+   }
+   return out;
+};
 
 /* ---- flanks (L3) ---- */
 
@@ -973,10 +1182,14 @@ export function* paintFlankTile(fw: number): Painting {
    }
    // a gargoyle under each band, out toward the page
    if (fw >= 100) for (const by of [14, 494]) gargoyle(c, s, fw - 2, by, 1);
-   const lamps: Lamp[] = FLANK_LAMPS.map((ly) => ({
-      ...bracketLantern(c, fw - 1, ly, 1, FLANK_LAMP_OUT),
-      r: 120,
-   }));
+   // a lantern at the first, a prism crystal in a sconce at the second
+   const lamps: Lamp[] = FLANK_LAMPS.map((ly, i) => {
+      if (i === 1) {
+         sconce(c, fw + FLANK_LAMP_OUT - 6, ly - 8);
+         return { x: fw + FLANK_LAMP_OUT - 6, y: ly - 3, r: 100 };
+      }
+      return { ...bracketLantern(c, fw - 1, ly, 1, FLANK_LAMP_OUT), r: 120 };
+   });
    if (outer) {
       // chains slung from pillar to pillar
       for (const cy of [440, 920]) {

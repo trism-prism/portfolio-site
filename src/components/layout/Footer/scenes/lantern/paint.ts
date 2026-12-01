@@ -49,6 +49,9 @@ export interface Layout {
    figure: { x: number; y: number }; // the seated figure's frame, top-left
    lantern: { x: number; y: number }; // centre of the glass: the figure's lantern
    lanterns: Lamp[]; // every lantern on the stage, the figure's first
+   /** The bare piers (every other one, Tristan 2026-12-01): a statue in a
+       niche above the impost, a banner hung on the face below it. */
+   bare: number[];
    bench: { x0: number; x1: number; top: number; seat: number; feet: number };
    mug: { x: number; y: number }; // the left of the rim of the mug in its hands
 }
@@ -91,8 +94,14 @@ export const layoutFor = (w: number, h: number): Layout => {
    };
    const ly = feet - 124;
    const lanterns: Lamp[] = [{ x: pier - LAMP_OUT, y: ly, pier, side: -1 }];
+   const bare: number[] = [];
    for (let k = Math.floor(-pier / BAY) - 1; k * BAY + pier < w + BAY; k++) {
       const p = pier + k * BAY;
+      // a pair of lanterns on every other pier (the figure's among them)
+      if (k % 2 !== 0) {
+         if (p > -BAY && p < w + BAY) bare.push(p);
+         continue;
+      }
       for (const side of [-1, 1] as const) {
          if (k === 0 && side === -1) continue;
          const x = p + side * LAMP_OUT;
@@ -111,6 +120,7 @@ export const layoutFor = (w: number, h: number): Layout => {
       figure,
       lantern: { x: lanterns[0].x, y: ly },
       lanterns,
+      bare,
       bench,
       mug: {
          x: figure.x + SEATED.mug.x - 2,
@@ -120,6 +130,7 @@ export const layoutFor = (w: number, h: number): Layout => {
 };
 
 import { bayer, C, hex, noise, relight } from "@components/world/stone";
+import { make, niche, stoneAt } from "@components/world/paintWorld";
 
 export { bayer, noise };
 
@@ -263,6 +274,27 @@ export const paintSet = (w: number, h: number): SceneSet => {
             put(x, y, c);
          }
       }
+   }
+
+   // A statue in a niche above each bare pier's impost (the world's own,
+   // world/paintWorld.ts), lit like the stone around it.
+   for (const p of layout.bare) {
+      const box = make(24, 40);
+      niche(box, stoneAt(1), 12, 2);
+      for (let y = 0; y < box.h; y++)
+         for (let x = 0; x < box.w; x++) {
+            const i = (y * box.w + x) * 4;
+            if (!box.data[i + 3]) continue;
+            const X = p - 12 + x;
+            const Y = spring - 48 + y;
+            if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+            const o = (Y * w + X) * 4;
+            base[o] = box.data[i];
+            base[o + 1] = box.data[i + 1];
+            base[o + 2] = box.data[i + 2];
+            base[o + 3] = 255;
+            lightable[Y * w + X] = 1;
+         }
    }
 
    // Bench in front of the lantern's pier; the mug is in the figure's hands.

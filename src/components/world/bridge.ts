@@ -25,6 +25,7 @@ import {
    make,
    mod,
    put,
+   sconce,
    stoneAt,
    type Canvas,
    type Lamp,
@@ -71,40 +72,9 @@ const GLINT: RGB = [22, 132, 164];
 const GLINT_DIM: RGB = [14, 74, 96];
 const IRON_MID = hex(IRON.mid);
 const IRON_DARK = hex(IRON.dark);
-const CRYSTAL = [
-   hex("#f1f8fb"),
-   hex("#04c6f3"),
-   hex("#ac67f4"),
-   hex("#fcb28e"),
-];
 
 const drain = (g: Generator<void>) => {
    for (const _ of g) void _;
-};
-
-/** A prism crystal in an iron sconce under the span at (x, y), its light
-    cyan and violet. */
-const sconce = (c: Canvas, x: number, y: number) => {
-   for (let k = 0; k < 7; k++) {
-      put(c, x - 4 + k, y + 8, IRON_MID);
-      put(c, x - 3 + k, y + 9, IRON_DARK);
-   }
-   const rows = ["..w..", ".cwv.", "ccwvv", "ccwvp", ".cvp.", "..p.."];
-   rows.forEach((row, ry) => {
-      for (let rx = 0; rx < row.length; rx++) {
-         const ch = row[rx];
-         if (ch === ".") continue;
-         const col =
-            ch === "w"
-               ? CRYSTAL[0]
-               : ch === "c"
-                 ? CRYSTAL[1]
-                 : ch === "v"
-                   ? CRYSTAL[2]
-                   : CRYSTAL[3];
-         put(c, x - 2 + rx, y + 2 + ry, col);
-      }
-   });
 };
 
 /** A lantern on a short iron post standing on the deck. */

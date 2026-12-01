@@ -34,6 +34,7 @@ import {
    type SceneSet,
 } from "./paint";
 import { type Clip, clipFrame, SEATED } from "./seated";
+import { paintBanner } from "@components/world/paintWorld";
 import "./lantern.css";
 
 const POOL = 72; // the lantern's pool radius, art pixels
@@ -189,12 +190,66 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       viewCtx.drawImage(art, 0, 0, w * backing, h * backing);
    };
 
+   // The banners on the bare piers (Tristan, 2026-12-01), in a breeze: four
+   // poses each, blown a pixel further per pose toward the foot, drawn on
+   // the weather canvas, so they move with the rain's frames.
+   let bannerPoses: HTMLCanvasElement[][] = [];
+   const BANNER = { len: 110, half: 9 };
+   const posesFor = (variant: number) => {
+      const art = paintBanner(variant, BANNER.len, BANNER.half);
+      return [0, 1, 2, 3].map((pose) => {
+         const c = document.createElement("canvas");
+         c.width = art.w + 4;
+         c.height = art.h;
+         const g = c.getContext("2d");
+         if (!g) return c;
+         const img = g.createImageData(c.width, c.height);
+         for (let y = 0; y < art.h; y++) {
+            const shift = -Math.round((pose * y) / art.h);
+            for (let x = 0; x < art.w; x++) {
+               const i = (y * art.w + x) * 4;
+               if (!art.data[i + 3]) continue;
+               const o = (y * c.width + x + 3 + shift) * 4;
+               img.data.set(art.data.subarray(i, i + 4), o);
+            }
+         }
+         g.putImageData(img, 0, 0);
+         return c;
+      });
+   };
+   /** How far the breeze has the banner blown, 0 to 3, `phase` seconds in. */
+   const breeze = (phase: number) => {
+      const p = (phase % 9) / 9;
+      const k =
+         p < 0.28
+            ? p / 0.28
+            : p < 0.46
+              ? 1 - ((p - 0.28) / 0.18) * 0.3
+              : p < 0.74
+                ? 0.7 * (1 - (p - 0.46) / 0.28)
+                : 0;
+      return Math.round(k * 3);
+   };
+
    // The weather: rain beyond the arches and steam from the mug while it rests.
    const paintWeather = (now: number, steam = true) => {
       if (!set || !weatherCtx) return;
       const { layout, opening } = set;
       const { w, h, lanterns, mug } = layout;
       weatherCtx.clearRect(0, 0, weather.width, weather.height);
+      weatherCtx.imageSmoothingEnabled = false;
+      layout.bare.forEach((p, i) => {
+         const poses = bannerPoses[i % bannerPoses.length];
+         if (!poses) return;
+         const pose = poses[reduced ? 0 : breeze(now / 1000 + i * 1.7)];
+         weatherCtx.drawImage(
+            pose,
+            (p - BANNER.half - 6) * backing,
+            (layout.spring + 4) * backing,
+            pose.width * backing,
+            pose.height * backing,
+         );
+      });
       const dot = (x: number, y: number, c: string, k = 1) => {
          if (x < 0 || y < 0 || x >= w || y >= h) return;
          weatherCtx.fillStyle = fillOf(c, k);
@@ -254,6 +309,7 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       const h = Math.ceil(cssH / ART);
       if (set && set.layout.w === w && set.layout.h === h) return;
       set = paintSet(w, h);
+      if (!bannerPoses.length) bannerPoses = [0, 1, 2].map(posesFor);
       lit = new Uint8ClampedArray(set.base.length);
       composeLit(set, POOL, lit);
       art.width = w;

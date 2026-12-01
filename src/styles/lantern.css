@@ -485,6 +485,43 @@ body {
    background-repeat: repeat-y;
 }
 
+/* The banners, stirred by a breeze: blown a little to one side from the
+   rod, and let fall back; each out of step. Still in Reduced. */
+.world-halls > .world-banners {
+   inset: 0;
+}
+
+.world-banner {
+   position: absolute;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+   transform-origin: 50% 0;
+   animation: world-breeze 9s ease-in-out infinite;
+}
+
+@keyframes world-breeze {
+   0%,
+   100% {
+      transform: skewX(0deg);
+   }
+   28% {
+      transform: skewX(-2.6deg);
+   }
+   46% {
+      transform: skewX(-1.8deg);
+   }
+   62% {
+      transform: skewX(-0.4deg);
+   }
+   74% {
+      transform: skewX(0deg);
+   }
+}
+
+html[data-motion="reduced"] .world-banner {
+   animation: none;
+}
+
 .world-flanks > div {
    position: absolute;
    top: 0;
