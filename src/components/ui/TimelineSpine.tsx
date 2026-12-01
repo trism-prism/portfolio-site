@@ -86,12 +86,18 @@ const DrawnList = ({ count, children }: TimelineSpineProps) => {
    const scaleY = reducedMotion ? filled : smooth;
 
    return (
-      <div ref={listRef} className="timeline-spine-list" style={LIST_STYLE}>
+      <div
+         ref={listRef}
+         // One entry (spec 6.02): a short rail fading below its node, so the
+         // node is anchored, not orphaned.
+         className={`timeline-spine-list${count === 1 ? " is-single" : ""}`}
+         style={LIST_STYLE}
+      >
          <div
             aria-hidden
             style={{
                gridColumn: 1,
-               gridRow: `1 / ${count}`,
+               gridRow: count === 1 ? "1" : `1 / ${count}`,
                position: "relative",
             }}
          >
@@ -129,7 +135,8 @@ const DrawnList = ({ count, children }: TimelineSpineProps) => {
 const TimelineSpine = ({ count, children }: TimelineSpineProps) => {
    const { isMobile } = useBreakpoint();
 
-   if (isMobile || count < 2) return children;
+   // One entry still draws: a short stub under its node (spec 6.02).
+   if (isMobile || count < 1) return children;
 
    return <DrawnList count={count}>{children}</DrawnList>;
 };

@@ -93,7 +93,7 @@ const HeroContent = () => {
          // The top lane also leaves room for the lantern hanging over the name
          // and for the mascot sitting on its T (round 4): 73 art px tall above
          // its seat, 1x on phones and 2x from md (mascotHome's SEAT_HEIGHT).
-         className="hero-content relative z-10 flex flex-col items-center text-center px-6 pt-[8.5rem] pb-24 md:pt-52 gap-5 md:gap-6 w-full max-w-4xl mx-auto"
+         className="hero-content relative z-10 flex flex-col items-center text-center px-6 pt-[8.5rem] pb-16 md:pt-48 gap-5 md:gap-5 w-full max-w-4xl mx-auto"
          // Usable at 0 ms (spec 1, guardrail 5): no entrance on the copy.
          variants={heroContainer}
          initial={false}
@@ -160,7 +160,7 @@ const HeroContent = () => {
                transformTemplate={passThroughTransform}
                aria-haspopup="dialog"
             >
-               <FileText size={15} aria-hidden="true" />
+               <FileText size={16} aria-hidden="true" />
                {COPY.cv_cta}
             </motion.button>
             <motion.a
@@ -170,7 +170,7 @@ const HeroContent = () => {
                whileTap={CTA_TAP}
                transformTemplate={passThroughTransform}
             >
-               <Download size={15} aria-hidden="true" />
+               <Download size={16} aria-hidden="true" />
                {COPY.pdf_cta}
             </motion.a>
          </motion.div>

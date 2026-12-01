@@ -83,7 +83,9 @@ const World = () => {
             ?.getBoundingClientRect().top;
          const footerTop =
             footer === undefined ? max + vh : footer + window.scrollY;
-         const aTop = ly(aboutEnd) - STRIP_A / 2;
+         // The first screen is always the upper tower: the hero never shows
+         // the vault cap, even where the slow layer would bring it in early.
+         const aTop = Math.max(vh, ly(aboutEnd) - STRIP_A / 2);
          const bTop = Math.max(aTop + STRIP_A, ly(footerTop) - STRIP_B);
          const set = (cls: string, top: number, height: number) => {
             const n = el(cls);
