@@ -142,12 +142,6 @@ body {
    color: #fff;
 }
 
-/* Focus */
-:focus-visible {
-   outline: 2px solid var(--color-accent-blue-light);
-   outline-offset: 3px;
-}
-
 /* Navigation focuses landmarks for orientation, without framing the whole page. */
 :is(section, main)[tabindex="-1"]:focus {
    outline: none;
@@ -337,22 +331,7 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    image-rendering: crisp-edges;
 }
 
-html.intro-active .hero-content {
-   z-index: auto;
-}
-
-html.intro-active .hero-lockup {
-   z-index: 101;
-}
-
-html.intro-active .hero-lockup:not([data-ready]) {
-   visibility: hidden;
-}
-
 /* Unlit until the lantern catches: half seen on the night. */
-html.intro-active .hero-lockup-line:not(.is-lighting) {
-   color: #1b2030;
-}
 
 /* The mascot on the hero (intro rounds 3 and 4, HeroMascot.tsx): placed and
    sized by script on the ground or on the T, raised above the night while the
@@ -370,10 +349,6 @@ html.intro-active .hero-lockup-line:not(.is-lighting) {
 
 .hero-mascot[data-ready] {
    visibility: visible;
-}
-
-html.intro-active .hero-mascot {
-   z-index: 101;
 }
 
 /* ===== Section headings ===== */
@@ -545,43 +520,6 @@ html.intro-active .hero-mascot {
 .timeline-spine-list > * {
    grid-column: 2;
    min-width: 0;
-}
-
-/* ===== Intro (Lantern Hours, style spec D-17) =====
-   One full-viewport canvas on the site's pixel grid (lanternIntro.ts). It is
-   short, so nothing skips it (rounds 3 and 4).
-   The canvas paints its own night; the revealed pool shows the page beneath. */
-.intro-splash {
-   position: fixed;
-   inset: 0;
-   z-index: 100;
-   /* Night while the name face loads; the canvas takes over once it draws. */
-   background: #0a0f1a;
-}
-
-.intro-splash.is-drawing {
-   background: transparent;
-}
-
-.intro-canvas {
-   position: absolute;
-   inset: 0;
-   display: block;
-   image-rendering: pixelated;
-   image-rendering: crisp-edges;
-}
-
-/* The spell in flight (round 6): over the name (101) and the mascot, so it
-   passes in front of the letters on its way to the lantern. */
-.intro-front {
-   position: fixed;
-   left: 0;
-   top: 0;
-   z-index: 102;
-   display: block;
-   pointer-events: none;
-   image-rendering: pixelated;
-   image-rendering: crisp-edges;
 }
 
 /* ===== About portrait (AvatarFace): slow idle float ===== */
@@ -870,11 +808,6 @@ html[data-mascot-leaving] [data-mascot-seat] {
 
 .nav-more-item:active {
    transform: scale(0.98);
-}
-
-.nav-more-item:focus-visible {
-   outline: 2px solid var(--color-accent-blue);
-   outline-offset: -2px;
 }
 
 @media (hover: hover) and (pointer: fine) {

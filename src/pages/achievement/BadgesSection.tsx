@@ -8,7 +8,6 @@ import useBreakpoint from "@hooks/useBreakpoint";
 import useReveal from "@hooks/useReveal";
 import useScrollAnchor from "@pages/news/useScrollAnchor";
 import RailBadge from "./RailBadge";
-import PrismField from "@components/ui/PrismField";
 
 interface BadgesSectionProps {
    badges: LearningBadge[];
@@ -84,7 +83,6 @@ const BadgesSection = ({ badges }: BadgesSectionProps) => {
                      setExpanded(!expanded);
                   }}
                >
-                  <PrismField />
                   {expanded
                      ? COPY.badges.show_less
                      : fillTemplate(COPY.badges.show_all, {

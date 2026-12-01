@@ -3,7 +3,6 @@ import { motion } from "motion/react";
 import { CheckCircle } from "lucide-react";
 import { DURATION, EASING } from "@/constants/theme";
 import { getSectionCopy } from "@data/sections";
-import PrismField from "@components/ui/PrismField";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { fillTemplate } from "@utils/fillTemplate";
@@ -78,7 +77,6 @@ const SendConfirmation = ({ onReset, senderName }: SendConfirmationProps) => {
             className="lh-prism lh-btn lh-btn-sm lh-sent-again"
             onClick={onReset}
          >
-            <PrismField />
             {COPY.again}
          </button>
       </div>

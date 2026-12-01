@@ -6,7 +6,6 @@ import "@utils/sceneClock";
 import Nav from "@components/layout/Navigation/Nav";
 import Hero from "@components/layout/Header/Hero";
 import AmbientBackground from "@components/layout/AmbientBackground";
-import IntroSplash from "@components/layout/IntroSplash";
 import DeferredSection from "@components/layout/DeferredSection";
 import ErrorBoundary from "@components/common/ErrorBoundary";
 import ScrollProgress from "@components/ui/ScrollProgress";
@@ -88,7 +87,6 @@ const AppContent = () => {
          <SectionNavigationProvider>
             <ErrorBoundary>
                <ScrollProgress />
-               <IntroSplash />
                <AmbientBackground />
                <div className="relative min-h-dvh">
                   <a href="#main-content" className="skip-link">

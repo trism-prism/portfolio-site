@@ -33,11 +33,6 @@
    text-decoration-color: currentColor;
 }
 
-.gloss-term:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: 2px;
-}
-
 @media (hover: hover) {
    .gloss-term:hover {
       color: var(--lh-lilac);

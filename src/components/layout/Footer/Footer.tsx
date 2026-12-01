@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { motion } from "motion/react";
 import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
-import useBreakpoint from "@hooks/useBreakpoint";
 import { LOADING, type LoadState } from "@/types/loadState";
 import { getContactOptions } from "@data/contact";
 import { getName } from "@data/personal";
@@ -11,8 +10,7 @@ import { segments } from "@utils/accentSegments";
 import FooterStage from "./FooterStage";
 import FooterCredit from "./FooterCredit";
 import FooterSocial from "./FooterSocial";
-import HoldToCopy from "./HoldToCopy";
-import SlideToContact from "./SlideToContact";
+import CopyEmail from "./CopyEmail";
 import {
    FOOTER_SCENE_IDS,
    type FooterSceneEmailEvents,
@@ -20,6 +18,7 @@ import {
 } from "./scenes/types";
 import "./footer.css";
 import MotionPreferenceControl from "@components/ui/MotionPreferenceControl";
+import useSectionNavigation from "@hooks/useSectionNavigation";
 
 const COPY = getUiCopy().footer;
 const CURRENT_YEAR = new Date().getFullYear();
@@ -52,7 +51,7 @@ const Footer = () => {
    const underlineRef = useRef<HTMLSpanElement>(null);
    const sceneEmailRef = useRef<FooterSceneEmailEvents | undefined>(undefined);
    usePauseOffscreen(bodyRef, SECTION_MARGIN);
-   const { isMobile } = useBreakpoint();
+   const { navigateToSection } = useSectionNavigation();
    const name = getName();
    const emailOption = getContactOptions().find((option) =>
       option.link.startsWith("mailto:"),
@@ -61,11 +60,7 @@ const Footer = () => {
    // The controls report to whichever scene is on stage at the time.
    const emailEvents = useMemo<FooterSceneEmailEvents>(
       () => ({
-         holdStart: (ms) => sceneEmailRef.current?.holdStart?.(ms),
-         holdCancel: () => sceneEmailRef.current?.holdCancel?.(),
          copied: (quick) => sceneEmailRef.current?.copied?.(quick),
-         slide: (progress) => sceneEmailRef.current?.slide?.(progress),
-         slideEnd: (sent) => sceneEmailRef.current?.slideEnd?.(sent),
       }),
       [],
    );
@@ -132,18 +127,12 @@ const Footer = () => {
             <div className="footer-actions">
                {emailOption && (
                   <div ref={emailRef} className="footer-email">
-                     {/* Phones slide to open the mail app; desktop holds to copy. */}
-                     {isMobile ? (
-                        <SlideToContact
-                           href={emailOption.link}
-                           events={emailEvents}
-                        />
-                     ) : (
-                        <HoldToCopy
-                           email={emailOption.value}
-                           events={emailEvents}
-                        />
-                     )}
+                     <CopyEmail
+                        email={emailOption.value}
+                        href={emailOption.link}
+                        mailLabel={emailOption.title}
+                        events={emailEvents}
+                     />
                   </div>
                )}
                <FooterSocial />
@@ -164,8 +153,18 @@ const Footer = () => {
                   {fillTemplate(COPY.copyright, { year: CURRENT_YEAR, name })}
                </p>
                <FooterCredit />
-               {/* The motion switch, in the page's flow (A6, prelaunch review). */}
-               <MotionPreferenceControl className="footer-motion" />
+            </div>
+            {/* The utility bar (spec 5.4, 10): the motion switch and Back to
+                top live here, so no corner control covers the page. */}
+            <div className="footer-utility">
+               <MotionPreferenceControl />
+               <button
+                  type="button"
+                  className="lh-plate lh-chip"
+                  onClick={() => navigateToSection("hero")}
+               >
+                  {COPY.back_to_top}
+               </button>
             </div>
          </div>
       </footer>

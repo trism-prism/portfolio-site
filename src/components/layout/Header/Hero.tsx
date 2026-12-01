@@ -1,25 +1,15 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
-import ErrorBoundary from "@components/common/ErrorBoundary";
 import { getUiCopy } from "@data/copyShell";
-import useMotionPreference from "@hooks/useMotionPreference";
 import useSectionNavigation from "@hooks/useSectionNavigation";
 import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
 import HeroContent from "./HeroContent";
 import HeroMascot from "./HeroMascot";
 import { whenLockup, type LockupHandle } from "@utils/lockupBridge";
 
-const HeroStackField = lazy(() => import("./HeroStackField"));
 const COPY = getUiCopy().hero;
 
-/* Truthy on purpose: ErrorBoundary treats a falsy fallback as "not provided"
-   and renders its full "Something went wrong" panel. A failed field chunk
-   should leave the flanks empty, not replace the hero. */
-const OMIT_FIELD = <></>;
-
 const Hero = () => {
-   const { reducedMotion } = useMotionPreference();
    const sectionRef = useRef<HTMLElement>(null);
    const { navigateToSection } = useSectionNavigation();
    usePauseOffscreen(sectionRef, SECTION_MARGIN);
@@ -72,34 +62,20 @@ const Hero = () => {
          <div className="lh-pool" aria-hidden="true" />
          <HeroContent />
 
-         {/* The mascot's home: it casts the intro's spark from here and stays
-             (intro round 3). Placed from the name and, on phones, the text
-             block that makes room for it. */}
+         {/* The companion's first host (00): seated on the name's T. */}
          <HeroMascot sectionRef={sectionRef} />
 
-         {/* Floating stack field, at every width: after the copy in DOM
-             order so the headline paints first, under it visually (z-0
-             beneath HeroContent's z-10). Lazy so the skill glyph registry
-             stays out of the entry bundle. */}
-         <ErrorBoundary fallback={OMIT_FIELD}>
-            <Suspense fallback={null}>
-               <HeroStackField hostRef={sectionRef} />
-            </Suspense>
-         </ErrorBoundary>
-
          {/* Scroll indicator */}
-         <motion.button
+         <button
+            type="button"
             onClick={() => navigateToSection("about")}
             className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 text-text-muted hover:text-text-primary transition-colors cursor-pointer"
-            // Reduced shows the cue at once: no delayed fade (E2, prelaunch review).
-            initial={reducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2 }}
+            // On screen and usable at 0 ms (spec 6, Hero).
             aria-label={COPY.scroll_label}
          >
             <span className="lh-scroll">{COPY.scroll}</span>
             <ChevronDown className="w-5 h-5 animate-scroll-hint" />
-         </motion.button>
+         </button>
       </section>
    );
 };

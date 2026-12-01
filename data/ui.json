@@ -43,12 +43,9 @@
       "copyright": "© {year} {name}. All rights reserved.",
       "easter_egg": "You found the secret! Thanks for exploring.",
       "end_line": "You've reached the bottom.",
-      "hold_copy": "Hold to copy {email}",
+      "copy_email": "Copy {email}",
       "copied": "Copied. Talk soon.",
-      "copy_failed": "Copy failed. Hold to try again.",
-      "slide": "slide to email me",
-      "slide_label": "Slide to email me",
-      "slide_sent": "Opening mail",
+      "back_to_top": "Back to top ↑",
       "scenes": {
          "lantern": {
             "name": "Lantern",
@@ -61,9 +58,9 @@
          "full": "Full",
          "reduced": "Reduced"
       },
-      "button": "{mode} motion",
       "label": "Motion mode: {mode}. Switch to {next}",
-      "title": "Motion: {mode} (click for {next})"
+      "title": "Motion: {mode} (click for {next})",
+      "chip": "Motion: {mode}"
    },
    "back_to_top": "Back to top",
    "toast_dismiss": "Dismiss",

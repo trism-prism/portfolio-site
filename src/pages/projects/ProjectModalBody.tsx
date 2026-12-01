@@ -12,7 +12,6 @@ import { hasProjectUrl } from "@utils/projectMetadata";
 import { DURATION, EASING } from "@/constants/theme";
 import type { CategoryColors, ProjectWithCategory } from "./projectConstants";
 import { getProjectDemo } from "./demos/demoRegistry";
-import PrismField from "@components/ui/PrismField";
 
 const { demo: DEMO_COPY, common: COMMON_COPY } = getUiCopy();
 
@@ -58,7 +57,6 @@ const ModalLink = ({
       }
       aria-label={newTabLabel(ariaLabel)}
    >
-      {kind === "primary" && <PrismField />}
       <Icon size={15} />
       {label}
    </a>

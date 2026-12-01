@@ -33,17 +33,14 @@ const SHIFT_PX = 28;
 // --ease-standard
 const EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
 // --ease-cinematic, and --ease-draw for the underline
-const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
 const EASE_DRAW = "cubic-bezier(0.65, 0, 0.35, 1)";
 // A landing (ctx.email.arrive): the control's border lights for LIT_MS
-// (fading LIT_FADE_MS each way), the knob or the ring answers, and the end
-// line's accent word gets its underline in LINE_MS.
+// (fading LIT_FADE_MS each way), and the end line's accent word gets its
+// underline in LINE_MS.
 // The light's lilac (D-28), a literal: the animation interpolates it.
 const LIT = "rgb(209 190 251)";
 const LIT_MS = 1400;
 const LIT_FADE_MS = 300;
-const KNOB_MS = 520;
-const RING_MS = 1500;
 const LINE_MS = 560;
 const LINE_HIDDEN = "inset(0 100% 0 0)";
 const LINE_SHOWN = "inset(0 0 0 0)";
@@ -115,9 +112,7 @@ const createStage = (stage: HTMLElement, options: StageOptions) => {
    let litAnims: Animation[] = [];
 
    const control = () =>
-      emailRef.current?.querySelector<HTMLElement>(
-         ".hold-copy, .slide-contact",
-      ) ?? null;
+      emailRef.current?.querySelector<HTMLElement>(".footer-copy") ?? null;
    const email = {
       rect: () => {
          const rect = control()?.getBoundingClientRect();
@@ -192,34 +187,6 @@ const createStage = (stage: HTMLElement, options: StageOptions) => {
                     { duration: total, easing: paintSteps(total) },
                  ),
          );
-         const knob = ctl.querySelector(".slide-contact-knob");
-         const ring = ctl.querySelector<SVGGeometryElement>(".hold-copy-ring");
-         if (!reduced && knob)
-            litAnims.push(
-               knob.animate(
-                  [
-                     { scale: "1" },
-                     { scale: "1.2", easing: EASE },
-                     { scale: "1" },
-                  ],
-                  { duration: KNOB_MS, easing: EASE_OUT },
-               ),
-            );
-         if (!reduced && ring) {
-            // Draws full and empties again, from wherever it is.
-            const empty = ring.getTotalLength();
-            litAnims.push(
-               ring.animate(
-                  [
-                     { strokeDashoffset: empty, easing: EASE },
-                     { strokeDashoffset: 0, offset: 0.3 },
-                     { strokeDashoffset: 0, offset: 0.7, easing: EASE },
-                     { strokeDashoffset: empty },
-                  ],
-                  { duration: RING_MS, easing: paintSteps(RING_MS) },
-               ),
-            );
-         }
       }
       showLine(slot);
       if (reduced) return;

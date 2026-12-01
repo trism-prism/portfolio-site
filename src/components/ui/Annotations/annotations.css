@@ -28,11 +28,6 @@
    cursor: pointer;
 }
 
-.annotation-pin:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: 2px;
-}
-
 /* Bigger hit area on touch without a bigger dot */
 .annotation-pin::before {
    content: "";
@@ -110,7 +105,6 @@
 
 .annotation-icon-btn:focus-visible,
 .annotations-banner-btn:focus-visible {
-   outline: none;
    border-color: var(--lh-text);
 }
 

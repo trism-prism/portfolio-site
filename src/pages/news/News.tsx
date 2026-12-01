@@ -12,7 +12,6 @@ import NewsRow from "./NewsRow";
 import { COLLAPSED_COUNT, NEWS_TYPE_ORDER, type NewsFilter } from "./newsTypes";
 import useScrollAnchor from "./useScrollAnchor";
 import "./news.css";
-import PrismField from "@components/ui/PrismField";
 
 const SECTION_ID = "news";
 
@@ -175,7 +174,6 @@ const News = () => {
                      aria-controls={listId}
                      onClick={(event) => toggleExpanded(event.currentTarget)}
                   >
-                     <PrismField />
                      {expanded
                         ? filterCopy.show_less
                         : fillTemplate(filterCopy.show_all, {

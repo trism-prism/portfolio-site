@@ -15,7 +15,6 @@ import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
 import { getUiCopy } from "@data/copyShell";
 import { fillTemplate } from "@utils/fillTemplate";
 import { queueIdleMount } from "@utils/idleMount";
-import { useIntroDone } from "@utils/introState";
 
 const COPY = getUiCopy().section;
 
@@ -60,7 +59,6 @@ const DeferredSection = ({
    const { loadThrough } = useSectionNavigation();
    const index = CONTENT_SECTIONS.findIndex((section) => section.id === id);
    const shouldRender = nearViewport || index <= loadThrough;
-   const introDone = useIntroDone();
    usePauseOffscreen(sectionRef, SECTION_MARGIN);
 
    // A transition, so React builds the section in slices between frames and
@@ -86,11 +84,11 @@ const DeferredSection = ({
       return () => observer.disconnect();
    }, [shouldRender, mount]);
 
-   // Idle time after the intro builds the sections ahead of the reader.
+   // Idle time builds the sections ahead of the reader.
    useEffect(() => {
-      if (shouldRender || !introDone) return;
+      if (shouldRender) return;
       return queueIdleMount(index, mount);
-   }, [shouldRender, introDone, index, mount]);
+   }, [shouldRender, index, mount]);
 
    const placeholder = <SectionLoader label={label} loading={shouldRender} />;
 
@@ -101,7 +99,7 @@ const DeferredSection = ({
          aria-label={label}
          tabIndex={-1}
          className={surface}
-         style={{ scrollMarginTop: 64 }}
+         style={{ scrollMarginTop: "var(--anchor-gap)" }}
       >
          {shouldRender ? (
             <ErrorBoundary

@@ -327,11 +327,6 @@
       border-color 0.2s ease;
 }
 
-.terminal-tab:focus-visible {
-   outline: 2px solid var(--color-accent-blue-light);
-   outline-offset: 1px;
-}
-
 /* Touch: an invisible strip grows each 32px tab to a 44px tap target without
    changing how it looks (50% is half the tab height). The chrome bar has 6px
    of padding above and below, so the strip stays inside the frame clip. */
@@ -420,11 +415,6 @@
    background: #0e1417;
    color: var(--compare-accent);
    transition: transform 0.2s var(--ease-cinematic);
-}
-
-.compare-handle:focus-visible .compare-knob {
-   outline: 2px solid var(--color-text-primary);
-   outline-offset: 2px;
 }
 
 html:not([data-motion="reduced"]) .compare-slider:active .compare-knob {

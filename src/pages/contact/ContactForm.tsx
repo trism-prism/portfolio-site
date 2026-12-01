@@ -3,7 +3,6 @@ import { getSectionCopy } from "@data/sections";
 import { DURATION } from "@/constants/theme";
 import type { FormData } from "./contactConstants";
 import "./contact-form.css";
-import PrismField from "@components/ui/PrismField";
 
 const COPY = getSectionCopy("contact").form;
 
@@ -149,7 +148,6 @@ const ContactForm = ({
             aria-label={isLoading ? COPY.sending_label : COPY.send_label}
             aria-busy={isLoading}
          >
-            <PrismField />
             {isLoading ? (
                <span
                   aria-hidden="true"

@@ -681,21 +681,18 @@ export interface UiCopy {
       easter_egg: string;
       /** May mark ONE word as *accent*, like a section title. */
       end_line: string;
-      hold_copy: string;
+      copy_email: string;
       copied: string;
-      copy_failed: string;
-      slide: string;
-      slide_label: string;
-      slide_sent: string;
+      back_to_top: string;
       /** The scene switcher: its group label, the two arrows and one dot. */
       /** One block per footer scene; the keys match FOOTER_SCENE_IDS. */
       scenes: FooterScenesCopy;
    };
    motion: {
       modes: { full: string; reduced: string };
-      button: string;
       label: string;
       title: string;
+      chip: string;
    };
    back_to_top: string;
    toast_dismiss: string;

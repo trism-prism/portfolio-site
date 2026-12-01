@@ -10,14 +10,12 @@ import {
 } from "@data/copyShell";
 import { MONO_FONT } from "@/constants/theme";
 import ErrorBoundary from "@components/common/ErrorBoundary";
-import PrismField from "@components/ui/PrismField";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useSectionNavigation from "@hooks/useSectionNavigation";
 import HeroLockup from "./HeroLockup";
 import HeroSocial from "./HeroSocial";
 import HeroTagline from "./HeroTagline";
 import { passThroughTransform } from "@utils/animations";
-import { useIntroDone } from "@utils/introState";
 import { heroContainer, heroIntro, heroLabel, heroRow } from "./heroMotion";
 
 const HeroLatest = lazy(() => import("./HeroLatest"));
@@ -88,7 +86,6 @@ const HeroContent = () => {
    const roleLabel = getRoleLabel();
 
    const { navigateToSection } = useSectionNavigation();
-   const introDone = useIntroDone();
 
    return (
       <motion.div
@@ -97,10 +94,10 @@ const HeroContent = () => {
          // and for the mascot sitting on its T (round 4): 73 art px tall above
          // its seat, 1x on phones and 2x from md (mascotHome's SEAT_HEIGHT).
          className="hero-content relative z-10 flex flex-col items-center text-center px-6 pt-[8.5rem] pb-24 md:pt-52 gap-5 md:gap-6 w-full max-w-4xl mx-auto"
+         // Usable at 0 ms (spec 1, guardrail 5): no entrance on the copy.
          variants={heroContainer}
-         initial="hidden"
-         // Held until the intro's light reaches the page, so it plays in view.
-         animate={introDone ? "visible" : "hidden"}
+         initial={false}
+         animate="visible"
       >
          {/* The name lockup, with the lantern as the dot of its i (D-20).
              Not a motion child: it is on screen from the first frame, lit by
@@ -150,7 +147,6 @@ const HeroContent = () => {
                whileTap={CTA_TAP}
                transformTemplate={passThroughTransform}
             >
-               <PrismField />
                {COPY.projects_cta}
                <ArrowDownRight size={16} aria-hidden="true" />
             </motion.button>

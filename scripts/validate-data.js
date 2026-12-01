@@ -838,12 +838,9 @@ const UI_COPY = {
       copyright: ["year", "name"],
       easter_egg: [],
       end_line: [],
-      hold_copy: ["email"],
+      copy_email: ["email"],
       copied: [],
-      copy_failed: [],
-      slide: [],
-      slide_label: [],
-      slide_sent: [],
+      back_to_top: [],
       // One block per footer scene (FOOTER_SCENE_IDS in scenes/types.ts).
       scenes: {
          lantern: { name: [], label: [] },
@@ -851,9 +848,9 @@ const UI_COPY = {
    },
    motion: {
       modes: { full: [], reduced: [] },
-      button: ["mode"],
       label: ["mode", "next"],
       title: ["mode", "next"],
+      chip: ["mode"],
    },
    back_to_top: [],
    toast_dismiss: [],

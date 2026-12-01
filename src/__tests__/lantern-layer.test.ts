@@ -11,7 +11,6 @@ const SOURCES = import.meta.glob<string>(
    [
       "/src/styles/lantern.css",
       "/src/components/layout/Header/*.tsx",
-      "/src/components/layout/StackTile.tsx",
       "/src/components/layout/AmbientBackground.tsx",
       "/src/components/layout/Navigation/*.tsx",
       "/src/components/ui/MotionPreferenceControl.tsx",
@@ -43,8 +42,7 @@ const SOURCES = import.meta.glob<string>(
       "/src/components/ui/CvViewerModal/CvDocument.tsx",
       "/src/components/layout/Footer/Footer.tsx",
       "/src/components/layout/Footer/FooterSocial.tsx",
-      "/src/components/layout/Footer/HoldToCopy.tsx",
-      "/src/components/layout/Footer/SlideToContact.tsx",
+      "/src/components/layout/Footer/CopyEmail.tsx",
       "/src/components/layout/Footer/FooterStage.tsx",
       "/src/components/ui/BackToTop.tsx",
       "/src/components/ui/ScrollProgress.tsx",
@@ -81,7 +79,6 @@ const ON_LAYER = [
    "src/components/layout/Header/HeroTagline.tsx",
    "src/components/layout/Header/HeroLatest.tsx",
    "src/components/layout/Header/HeroSocial.tsx",
-   "src/components/layout/StackTile.tsx",
    "src/components/layout/Navigation/NavBar.tsx",
    "src/components/layout/Navigation/DesktopNav.tsx",
    "src/components/layout/Navigation/NavMoreMenu.tsx",
@@ -169,8 +166,7 @@ const ON_LAYER = [
    "src/components/ui/CvViewerModal/CvDocument.tsx",
    "src/components/layout/Footer/Footer.tsx",
    "src/components/layout/Footer/FooterSocial.tsx",
-   "src/components/layout/Footer/HoldToCopy.tsx",
-   "src/components/layout/Footer/SlideToContact.tsx",
+   "src/components/layout/Footer/CopyEmail.tsx",
    "src/components/layout/Footer/FooterStage.tsx",
    "src/components/ui/BackToTop.tsx",
    "src/components/ui/ScrollProgress.tsx",
@@ -183,7 +179,9 @@ const ON_LAYER = [
 
 describe("the Lantern layer (D-27)", () => {
    it("defines each chrome colour once, the same in CSS and in code", () => {
-      const tokens = [...css.matchAll(/--lh-([a-z-]+):\s*(#[0-9a-f]{3,8})/gi)];
+      const tokens = [
+         ...css.matchAll(/--lh-([a-z0-9-]+):\s*(#[0-9a-f]{3,8})/gi),
+      ];
       expect(tokens.length).toBe(Object.keys(LANTERN).length);
       for (const [, , value] of tokens)
          expect(tokenHex.has(hex(value))).toBe(true);
@@ -240,38 +238,34 @@ describe("the Lantern layer (D-27)", () => {
       }
    });
 
-   /* Round 39 (D-32, Tristan): every highlighted action is a prism plate, as
-      the hero's See projects; Read CV beside it and the nav's Contact Me stay
-      stone, and so do the error-state reloads. A prism plate always carries
-      its PrismField. */
-   it("lights every highlighted action with the prism, except Read CV and the nav", () => {
+   /* Spec 5.1 and answer 8.1 (Gemini, 2026-11-30): the primary action is a
+      solid cream plate with a 1.5 px prism edge, never a drifting field;
+      the secondary action is the panel with a lavender edge. */
+   it("draws the primary action as cream with a prism edge, no field", () => {
+      expect(css).toMatch(
+         /\.lh-prism \{[^}]*--face: var\(--lh-text\);[^}]*--edge: var\(--lh-prism-edge\);/,
+      );
+      expect(css).not.toMatch(/lh-prism-field|lh-prism-drift/);
       const hero = read("src/components/layout/Header/HeroContent.tsx");
       expect(hero.match(/lh-prism(?![-\w])/g)?.length).toBe(1);
-      expect(hero.match(/<PrismField/g)?.length).toBe(1);
       expect(read("src/components/layout/Navigation/NavBar.tsx")).not.toMatch(
-         /lh-prism|PrismField/,
+         /lh-prism/,
       );
-      expect(read("src/components/layout/Footer/HoldToCopy.tsx")).toMatch(
-         /hold-copy lh-prism/,
+      expect(read("src/components/layout/Footer/CopyEmail.tsx")).toMatch(
+         /lh-prism lh-btn footer-copy/,
       );
-      for (const [path, src] of Object.entries(SOURCES)) {
-         if (!path.endsWith(".tsx")) continue;
-         // Stone edged in violet is gone from content actions.
-         const stone = src.match(/"lh-plate lh-btn(?: lh-btn-sm)?"/g) ?? [];
-         const allowed = [
-            "/src/components/layout/Header/HeroContent.tsx", // Read CV, reload
-            "/src/components/layout/Navigation/NavBar.tsx", // Contact Me
-            "/src/components/layout/DeferredSection.tsx", // reload
-            "/src/components/common/ErrorBoundary.tsx", // reload
-            "/src/pages/projects/ProjectModalBody.tsx", // demo reload
-         ];
-         if (!allowed.includes(path))
-            expect(stone, `${path} has a stone action`).toEqual([]);
-         const plates = src.match(/lh-prism(?![-\w])/g)?.length ?? 0;
-         const fields = src.match(/<PrismField/g)?.length ?? 0;
-         expect(fields, `${path}: a prism plate without its field`).toBe(
-            plates,
+      for (const [path, src] of Object.entries(SOURCES))
+         expect(src.includes("PrismField"), `${path} paints a field`).toBe(
+            false,
          );
-      }
+   });
+
+   it("has one focus ring that follows the chamfer", () => {
+      expect(css).toMatch(
+         /:focus-visible \{\s*outline: none;\s*border-image: var\(--focus-ring, var\(--ring-xs\)\);/,
+      );
+      for (const size of ["xs", "sm", "md", "lg"])
+         expect(css.includes(`--ring-${size}: url("data:image/svg`)).toBe(true);
+      expect(css).not.toMatch(/outline: 2px/);
    });
 });

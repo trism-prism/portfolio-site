@@ -62,18 +62,8 @@ export interface FooterSceneContext<Id extends FooterSceneId = FooterSceneId> {
 /** The email control reports to the scene on stage, so a scene can answer
     it. Every member is optional: a scene implements what its twist uses. */
 export interface FooterSceneEmailEvents {
-   /** Desktop: a press began and the ring will fill in `ms`. */
-   holdStart?(ms: number): void;
-   /** Desktop: the press ended before the ring filled. Nothing was copied. */
-   holdCancel?(): void;
-   /** The address was copied. `quick` is true for a plain click or a key
-       press, where no hold came first. */
+   /** The address was copied. `quick` is true for a click or a key press. */
    copied?(quick: boolean): void;
-   /** Phones: the knob is being dragged; `progress` runs 0 to 1. */
-   slide?(progress: number): void;
-   /** Phones: the drag ended. `sent` is true when it reached the end and
-       the mail app is opening. */
-   slideEnd?(sent: boolean): void;
 }
 
 /** What `mount` returns. Every call must be safe at any time, including

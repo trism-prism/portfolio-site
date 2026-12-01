@@ -8,21 +8,10 @@ import { FOOTER_SCENES } from "@components/layout/Footer/scenes/registry";
 import { FOOTER_SCENE_IDS } from "@components/layout/Footer/scenes/types";
 import sheets from "@assets/mascot/sheets.json";
 import {
-   edgeFor,
-   fullRadius,
-   INTRO,
-   INTRO_ART,
-   introAt,
-   BLADE_LEN,
-   mascotPoseAt,
-   sparkLine,
-} from "@components/layout/intro/lanternIntro";
-import {
    CAST,
    dissolveAt,
    IDLE,
    MASCOT_ART,
-   mascotArt,
    mascotHome,
    mascotLedge,
    ROUTINE,
@@ -305,185 +294,6 @@ describe("lantern scene set", () => {
    });
 });
 
-describe("lantern intro", () => {
-   it("raises the hand, charges the spark, fires it, and it strikes the lantern", () => {
-      expect(introAt(0).spark.phase).toBe("none");
-      expect(introAt(0).lantern.state).toBe("off");
-      expect(introAt(INTRO.sparkFrom + 10).spark.phase).toBe("forming");
-      expect(introAt(INTRO.sparkLaunch + 10).spark.phase).toBe("flying");
-      expect(introAt(INTRO.sparkTo - 1).lantern).toEqual({ state: "off" });
-      expect(introAt(INTRO.sparkTo + 10).spark.phase).toBe("burst");
-      // a charge-up you can see before it fires (round 5): about half a second
-      expect(INTRO.sparkLaunch - INTRO.sparkFrom).toBeGreaterThanOrEqual(450);
-      // and the hand is fully raised before it starts
-      expect(INTRO.sparkFrom).toBeGreaterThanOrEqual(
-         INTRO.raiseFrom + (6 * 1000) / CAST.fps,
-      );
-   });
-
-   it("flies like a shot: it gathers speed all the way to the glass (round 4)", () => {
-      let last = -1;
-      let step = -1;
-      for (let ms = INTRO.sparkLaunch; ms < INTRO.sparkTo; ms += 20) {
-         const { t } = introAt(ms).spark;
-         expect(t).toBeGreaterThanOrEqual(last);
-         if (last >= 0) {
-            expect(t - last).toBeGreaterThanOrEqual(step - 1e-9);
-            step = t - last;
-         }
-         last = t;
-      }
-   });
-
-   it("answers the strike before it lights: a jolt and the spark's colours, then the flame (round 3)", () => {
-      const [first] = INTRO.strike;
-      expect(first[0]).toBe(INTRO.sparkTo);
-      expect(INTRO.strike[INTRO.strike.length - 1][1]).toBe(INTRO.catchAt);
-      expect(INTRO.strike.map(([, , g]) => g)).toEqual([
-         "flash",
-         "cyan",
-         "violet",
-         "amber",
-      ]);
-      for (const [a, b, glass, dy] of INTRO.strike) {
-         const l = introAt((a + b) / 2).lantern;
-         expect(l).toEqual({ state: "off", glass, dy });
-         // never more than a couple of art px on its chain
-         expect(Math.abs(dy)).toBeLessThanOrEqual(2);
-      }
-      // the strike is brief
-      expect(INTRO.catchAt - INTRO.sparkTo).toBeLessThanOrEqual(260);
-      expect(introAt(INTRO.catchAt + 5).lantern.glass).toBeUndefined();
-   });
-
-   it("flickers as it catches, then holds the lantern lit", () => {
-      const [[a], [b], [c]] = INTRO.flicker;
-      expect(INTRO.flicker[0][0]).toBe(INTRO.catchAt);
-      expect(introAt(a + 5).lantern.state).toBe("lit");
-      expect(introAt(b + 5).lantern.state).toBe("off");
-      expect(introAt(c + 5).lantern.state).toBe("lit");
-      for (let ms = INTRO.flicker[3][1]; ms <= INTRO.end; ms += 50)
-         expect(introAt(ms).lantern).toEqual({ state: "lit" });
-   });
-
-   it("warms the name first, then spreads to the page", () => {
-      expect(introAt(INTRO.catchAt - 1).name).toBe(0);
-      // the name is fully reached while the pool is still small
-      expect(introAt(INTRO.nameTo).name).toBe(1);
-      expect(introAt(INTRO.nameTo).pool).toBeLessThan(0.5);
-      expect(INTRO.poolFrom).toBeGreaterThan(INTRO.nameFrom);
-      // dark while the lantern flickers off
-      expect(introAt(INTRO.flicker[1][0] + 5).name).toBe(0);
-      // the warmth settles to plain ink before the intro ends
-      expect(introAt(INTRO.settleTo).warmth).toBe(0);
-      expect(introAt(INTRO.settleFrom - 1).warmth).toBe(1);
-   });
-
-   it("widens the light steadily and ends at about 3.3 s", () => {
-      expect(introAt(INTRO.poolFrom).pool).toBe(0);
-      let last = 0;
-      for (let ms = INTRO.poolFrom; ms <= INTRO.poolTo; ms += 50) {
-         const { pool } = introAt(ms);
-         expect(pool).toBeGreaterThanOrEqual(last);
-         last = pool;
-      }
-      expect(introAt(INTRO.poolTo).pool).toBe(1);
-      expect(INTRO.end).toBeGreaterThanOrEqual(2800);
-      expect(INTRO.end).toBeLessThanOrEqual(3400);
-      expect(introAt(INTRO.end).done).toBe(true);
-      expect(introAt(INTRO.end - 1).done).toBe(false);
-      // the hero's entrance starts while the light is still spreading
-      expect(INTRO.heroAt).toBeGreaterThan(INTRO.poolFrom);
-      expect(INTRO.heroAt).toBeLessThan(INTRO.poolTo);
-   });
-
-   it("casts: raises the hand before the spark forms, thrusts as it fires, lowers once the lantern is steady", () => {
-      expect(mascotPoseAt(0)).toEqual({ clip: "idle", frame: 0 });
-      // raising, one frame at a time
-      let last = -1;
-      for (let ms = INTRO.raiseFrom; ms < INTRO.sparkFrom; ms += 10) {
-         const p = mascotPoseAt(ms);
-         expect(p.clip).toBe("cast");
-         expect(p.frame).toBeGreaterThanOrEqual(last);
-         expect(p.frame - last).toBeLessThanOrEqual(1);
-         last = p.frame;
-      }
-      // fully raised when the spark forms
-      expect(mascotPoseAt(INTRO.sparkFrom)).toEqual({ clip: "cast", frame: 5 });
-      expect(mascotPoseAt(INTRO.sparkLaunch + 5)).toEqual({
-         clip: "cast",
-         frame: 6,
-      });
-      expect(mascotPoseAt(INTRO.sparkTo)).toEqual({ clip: "cast", frame: 7 });
-      expect(mascotPoseAt(INTRO.lowerFrom - 1)).toEqual({
-         clip: "cast",
-         frame: 7,
-      });
-      expect(INTRO.lowerFrom).toBe(INTRO.flicker[3][1]);
-      // the hand is down when the intro sends it off on its routine
-      expect(INTRO.departAt).toBe(INTRO.lowerFrom + (6 * 1000) / CAST.fps);
-      expect(mascotPoseAt(INTRO.departAt).clip).toBe("idle");
-   });
-
-   it("fires the spark along a straight line from the hand to the glass (round 4)", () => {
-      const p0 = { x: 190, y: 260 };
-      const p2 = { x: 273, y: 56 };
-      const line = sparkLine(p0, p2);
-      expect(line(0)).toEqual(p0);
-      expect(line(1).x).toBeCloseTo(p2.x);
-      expect(line(1).y).toBeCloseTo(p2.y);
-      // every point sits on the line between them
-      for (const u of [0.25, 0.5, 0.75]) {
-         const q = line(u);
-         const cross =
-            (p2.x - p0.x) * (q.y - p0.y) - (p2.y - p0.y) * (q.x - p0.x);
-         expect(Math.abs(cross)).toBeLessThan(1e-6);
-      }
-      // a bigger blade than round 3's 13 art px
-      expect(BLADE_LEN).toBeGreaterThanOrEqual(20);
-   });
-
-   it("reaches every corner and keeps a soft edge as it grows", () => {
-      for (const [w, h, ax, ay] of [
-         [200, 430, 70, 60],
-         [640, 400, 270, 60],
-         [960, 540, 420, 110],
-      ]) {
-         const r = fullRadius(w, h, ax, ay);
-         for (const [x, y] of [
-            [0, 0],
-            [w, 0],
-            [0, h],
-            [w, h],
-         ])
-            expect(Math.hypot(x - ax, y - ay)).toBeLessThanOrEqual(r);
-      }
-      expect(edgeFor(10)).toBe(5);
-      expect(edgeFor(400)).toBeCloseTo(68);
-   });
-
-   it("draws the intro and the lockup's lantern on a shared 2x grid", () => {
-      expect(INTRO_ART).toBe(2);
-      expect(LOCKUP_ART).toBe(INTRO_ART);
-   });
-
-   it("draws the mascot a step smaller, on whole device pixels where the screen is scaled (round 90)", () => {
-      expect(MASCOT_ART).toBe(1.5);
-      expect(mascotArt(1280)).toBe(1.5);
-      expect(mascotArt(768)).toBe(1.5);
-      for (const dpr of [1.25, 1.5, 1.75, 2, 2.5, 3]) {
-         const art = mascotArt(1280, dpr);
-         expect(art).toBeLessThan(INTRO_ART);
-         expect(art).toBeGreaterThan(1);
-         expect(Math.abs(art * dpr - Math.round(art * dpr))).toBeLessThan(1e-9);
-      }
-      // 150 %: two device pixels an art pixel; 200 %: three
-      expect(mascotArt(1280, 1.5) * 1.5).toBeCloseTo(2);
-      expect(mascotArt(1280, 2)).toBe(1.5);
-      expect(mascotArt(400, 3)).toBe(1);
-   });
-});
-
 describe("mascot home", () => {
    it("casts from the first screen's ground left of the name on wide screens", () => {
       const vh = 800;
@@ -533,14 +343,6 @@ describe("mascot home", () => {
       expect(home.y).toBeGreaterThan(277);
       // a quarter of the screen wide at most
       expect(IDLE.w * home.art).toBeLessThanOrEqual(400 / 4 + 2);
-      // the rest of the hero waits until it has gone
-      expect(INTRO.heroAtUnder).toBeGreaterThan(
-         INTRO.departAt + ROUTINE.waveMs + ROUTINE.pauseMs,
-      );
-      expect(INTRO.heroAtUnder).toBeLessThan(
-         INTRO.departAt + ROUTINE.waveMs + ROUTINE.pauseMs + ROUTINE.vanishMs,
-      );
-      expect(INTRO.endUnder).toBeGreaterThan(INTRO.heroAtUnder);
    });
 
    it("sits on whole device pixels", () => {

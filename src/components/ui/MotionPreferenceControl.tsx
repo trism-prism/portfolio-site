@@ -1,3 +1,4 @@
+import { Pause, Sparkles } from "lucide-react";
 import useMotionPreference from "@hooks/useMotionPreference";
 import type { MotionPreference } from "@hooks/motionPreferenceContext";
 import { getUiCopy } from "@data/copyShell";
@@ -12,10 +13,10 @@ interface MotionPreferenceControlProps {
    className?: string;
 }
 
-/* The motion switch as a labelled stone chip, no icon, in the page's flow: the footer
-   and the phone menu (and the search's Settings list). It used to be fixed in
-   the bottom-left corner, where it covered copy, tags and headings on phones
-   and at 1280 (A6, prelaunch review). In flow it needs no scroll reveal. */
+/* The motion switch (spec 5.4): "Motion: Full" with a sparkle, "Motion:
+   Reduced" with a pause, never an accessibility figure. It lives in the
+   footer's utility bar, the phone drawer's foot and the search's Actions &
+   Settings; never fixed over the page. */
 const MotionPreferenceControl = ({
    className,
 }: MotionPreferenceControlProps) => {
@@ -37,9 +38,12 @@ const MotionPreferenceControl = ({
          // A stone plate (D-27); the Lantern layer draws it.
          className={`lh-plate lh-chip lh-motion-chip${className ? ` ${className}` : ""}`}
       >
-         {/* The label alone: the access figure read as an accessibility
-             menu, not "less motion" (B2, prelaunch review). */}
-         <span>{fillTemplate(COPY.button, modeNames)}</span>
+         {preference === "full" ? (
+            <Sparkles size={16} aria-hidden="true" />
+         ) : (
+            <Pause size={16} aria-hidden="true" />
+         )}
+         <span>{fillTemplate(COPY.chip, modeNames)}</span>
       </button>
    );
 };

@@ -1,16 +1,22 @@
-/* ===== The Lantern Hours chrome layer (style spec D-27 "Stone and brass", lit by D-28) =====
-   The approved chrome colours (D-14) and type (D-18), lit by Facet's magic
-   (D-28), and one primitive for every control: a stone plate with corners
-   stepped on the pixel grid. The prism plate is the one prismatic action on
-   a screen. Applied first to the hero and the nav; other sections move onto
-   it one at a time.
+/* ===== The Lantern Hours chrome layer, rebuilt to the Nocturnal Atelier spec
+   (Gemini, 2026-11-30: gemini-spec.md, with gemini-answers.md winning).
+   One structural grammar: every control and surface is a 45-degree chamfered
+   plate (spec 2.3), its face and its 1 px edge drawn in two pseudo-elements so
+   the host stays unclipped and the one focus ring (a 9-slice border image,
+   outset past the edge) follows the chamfer. Colours are the site's real
+   tokens, with the derived tones of answer 8 on hue 219.
 
-   Anti-drift (D-27, D-28): every colour here is one of the tokens below, and
-   no control has a border-radius: lantern-layer.test.ts fails otherwise. New
-   chrome uses these classes, never its own border, radius or colour. */
+   Anti-drift: every colour here is one of the tokens below, and no control has
+   a border-radius: lantern-layer.test.ts fails otherwise. New chrome uses
+   these classes, never its own border, radius or colour. */
+
+@property --focus-ring {
+   syntax: "*";
+   inherits: false;
+}
 
 :root {
-   /* Chrome colours (D-14). */
+   /* Chrome colours (D-14), kept (answer 8). */
    --lh-bg: #0d121c;
    --lh-panel: #141b28;
    --lh-panel-hi: #1a2333;
@@ -18,28 +24,138 @@
    --lh-line-hi: #3a4864;
    --lh-text: #ebe4d6;
    --lh-muted: #8f98aa;
+   /* Derived along the panel's hue, 219 (answer 8). */
+   --lh-abyss: #080b12;
+   --lh-inset: #0c111b;
+   --lh-ink: #b7c0d4;
    /* The light (D-28): the spark's own glass colours, from lanternArt.ts. */
    --lh-cyan: #04c6f3;
    --lh-violet: #ac67f4;
    --lh-lilac: #d1befb;
    --lh-peach: #fcb28e;
    --lh-white: #f1f8fb;
-   /* The grid: a stepped corner is 2 art px on the 2x grid; a stone edge is 1. */
+   /* The prism edge and the teleport's motes (answers 8.1 and 11). */
+   --lh-rim: #c4a1ff;
+   --lh-rose: #f4b6c2;
+   /* Stats (answers 8.2 and 8.3): the heatmap's cyan steps (the fifth is
+      the cyan itself) and the language swatches (the third is the cyan). */
+   --lh-heat-0: #182132;
+   --lh-heat-1: #0e3b50;
+   --lh-heat-2: #0b627e;
+   --lh-heat-3: #0792b8;
+   --lh-lang-1: #4da3ff;
+   --lh-lang-2: #b388ff;
+   --lh-lang-4: #f06e8b;
+   --lh-lang-5: #e8a84c;
+   --lh-lang-6: #7bc88f;
+
+   /* The prism, for edges and glints only (spec 2.1, answer 8.1). */
+   --lh-prism-edge: linear-gradient(
+      125deg,
+      var(--lh-cyan) 0%,
+      var(--lh-rim) 38%,
+      var(--lh-rose) 70%,
+      var(--lh-cyan) 100%
+   );
+
+   /* The old 2x grid step, kept for the parts still drawn on it. */
    --lh-step: 4px;
    --lh-edge: 2px;
-   /* Type (D-18). */
+   /* Chamfer scale (spec 2.3). */
+   --cut-xs: 4px;
+   --cut-sm: 6px;
+   --cut-md: 10px;
+   --cut-lg: 14px;
+
+   /* Type (D-18; the spec's scale, 2.2). */
    --lh-display: "Young Serif", Georgia, serif;
    --lh-body:
       "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next",
       system-ui, sans-serif;
    --lh-mono:
       "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+   --fs-hero: clamp(3.25rem, 7vw, 5.75rem);
+   --fs-h2: clamp(2rem, 3.6vw, 3rem);
+   --fs-h3: clamp(1.25rem, 1.8vw, 1.5rem);
+   --fs-stat: clamp(1.75rem, 2.8vw, 2.25rem);
+
+   /* Layout (spec 2.4, answers 4 and 7). */
+   --page-max: 1040px;
+   --gutter: 16px;
+   --header-h: 60px;
+   --anchor-gap: 72px;
+   --section-pad: 64px;
+
+   /* Motion (spec 7). */
+   --dur-micro: 120ms;
+   --dur-ui: 160ms;
+   --dur-sheet: 200ms;
+   --dur-teleport: 400ms;
+   --dur-counter: 450ms;
+   --ease-out-ui: cubic-bezier(0.16, 1, 0.3, 1);
+
+   /* The focus ring per chamfer size: a 2 px cyan ring and a 3 px halo at
+      28 %, 9-sliced so the corners keep their cut at any size, outset 5 px.
+      Generated (rings in the report); the colour is the cyan token. */
+   --ring-xs: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpolygon points='7.55,1.5 18.45,1.5 24.5,7.55 24.5,18.45 18.45,24.5 7.55,24.5 1.5,18.45 1.5,7.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='8.586,4 17.414,4 22,8.586 22,17.414 17.414,22 8.586,22 4,17.414 4,8.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      12 / 12px / 5px stretch;
+   --ring-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpolygon points='9.55,1.5 20.45,1.5 28.5,9.55 28.5,20.45 20.45,28.5 9.55,28.5 1.5,20.45 1.5,9.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='10.586,4 19.414,4 26,10.586 26,19.414 19.414,26 10.586,26 4,19.414 4,10.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      14 / 14px / 5px stretch;
+   --ring-md: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpolygon points='13.55,1.5 24.45,1.5 36.5,13.55 36.5,24.45 24.45,36.5 13.55,36.5 1.5,24.45 1.5,13.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='14.586,4 23.414,4 34,14.586 34,23.414 23.414,34 14.586,34 4,23.414 4,14.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      18 / 18px / 5px stretch;
+   --ring-lg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Cpolygon points='17.55,1.5 28.45,1.5 44.5,17.55 44.5,28.45 28.45,44.5 17.55,44.5 1.5,28.45 1.5,17.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='18.586,4 27.414,4 42,18.586 42,27.414 27.414,42 18.586,42 4,27.414 4,18.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      22 / 22px / 5px stretch;
+   --ring-none: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cpolygon points='3.55,1.5 14.45,1.5 16.5,3.55 16.5,14.45 14.45,16.5 3.55,16.5 1.5,14.45 1.5,3.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='4.586,4 13.414,4 14,4.586 14,13.414 13.414,14 4.586,14 4,13.414 4,4.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      8 / 8px / 5px stretch;
 }
 
-/* --- The plate: stepped corners, a stone edge, a panel face --- */
+@media (min-width: 400px) {
+   :root {
+      --gutter: 20px;
+   }
+}
+
+@media (min-width: 768px) {
+   :root {
+      --gutter: 32px;
+      --header-h: 64px;
+      --anchor-gap: 80px;
+      --section-pad: 96px;
+   }
+}
+
+@media (min-width: 1280px) {
+   :root {
+      --gutter: 48px;
+   }
+}
+
+@media (min-width: 1536px) {
+   :root {
+      --gutter: 64px;
+   }
+}
+
+/* --- The one focus indicator (spec 2.3): every focusable thing shows the
+   chamfer ring of its own cut. Plates set --focus-ring; anything else takes
+   the smallest. Programmatic focus targets (tabindex -1) show nothing. --- */
+:focus-visible {
+   outline: none;
+   border-image: var(--focus-ring, var(--ring-xs));
+}
+
+[tabindex="-1"]:focus-visible {
+   border-image: none;
+}
+
+/* --- The plate: a chamfered face and a 1 px edge, the host unclipped --- */
 .lh-plate,
 .lh-prism {
-   --c: var(--lh-step);
+   --cut: var(--cut-sm);
+   --bw: 1px;
+   --face: var(--lh-panel);
+   --edge: var(--lh-line);
+   --focus-ring: var(--ring-sm);
    position: relative;
    isolation: isolate;
    display: inline-flex;
@@ -48,113 +164,213 @@
    gap: 8px;
    border: 0;
    border-radius: 0;
+   background: none;
    font-family: var(--lh-body);
    text-decoration: none;
    cursor: pointer;
-   clip-path: polygon(
-      var(--c) 0,
-      calc(100% - var(--c)) 0,
-      100% var(--c),
-      100% calc(100% - var(--c)),
-      calc(100% - var(--c)) 100%,
-      var(--c) 100%,
-      0 calc(100% - var(--c)),
-      0 var(--c)
-   );
    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+      color var(--dur-micro) ease-out,
+      transform var(--dur-micro) ease-out;
 }
 
-.lh-plate {
-   background: var(--lh-line);
-   color: var(--lh-text);
-}
-
-/* The face, inset by the edge, its corners stepped one pixel less. */
-.lh-plate::before {
-   --f: calc(var(--lh-step) - 1px);
+/* The face: the whole chamfered shape. */
+.lh-plate::before,
+.lh-prism::before {
    content: "";
    position: absolute;
-   inset: var(--lh-edge);
+   inset: 0;
    z-index: -1;
-   background: var(--lh-panel);
+   background: var(--face);
    clip-path: polygon(
-      var(--f) 0,
-      calc(100% - var(--f)) 0,
-      100% var(--f),
-      100% calc(100% - var(--f)),
-      calc(100% - var(--f)) 100%,
-      var(--f) 100%,
-      0 calc(100% - var(--f)),
-      0 var(--f)
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut)
    );
-   transition: background-color 0.15s ease;
+   transition: background-color var(--dur-micro) ease-out;
+   pointer-events: none;
 }
 
-/* Keyboard focus lights the edge in bone (the clip path would cut an outline off). */
-.lh-plate:focus-visible {
-   outline: none;
-   background: var(--lh-text);
+/* The edge: a band --bw wide along the same contour, equal on the diagonals. */
+.lh-plate::after,
+.lh-prism::after {
+   --k: calc(var(--cut) + var(--bw) * 0.4142);
+   content: "";
+   position: absolute;
+   inset: 0;
+   z-index: -1;
+   background: var(--edge);
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) calc(100% - var(--k)),
+      calc(100% - var(--k)) calc(100% - var(--bw)),
+      var(--k) calc(100% - var(--bw)),
+      var(--bw) calc(100% - var(--k)),
+      var(--bw) var(--k)
+   );
+   pointer-events: none;
 }
 
+/* Clickable stone lifts its edge and face (spec 5.1, tertiary). */
 @media (hover: hover) and (pointer: fine) {
    .lh-plate:is(a, button):hover {
-      background: var(--lh-line-hi);
+      --face: var(--lh-panel-hi);
+      --edge: var(--lh-line-hi);
       color: var(--lh-text);
    }
-   .lh-plate:is(a, button):hover::before {
-      background: var(--lh-panel-hi);
-   }
 }
 
-/* --- The prism plate: the one prismatic action (D-28). PrismField paints
-   the drifting light behind the label; the face here is its still fallback.
-   A darker step along its base, like a lit plate. The label is the night's
-   ink, 5:1 or better on every colour the field makes (C-3). --- */
+.lh-plate:is(a, button):active {
+   --edge: var(--lh-cyan);
+}
+
+/* Corner ticks (spec 2.3): three stepped pixels inside each chamfer, in the
+   hover edge's slate. Major containers only: modals, the spotlight card, the
+   stats card, the portrait frame. */
+.lh-ticks::before {
+   --t: var(--lh-line-hi);
+   --o: calc(var(--cut) * 0.5 + 3px);
+   background:
+      linear-gradient(var(--t), var(--t)) var(--o) 3px / 2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) calc(var(--o) - 2px) 5px / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) 3px var(--o) / 2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) right var(--o) top 3px / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) right calc(var(--o) - 2px) top 5px /
+         2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) right 3px top var(--o) / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) left var(--o) bottom 3px / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) left calc(var(--o) - 2px) bottom 5px /
+         2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) left 3px bottom var(--o) / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) right var(--o) bottom 3px / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) right calc(var(--o) - 2px) bottom
+         5px / 2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) right 3px bottom var(--o) / 2px 2px
+         no-repeat,
+      var(--face);
+}
+
+/* Sizes of cut (spec 2.3). */
+.lh-cut-xs {
+   --cut: var(--cut-xs);
+   --focus-ring: var(--ring-xs);
+}
+
+.lh-cut-md {
+   --cut: var(--cut-md);
+   --focus-ring: var(--ring-md);
+}
+
+.lh-cut-lg {
+   --cut: var(--cut-lg);
+   --focus-ring: var(--ring-lg);
+}
+
+/* --- Primary CTA (spec 5.1, answer 8.1): solid cream, the abyss's ink, a
+   1.5 px prism edge. Hover: white, a 350 ms sweep of light along the edge,
+   a soft cyan glow; the arrow nudges. Pressed: 0.98. --- */
 .lh-prism {
-   background: var(--lh-lilac);
-   color: var(--lh-bg);
-   font-weight: 650;
-   box-shadow: inset 0 -4px 0 rgb(13 18 28 / 0.3);
+   --face: var(--lh-text);
+   --edge: var(--lh-prism-edge);
+   --bw: 1.5px;
+   color: var(--lh-abyss);
+   font-weight: 700;
 }
 
-.lh-prism-field {
-   position: absolute;
-   top: 0;
-   left: 0;
-   z-index: -1;
-   pointer-events: none;
-   image-rendering: pixelated;
-   image-rendering: crisp-edges;
-}
-
-.lh-prism:focus-visible {
-   outline: none;
-   box-shadow:
-      inset 0 -4px 0 rgb(13 18 28 / 0.3),
-      inset 0 0 0 2px var(--lh-bg);
+.lh-prism::after {
+   background-size: 200% 100%;
+   background-position: 0 0;
+   transition: background-position 350ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
    .lh-prism:hover {
-      filter: brightness(1.06);
+      --face: var(--lh-white);
+      filter: drop-shadow(0 0 8px rgb(4 198 243 / 0.22));
+   }
+
+   .lh-prism:hover::after {
+      background-position: 100% 0;
+   }
+
+   :is(.lh-prism, .lh-plate):hover .lh-nudge {
+      transform: translateX(3px);
    }
 }
 
-.lh-prism:active {
-   box-shadow: inset 0 -2px 0 rgb(13 18 28 / 0.3);
+.lh-nudge {
+   transition: transform var(--dur-micro) ease-out;
 }
 
-/* Stone actions are edged in the light (D-28): violet, lilac on hover. */
+.lh-prism:active,
+.lh-plate.lh-btn:active {
+   transform: scale(0.98);
+}
+
+/* --- Secondary CTA (spec 5.1): the panel, a 1.5 px lavender edge. --- */
 .lh-plate.lh-btn {
-   background: var(--lh-violet);
+   --edge: var(--lh-lilac);
+   --bw: 1.5px;
 }
 
 @media (hover: hover) and (pointer: fine) {
    .lh-plate.lh-btn:is(a, button):hover {
-      background: var(--lh-lilac);
+      --face: var(--lh-panel-hi);
+      --edge: var(--lh-white);
+      filter: drop-shadow(0 0 8px rgb(209 190 251 / 0.18));
    }
+}
+
+html[data-motion="reduced"] .lh-prism::after {
+   transition: none;
+}
+
+/* --- The page (spec 2.2, 2.4) --- */
+html {
+   background: var(--lh-abyss);
+}
+
+body {
+   background: var(--lh-abyss);
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   line-height: 1.6;
+}
+
+.lh-page-section {
+   padding: var(--section-pad) var(--gutter);
+}
+
+/* Body copy holds a readable measure (spec 2.2). */
+.lh-measure {
+   max-width: 62ch;
+}
+
+/* Figures that line up: dates, counts, timestamps (spec 2.2). */
+.lh-tabular {
+   font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* --- Sizes --- */
@@ -240,15 +456,6 @@
    transition: color 0.15s ease;
 }
 
-/* The nav's section labels and its More trigger are bare buttons (the pill
-   behind the active one is decoration), so they take the links' bone focus,
-   not upstream's blue default (A3, prelaunch review; D-27). */
-.lh-nav-label:focus-visible,
-.lh-link:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: 2px;
-}
-
 @media (hover: hover) and (pointer: fine) {
    .lh-link:hover {
       color: var(--lh-text);
@@ -293,11 +500,6 @@
    transition: text-decoration-color 0.15s ease;
 }
 
-.lh-latest a:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: 2px;
-}
-
 @media (hover: hover) and (pointer: fine) {
    .lh-latest a:hover {
       text-decoration-color: var(--lh-text);
@@ -338,13 +540,6 @@
 
 .lh-mark img {
    display: block;
-}
-
-/* --- The stack glyphs: each in its brand colour on stone (D-28, T1).
-   StackTile sets --brand from the skills registry. --- */
-.lh-tile {
-   color: var(--brand, var(--lh-muted));
-   cursor: default;
 }
 
 /* --- The lamplight on the hero's ground (D-27, D-28): the lantern's own
@@ -523,16 +718,13 @@
 
 /* The portrait: a stone porthole, its corners stepped like every plate. */
 .lh-disc {
-   --c: 28px;
+   --cut: 24px;
+   --focus-ring: var(--ring-lg);
 }
 
-.lh-disc::before {
-   --f: 27px;
-}
-
-/* The picture's window: the porthole's face, cut to the same steps. */
+/* The picture's window: the frame's face, cut to the same chamfer. */
 .lh-disc-view {
-   --f: 27px;
+   --f: calc(var(--cut) - 0.6px);
    position: absolute;
    inset: var(--lh-edge);
    display: flex;
@@ -633,15 +825,11 @@
 /* The node on the rail: a small stone plate holding a lamp (cyan while
    current, stone once past). Steady: no pulse, no ring (M-4). */
 .lh-node {
-   --c: 3px;
+   --cut: 3px;
    width: 16px;
    height: 16px;
    padding: 0;
    cursor: default;
-}
-
-.lh-node::before {
-   --f: 2px;
 }
 
 .lh-node-lamp {
@@ -688,7 +876,8 @@
 
 /* Small stone tags: skills, coursework, an employment type. */
 .lh-plate.lh-tag {
-   --c: 2px;
+   --cut: var(--cut-xs);
+   --focus-ring: var(--ring-xs);
    min-height: 24px;
    padding: 0 8px;
    color: var(--lh-muted);
@@ -696,11 +885,6 @@
    font-size: 11px;
    white-space: nowrap;
    cursor: default;
-}
-
-.lh-plate.lh-tag::before {
-   --f: 1px;
-   inset: 1px;
 }
 
 .lh-tags {
@@ -735,63 +919,90 @@
    background: var(--lh-line-hi);
 }
 
-/* The disclosure toggle: a stone action, edged in the light (D-28). */
+/* The disclosure toggle (spec 5.1, tertiary): a slate-edged plate that reads
+   weaker than the secondary actions, brightening on hover and while open. It
+   draws the plate's face and edge itself (a summary can't take the class). */
 .disclosure.lh-disclosure > summary {
-   --c: var(--lh-step);
+   --cut: var(--cut-sm);
+   --bw: 1px;
+   --face: var(--lh-panel);
+   --edge: var(--lh-line);
+   --focus-ring: var(--ring-sm);
    position: relative;
    isolation: isolate;
    border: 0;
    border-radius: 0;
-   background: var(--lh-violet);
-   color: var(--lh-text);
+   background: none;
+   color: var(--lh-ink);
    font-family: var(--lh-body);
-   font-weight: 650;
+   font-weight: 600;
    letter-spacing: 0.01em;
-   clip-path: polygon(
-      var(--c) 0,
-      calc(100% - var(--c)) 0,
-      100% var(--c),
-      100% calc(100% - var(--c)),
-      calc(100% - var(--c)) 100%,
-      var(--c) 100%,
-      0 calc(100% - var(--c)),
-      0 var(--c)
-   );
+}
+
+.disclosure.lh-disclosure > summary::before,
+.disclosure.lh-disclosure > summary::after {
+   --k: calc(var(--cut) + var(--bw) * 0.4142);
+   content: "";
+   position: absolute;
+   inset: 0;
+   z-index: -1;
+   pointer-events: none;
 }
 
 .disclosure.lh-disclosure > summary::before {
-   --f: calc(var(--lh-step) - 1px);
-   content: "";
-   position: absolute;
-   inset: var(--lh-edge);
-   z-index: -1;
-   background: var(--lh-panel);
+   background: var(--face);
    clip-path: polygon(
-      var(--f) 0,
-      calc(100% - var(--f)) 0,
-      100% var(--f),
-      100% calc(100% - var(--f)),
-      calc(100% - var(--f)) 100%,
-      var(--f) 100%,
-      0 calc(100% - var(--f)),
-      0 var(--f)
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut)
+   );
+   transition: background-color var(--dur-micro) ease-out;
+}
+
+.disclosure.lh-disclosure > summary::after {
+   background: var(--edge);
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) calc(100% - var(--k)),
+      calc(100% - var(--k)) calc(100% - var(--bw)),
+      var(--k) calc(100% - var(--bw)),
+      var(--bw) calc(100% - var(--k)),
+      var(--bw) var(--k)
    );
 }
 
 .disclosure.lh-disclosure .disclosure-label > svg,
 .disclosure.lh-disclosure .disclosure-chevron {
-   color: var(--lh-lilac);
+   color: var(--lh-muted);
 }
 
-.disclosure.lh-disclosure > summary:focus-visible,
 .disclosure.lh-disclosure[open] > summary {
-   background: var(--lh-lilac);
+   --face: var(--lh-panel-hi);
+   --edge: var(--lh-line-hi);
    color: var(--lh-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
    .disclosure.lh-disclosure > summary:hover {
-      background: var(--lh-lilac);
+      --face: var(--lh-panel-hi);
+      --edge: var(--lh-line-hi);
+      color: var(--lh-text);
    }
 }
 
@@ -823,10 +1034,6 @@
    white-space: normal;
    cursor: default;
    color: var(--lh-text);
-}
-
-.lh-plate.lh-dialog:focus-visible {
-   background: var(--lh-line);
 }
 
 .lh-dialog-scroll {
@@ -971,11 +1178,6 @@
    text-underline-offset: 5px;
 }
 
-.lh-source:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: 2px;
-}
-
 @media (hover: hover) and (pointer: fine) {
    .lh-source:hover {
       text-decoration: underline;
@@ -1043,16 +1245,12 @@
 }
 
 .lh-plate.lh-rule-glyph {
-   --c: 3px;
+   --cut: var(--cut-xs);
    width: 30px;
    height: 30px;
    flex-shrink: 0;
    color: var(--lh-muted);
    cursor: default;
-}
-
-.lh-plate.lh-rule-glyph::before {
-   --f: 2px;
 }
 
 /* A skill: its brand glyph and its name in bone, no box (not a control). */
@@ -1102,11 +1300,6 @@
    cursor: pointer;
 }
 
-.lh-card-link:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: 2px;
-}
-
 @media (hover: hover) and (pointer: fine) {
    .lh-card-link:hover {
       text-decoration: underline;
@@ -1130,12 +1323,12 @@
 }
 
 .lh-plate.lh-filter[aria-pressed="true"] {
-   background: var(--lh-lilac);
+   --edge: var(--lh-lilac);
+   --face:
+      linear-gradient(var(--lh-cyan), var(--lh-cyan)) 50% 100% /
+         calc(100% - 2 * var(--cut)) 2px no-repeat,
+      var(--lh-panel-hi);
    color: var(--lh-text);
-}
-
-.lh-plate.lh-filter[aria-pressed="true"]::before {
-   background: var(--lh-panel-hi);
 }
 
 .lh-filter-count {
@@ -1160,7 +1353,15 @@
 }
 
 .lh-plate.lh-field:focus-within {
-   background: var(--lh-lilac);
+   --edge: var(--lh-cyan);
+}
+
+.lh-plate.lh-field:has(input:focus-visible) {
+   border-image: var(--focus-ring);
+}
+
+.lh-plate.lh-field input:focus-visible {
+   border-image: none;
 }
 
 .lh-plate.lh-field > svg {
@@ -1194,11 +1395,6 @@
    background: transparent;
    color: var(--lh-muted);
    cursor: pointer;
-}
-
-.lh-field-clear:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: -4px;
 }
 
 @media (max-width: 767px) {
@@ -1419,11 +1615,6 @@
    on hover and focus. */
 .lh-badge {
    color: var(--lh-muted);
-}
-
-.lh-badge:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: 4px;
 }
 
 .lh-achievements .badge-name__text {
@@ -1817,8 +2008,6 @@
 
 .lh-news a.news-row:focus-visible {
    background: var(--lh-panel);
-   outline: 2px solid var(--lh-text);
-   outline-offset: -2px;
    transform: none;
 }
 
@@ -2085,11 +2274,6 @@
    transition: color 0.15s ease;
 }
 
-.lh-toast-close:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: 2px;
-}
-
 @media (hover: hover) and (pointer: fine) {
    .lh-toast-close:hover {
       color: var(--lh-text);
@@ -2121,11 +2305,6 @@
 
 .lh-menu .nav-more-item.is-active {
    background: var(--lh-panel-hi);
-}
-
-.lh-menu .nav-more-item:focus-visible {
-   outline: 2px solid var(--lh-text);
-   outline-offset: -2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2164,8 +2343,6 @@
 .lh-mobile-menu .mobile-nav-link:focus-visible {
    background: var(--lh-panel);
    color: var(--lh-text);
-   outline: 2px solid var(--lh-text);
-   outline-offset: -2px;
 }
 
 .lh-mobile-menu .mobile-nav-link[aria-current="location"] {
@@ -2212,7 +2389,6 @@
    padding: 0;
    border: 0;
    border-radius: 0;
-   background: var(--lh-line);
    box-shadow: none;
    text-align: left;
    white-space: normal;
@@ -2296,47 +2472,7 @@
 
 .lh-window-entry[data-selected="true"] .lh-window-pointer {
    visibility: visible;
-   background:
-      repeating-linear-gradient(
-         45deg,
-         rgb(241 248 251 / 0.3) 0 10px,
-         transparent 10px 20px
-      ),
-      repeating-linear-gradient(
-         -45deg,
-         rgb(241 248 251 / 0.16) 0 10px,
-         transparent 10px 20px
-      ),
-      linear-gradient(
-         90deg,
-         var(--lh-cyan) 0 16.66%,
-         var(--lh-lilac) 16.66% 33.33%,
-         var(--lh-violet) 33.33% 50%,
-         var(--lh-peach) 50% 66.66%,
-         var(--lh-white) 66.66% 83.33%,
-         var(--lh-cyan) 83.33% 100%
-      );
-   background-size:
-      auto,
-      auto,
-      240px 100%;
-   animation: lh-prism-drift 18s linear infinite;
-}
-
-/* The bands drift slowly; Reduced holds them still (index.css). */
-@keyframes lh-prism-drift {
-   to {
-      background-position:
-         0 0,
-         0 0,
-         240px 0;
-   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-   .lh-window-entry[data-selected="true"] .lh-window-pointer {
-      animation: none;
-   }
+   background: var(--lh-cyan);
 }
 
 /* A list's name over its matches, on a stone rule: the line between a
@@ -2419,15 +2555,8 @@
    text-align: center;
 }
 
-/* ===== The footer (round 21; footer.css and slide-to-contact.css own
-   their one-class rules, so these carry .lh-footer). The lantern scene
-   keeps its art; around it: ===== */
-
-/* The end line in Young Serif. Its point, "email", is set like the hero's
-   main action (round 21): the button face at 650, lit by the prism, its
-   colours drifting slowly through the letters (C-1's second exception: the
-   footer is a screen of its own, far from the hero; still in Reduced). The
-   hand-drawn line under it stays lilac. */
+/* ===== The footer (spec 10): the cloister scene, the end line, one copy
+   action, the legal lines and the utility bar. footer.css owns the layout. ===== */
 .lh-footer .footer-end-line {
    color: var(--lh-text);
    font-family: var(--lh-display);
@@ -2435,46 +2564,12 @@
    letter-spacing: -0.01em;
 }
 
+/* No prism text (guardrail 2: iridescence is an edge, never a fill). */
 .lh-footer .footer-accent {
-   font-family: var(--lh-body);
+   font-family: inherit;
    font-style: normal;
-   font-weight: 650;
-   letter-spacing: 0.01em;
-   color: var(--lh-lilac);
-}
-
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-   .lh-footer .footer-accent {
-      /* A soft blend, as the hero's opal field: no hard band cuts a letter.
-         The run repeats seamlessly (cyan at both ends) over four times the
-         word's width, so a few of its colours show at once. */
-      background: linear-gradient(
-         90deg,
-         var(--lh-cyan),
-         var(--lh-lilac),
-         var(--lh-violet),
-         var(--lh-peach),
-         var(--lh-white),
-         var(--lh-cyan)
-      );
-      background-size: 400% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: lh-prism-text-drift 18s linear infinite;
-   }
-}
-
-@keyframes lh-prism-text-drift {
-   to {
-      background-position: 400% 0;
-   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-   .lh-footer .footer-accent {
-      animation: none;
-   }
+   font-weight: inherit;
+   color: inherit;
 }
 
 .lh-footer .footer-uline path {
@@ -2482,84 +2577,6 @@
    stroke-linecap: square;
 }
 
-/* The email control: hold to copy (desks) and slide to email (phones), each
-   a squared stone control with stepped corners. Its edge keeps a real
-   border, so a scene's landing can light it (FooterStage, in lilac). */
-.lh-footer :is(.hold-copy, .slide-contact) {
-   --c: var(--lh-step);
-   border: var(--lh-edge) solid var(--lh-line);
-   border-radius: 0;
-   background: var(--lh-panel);
-   color: var(--lh-text);
-   font-family: var(--lh-mono);
-   clip-path: polygon(
-      var(--c) 0,
-      calc(100% - var(--c)) 0,
-      100% var(--c),
-      100% calc(100% - var(--c)),
-      calc(100% - var(--c)) 100%,
-      var(--c) 100%,
-      0 calc(100% - var(--c)),
-      0 var(--c)
-   );
-   transition: border-color 0.15s ease;
-}
-
-.lh-footer .hold-copy:active {
-   transform: none;
-}
-
-/* Desktop's hold to copy is the prism action too (round 39, Tristan): the
-   field paints its face, the label and ring in the night's ink. The edge
-   stays as a clear border, so a scene's landing can still light it. */
-.lh-footer .hold-copy.lh-prism {
-   border-color: transparent;
-   background: var(--lh-lilac);
-   color: var(--lh-bg);
-   font-family: var(--lh-body);
-   font-size: 14px;
-   font-weight: 650;
-}
-
-.lh-footer .hold-copy:focus-visible,
-.lh-footer .slide-contact:focus-visible {
-   outline: none;
-   border-color: var(--lh-text);
-}
-
-@media (hover: hover) {
-   .lh-footer .hold-copy:hover {
-      border-color: var(--lh-line-hi);
-   }
-}
-
-.lh-footer .slide-contact-fill {
-   background: rgb(209 190 251 / 0.14);
-}
-
-.lh-footer .slide-contact-label {
-   color: var(--lh-muted);
-}
-
-.lh-footer .slide-contact-sent {
-   color: var(--lh-text);
-}
-
-/* The knob: the prism action (round 39), lit like the hero's See projects;
-   PrismField paints its face, the mail glyph in the night's ink. */
-.lh-footer .slide-contact-knob.lh-prism {
-   display: grid;
-   border: 0;
-   border-radius: 0;
-   color: var(--lh-bg);
-   cursor: grab;
-}
-
-.lh-footer .slide-contact-knob.lh-prism:active {
-   cursor: grabbing;
-}
-
-/* The legal lines in muted body text; the credit's links stay underlined. */
 .lh-footer .footer-legal {
    color: var(--lh-muted);
    font-family: var(--lh-body);
@@ -2576,12 +2593,9 @@
 /* The nav's "How it's built" chip while the notes are on: the chips' chosen
    state, a lilac edge over a raised face (it was upstream's blue tint). */
 .lh-plate.annotations-trigger.is-on {
-   background: var(--lh-lilac);
+   --edge: var(--lh-lilac);
+   --face: var(--lh-panel-hi);
    color: var(--lh-text);
-}
-
-.lh-plate.annotations-trigger.is-on::before {
-   background: var(--lh-panel-hi);
 }
 
 /* ===== The loading and error fallbacks (small pieces) ===== */

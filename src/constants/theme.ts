@@ -23,10 +23,12 @@ export const BG_PRIMARY = "#0b1012";
 export const MONO_FONT = "Geist Mono Variable, ui-monospace, monospace";
 
 // ===== Layout =====
-export const MAX_WIDTH = 1152;
+// One reading column for every section (answer 4: 1040, so the 1280 screen
+// keeps 120 px flanks for the cloister's pilasters). --page-max in lantern.css.
+export const MAX_WIDTH = 1040;
 export const MAX_WIDTH_NARROW = 960;
-export const MAX_WIDTH_WIDE = 1024; // GitHub calendar section
-export const MAX_WIDTH_FORM = 896; // Contact form + cards
+export const MAX_WIDTH_WIDE = 1040; // Stats, on the page's width
+export const MAX_WIDTH_FORM = 1040; // Contact, on the page's width
 
 // ===== Responsive Breakpoints =====
 // Align with Tailwind defaults -- single source of truth for media queries.

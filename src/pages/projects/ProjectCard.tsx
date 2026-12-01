@@ -20,7 +20,6 @@ import {
 import ProjectLink from "./ProjectLink";
 import ProjectCardHeader from "./ProjectCardHeader";
 import ProjectCover from "./covers/ProjectCover";
-import PrismField from "@components/ui/PrismField";
 
 interface ProjectCardProps {
    data: ProjectWithCategory;
@@ -166,7 +165,6 @@ const ProjectCard = ({
                            title: data.title,
                         })}
                      >
-                        <PrismField />
                         {LINK_LABELS.details}
                         <ArrowRight
                            size={16}

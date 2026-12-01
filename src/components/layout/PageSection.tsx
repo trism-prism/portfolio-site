@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import { sectionRevealEnhanced } from "@utils/animations";
-import useBreakpoint from "@hooks/useBreakpoint";
 import useReveal from "@hooks/useReveal";
 import SectionHeader from "@components/ui/SectionHeader";
 import type { ContentSectionId } from "@/constants/sections";
@@ -21,15 +20,13 @@ const PageSection = ({
    children,
    maxWidth,
 }: PageSectionProps) => {
-   const { isMobile } = useBreakpoint();
    const reveal = useReveal();
 
    return (
       <motion.div
          data-section-content={id}
-         style={{
-            padding: isMobile ? "64px 16px" : "96px 24px",
-         }}
+         // Section rhythm and gutters (spec 2.4): --section-pad and --gutter.
+         className="lh-page-section"
          {...reveal}
          variants={sectionRevealEnhanced}
       >

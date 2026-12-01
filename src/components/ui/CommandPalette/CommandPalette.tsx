@@ -189,7 +189,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
             id: "motion",
             // The motion switch's own name ("Reduced motion"), for the mode
             // it switches to.
-            label: fillTemplate(UI.motion.button, {
+            label: fillTemplate(UI.motion.chip, {
                mode: UI.motion.modes[nextMode],
             }),
             detail: fillTemplate(ROWS.motion.detail, {
