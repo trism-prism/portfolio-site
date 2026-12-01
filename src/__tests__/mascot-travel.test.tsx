@@ -186,9 +186,14 @@ describe("the heading places", () => {
       }
    });
 
-   it("rests still at Projects, and taps its foot at Contact", () => {
-      const still = PLACE_SHEETS.projects.clips.rest;
-      expect(placeFrame(still, 0, true)).toBe(placeFrame(still, 9999, true));
+   it("hammers at Projects, and taps its foot at Contact", () => {
+      const forge = PLACE_SHEETS.projects.clips.rest;
+      const strikes = new Set(
+         Array.from({ length: 40 }, (_, i) =>
+            placeFrame(forge, (i * clipLength(forge)) / 40, true),
+         ),
+      );
+      expect(strikes.size).toBeGreaterThan(3);
       const tap = PLACE_SHEETS.contact.clips.rest;
       const frames = new Set(
          Array.from({ length: 20 }, (_, i) =>
