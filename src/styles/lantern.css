@@ -562,6 +562,54 @@ body {
    pointer-events: none;
 }
 
+/* --- The diagrams' plate (spec 4.2): a 1 px slate frame inset in the
+   viewport with 4 px registration ticks in its corners, over every cover,
+   Experience scene and Focus Areas scene. --- */
+.kit-frame {
+   position: absolute;
+   inset: 6px;
+   border: 1px solid var(--lh-line);
+   pointer-events: none;
+   background:
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) 2px 2px / 4px 1px
+         no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) 2px 2px / 1px 4px
+         no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) right 2px top 2px /
+         4px 1px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) right 2px top 2px /
+         1px 4px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) left 2px bottom
+         2px / 4px 1px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) left 2px bottom
+         2px / 1px 4px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) right 2px bottom
+         2px / 4px 1px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) right 2px bottom
+         2px / 1px 4px no-repeat;
+   transition: border-color var(--dur-micro) ease-out;
+}
+
+/* A card's hover lights its diagram (spec 4.4): the frame brightens and the
+   paths lift about 15 %, without restarting the loop. */
+@media (hover: hover) and (pointer: fine) {
+   .lh-plate:is(.lh-project, .lh-entry, .lh-service):hover .kit-frame {
+      border-color: var(--lh-line-hi);
+   }
+
+   .lh-plate:is(.lh-project, .lh-entry):hover .project-cover,
+   .lh-plate.lh-entry:hover .lh-entry-side {
+      filter: brightness(1.15);
+   }
+}
+
+/* Larger diagrams take 10 px labels; cards keep 9 (spec 4.3). */
+.project-card--spotlight,
+.lh-dialog,
+.lh-service:not(.is-stacked) {
+   --kit-label: 10px;
+}
+
 /* --- Sizes --- */
 .lh-btn {
    min-height: 46px;

@@ -4,77 +4,30 @@
    gap: 20px;
 }
 
-/* Static dot lattice behind each canvas, faded toward the column edges. */
-.service-art::before {
-   content: "";
-   position: absolute;
-   inset: 0;
-   background-image: radial-gradient(
-      rgb(255 255 255 / 0.07) 1px,
-      transparent 1.4px
-   );
-   background-size: 12px 12px;
-   mask-image: radial-gradient(circle at 50% 50%, #000 35%, transparent 80%);
-   pointer-events: none;
+/* One ground for every diagram (spec 4.1): the inset well, the 12 px dot
+   grid, and one calm wash of the area's light behind its hub, stationary
+   (answer 9). Hover lifts the scene by about 15 %. */
+.service-art {
+   background:
+      radial-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1.4px) 0 0 / 12px
+         12px,
+      var(--lh-inset);
 }
 
-/* The light behind a scene: the lamplight's prism light (D-28, as .lh-pool
-   on the hero), cyan at the scene's centre, violet further out, peach at the
-   rim, in 4 px dots that thin out with distance; not a glow (C-2). Faint at
-   rest and brighter while the card is hovered or holds focus, as upstream's
-   cards do (Tristan, round 61). */
 .service-art-light {
-   --art-r: 75%;
    position: absolute;
    inset: 0;
-   opacity: 0.2;
    pointer-events: none;
-   transition: opacity 0.2s ease;
    background: radial-gradient(
       circle at 50% 50%,
-      var(--lh-cyan) 0,
-      var(--lh-cyan) calc(var(--art-r) * 0.08),
-      var(--lh-violet) calc(var(--art-r) * 0.32),
-      var(--lh-peach) calc(var(--art-r) * 0.6)
+      rgb(4 198 243 / 0.12),
+      transparent 60%
    );
-   -webkit-mask-image:
-      radial-gradient(circle, #000 1px, transparent 1.3px),
-      radial-gradient(
-         circle at 50% 50%,
-         #000 0,
-         rgb(0 0 0 / 0.75) calc(var(--art-r) * 0.3),
-         rgb(0 0 0 / 0.35) calc(var(--art-r) * 0.6),
-         transparent var(--art-r)
-      );
-   mask-image:
-      radial-gradient(circle, #000 1px, transparent 1.3px),
-      radial-gradient(
-         circle at 50% 50%,
-         #000 0,
-         rgb(0 0 0 / 0.75) calc(var(--art-r) * 0.3),
-         rgb(0 0 0 / 0.35) calc(var(--art-r) * 0.6),
-         transparent var(--art-r)
-      );
-   -webkit-mask-size:
-      4px 4px,
-      100% 100%;
-   mask-size:
-      4px 4px,
-      100% 100%;
-   -webkit-mask-repeat: repeat, no-repeat;
-   mask-repeat: repeat, no-repeat;
-   -webkit-mask-composite: source-in;
-   mask-composite: intersect;
 }
 
-.service-card:has(:focus-visible) .service-art-light {
-   opacity: 0.55;
-}
-
-@media (hover: hover) {
-   .service-card:hover .service-art-light {
-      opacity: 0.55;
-   }
+.service-card:has(:focus-visible) .service-art,
+.service-card:hover .service-art {
+   filter: brightness(1.15);
 }
 
 .service-list {

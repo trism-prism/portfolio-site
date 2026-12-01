@@ -71,6 +71,7 @@ export const Frame = ({
             </svg>
             {children}
          </div>
+         <div className="kit-frame" />
       </div>
    );
 };

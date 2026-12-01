@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { BG_PRIMARY, MONO_FONT } from "@/constants/theme";
 import { sceneDriver } from "@utils/sceneClock";
 
 /*
@@ -26,7 +25,10 @@ export interface TintProps {
 /* Shared by every scene family, the engagement scenes and the cover slot.
    Green and amber status colours come from @/constants/theme. */
 export { BG_PRIMARY as INK } from "@/constants/theme";
-export const BASE_GRADIENT = `linear-gradient(160deg, #0e1a24 0%, ${BG_PRIMARY} 60%)`;
+/* One ground for every diagram (spec 4.1): the inset well and a faint 12 px
+   dithered dot grid. The name is upstream's; the look is the spec's. */
+export const BASE_GRADIENT =
+   "radial-gradient(rgba(148,163,184,0.08) 1px, transparent 1.4px) 0 0 / 12px 12px, #0c111b";
 /* Opaque stand-in for a 3% white panel, for faces that cover or overlap. */
 export const PANEL_SOLID = "#10181c";
 export const W03 = "rgba(255,255,255,0.03)";
@@ -60,32 +62,23 @@ export const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
 export const layer: CSSProperties = { position: "absolute", inset: 0 };
 
-/* Back-layer textures at 4 to 6 percent white, static, px-sized cells. */
-const HAIR = "rgba(255,255,255,0.045)";
-export const DOTS: CSSProperties = {
-   backgroundImage:
-      "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1.4px)",
-   backgroundSize: "16px 16px",
-};
-export const GRID: CSSProperties = {
-   backgroundImage: `linear-gradient(${HAIR} 1px, transparent 1px), linear-gradient(90deg, ${HAIR} 1px, transparent 1px)`,
-   backgroundSize: "20px 20px",
-};
-export const RAILS: CSSProperties = {
-   backgroundImage: `linear-gradient(${HAIR} 1px, transparent 1px)`,
-   backgroundSize: "100% 18px",
-};
-export const COLUMNS: CSSProperties = {
-   backgroundImage: `linear-gradient(90deg, ${HAIR} 1px, transparent 1px)`,
-   backgroundSize: "22px 100%",
-};
+/* Back-layer textures: one ground for every diagram now (spec 4.1), so the
+   four names stay for the scenes that pass them and draw nothing of their
+   own; BASE_GRADIENT carries the shared dot grid. */
+export const DOTS: CSSProperties = {};
+export const GRID: CSSProperties = {};
+export const RAILS: CSSProperties = {};
+export const COLUMNS: CSSProperties = {};
 
+/* Labels (spec 4.3): the site's mono, capitals, +0.06em, 9 px in cards and
+   10 px where the diagram is larger (--kit-label, set by the spotlight and
+   the windows). */
 export const label: CSSProperties = {
    position: "absolute",
-   fontFamily: MONO_FONT,
-   fontSize: 8,
-   fontWeight: 700,
-   letterSpacing: 0.9,
+   fontFamily: "var(--lh-mono)",
+   fontSize: "var(--kit-label, 9px)",
+   fontWeight: 600,
+   letterSpacing: "0.06em",
    lineHeight: 1,
    textTransform: "uppercase",
    whiteSpace: "nowrap",

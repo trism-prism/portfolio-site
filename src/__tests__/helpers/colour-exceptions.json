@@ -54,10 +54,6 @@
          "reason": "the blue/green demo slider handle (a case-study demo, drawn content)",
          "colours": ["0e1417"]
       },
-      "src/pages/services/services.css": {
-         "reason": "a mask colour, never painted",
-         "colours": ["000000"]
-      },
       "src/pages/stats/calendar.css": {
          "reason": "GitHub heatmap greens (round 10, C-2 exception)",
          "colours": ["006d32", "0e4429", "182024", "26a641", "39d353"]

@@ -64,6 +64,7 @@ export const Shell = ({
          {stage}
       </svg>
       {children}
+      <div className="kit-frame" />
    </div>
 );
 
@@ -86,7 +87,8 @@ export const Panel = ({
       y={y}
       width={w}
       height={h}
-      rx={rx}
+      // Technical radii (spec 4.2): never rounder than 4.
+      rx={Math.min(rx, 4)}
       fill={fill}
       stroke={stroke}
       vectorEffect={NON_SCALING}
@@ -100,7 +102,16 @@ export const Bar = ({
 }: {
    box: Box;
    fill: string;
-}) => <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={fill} />;
+}) => (
+   <rect
+      x={x}
+      y={y}
+      width={w}
+      height={h}
+      rx={Math.min(h / 2, 1.5)}
+      fill={fill}
+   />
+);
 
 interface WireProps {
    d: string;

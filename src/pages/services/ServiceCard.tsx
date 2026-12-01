@@ -82,6 +82,7 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
             }}
          >
             <div aria-hidden="true" className="service-art-light" />
+            <div aria-hidden="true" className="kit-frame" />
             <ServiceAnimation
                serviceKey={service.key}
                color={SCENE_SIGNAL}
