@@ -90,7 +90,8 @@ const World = () => {
          const set = (cls: string, top: number, height: number) => {
             const n = el(cls);
             if (!n) return;
-            n.style.top = `${top}px`;
+            // A transform, not top: moving it never counts as a layout shift.
+            n.style.transform = `translateY(${top}px)`;
             n.style.height = `${Math.max(0, height)}px`;
          };
          set(".world-zone1", 0, aTop);
