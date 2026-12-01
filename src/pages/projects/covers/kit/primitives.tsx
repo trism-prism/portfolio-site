@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import { use, type CSSProperties, type ReactNode } from "react";
 import { motion } from "motion/react";
 import useMotionPreference from "@hooks/useMotionPreference";
+import { SceneHeldContext } from "./sceneHeldContext";
 import {
    BASE_GRADIENT,
    NON_SCALING,
@@ -146,11 +147,14 @@ const peak = (keys?: number[]) => (keys ? Math.max(...keys) : 1);
    Stroke props run on Motion's JS frameloop, which the Reduced freeze cannot
    pause, so Reduced renders a still stroke: a draw-on fully drawn at its peak
    length and opacity, and a travelling dash (pathOffset), whose packet the
-   frozen frame hides, not at all. */
+   frozen frame hides, not at all. A project cover held on its chosen still
+   (HeldScene) keeps the loop: its slot holds it there. */
 export const Trace = ({ d, color, width, loop }: Readonly<TraceProps>) => {
    const { reducedMotion } = useMotionPreference();
+   const held = use(SceneHeldContext);
    const base = { d, fill: "none", stroke: color, strokeWidth: width };
-   if (!reducedMotion) return <motion.path {...base} {...loopProps(loop)} />;
+   if (!reducedMotion || held)
+      return <motion.path {...base} {...loopProps(loop)} />;
    if (loop.pathOffset) return null;
    return (
       <path

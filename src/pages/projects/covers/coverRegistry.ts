@@ -29,6 +29,9 @@ const FallingFloorScene = lazy(() => import("./scenes/FallingFloorScene"));
 type ProjectCover = {
    Scene: SceneComponent;
    variant?: string;
+   /* Reduced shows this point of the loop (a fraction of it), the frame
+      that tells the story whole (spec 4.4); see HeldScene. */
+   still?: number;
 };
 
 /**
@@ -40,20 +43,20 @@ type ProjectCover = {
  * lists those). Since round 74 every project has its own.
  */
 const COVER_BY_SLUG: Record<string, ProjectCover> = {
-   minivmm: { Scene: ExitLoopScene },
-   "2d-visibility-engine": { Scene: RayWalkScene },
-   kiln: { Scene: DeferralScene },
-   gengarate: { Scene: TokenRotationScene },
-   "lucid-blocks-coop": { Scene: LeaseHandoffScene },
-   "prism-studio-kit": { Scene: SharedHookScene },
-   "internship-scout-agent": { Scene: RankedDigestScene },
-   "docs-qa-copilot": { Scene: CitedAnswerScene },
-   "cfb-upset-study": { Scene: UpsetStudyScene },
-   tripwire: { Scene: SpikeMapScene },
-   "heart-disease-prediction": { Scene: RiskCheckScene },
-   syncboard: { Scene: SharedBoardScene },
-   "the-last-signal": { Scene: BearingFixScene },
-   "crumble-rumble": { Scene: FallingFloorScene },
+   minivmm: { Scene: ExitLoopScene, still: 0.86 },
+   "2d-visibility-engine": { Scene: RayWalkScene, still: 0.86 },
+   kiln: { Scene: DeferralScene, still: 0.86 },
+   gengarate: { Scene: TokenRotationScene, still: 0.64 },
+   "lucid-blocks-coop": { Scene: LeaseHandoffScene, still: 0.82 },
+   "prism-studio-kit": { Scene: SharedHookScene, still: 0.86 },
+   "internship-scout-agent": { Scene: RankedDigestScene, still: 0.86 },
+   "docs-qa-copilot": { Scene: CitedAnswerScene, still: 0.43 },
+   "cfb-upset-study": { Scene: UpsetStudyScene, still: 0.86 },
+   tripwire: { Scene: SpikeMapScene, still: 0.86 },
+   "heart-disease-prediction": { Scene: RiskCheckScene, still: 0.86 },
+   syncboard: { Scene: SharedBoardScene, still: 0.72 },
+   "the-last-signal": { Scene: BearingFixScene, still: 0.86 },
+   "crumble-rumble": { Scene: FallingFloorScene, still: 0.86 },
 };
 
 export const getProjectCover = (slug: string): ProjectCover | undefined =>

@@ -6,6 +6,7 @@ import useMotionPreference from "@hooks/useMotionPreference";
 import usePauseOffscreen from "@hooks/usePauseOffscreen";
 import useSceneClock from "@hooks/useSceneClock";
 import { getProjectCover } from "./coverRegistry";
+import HeldScene from "./kit/HeldScene";
 import { BASE_GRADIENT } from "./kit/sceneTokens";
 
 interface ProjectCoverProps {
@@ -40,8 +41,9 @@ const ProjectCover = ({ projectSlug, accent }: ProjectCoverProps) => {
    const cover = getProjectCover(projectSlug);
    const frameRef = useRef<HTMLDivElement>(null);
    const nearViewport = useInView(frameRef, { margin: SCENE_MOUNT_MARGIN });
-   const { preference } = useMotionPreference();
-   useFreezeAnimations(frameRef);
+   const { preference, reducedMotion } = useMotionPreference();
+   // Reduced holds the scene on its chosen still (spec 4.4, HeldScene)
+   useFreezeAnimations(frameRef, cover?.still);
    usePauseOffscreen(frameRef);
    useSceneClock(frameRef);
    if (!cover) return null;
@@ -52,16 +54,21 @@ const ProjectCover = ({ projectSlug, accent }: ProjectCoverProps) => {
          <div
             className="project-cover-img"
             data-cover-scene=""
+            data-scene-held={
+               reducedMotion && cover.still !== undefined ? "" : undefined
+            }
             aria-hidden="true"
             style={FILL}
          >
             <ErrorBoundary fallback={SCENE_FAILED}>
                <Suspense fallback={<div className="skeleton" style={FILL} />}>
-                  <cover.Scene
-                     key={preference}
-                     tint={accent}
-                     variant={cover.variant}
-                  />
+                  <HeldScene still={cover.still}>
+                     <cover.Scene
+                        key={preference}
+                        tint={accent}
+                        variant={cover.variant}
+                     />
+                  </HeldScene>
                </Suspense>
             </ErrorBoundary>
          </div>

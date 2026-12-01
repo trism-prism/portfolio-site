@@ -11,7 +11,9 @@ import { createRoot } from "react-dom/client";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import useFreezeAnimations from "@hooks/useFreezeAnimations";
 import { listProjectCovers } from "@pages/projects/covers/coverRegistry";
+import HeldScene from "@pages/projects/covers/kit/HeldScene";
 import { BASE_GRADIENT } from "@pages/projects/covers/kit/sceneTokens";
+import useMotionPreference from "@hooks/useMotionPreference";
 import { enableLabClock, setLabTime } from "@utils/sceneClock";
 import type { ServiceKey } from "@/types";
 import ServiceAnimation from "@pages/services/ServiceAnimation";
@@ -49,7 +51,8 @@ import "../index.css";
  * animations, paused, so a loop can be stepped frame by frame.
  *
  * Reduced: set localStorage portfolio-motion-preference to "reduced" before
- * loading; the slot freezes its loops at time 0 as ProjectCover does.
+ * loading; the slot holds a registered cover on its still, and anything else
+ * at time 0, as ProjectCover does.
  */
 
 const params = new URLSearchParams(location.search);
@@ -114,7 +117,10 @@ export const Slot = ({
 }) => {
    const ref = useRef<HTMLDivElement>(null);
    const [mount, setMount] = useState(0);
-   useFreezeAnimations(ref);
+   const { reducedMotion } = useMotionPreference();
+   const registered = COVERS.find((c) => c.slug === slug);
+   const still = refName ? undefined : registered?.still;
+   useFreezeAnimations(ref, still);
    /* covers.cjs remounts the scene at a paused fake time, so every loop
       starts together at t = 0 */
    useEffect(() => {
@@ -164,7 +170,6 @@ export const Slot = ({
    }, []);
    const [byName] = useState(() => (refName ? sceneFile(refName) : null));
    if (service) return <ServiceSlot key={mount} serviceKey={service} />;
-   const registered = COVERS.find((c) => c.slug === slug);
    const cover = byName ? { Scene: byName, variant: refVariant } : registered;
    if (!cover) return <p id="error">No cover for {refName ?? slug}.</p>;
    return (
@@ -179,11 +184,24 @@ export const Slot = ({
             background: "#0c1216",
          }}
       >
-         <div data-cover-scene="" aria-hidden="true" style={FILL}>
+         <div
+            data-cover-scene=""
+            data-scene-held={
+               reducedMotion && still !== undefined ? "" : undefined
+            }
+            aria-hidden="true"
+            style={FILL}
+         >
             <Suspense
                fallback={<div style={{ ...FILL, background: BASE_GRADIENT }} />}
             >
-               <cover.Scene key={mount} tint={tint} variant={cover.variant} />
+               <HeldScene still={still}>
+                  <cover.Scene
+                     key={mount}
+                     tint={tint}
+                     variant={cover.variant}
+                  />
+               </HeldScene>
             </Suspense>
          </div>
          <div

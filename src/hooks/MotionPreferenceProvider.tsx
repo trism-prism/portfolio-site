@@ -59,8 +59,11 @@ export const MotionPreferenceProvider = ({
    // already on the page in place instead of remounting the tree, which would
    // drop drafts, filters and focus. A layout effect runs before the motion
    // components start this commit's animations in their passive effects.
+   // A project cover held on its still in Reduced keeps its loops running
+   // to be held there (HeldScene), so its elements are left as they are.
    useLayoutEffect(() => {
       for (const node of document.querySelectorAll("*")) {
+         if (node.closest("[data-scene-held]")) continue;
          const element = visualElementStore.get(node);
          if (element) element.shouldReduceMotion = reducedMotion;
       }
