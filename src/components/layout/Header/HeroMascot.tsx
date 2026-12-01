@@ -30,6 +30,7 @@ import {
    IDLE,
    SEAT,
    SEATWAVE,
+   SEAT_WAVE_ORDER,
    WAVE,
    onSprite,
    seatWaveAt,
@@ -305,10 +306,17 @@ const HeroMascot = ({
             cancelAnimationFrame(raf);
             raf = 0;
             if (!held && !away && !inRoutine && reducedRef.current) {
+               // Reduced (answer 3): still, and the wave's raised hand swapped
+               // in at once while the pointer is on it.
                pose =
-                  place === "ledge"
-                     ? { clip: "seat", frame: 0 }
-                     : { clip: "idle", frame: 0 };
+                  place !== "ledge"
+                     ? { clip: "idle", frame: 0 }
+                     : over
+                       ? {
+                            clip: "seatwave",
+                            frame: Math.max(...SEAT_WAVE_ORDER),
+                         }
+                       : { clip: "seat", frame: 0 };
                draw();
             }
             return;
@@ -563,10 +571,18 @@ const HeroMascot = ({
          if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
          const now = hit(e.clientX, e.clientY);
          if (now && !over) greetNow();
+         const changed = now !== over;
          over = now;
+         if (changed && reducedRef.current) sync();
       };
       const onDown = (e: PointerEvent) => {
-         if (e.pointerType === "touch" && hit(e.clientX, e.clientY)) greetNow();
+         if (e.pointerType !== "touch") return;
+         const now = hit(e.clientX, e.clientY);
+         if (now) greetNow();
+         if (reducedRef.current && now !== over) {
+            over = now;
+            sync();
+         }
       };
       window.addEventListener("pointermove", onMove, { passive: true });
       window.addEventListener("pointerdown", onDown, { passive: true });

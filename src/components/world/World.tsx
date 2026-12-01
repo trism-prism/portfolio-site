@@ -32,6 +32,7 @@ const STRIP_A = 320;
 const STRIP_B = 480;
 const COLUMN = 1040;
 
+/* A data URL: the site's CSP allows data: images, not blob:. */
 const toUrl = (c: Canvas) =>
    new Promise<string>((resolve) => {
       const el = document.createElement("canvas");
@@ -42,7 +43,7 @@ const toUrl = (c: Canvas) =>
       const img = ctx.createImageData(c.w, c.h);
       img.data.set(c.data);
       ctx.putImageData(img, 0, 0);
-      el.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : ""));
+      resolve(el.toDataURL("image/png"));
    });
 
 const docTop = (id: string) => {
@@ -64,7 +65,6 @@ const World = () => {
       const rainCanvas = weatherRef.current;
       if (!root || !l1 || !l2 || !rainCanvas) return;
       let dead = false;
-      let urls: string[] = [];
       let paintedW = 0;
       let layoutTimer = 0;
       let zones = { rainTo: 0, motesFrom: 0, motesTo: 0 };
@@ -137,9 +137,7 @@ const World = () => {
             ...jobs.map(([, c]) => toUrl(c)),
             ...flanks.map(([, c]) => toUrl(c)),
          ]);
-         if (dead) return next.forEach((u) => u && URL.revokeObjectURL(u));
-         urls.forEach((u) => u && URL.revokeObjectURL(u));
-         urls = next;
+         if (dead) return;
          jobs.forEach(([cls], i) => {
             const n = el(cls);
             if (n) n.style.backgroundImage = next[i] ? `url(${next[i]})` : "";
@@ -191,7 +189,6 @@ const World = () => {
          window.clearTimeout(layoutTimer);
          window.clearTimeout(paintTimer);
          weather.destroy();
-         urls.forEach((u) => u && URL.revokeObjectURL(u));
       };
    }, [reducedMotion]);
 
