@@ -142,11 +142,10 @@ const ZoomControls = ({ isMobile, zoomIdx, setZoomIdx }: ZoomControlsProps) => (
       >
          <ZoomOut size={14} />
       </button>
-      {!isMobile && (
-         <span className="lh-cv-zoom">
-            {Math.round(ZOOM_STEPS[zoomIdx] * 100)}%
-         </span>
-      )}
+      {/* The readout shows on phones too (spec 6.09, one row with its %). */}
+      <span className="lh-cv-zoom" data-compact={isMobile || undefined}>
+         {Math.round(ZOOM_STEPS[zoomIdx] * 100)}%
+      </span>
       <button
          onClick={() =>
             setZoomIdx((i) => Math.min(ZOOM_STEPS.length - 1, i + 1))

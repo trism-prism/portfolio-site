@@ -3176,6 +3176,10 @@ html[data-motion="reduced"] .lh-pool {
    text-align: center;
 }
 
+.lh-cv-zoom[data-compact] {
+   min-width: 34px;
+}
+
 /* Phones: Download as a square stone action, the arrow alone. */
 :is(.lh-plate, .lh-prism).lh-btn.lh-cv-download-icon {
    width: 44px;
