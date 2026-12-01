@@ -100,6 +100,7 @@ export const Metrics = ({ items }: Readonly<MetricsProps>) => {
                }}
             >
                <dt
+                  className="lh-metric-label"
                   style={{
                      ...CAPTION_STYLE,
                      order: 1,

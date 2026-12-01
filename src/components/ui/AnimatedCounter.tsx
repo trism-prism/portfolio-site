@@ -1,11 +1,9 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useInView } from "motion/react";
-import NumberFlow from "@number-flow/react";
 import useMotionPreference from "@hooks/useMotionPreference";
 
 interface Props {
    value: string | number;
-   duration?: number;
    /** One step smaller, for counters set three across on a phone. */
    compact?: boolean;
    /** Take the size and colour of the text around it, for a value in a label. */
@@ -19,8 +17,7 @@ const isDigit = (ch: string | undefined) =>
  * Split a display value into an optional prefix (e.g. "~"), the number
  * (thousands separators and one decimal point allowed, e.g. "1,800" or
  * "9.5") and a trailing suffix (e.g. "+", "k", "/10"). A single left-to-right
- * scan, so no input can make it backtrack. decimals drives toFixed so values
- * like a CGPA of 9.5 animate and land correctly; separators are kept.
+ * scan, so no input can make it backtrack.
  */
 const parseCounterValue = (str: string) => {
    let start = 0;
@@ -51,68 +48,64 @@ const parseCounterValue = (str: string) => {
    };
 };
 
+/** The count-up (spec 6.07, 7): 450 ms on cubic-bezier(0.22, 1, 0.36, 1),
+    close enough as a quintic ease-out. */
+const COUNT_MS = 450;
+const easeOut = (t: number) => 1 - (1 - t) ** 5;
+
+/**
+ * A number that counts up once half in view, as plain text: no digit reels,
+ * so nothing is clipped mid-roll, and lining tabular figures so the width
+ * never wobbles (spec 6.07). Reduced shows the final value at once.
+ */
 const AnimatedCounter = ({
    value,
-   duration = 2,
    compact = false,
    inline = false,
 }: Readonly<Props>) => {
    const ref = useRef<HTMLSpanElement>(null);
    const { reducedMotion } = useMotionPreference();
    const inView = useInView(ref, { once: true, amount: 0.5 });
-
-   // Parse an optional prefix (e.g. "~"), the number (thousands separators and
-   // one decimal point allowed, e.g. "1,800" or "9.5") and a trailing suffix
-   // (e.g. "+", "k", "/10"). decimals drives toFixed so values like a CGPA of
-   // 9.5 animate and land correctly instead of being truncated to an integer;
-   // a value written with separators keeps them.
    const { prefix, numericValue, decimals, grouped, suffix } = useMemo(
       () => parseCounterValue(String(value)),
       [value],
    );
+   const [counted, setCounted] = useState(0);
+   const shown = reducedMotion ? numericValue : counted;
 
-   // Digits roll into place (NumberFlow) once the tile is half in view: each
-   // digit spins on its own wheel instead of a counter ticking through every
-   // value. Reduced renders the final value with no animation. NumberFlow's
-   // own OS reduced-motion check is off: only the in-app Full/Reduced setting
-   // decides, like every other animation on the site.
-   const shown = inView || reducedMotion ? numericValue : 0;
-   const timing = {
-      duration: duration * 1000 * 0.6,
-      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-   };
+   useEffect(() => {
+      if (reducedMotion || !inView) return;
+      let frame = 0;
+      const start = performance.now();
+      const step = (now: number) => {
+         const t = Math.min(1, (now - start) / COUNT_MS);
+         setCounted(numericValue * easeOut(t));
+         if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+      return () => cancelAnimationFrame(frame);
+   }, [inView, numericValue, reducedMotion]);
+
+   const text = shown.toLocaleString("en-US", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+      useGrouping: grouped,
+   });
 
    // Short suffixes ("+", "k") read as part of the number; long ones
    // (" merged + 12 open") are annotations and shrink so they don't dominate.
    const suffixIsAnnotation = suffix.trim().length > 2;
-   const affix = inline ? undefined : "text-accent-blue-light/70";
 
    return (
       <span
          ref={ref}
-         className={
-            inline
-               ? "tabular-nums"
-               : `font-mono ${compact ? "text-2xl" : "text-3xl"} font-bold text-accent-blue-light tabular-nums`
-         }
+         className={inline ? "lh-tabular" : "lh-counter lh-tabular"}
+         data-compact={compact || undefined}
       >
-         {prefix && <span className={affix}>{prefix}</span>}
-         <NumberFlow
-            value={shown}
-            animated={!reducedMotion}
-            respectMotionPreference={false}
-            locales="en-US"
-            format={{
-               minimumFractionDigits: decimals,
-               maximumFractionDigits: decimals,
-               useGrouping: grouped,
-            }}
-            spinTiming={timing}
-            transformTiming={timing}
-         />
+         {prefix && <span>{prefix}</span>}
+         <span>{text}</span>
          {suffix && (
             <span
-               className={affix}
                style={
                   suffixIsAnnotation
                      ? { fontSize: "0.5em", fontWeight: 600 }

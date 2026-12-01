@@ -524,24 +524,6 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
 }
 
 /* ===== About portrait (AvatarFace): slow idle float ===== */
-.avatar-face {
-   animation: avatar-float 4.5s ease-in-out infinite;
-}
-
-@keyframes avatar-float {
-   0%,
-   100% {
-      transform: translateY(0);
-   }
-   50% {
-      transform: translateY(-3px);
-   }
-}
-
-html[data-motion="reduced"] .avatar-face {
-   animation: none;
-}
-
 /* ===== The travelling mascot's heading places (Mascot.tsx) ===== */
 /* An anchor at the right end of the rule's top edge; the frame's box and the
    canvas (with room for the spell) hang from it, sized and offset by script. */

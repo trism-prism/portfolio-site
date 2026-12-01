@@ -6,7 +6,7 @@ import { fillTemplate } from "@utils/fillTemplate";
 import { formatCount } from "@utils/format";
 import ContributionCalendar from "./ContributionCalendar";
 import SplitBar from "./SplitBar";
-import { LANGUAGE_SHADES } from "./statsTokens";
+import { LANGUAGE_RANK } from "./statsTokens";
 import { Metrics, WideProfileCard } from "./WideProfileCard";
 
 const COPY = getStatsCopy().platforms.github;
@@ -66,11 +66,8 @@ const GitHubCard = ({ username, stats }: Readonly<GitHubCardProps>) => {
                   label: language.name,
                   weight: language.percent,
                   display: `${language.percent}%`,
-                  // GitHub's own colour for the language, as its profile
-                  // draws it (round 48); lilac where GitHub has none.
-                  color:
-                     language.color ??
-                     LANGUAGE_SHADES[i % LANGUAGE_SHADES.length],
+                  // By rank, not by name (answer 8.3): the data is live.
+                  color: LANGUAGE_RANK[i % LANGUAGE_RANK.length],
                }))}
                scale={100}
             />

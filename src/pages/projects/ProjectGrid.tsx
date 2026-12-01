@@ -2,6 +2,7 @@ import { memo } from "react";
 import { AnimatePresence } from "motion/react";
 import type { ProjectWithCategory } from "./projectConstants";
 import ProjectCard from "./ProjectCard";
+import { deskSpans } from "./projectLayout";
 
 interface ProjectGridProps {
    projects: ProjectWithCategory[];
@@ -29,6 +30,10 @@ const ProjectGrid = ({
 }: ProjectGridProps) => {
    const ids = projects.map((project) => project.slug).join(",");
    const layoutKey = `${spotlightSlug}:${ids}`;
+   const spans = deskSpans(
+      projects.length,
+      projects[0]?.slug === spotlightSlug && spotlightSlug !== null,
+   );
 
    return (
       // On the Lantern layer (D-29) the cards are stone plates: no pointer
@@ -42,6 +47,7 @@ const ProjectGrid = ({
                   index={idx}
                   entering={hasFiltered}
                   spotlight={project.slug === spotlightSlug}
+                  span={spans[idx]}
                   layoutKey={layoutKey}
                   onOpen={onOpenProject}
                />

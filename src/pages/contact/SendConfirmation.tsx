@@ -15,11 +15,9 @@ interface SendConfirmationProps {
    senderName: string;
 }
 
-/* The sent state in the search window's look (round 39; the upstream
-   "git push" log is gone): a mono field row with the caret and a key chip,
-   then the result as the window's detail, then the prism action to write
-   another. It settles in once, without a spring (M-4); Reduced shows it at
-   rest. */
+/* The sent state (spec 6.08): one frame, the form card's own. A mono status
+   line, the success mark, the title, the thanks, and the primary action to
+   write another. It settles in once; Reduced shows it at rest. */
 const SendConfirmation = ({ onReset, senderName }: SendConfirmationProps) => {
    const headingRef = useRef<HTMLHeadingElement>(null);
    const { isMobile } = useBreakpoint();
@@ -50,31 +48,28 @@ const SendConfirmation = ({ onReset, senderName }: SendConfirmationProps) => {
          }}
       >
          <motion.div
-            className="lh-window lh-sent-window"
+            className="lh-sent-detail"
             initial={reducedMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: DURATION.default, ease: EASING.cinematic }}
          >
-            <div className="lh-window-field lh-sent-field" aria-hidden="true">
-               <span className="lh-window-caret">›</span>
-               <span className="lh-sent-field-text">{COPY.field}</span>
-               <kbd className="lh-window-key lh-sent-key">{COPY.status}</kbd>
-            </div>
-            <div className="lh-window-detail lh-sent-detail">
-               <CheckCircle size={28} className="lh-sent-mark" />
-               <h3 ref={headingRef} tabIndex={-1} className="lh-sent-title">
-                  {COPY.title}
-               </h3>
-               {senderName && (
-                  <p className="lh-sent-thanks">
-                     {fillTemplate(COPY.thanks, { name: senderName })}
-                  </p>
-               )}
-            </div>
+            <p className="lh-sent-status" aria-hidden="true">
+               <span>{COPY.field}</span>
+               <span className="lh-sent-key">{COPY.status}</span>
+            </p>
+            <CheckCircle size={28} className="lh-sent-mark" />
+            <h3 ref={headingRef} tabIndex={-1} className="lh-sent-title">
+               {COPY.title}
+            </h3>
+            {senderName && (
+               <p className="lh-sent-thanks">
+                  {fillTemplate(COPY.thanks, { name: senderName })}
+               </p>
+            )}
          </motion.div>
          <button
             type="button"
-            className="lh-prism lh-btn lh-btn-sm lh-sent-again"
+            className="lh-prism lh-btn lh-sent-again"
             onClick={onReset}
          >
             {COPY.again}

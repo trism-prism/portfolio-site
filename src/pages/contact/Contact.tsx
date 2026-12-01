@@ -47,9 +47,10 @@ const Contact = () => {
             }}
             variants={staggerContainer}
          >
-            {/* Contact Options - Left Column */}
+            {/* The links (spec 6.08): on desks the column stretches to the
+                form's height, the three cards sharing it, so no hole is left. */}
             <motion.div
-               style={{ display: "flex", flexDirection: "column", gap: 12 }}
+               className="lh-contact-links"
                variants={staggerContainer}
             >
                {contactOptions.map((option) => (

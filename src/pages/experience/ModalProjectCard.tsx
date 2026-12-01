@@ -19,11 +19,12 @@ interface ModalProjectCardProps {
 
 const LAYER_ACCENT = "var(--lh-lilac)";
 
-// 16:9 on phones; the height cap turns it into 2:1 at the 720 px modal width.
+// 16:9 on phones; capped at 240 px (spec 6.02), so Problem and What I built
+// show above the fold at 1280 x 720.
 const BANNER: CSSProperties = {
    width: "100%",
    aspectRatio: "16 / 9",
-   maxHeight: 336,
+   maxHeight: 240,
 };
 
 const Bullets = ({ items }: { items: string[] }) => (

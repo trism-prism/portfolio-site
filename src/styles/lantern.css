@@ -392,9 +392,10 @@ html[data-motion="reduced"] .lh-prism::after {
 /* A clickable card (spec 5.5): the edge lifts to the hover slate (a project
    card's to its category at 45 %, answer 9), the face rises, the card lifts
    2 px and its arrow nudges, over 160 ms. */
+/* translate, not transform: Motion writes transform inline on these cards. */
 .lh-lift {
    transition:
-      transform var(--dur-ui) ease-out,
+      translate var(--dur-ui) ease-out,
       color var(--dur-micro) ease-out;
 }
 
@@ -403,7 +404,7 @@ html[data-motion="reduced"] .lh-prism::after {
    .lh-plate.lh-lift:focus-within {
       --face: var(--lh-panel-hi);
       --edge: var(--hover-edge, var(--lh-line-hi));
-      transform: translateY(-2px);
+      translate: 0 -2px;
    }
 
    .lh-lift:hover .lh-nudge {
@@ -412,7 +413,7 @@ html[data-motion="reduced"] .lh-prism::after {
 }
 
 html[data-motion="reduced"] .lh-plate.lh-lift:is(:hover, :focus-within) {
-   transform: none;
+   translate: none;
 }
 
 /* A monochrome icon tile (answer 8.4): the inset well, cut 4, the glyph in
@@ -552,7 +553,7 @@ body {
 }
 
 .lh-intro {
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 16px;
    line-height: 1.6;
@@ -822,7 +823,7 @@ html[data-motion="reduced"] .lh-pool {
 
 .lh-panel-text {
    margin: 0;
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 15px;
    line-height: 1.65;
@@ -858,20 +859,48 @@ html[data-motion="reduced"] .lh-pool {
    line-height: 1.4;
 }
 
-/* The portrait: a stone porthole, its corners stepped like every plate. */
-.lh-disc {
-   --cut: 24px;
-   --focus-ring: var(--ring-lg);
+/* About (spec 6.01, answer 1): portrait and bio side by side from 768 px,
+   40 / 60, the portrait centred against the bio. */
+.lh-about {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 32px;
+   align-items: center;
 }
 
-/* The picture's window: the frame's face, cut to the same chamfer. */
+.lh-about-portrait {
+   display: flex;
+   justify-content: center;
+}
+
+@media (min-width: 768px) {
+   .lh-about {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 48px;
+   }
+}
+
+/* The frame: an octagon cut 24, a 1 px slate edge, a cyan glint along the
+   inner top rim, ticks in the cuts. */
+.lh-plate.lh-disc {
+   --cut: 24px;
+   --face:
+      linear-gradient(var(--lh-cyan), var(--lh-cyan)) 50% 1px /
+         calc(100% - 2 * var(--cut)) 1px no-repeat,
+      var(--lh-abyss);
+   --focus-ring: var(--ring-lg);
+   display: block;
+   width: 256px;
+   height: 256px;
+   cursor: default;
+}
+
+/* The picture's window: the frame's face, cut to the same chamfer, with the
+   vignette over its outer 15 %. */
 .lh-disc-view {
    --f: calc(var(--cut) - 0.6px);
    position: absolute;
-   inset: var(--lh-edge);
-   display: flex;
-   align-items: center;
-   justify-content: center;
+   inset: 2px 1px 1px;
    overflow: hidden;
    clip-path: polygon(
       var(--f) 0,
@@ -885,14 +914,47 @@ html[data-motion="reduced"] .lh-pool {
    );
 }
 
-/* The stack ring's tiles: stone, each glyph in its brand colour (as the hero). */
-.lh-orbit-tile {
-   color: var(--brand, var(--lh-muted));
-   cursor: default;
+.lh-disc-view img {
+   display: block;
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
 }
 
-.lh-orbit-track {
-   stroke: var(--lh-line);
+.lh-disc-view::after {
+   content: "";
+   position: absolute;
+   inset: 0;
+   background: radial-gradient(
+      closest-side,
+      transparent 85%,
+      rgb(8 11 18 / 0.85) 100%
+   );
+   pointer-events: none;
+}
+
+/* The bio card: one panel, four rows split by hairlines. */
+.lh-plate.lh-panel.lh-bio {
+   display: flex;
+   flex-direction: column;
+   gap: 0;
+   padding: 4px 18px;
+}
+
+.lh-bio-row {
+   display: flex;
+   align-items: flex-start;
+   gap: 14px;
+   padding: 14px 0;
+}
+
+.lh-bio-row + .lh-bio-row {
+   border-top: 1px solid var(--lh-line);
+}
+
+.lh-plate.lh-icon-tile.lh-bio-icon {
+   width: 32px;
+   height: 32px;
 }
 
 /* --- A section's own text defaults to the layer's body face --- */
@@ -1012,7 +1074,7 @@ html[data-motion="reduced"] .lh-pool {
 }
 
 .lh-entry-text {
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
 }
 
@@ -1046,7 +1108,7 @@ html[data-motion="reduced"] .lh-pool {
    display: flex;
    align-items: flex-start;
    gap: 10px;
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 14px;
    line-height: 1.6;
@@ -1336,7 +1398,7 @@ html[data-motion="reduced"] .lh-pool {
 }
 
 .case-brief.lh-brief dd {
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 14px;
 }
@@ -1696,7 +1758,7 @@ html[data-motion="reduced"] .lh-pool {
 }
 
 .lh-projects .project-card-summary {
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 15px;
 }
@@ -1746,7 +1808,7 @@ html[data-motion="reduced"] .lh-pool {
    display: flex;
    align-items: flex-start;
    gap: 10px;
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 14px;
    line-height: 1.6;
@@ -1834,7 +1896,7 @@ html[data-motion="reduced"] .lh-pool {
 }
 
 .lh-projects .contribution-title {
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 14px;
 }
@@ -1993,7 +2055,7 @@ html[data-motion="reduced"] .lh-pool {
    display: flex;
    align-items: flex-start;
    gap: 10px;
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 15px;
    line-height: 1.55;
@@ -2034,10 +2096,6 @@ html[data-motion="reduced"] .lh-pool {
    color: var(--lh-text);
    font-family: var(--lh-display);
    font-weight: 400;
-   /* Young Serif's figures hang below a line-height of 1; the counter's roll
-      masks to the line box plus half this band each side (default 0.25em),
-      so the tails were cut mid-roll (B6, prelaunch review). */
-   --number-flow-mask-height: 0.6em;
    /* Lining figures in the metrics: Young Serif's old-style ones hung below
       the line beside the mono labels (D7, prelaunch review). */
    font-variant-numeric: lining-nums tabular-nums;
@@ -2140,20 +2198,56 @@ html[data-motion="reduced"] .lh-pool {
    font-weight: 650;
 }
 
-/* The contribution calendar: square cells, empty days in stone, active days
-   in GitHub's own greens from calendar.css (Tristan's round 10 pick: the
-   convention people recognise), no loading pulse (M-4), a flat stone tip and
-   picker. */
+/* Three captions across a phone (spec 6.07): 11 px at 375 and under, so
+   Contributions, Pull requests and Longest streak keep 8 px between them. */
+@media (max-width: 375px) {
+   .lh-stats .lh-metric-label {
+      font-size: 11px !important;
+   }
+}
+
+/* A count-up figure (spec 2.2, 6.07): the display face, lining tabular
+   figures, the stat size. */
+.lh-counter {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: var(--fs-stat);
+   line-height: 1;
+}
+
+.lh-counter[data-compact] {
+   font-size: 1.5rem;
+}
+
+/* The contribution calendar (answer 8.2): square cells in the lantern's
+   cyan, stepped from the stone; today a faint cyan outline, not a white one
+   that looks clickable. */
 .lh-stats :is(.cal-cell, .cal-swatch) {
    border-radius: 0;
 }
 
 .lh-stats :is(.cal-cell, .cal-swatch)[data-level="0"] {
-   background: var(--lh-line);
+   background: var(--lh-heat-0);
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="1"] {
+   background: var(--lh-heat-1);
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="2"] {
+   background: var(--lh-heat-2);
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="3"] {
+   background: var(--lh-heat-3);
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="4"] {
+   background: var(--lh-cyan);
 }
 
 .lh-stats .cal-cell:is([data-today], [data-active]) {
-   outline-color: var(--lh-text);
+   outline-color: var(--lh-heat-3);
 }
 
 .lh-stats .cal-grid[data-loading] {
@@ -2300,9 +2394,29 @@ html[data-motion="reduced"] .lh-pool {
    white-space: normal;
 }
 
-.lh-contact-icon {
+.lh-plate.lh-icon-tile.lh-contact-icon {
    width: 40px;
    height: 40px;
+   color: var(--lh-text);
+   transition: color var(--dur-micro) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-contact:hover .lh-contact-icon {
+      color: var(--lh-cyan);
+   }
+}
+
+.lh-contact-links {
+   display: flex;
+   flex-direction: column;
+   gap: 12px;
+}
+
+@media (min-width: 1024px) {
+   .lh-contact-links > .lh-contact {
+      flex: 1;
+   }
 }
 
 .lh-contact-body {
@@ -2502,49 +2616,34 @@ html[data-motion="reduced"] .lh-pool {
 }
 
 .lh-sent-thanks {
-   color: var(--lh-muted);
+   color: var(--lh-ink);
    font-family: var(--lh-body);
    font-size: 15px;
 }
 
-/* The sent state in the search window's look (round 39): the window's
-   double stone edge, its mono field row and key chip, then the result as its
-   detail. Layout here because the palette's own sheet loads only with it. */
-.lh-sent-window {
-   margin: 0;
-   min-width: 0;
-   background: var(--lh-bg);
-}
-
-.lh-sent-field {
-   display: flex;
-   align-items: center;
-   gap: 10px;
-   padding: 12px 14px;
-}
-
-.lh-sent-field-text {
-   flex: 1;
-   min-width: 0;
-   color: var(--lh-text);
-}
-
-.lh-sent-key {
-   padding: 3px 7px;
-   font-size: 12px;
-}
-
+/* The sent state (spec 6.08): everything in the form card's one frame. */
 .lh-sent-detail {
    display: grid;
    justify-items: start;
-   gap: 6px;
-   padding: 16px 14px 18px;
+   gap: 10px;
    text-align: left;
 }
 
-/* Send another: the prism action, centred under the window. */
+.lh-sent-status {
+   display: flex;
+   gap: 10px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-sent-key {
+   color: var(--lh-cyan);
+}
+
+/* Send another: the primary action, under the message. */
 .lh-prism.lh-sent-again {
-   align-self: center;
+   align-self: flex-start;
 }
 
 /* A toast (spec 5.5): the raised face, a 1 px edge in its meaning's tone

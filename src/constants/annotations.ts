@@ -33,7 +33,7 @@ const PINS: PinTarget[] = [
          el.getAttribute("aria-label") === getUiCopy().nav.palette_label,
    },
    { id: "headline", selector: "#hero h1" },
-   { id: "bust", selector: ".avatar-face" },
+   { id: "bust", selector: ".lh-portrait" },
    // The heading place the travelling mascot is at: its perch is a zero-size
    // anchor on the rule, and the sprite's frame box is the one with a size.
    { id: "mascot", selector: ".mascot-frame[data-shown]" },

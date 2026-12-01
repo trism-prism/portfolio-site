@@ -43,7 +43,8 @@
    prelaunch review). The scenes fit any box, as the spotlight shows. */
 @media (min-width: 768px) {
    [role="dialog"] .project-cover {
-      aspect-ratio: 12 / 5;
+      aspect-ratio: auto;
+      height: 250px;
    }
 }
 
@@ -453,4 +454,55 @@ html:not([data-motion="reduced"]) .compare-slider:active .compare-knob {
    text-transform: uppercase;
    color: var(--color-text-muted);
    padding-top: 2px;
+}
+
+/* ===== The Nocturnal Atelier grid (spec 6.05): six columns on desks,
+   spans set per card by ProjectGrid's no-orphan rule; two on tablets; one on
+   phones. Cards read in full (no mid-word clamp: up to four lines, the
+   actions aligned along the foot). ===== */
+.project-card-summary {
+   -webkit-line-clamp: 4;
+   line-clamp: 4;
+}
+
+@media (min-width: 1024px) {
+   .project-grid,
+   .project-grid:has(> :only-child):not(:has(.project-card--spotlight)),
+   .project-grid:has(> :nth-child(2):last-child):not(
+         :has(.project-card--spotlight)
+      ) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      justify-content: stretch;
+   }
+
+   .project-grid > [data-span="2"] {
+      grid-column: span 2;
+   }
+
+   .project-grid > [data-span="3"] {
+      grid-column: span 3;
+   }
+
+   .project-grid > .project-card--spotlight {
+      grid-column: 1 / -1;
+      grid-template-columns: 1.1fr 1fr;
+   }
+
+   .project-grid > [data-span="2"]:only-child {
+      grid-column: 3 / span 2;
+   }
+}
+
+/* Phones (spec 6.05): compact tabs, so All, Featured, Community and Others
+   hold one row at 400. */
+@media (max-width: 767px) {
+   .project-filters {
+      gap: 6px;
+   }
+
+   .project-filters .lh-plate.lh-chip.lh-filter {
+      gap: 5px;
+      padding: 0 8px;
+      font-size: 13px;
+   }
 }

@@ -1,32 +1,16 @@
 import { useMemo } from "react";
-import { motion, type Variants } from "motion/react";
+import { motion } from "motion/react";
 import { getAbout, getAvailability } from "@data/personal";
 import { getCertifications, getCodingPlatformStats } from "@data/achievements";
 import { getSectionCopy } from "@data/sections";
 import { staggerContainer, fadeInLeft, fadeInRight } from "@utils/animations";
 import { MAX_WIDTH } from "@/constants/theme";
-import DevAvatar from "@components/ui/DevAvatar";
+import AboutPortrait from "./AboutPortrait";
 import useBreakpoint from "@hooks/useBreakpoint";
 import PageSection from "@components/layout/PageSection";
-import CharacterReveal from "@components/ui/CharacterReveal";
 import HighlightCard from "./HighlightCard";
 import QuickFacts from "./QuickFacts";
 import { aboutFacts, fillAbout } from "../../../scripts/lib/about-facts.js";
-
-/* The bio fades in as one block; its highlight cards then cascade in behind
-   it. Colocated because the shared staggerContainer runs a tighter step, and
-   the cards must not carry the delay themselves (see HighlightCard). */
-const HIGHLIGHT_STAGGER_S = 0.08;
-const HIGHLIGHT_LEAD_S = 0.15;
-const highlightsContainer: Variants = {
-   hidden: {},
-   visible: {
-      transition: {
-         staggerChildren: HIGHLIGHT_STAGGER_S,
-         delayChildren: HIGHLIGHT_LEAD_S,
-      },
-   },
-};
 
 const About = () => {
    const aboutInfo = getAbout();
@@ -49,41 +33,15 @@ const About = () => {
    return (
       <PageSection id="about" title={title} subtitle={subtitle}>
          <div style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}>
-            <motion.div
-               style={{
-                  display: "grid",
-                  gridTemplateColumns: isMobile
-                     ? "minmax(0, 1fr)"
-                     : "repeat(2, minmax(0, 1fr))",
-                  gap: isMobile ? 32 : 56,
-                  alignItems: "center",
-               }}
-               variants={staggerContainer}
-            >
-               {/* Left - Avatar */}
-               <motion.div
-                  variants={fadeInLeft}
-                  style={{ display: "flex", justifyContent: "center" }}
-               >
-                  <div
-                     style={
-                        isMobile
-                           ? {
-                                width: 256,
-                                height: 256,
-                                transform: "scale(0.8)",
-                                transformOrigin: "top left",
-                             }
-                           : undefined
-                     }
-                  >
-                     <DevAvatar />
-                  </div>
+            {/* Spec 6.01: the portrait (40 %) beside the bio (60 %) from
+                768 px, centred against it; stacked on phones. */}
+            <motion.div className="lh-about" variants={staggerContainer}>
+               <motion.div variants={fadeInLeft} className="lh-about-portrait">
+                  <AboutPortrait />
                </motion.div>
 
-               {/* Right - Bio */}
                <motion.div variants={fadeInRight}>
-                  {/* Status: a stone plaque with a steady lamp, as the hero's role (M-4) */}
+                  {/* Status: a plaque with a steady lamp, as the hero's role. */}
                   <div
                      className="lh-plate lh-pill lh-pill-wrap"
                      style={{ marginBottom: 20 }}
@@ -92,35 +50,20 @@ const About = () => {
                      <span>{availability}</span>
                   </div>
 
-                  {/* Greeting */}
-                  <CharacterReveal
-                     text={aboutInfo.greeting.replace(/^[^\s]+\s/, "")}
-                     as="h3"
+                  {/* The greeting, plain: no typewriter (spec 6.01). */}
+                  <h3
                      className="lh-greeting"
-                     style={{
-                        fontSize: isMobile ? 24 : 30,
-                        marginBottom: 16,
-                     }}
-                  />
-
-                  {/* Highlights */}
-                  <motion.div
-                     variants={highlightsContainer}
-                     style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 12,
-                     }}
+                     style={{ fontSize: isMobile ? 24 : 30, marginBottom: 16 }}
                   >
+                     {aboutInfo.greeting.replace(/^[^\s]+\s/, "")}
+                  </h3>
+
+                  {/* One card, the four lines as hairline-divided rows. */}
+                  <div className="lh-plate lh-panel lh-bio">
                      {highlights.map(({ key, text }, i) => (
-                        <HighlightCard
-                           key={key}
-                           text={text}
-                           index={i}
-                           isMobile={isMobile}
-                        />
+                        <HighlightCard key={key} text={text} index={i} />
                      ))}
-                  </motion.div>
+                  </div>
                </motion.div>
             </motion.div>
 

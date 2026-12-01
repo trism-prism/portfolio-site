@@ -27,13 +27,15 @@ export const CAPTION_STYLE: CSSProperties = {
 // heatmap's greens: a convention people read); these shades are only for a
 // language GitHub gives no colour, alternating strong and weak.
 const LILAC = LANTERN.lilac;
-export const LANGUAGE_SHADES = [
-   LILAC,
-   `${LILAC}73`,
-   `${LILAC}cc`,
-   `${LILAC}40`,
-   `${LILAC}99`,
-   `${LILAC}26`,
+/* Languages by rank (answer 8.3): six distinct swatches, given in order of
+   share. The data is live, so a colour belongs to a place, not a name. */
+export const LANGUAGE_RANK = [
+   LANTERN.lang1,
+   LANTERN.lang2,
+   LANTERN.cyan,
+   LANTERN.lang4,
+   LANTERN.lang5,
+   LANTERN.lang6,
 ];
 
 // Difficulty reads as lilac strength, hard at full strength.

@@ -15,8 +15,6 @@ const SOURCES = import.meta.glob<string>(
       "/src/components/layout/Navigation/*.tsx",
       "/src/components/ui/MotionPreferenceControl.tsx",
       "/src/components/ui/SectionHeader.tsx",
-      "/src/components/ui/DevAvatar.tsx",
-      "/src/components/ui/AvatarMark.tsx",
       "/src/pages/about/*.tsx",
       "/src/pages/experience/Experience.tsx",
       "/src/pages/experience/TimelineCardContent.tsx",
@@ -90,8 +88,6 @@ const ON_LAYER = [
    "src/pages/about/About.tsx",
    "src/pages/about/HighlightCard.tsx",
    "src/pages/about/QuickFacts.tsx",
-   "src/components/ui/DevAvatar.tsx",
-   "src/components/ui/AvatarMark.tsx",
    // Experience's timeline (D-29). The shared timeline parts opt in by prop,
    // so they still hold upstream's look for Education until it moves.
    "src/pages/experience/Experience.tsx",

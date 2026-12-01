@@ -27,6 +27,8 @@ interface ProjectCardProps {
    /** Mounted by a filter change (short rise, index stagger), not the first scroll reveal. */
    entering?: boolean;
    spotlight?: boolean;
+   /** Its desk column span (ProjectGrid's no-orphan rule). */
+   span?: number;
    /** Names the visible list; layout is measured only when it changes. */
    layoutKey?: string;
    onOpen?: (project: ProjectWithCategory) => void;
@@ -68,6 +70,7 @@ const ProjectCard = ({
    index = 0,
    entering = false,
    spotlight = false,
+   span = 2,
    layoutKey,
    onOpen,
    ref,
@@ -100,8 +103,15 @@ const ProjectCard = ({
    return (
       <motion.div
          ref={composedRef}
-         className={`lh-plate lh-project${spotlight ? " project-card--spotlight" : ""}`}
-         style={{ "--project-accent": colors.accent } as CSSProperties}
+         className={`lh-plate lh-project lh-lift${spotlight ? " project-card--spotlight lh-ticks" : ""}`}
+         data-span={span}
+         style={
+            {
+               "--project-accent": colors.accent,
+               // Answer 9: the edge takes the category at 45 % on hover only.
+               "--hover-edge": `color-mix(in srgb, ${colors.accent} 45%, transparent)`,
+            } as CSSProperties
+         }
          layout="position"
          layoutDependency={layoutKey}
          initial={{ opacity: 0, y: entrance.rise }}
