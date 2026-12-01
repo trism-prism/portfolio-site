@@ -1,5 +1,4 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
-import { useLenis } from "lenis/react";
 
 // Same nav offset section navigation scrolls with.
 const NAV_OFFSET = 64;
@@ -18,7 +17,6 @@ interface Anchor {
  * heading comes into view under the nav instead.
  */
 const useScrollAnchor = (sectionId: string) => {
-   const lenis = useLenis();
    const anchorRef = useRef<Anchor | null>(null);
 
    const hold = useCallback((el: HTMLElement) => {
@@ -31,11 +29,8 @@ const useScrollAnchor = (sectionId: string) => {
       if (!anchor) return;
       anchorRef.current = null;
 
-      // Lenis owns scrolling in Full mode; Reduced unmounts it.
-      const scrollTo = (top: number) => {
-         if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
-         else globalThis.scrollTo({ top, behavior: "instant" });
-      };
+      const scrollTo = (top: number) =>
+         globalThis.scrollTo({ top, behavior: "instant" });
       const delta = anchor.el.isConnected
          ? anchor.el.getBoundingClientRect().top - anchor.top
          : Number.NaN;

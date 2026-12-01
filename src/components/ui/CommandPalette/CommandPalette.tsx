@@ -455,10 +455,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                </div>
                <p className="palette-lead">{COPY.leads[shownTab]}</p>
             </div>
-            <Command.List
-               className="palette-list lh-window-entries"
-               data-lenis-prevent
-            >
+            <Command.List className="palette-list lh-window-entries">
                {body}
             </Command.List>
             {/* Desks: the chosen entry's name and line; gone on no match. */}

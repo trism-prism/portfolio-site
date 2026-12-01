@@ -1,5 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
-import { ReactLenis } from "lenis/react";
+import { lazy, Suspense } from "react";
 import "@utils/chunkReload";
 // Measures the display rate at startup, before any scene loop starts.
 import "@utils/sceneClock";
@@ -15,25 +14,8 @@ import AnnotationsHost from "@components/ui/Annotations/AnnotationsHost";
 import { BreakpointProvider } from "@hooks/BreakpointProvider";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import { SectionNavigationProvider } from "@hooks/SectionNavigationProvider";
-import useMotionPreference from "@hooks/useMotionPreference";
-import useLenisOnDemand from "@hooks/useLenisOnDemand";
 import { CONTENT_SECTIONS } from "@/constants/sections";
 import { getUiCopy } from "@data/copyShell";
-
-const LENIS_OPTIONS = {
-   lerp: 0.1,
-   smoothWheel: true,
-   wheelMultiplier: 1.1,
-   touchMultiplier: 1.5,
-   syncTouch: false,
-   // Lenis defaults this to true and then makes every programmatic scroll
-   // (nav links, footer links, Back to top) jump instantly whenever the OS
-   // prefers reduced motion. Full mode means full motion; the in-app Reduced
-   // mode (which unmounts the Lenis instance) is the only gate.
-   respectReducedMotion: false,
-   // useLenisOnDemand runs the frame loop only while a smooth scroll moves.
-   autoRaf: false,
-};
 
 // Below every section, so it stays out of the entry bundle too. The fallback
 // holds roughly the footer's height, so a deep link to the last section lands
@@ -68,22 +50,9 @@ const SECTION_COMPONENTS = {
    contact: Contact,
 };
 
-// Lenis exposes its root instance to sibling useLenis consumers. Keeping it
-// beside the page lets Reduced destroy scrolling without remounting content.
-const SmoothScroll = ({ children }: { children: ReactNode }) => {
-   const { reducedMotion } = useMotionPreference();
-   useLenisOnDemand();
-   return (
-      <>
-         {!reducedMotion && <ReactLenis root options={LENIS_OPTIONS} />}
-         {children}
-      </>
-   );
-};
-
 const AppContent = () => {
    return (
-      <SmoothScroll>
+      <>
          <SectionNavigationProvider>
             <ErrorBoundary>
                <ScrollProgress />
@@ -121,7 +90,7 @@ const AppContent = () => {
                </div>
             </ErrorBoundary>
          </SectionNavigationProvider>
-      </SmoothScroll>
+      </>
    );
 };
 

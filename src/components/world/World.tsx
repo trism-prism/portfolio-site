@@ -15,7 +15,7 @@ import {
    type Canvas,
    type Painting,
 } from "./paintWorld";
-import { createWeather } from "./weather";
+import { RAIN, rainTile } from "./rain";
 
 /* The world behind the page (Tristan, 2026-12-01; paintWorld.ts): fixed,
    behind everything, decorative, pointer-events none.
@@ -25,13 +25,15 @@ import { createWeather } from "./weather";
      arcade that the footer continues; placed from the sections' real
      positions, so the vault falls at About's foot and the arcade meets the
      footer;
-   - rain (weather.ts): three depths, heavier as the page descends;
+   - rain (rain.ts): three sheets sliding on the compositor, heavier as
+     the page descends;
    - flanks (0.55x, from 768 px): near pillars with lanterns;
    - the light (.world-light, above the page): each flank lantern's glow,
      a faint wash of its colour, so its light lands on the cards beside it
      too, flickering; two strips only as wide as the lanterns' reach.
-   One passive scroll handler writes --sy on the world and the light; only
-   transforms move. Each layer is painted in slices across frames (no long
+   The layers move by scroll-driven CSS animations on the compositor (a
+   scroll handler writing --sy where those are missing); only transforms
+   move. Each layer is painted in slices across frames (no long
    task), once per width. Reduced holds every layer at 0, the rain off and
    the lanterns steady. */
 
@@ -114,15 +116,13 @@ const World = () => {
    const rootRef = useRef<HTMLDivElement>(null);
    const lightLRef = useRef<HTMLDivElement>(null);
    const lightRRef = useRef<HTMLDivElement>(null);
-   const weatherRef = useRef<HTMLCanvasElement>(null);
    const { reducedMotion } = useMotionPreference();
 
    useEffect(() => {
       const root = rootRef.current;
       const lightL = lightLRef.current;
       const lightR = lightRRef.current;
-      const rainCanvas = weatherRef.current;
-      if (!root || !lightL || !lightR || !rainCanvas) return;
+      if (!root || !lightL || !lightR) return;
       const q = <T extends Element>(sel: string, from: Element = root) =>
          from.querySelector<T>(sel);
       const far = q<HTMLElement>(".world-far > div");
@@ -146,11 +146,24 @@ const World = () => {
       let topH = 0;
       let fw = 0;
       let layoutTimer = 0;
-      let depth = 0; // how far down the page, 0 to 1, for the rain
-      const weather = createWeather(rainCanvas, () => ({
-         depth,
-         flank: fw,
-      }));
+      // The rain's sheets: drawn once; CSS slides them (rain.ts).
+      for (const [cls, sheet, seed] of [
+         [".world-rain-far", RAIN.far, 7],
+         [".world-rain-mid", RAIN.mid, 19],
+         [".world-rain-near-l", RAIN.near, 31],
+         [".world-rain-near-r", RAIN.near, 43],
+      ] as const) {
+         const el = q<HTMLElement>(cls);
+         if (!el) continue;
+         el.style.backgroundImage = `url(${rainTile(sheet, seed)})`;
+         el.style.setProperty("--tile", `${sheet.h}px`);
+         el.style.setProperty(
+            "--fall",
+            `${(sheet.h / sheet.speed).toFixed(3)}s`,
+         );
+      }
+      const nearL = q<HTMLElement>(".world-rain-near-l");
+      const nearR = q<HTMLElement>(".world-rain-near-r");
 
       const place = () => {
          layoutTimer = 0;
@@ -192,6 +205,11 @@ const World = () => {
             el.style.width = fw ? `${fw + FLANK_LAMP_OUT + GLOW_REACH}px` : "0";
          glowsL.style.height = `${flankH}px`;
          glowsR.style.height = `${flankH}px`;
+         for (const el of [nearL, nearR]) if (el) el.style.width = `${fw}px`;
+         // The scroll-driven layers (lantern.css) move by their rate times
+         // the page's scroll range.
+         for (const el of [root, lightL, lightR])
+            el.style.setProperty("--max", String(max));
          const lamps: number[] = [];
          for (let t = 0; t < flankH; t += FLANK_TILE)
             for (const y of FLANK_LAMPS) lamps.push(t + y);
@@ -267,24 +285,25 @@ const World = () => {
       // Paint once the page has had its first frames, then on width changes.
       const paintTimer = window.setTimeout(() => void paint(), 300);
 
+      // Where scroll-driven animations run (Chrome, Edge), CSS moves the
+      // layers on the compositor; elsewhere this handler writes --sy.
+      const scrollDriven =
+         typeof CSS !== "undefined" &&
+         CSS.supports("animation-timeline: scroll()");
       let frame = 0;
       function onScroll() {
+         if (scrollDriven) return;
          frame ||= requestAnimationFrame(() => {
             frame = 0;
             const y = reducedMotion ? 0 : window.scrollY;
             root!.style.setProperty("--sy", String(y));
             lightL!.style.setProperty("--sy", String(y));
             lightR!.style.setProperty("--sy", String(y));
-            const max = Math.max(
-               1,
-               document.documentElement.scrollHeight - window.innerHeight,
-            );
-            depth = Math.min(1, window.scrollY / max);
          });
       }
-      window.addEventListener("scroll", onScroll, { passive: true });
+      if (!scrollDriven)
+         window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
-      weather.setReduced(reducedMotion);
       const onResize = () => {
          queuePlace();
          void paint();
@@ -303,7 +322,6 @@ const World = () => {
          cancelAnimationFrame(frame);
          window.clearTimeout(layoutTimer);
          window.clearTimeout(paintTimer);
-         weather.destroy();
       };
    }, [reducedMotion]);
 
@@ -319,7 +337,13 @@ const World = () => {
                <div className="world-hall" />
                <div className="world-strip-b" />
             </div>
-            <canvas ref={weatherRef} className="world-weather" />
+            <div className="world-rain">
+               <div className="world-rain-far" />
+               <div className="world-rain-mid" />
+               <div className="world-rain-near world-rain-near-l" />
+               <div className="world-rain-near world-rain-near-r" />
+            </div>
+            <div className="world-scrim" />
             <div className="world-layer world-flanks">
                <div className="world-flank-l" />
                <div className="world-flank-r" />

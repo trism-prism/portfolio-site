@@ -503,13 +503,52 @@ body {
    transform: scaleX(-1);
 }
 
-/* The rain's canvas also carries the scrim behind the reading column (one
-   layer, not two): feathered at both sides, 35 %, so the copy keeps its
-   contrast over the world. */
-.world-weather {
+/* The rain (rain.ts): sheets of streaks sliding down one tile at a time on
+   the compositor. Near rain only in the flanks. */
+.world-rain {
    position: absolute;
    inset: 0;
+   overflow: hidden;
+   opacity: 0.75;
+}
+
+.world-rain > div {
+   position: absolute;
+   top: calc(var(--tile, 256px) * -1);
+   bottom: 0;
+   left: 0;
+   right: 0;
+   background-repeat: repeat;
    image-rendering: pixelated;
+   will-change: transform;
+   animation: world-rain-fall var(--fall, 1.2s) linear infinite;
+}
+
+.world-rain > .world-rain-near {
+   right: auto;
+   width: 0;
+}
+
+.world-rain > .world-rain-near-r {
+   left: auto;
+   right: 0;
+}
+
+@keyframes world-rain-fall {
+   to {
+      transform: translate3d(0, var(--tile, 256px), 0);
+   }
+}
+
+html[data-motion="reduced"] .world-rain {
+   display: none;
+}
+
+/* The scrim behind the reading column, feathered at both sides, 35 %, so
+   the copy keeps its contrast over the world. */
+.world-scrim {
+   position: absolute;
+   inset: 0;
    background: linear-gradient(
       90deg,
       transparent,
@@ -520,8 +559,83 @@ body {
 }
 
 @media (max-width: 1199px) {
-   .world-weather {
+   .world-scrim {
       background: rgb(8 11 18 / 0.3);
+   }
+}
+
+/* Where scroll-driven animations run, the layers move on the compositor:
+   each by its rate times the page's scroll range (--max, World.tsx); the
+   rain thickens from about half to all of it down the page. */
+@supports (animation-timeline: scroll()) {
+   .world-far,
+   .world-halls,
+   .world-flanks,
+   .world-light-track,
+   .world-rain {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+   }
+
+   .world-far {
+      animation-name: world-par-far;
+   }
+
+   .world-halls {
+      animation-name: world-par-halls;
+   }
+
+   .world-flanks,
+   .world-light-track {
+      animation-name: world-par-flanks;
+   }
+
+   .world-rain {
+      animation-name: world-rain-depth;
+   }
+
+   html[data-motion="reduced"]
+      :is(.world-far, .world-halls, .world-flanks, .world-light-track) {
+      animation: none;
+      transform: none;
+   }
+}
+
+@keyframes world-par-far {
+   from {
+      transform: translate3d(0, 0, 0);
+   }
+   to {
+      transform: translate3d(0, calc(var(--max, 0) * -0.08px), 0);
+   }
+}
+
+@keyframes world-par-halls {
+   from {
+      transform: translate3d(0, 0, 0);
+   }
+   to {
+      transform: translate3d(0, calc(var(--max, 0) * -0.3px), 0);
+   }
+}
+
+@keyframes world-par-flanks {
+   from {
+      transform: translate3d(0, 0, 0);
+   }
+   to {
+      transform: translate3d(0, calc(var(--max, 0) * -0.55px), 0);
+   }
+}
+
+@keyframes world-rain-depth {
+   from {
+      opacity: 0.5;
+   }
+   to {
+      opacity: 1;
    }
 }
 

@@ -6,6 +6,7 @@ import {
 } from "@utils/sceneClock";
 import useMotionPreference from "./useMotionPreference";
 import { watchVisibility } from "./usePauseOffscreen";
+import { onScrollingChange } from "@utils/scrollQuiet";
 
 /* Motion starts and rebuilds loops after mount, so look for new ones twice a
    second while the slot is in view. */
@@ -105,6 +106,70 @@ const useSceneClock = (ref: RefObject<HTMLElement | null>) => {
          for (const animation of stepped.keys()) {
             if (animation.playState === "paused") animation.play();
          }
+      };
+   }, [ref, reducedMotion]);
+
+   // Screens at 85 Hz or less keep the loops on their own Web Animations
+   // timing, so the shared clock can't hold them while the page scrolls:
+   // pause the SVG loops when a scroll starts and carry them on by the time
+   // that passed when it stops (scrollQuiet.ts). Motion's JS loops hold in
+   // sceneDriver.
+   useEffect(() => {
+      const el = ref.current;
+      if (reducedMotion || !el) return;
+      const held = new Map<Animation, number>();
+      let visible = true;
+      let scrollingNow = false;
+      // Held loops carry on when the scroll stops, if their slot is in view;
+      // one that scrolled away waits until it is back (usePauseOffscreen
+      // skips paused loops, so it would never restart them).
+      const release = () => {
+         if (scrollingNow || !visible || !held.size) return;
+         const now = performance.now();
+         for (const [animation, at] of held) {
+            if (animation.playState !== "paused") continue;
+            animation.currentTime =
+               (Number(animation.currentTime) || 0) + (now - at);
+            animation.play();
+         }
+         held.clear();
+      };
+      const stopWatching = watchVisibility(el, "0px", (isVisible) => {
+         visible = isVisible;
+         release();
+      });
+      const stopScroll = onScrollingChange((scrolling) => {
+         scrollingNow = scrolling;
+         if (!isSceneClockOff()) return;
+         if (!scrolling) {
+            release();
+            return;
+         }
+         const now = performance.now();
+         for (const animation of el.getAnimations({ subtree: true })) {
+            const target =
+               animation.effect instanceof KeyframeEffect
+                  ? animation.effect.target
+                  : null;
+            if (
+               !(target instanceof SVGElement) ||
+               animation instanceof CSSAnimation ||
+               animation.playState !== "running" ||
+               animation.effect?.getTiming().iterations !== Infinity
+            )
+               continue;
+            animation.pause();
+            held.set(animation, now);
+         }
+      });
+      const stop = () => {
+         stopScroll();
+         stopWatching();
+      };
+      return () => {
+         stop();
+         for (const animation of held.keys())
+            if (animation.playState === "paused") animation.play();
       };
    }, [ref, reducedMotion]);
 };

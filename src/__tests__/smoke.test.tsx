@@ -38,12 +38,6 @@ vi.mock("@pages/contact/Contact", () => ({
    default: () => <div>Contact section</div>,
 }));
 
-vi.mock("lenis/react", () => ({
-   ReactLenis: ({ children }: { children?: React.ReactNode }) =>
-      children ?? null,
-   useLenis: () => undefined,
-}));
-
 describe("application shell", () => {
    it("renders every lazy section with one stable ID", async () => {
       const observed = new Set<string>();

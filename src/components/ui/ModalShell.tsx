@@ -228,11 +228,6 @@ const ModalShell = ({
                   aria-modal="true"
                   aria-labelledby={titleId}
                   tabIndex={-1}
-                  // useScrollLock stops Lenis while a modal is open, and a
-                  // stopped Lenis cancels every wheel and touch gesture
-                  // outside a data-lenis-prevent element, so the dialog's own
-                  // scroll needs it.
-                  data-lenis-prevent
                   className={`lh-plate lh-dialog lh-ticks${isMobile ? " lh-sheet" : ""}`}
                   style={{
                      position: "relative",

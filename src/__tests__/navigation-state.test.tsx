@@ -37,11 +37,6 @@ vi.mock("@components/layout/AmbientBackground", () => ({
 vi.mock("@pages/projects/covers/ProjectCover", () => ({
    default: () => null,
 }));
-vi.mock("lenis/react", () => ({
-   ReactLenis: ({ children }: { children?: React.ReactNode }) =>
-      children ?? null,
-   useLenis: () => undefined,
-}));
 
 describe("navigation and persistent UI state", () => {
    it("preserves a real contact draft and focus through both motion modes", async () => {

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { useLenis } from "lenis/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { ANNOTATIONS, type Annotation } from "@/constants/annotations";
 import { DURATION, EASING } from "@/constants/theme";
@@ -17,7 +16,7 @@ const COPY = getUiCopy().notes;
 
 /* Numbered pins over the live page, one per note in constants/annotations.
    Pins live in document coordinates (absolute, not fixed), so they ride the
-   page with native and Lenis scrolling alike; they are re-measured when the
+   page as it scrolls; they are re-measured when the
    page resizes or a deferred section mounts. A pin on something that never
    scrolls (the palette button in the fixed nav) keeps viewport coordinates
    instead and is drawn fixed, in its own layer above the nav. Phones read
@@ -98,7 +97,6 @@ const measurePins = (): Pin[] => {
 const AnnotationsLayer = () => {
    const { isMobile } = useBreakpoint();
    const { reducedMotion } = useMotionPreference();
-   const lenis = useLenis();
    const [pins, setPins] = useState<Pin[]>([]);
    const [openId, setOpenId] = useState<string | null>(null);
 
@@ -134,19 +132,13 @@ const AnnotationsLayer = () => {
          setOpenId(target.note.id);
          // A fixed pin is always in view, and its top is not a page offset.
          if (target.fixed) return;
-         // Lenis owns scrolling in Full mode (it clamps to the page itself);
-         // Reduced mode has no instance and scrolls natively.
          const offset = -window.innerHeight / 3;
-         if (lenis) {
-            lenis.scrollTo(target.top, { offset });
-            return;
-         }
          window.scrollTo({
             top: Math.max(target.top + offset, 0),
             behavior: reducedMotion ? "auto" : "smooth",
          });
       },
-      [pins, reducedMotion, lenis],
+      [pins, reducedMotion],
    );
    const step = (delta: number) =>
       goTo((openIndex + delta + pins.length) % pins.length);

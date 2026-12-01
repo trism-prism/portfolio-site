@@ -90,7 +90,7 @@ const MobileMenu = ({
                   aria-modal="true"
                   aria-label={COPY.menu_label}
                   tabIndex={-1}
-                  data-lenis-prevent
+
                   className="lh-mobile-menu"
                   style={{
                      position: "absolute",

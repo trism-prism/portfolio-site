@@ -6,7 +6,6 @@ import {
    useState,
    type ReactNode,
 } from "react";
-import { useLenis } from "lenis/react";
 import { CONTENT_SECTIONS, type ContentSectionId } from "@/constants/sections";
 import useMotionPreference from "./useMotionPreference";
 import { isScrollLocked } from "./useScrollLock";
@@ -43,7 +42,6 @@ export const SectionNavigationProvider = ({
 }: {
    children: ReactNode;
 }) => {
-   const lenis = useLenis();
    const { reducedMotion } = useMotionPreference();
    const [loadThrough, setLoadThrough] = useState(() =>
       loadIndexFor(readHash()),
@@ -56,6 +54,7 @@ export const SectionNavigationProvider = ({
       immediate: true,
       focus: SECTION_IDS.has(globalThis.location.hash.slice(1)),
    }));
+   const pendingLandRef = useRef<(() => void) | null>(null);
    const handledRequestRef = useRef<NavigationRequest | null>(null);
 
    const requestSection = useCallback((id: string, immediate: boolean) => {
@@ -122,21 +121,39 @@ export const SectionNavigationProvider = ({
          }
       };
 
-      if (lenis && !reducedMotion) {
-         lenis.resize();
-         // Lenis honors the anchor's scroll-margin-top, just like native scroll.
-         // force: an open modal's scroll lock stops Lenis, and the page behind
-         // it should still land on the section the link names.
-         lenis.scrollTo(target, {
-            immediate: request.immediate,
-            force: true,
-            onComplete: focusTarget,
-         });
-      } else {
-         target.scrollIntoView({ behavior: "instant", block: "start" });
+      // Native scrolling (Tristan, 2026-12-01: Lenis is gone): a glide
+      // in Full, a jump in Reduced or when asked; focus once it lands.
+      // scroll-margin-top keeps the heading clear of the header.
+      const smooth = !reducedMotion && !request.immediate;
+      target.scrollIntoView({
+         behavior: smooth ? "smooth" : "instant",
+         block: "start",
+      });
+      if (!smooth) {
          focusTarget();
+         return;
       }
-   }, [request, readySections, lenis, reducedMotion]);
+      // Focus when the glide ends: scrollend, or a timeout for a browser
+      // without it (or a target already in place). Kept past this effect's
+      // re-runs (more sections becoming ready), dropped by the next request
+      // or on unmount.
+      pendingLandRef.current?.();
+      const timer = window.setTimeout(() => land(), 1200);
+      const land = () => {
+         stop();
+         focusTarget();
+      };
+      const stop = () => {
+         window.clearTimeout(timer);
+         window.removeEventListener("scrollend", land);
+         pendingLandRef.current = null;
+      };
+      // eslint-disable-next-line @eslint-react/web-api-no-leaked-event-listener -- removed by stop(), via pendingLandRef (next request or unmount)
+      window.addEventListener("scrollend", land, { once: true });
+      pendingLandRef.current = stop;
+   }, [request, readySections, reducedMotion]);
+
+   useEffect(() => () => pendingLandRef.current?.(), []);
 
    const value = useMemo(
       () => ({ loadThrough, markSectionReady, navigateToSection }),
