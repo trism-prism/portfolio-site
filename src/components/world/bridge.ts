@@ -295,3 +295,38 @@ export const paintBridge = (
    drain(light(c, lamps, 1.5));
    return { canvas: c, lamps };
 };
+
+/** The hero's hung slab (Tristan, 2026-12-01): a short slab of the bridges'
+    stone hung on two chains from above, `w` wide; the chains run up the
+    canvas, `h` tall, the slab at its foot. The companion stands on it to
+    light the intro's lantern. */
+export const paintPerch = (w: number, h: number): Canvas => {
+   const c = make(w, h);
+   const s = stoneAt(1.1);
+   const slab = 9;
+   const top = h - slab - 6;
+   for (const x of [5, w - 6])
+      for (let y = 0; y < top; y++) {
+         put(c, x, y, y % 3 === 0 ? IRON_DARK : IRON_MID);
+         if (y % 3 === 1) put(c, x + 1, y, IRON_DARK);
+      }
+   for (let y = top; y < h; y++)
+      for (let x = 0; x < w; x++) {
+         const under = y - (top + slab);
+         // the slab, then a corbelled underside narrowing to a point
+         if (under >= 0 && (x < under * 3 + 4 || x >= w - under * 3 - 4))
+            continue;
+         let col = ashlar(s, x, y, 21);
+         if (y === top) col = s.blockTop;
+         else if (y === top + slab - 1) col = s.blockUnder;
+         else if (under >= 0) col = under === 5 ? s.blockUnder : s.block;
+         if (x < 2 && under < 0) col = s.lit;
+         put(c, x, y, col);
+      }
+   // rings where the chains meet the slab
+   for (const x of [5, w - 6]) {
+      put(c, x - 1, top - 1, IRON_MID);
+      put(c, x + 1, top - 1, IRON_MID);
+   }
+   return c;
+};

@@ -14,6 +14,7 @@ import HeroLockup from "./HeroLockup";
 import HeroSocial from "./HeroSocial";
 import HeroTagline from "./HeroTagline";
 import { passThroughTransform } from "@utils/animations";
+import { useIntroDone } from "@utils/introState";
 import { heroContainer, heroIntro, heroLabel, heroRow } from "./heroMotion";
 
 // Its chunk loads on the first "Read CV" click, then stays mounted so every
@@ -53,6 +54,7 @@ const HeroContent = () => {
    const roleLabelShort = getRoleLabelShort();
 
    const { navigateToSection } = useSectionNavigation();
+   const introDone = useIntroDone();
 
    return (
       <motion.div
@@ -61,10 +63,11 @@ const HeroContent = () => {
          // and for the mascot sitting on its T (round 4): 73 art px tall above
          // its seat, 1x on phones and 2x from md (mascotHome's SEAT_HEIGHT).
          className="hero-content relative z-10 flex flex-col items-center text-center px-6 pt-[8.5rem] pb-16 md:pt-48 gap-5 md:gap-5 w-full max-w-4xl mx-auto"
-         // Usable at 0 ms (spec 1, guardrail 5): no entrance on the copy.
          variants={heroContainer}
-         initial={false}
-         animate="visible"
+         // Held until the intro's light reaches the page, so it plays in
+         // view (on a deep link, in Reduced or with no intro: at once).
+         initial={introDone ? false : "hidden"}
+         animate={introDone ? "visible" : "hidden"}
       >
          {/* The name lockup, with the lantern as the dot of its i (D-20).
              Not a motion child: it is on screen from the first frame, lit by

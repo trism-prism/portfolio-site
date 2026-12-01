@@ -6,7 +6,8 @@ import seatSrc from "@assets/mascot/seat.png";
 import seatWaveSrc from "@assets/mascot/seatwave.png";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { loadImage, pixels } from "@components/mascot/pixels";
-import { frameAt } from "@components/mascot/spritePlayer";
+import { backingScale, frameAt } from "@components/mascot/spritePlayer";
+import { paintPerch } from "@components/world/bridge";
 import {
    bayer,
    drawSpelled,
@@ -111,6 +112,7 @@ const HeroMascot = ({
    sectionRef: RefObject<HTMLElement | null>;
 }) => {
    const canvasRef = useRef<HTMLCanvasElement>(null);
+   const perchRef = useRef<HTMLCanvasElement>(null);
    const { reducedMotion } = useMotionPreference();
    const reducedRef = useRef(reducedMotion);
    const syncRef = useRef<() => void>(() => {});
@@ -131,6 +133,45 @@ const HeroMascot = ({
       const canvas = canvasRef.current;
       const section = sectionRef.current;
       if (!canvas || !section) return;
+      // The hung slab the companion stands on at its home (world/bridge.ts):
+      // under its feet, its chains rising to the top of the hero. It stays
+      // when the companion moves to the T.
+      const perch = perchRef.current;
+      let perchKey = "";
+      const paintPerchAt = (at: MascotHome) => {
+         if (!perch) return;
+         const w = Math.round(IDLE.w * at.art * 0.78);
+         const feet = Math.round(at.y + IDLE.feet * at.art);
+         const h = feet + 15;
+         const key = `${at.x}:${w}:${h}`;
+         if (key === perchKey) return;
+         perchKey = key;
+         const art = paintPerch(w, h);
+         const b = backingScale(1, window.devicePixelRatio || 1);
+         perch.width = w * b;
+         perch.height = h * b;
+         perch.style.width = `${w}px`;
+         perch.style.height = `${h}px`;
+         perch.style.left = `${Math.round(at.x + (IDLE.w * at.art - w) / 2)}px`;
+         const stage = document.createElement("canvas");
+         stage.width = w;
+         stage.height = h;
+         stage
+            .getContext("2d")
+            ?.putImageData(
+               new ImageData(
+                  new Uint8ClampedArray(art.data.buffer as ArrayBuffer),
+                  w,
+                  h,
+               ),
+               0,
+               0,
+            );
+         const pg = perch.getContext("2d");
+         if (!pg) return;
+         pg.imageSmoothingEnabled = false;
+         pg.drawImage(stage, 0, 0, perch.width, perch.height);
+      };
       let g: CanvasRenderingContext2D | null;
       try {
          g = canvas.getContext("2d");
@@ -420,6 +461,7 @@ const HeroMascot = ({
          );
          art = home.art;
          section.dataset.mascot = home.mode;
+         paintPerchAt(home);
          ground = {
             x: home.x - CAST.idleAt.x * art,
             y: home.y - CAST.idleAt.y * art,
@@ -620,7 +662,12 @@ const HeroMascot = ({
       };
    }, [sectionRef]);
 
-   return <canvas ref={canvasRef} className="hero-mascot" aria-hidden="true" />;
+   return (
+      <>
+         <canvas ref={perchRef} className="hero-perch" aria-hidden="true" />
+         <canvas ref={canvasRef} className="hero-mascot" aria-hidden="true" />
+      </>
+   );
 };
 
 export default HeroMascot;

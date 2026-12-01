@@ -776,6 +776,30 @@ export const sconce = (c: Canvas, x: number, y: number) => {
    });
 };
 
+/** The lanterns hung from the top piece's bridge, clear of the hero's own
+    at the centre: their glass, in the piece's px (also where the intro's
+    chain of light finds them). */
+export const topLanterns = (w: number, h: number) => {
+   const tw = sideTowerW(w);
+   const deck = Math.round(Math.min(110, h * 0.1));
+   const xa = tw - 18;
+   const xb = w - tw + 18;
+   const span = xb - xa;
+   const rise = Math.min(70, Math.round(span * 0.09));
+   const xs =
+      w >= 1280
+         ? [xa + 46, w * 0.27, w * 0.73, xb - 46]
+         : w >= 768
+           ? [xa + 40, xb - 40]
+           : [w * 0.12, w * 0.88];
+   return xs.map((lx, i) => {
+      const x = Math.round(lx);
+      const t = (x - xa) / span;
+      const under = deck + 12 + Math.round(rise * (1 - Math.sin(Math.PI * t)));
+      return { x, y: under + 40 + (i % 2) * 36 };
+   });
+};
+
 /** The top of the descent, behind the hero and About: a great buttressed
     tower at each side, its windows open onto the skyline, ledges on
     gargoyles; a high bridge between them, a balustrade along it and
@@ -863,19 +887,10 @@ export function* paintTop(w: number, h: number): Painting {
    yield;
    // Lanterns hung from the bridge, clear of the hero's own at the centre.
    const lamps: Lamp[] = [];
-   const xs =
-      w >= 1280
-         ? [xa + 46, w * 0.27, w * 0.73, xb - 46]
-         : w >= 768
-           ? [xa + 40, xb - 40]
-           : [w * 0.12, w * 0.88];
-   xs.forEach((lx, i) => {
-      const x = Math.round(lx);
-      const under = underAt(x);
-      const gy = under + 40 + (i % 2) * 36;
-      hangLantern(c, x, under + 1, gy);
-      lamps.push({ x, y: gy, r: 110 });
-   });
+   for (const l of topLanterns(w, h)) {
+      hangLantern(c, l.x, underAt(l.x) + 1, l.y);
+      lamps.push({ ...l, r: 110 });
+   }
    // the stone darkens upward, away from the bridge's lanterns and the city's glow
    yield* shade(c, (_, y) => 0.62 + 0.38 * Math.min(1, y / (h * 0.8)));
    yield* light(c, [...lamps, ...windowLamps]);

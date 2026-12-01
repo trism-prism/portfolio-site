@@ -882,3 +882,72 @@ html[data-mascot-leaving] [data-mascot-seat] {
    transform: scale(0.97);
    transition-duration: 0.1s;
 }
+
+/* ===== The intro (Lantern Hours, style spec D-17; back by Tristan's
+   request, 2026-12-01) =====
+   One full-viewport canvas on the site's pixel grid (lanternIntro.ts). It
+   is short, so nothing skips it. The canvas paints its own night; the
+   revealed pool shows the page beneath. The name and the companion are
+   raised above the night while it runs. */
+html.intro-active .hero-content {
+   z-index: auto;
+}
+
+html.intro-active .hero-lockup {
+   z-index: 101;
+}
+
+html.intro-active .hero-lockup:not([data-ready]) {
+   visibility: hidden;
+}
+
+/* Unlit until the lantern catches: half seen on the night. */
+html.intro-active .hero-lockup-line:not(.is-lighting) {
+   color: #1b2030;
+}
+
+html.intro-active :is(.hero-mascot, .hero-perch) {
+   z-index: 101;
+}
+
+/* The slab the companion stands on at its home (HeroMascot.tsx). */
+.hero-perch {
+   position: absolute;
+   top: 0;
+   pointer-events: none;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+.intro-splash {
+   position: fixed;
+   inset: 0;
+   z-index: 100;
+   /* Night while the name face loads; the canvas takes over once it draws. */
+   background: #0a0f1a;
+}
+
+.intro-splash.is-drawing {
+   background: transparent;
+}
+
+.intro-canvas {
+   position: absolute;
+   inset: 0;
+   display: block;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+/* The spell in flight: over the name (101) and the companion, so it passes
+   in front of the letters on its way to the lantern. */
+.intro-front {
+   position: fixed;
+   left: 0;
+   top: 0;
+   z-index: 102;
+   display: block;
+   pointer-events: none;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}

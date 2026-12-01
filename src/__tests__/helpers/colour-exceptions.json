@@ -25,12 +25,14 @@
       "src/index.css": {
          "reason": "base rules under the Lantern scopes (cleanup: left on purpose)",
          "colours": [
+            "0a0f1a",
             "0b1012",
             "0e1417",
             "0e1418",
             "10161a",
             "111111",
             "131a1e",
+            "1b2030",
             "1d2529",
             "1d4ed8",
             "2563eb",

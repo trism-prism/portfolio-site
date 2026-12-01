@@ -15,10 +15,12 @@ import {
    paintStripA,
    paintStripB,
    paintTop,
+   topLanterns,
    type Canvas,
    type Painting,
 } from "./paintWorld";
 import { RAIN, rainTile } from "./rain";
+import { setWorldLamps } from "@utils/worldLamps";
 
 /* The world behind the page (Tristan, 2026-12-01; paintWorld.ts): fixed,
    behind everything, decorative, pointer-events none.
@@ -310,6 +312,16 @@ const World = () => {
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
          fw = flankWidth(vw);
          topH = Math.round(Math.max(vh * 1.4, 1100));
+         // The first screen's lights, for the intro's chain of light.
+         setWorldLamps([
+            ...topLanterns(vw, topH),
+            ...(fw
+               ? FLANK_LAMPS.flatMap((y) => [
+                    { x: fw + FLANK_LAMP_OUT, y },
+                    { x: vw - fw - FLANK_LAMP_OUT, y },
+                 ])
+               : []),
+         ]);
          // the flanks first: the tile is small and the light depends on it
          const tile = await run(paintFlankTile(fw), alive);
          if (!tile) return;
