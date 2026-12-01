@@ -9,6 +9,7 @@ import {
 } from "@components/world/bridge";
 import type { Lamp } from "@components/world/paintWorld";
 import { MEDIA_QUERIES } from "@/constants/theme";
+import { watchVisibility } from "@hooks/usePauseOffscreen";
 
 /** The companion's ledge at the deck's right end, kept clear of the post. */
 const FACET_ROOM = 150;
@@ -104,6 +105,16 @@ const SectionBridge = ({
       document.fonts?.ready.then(paint).catch(() => {});
       return () => ro?.disconnect();
    }, [sectionId, titleRef]);
+
+   // The glows' flicker pauses off screen, as every loop does (M-2).
+   useEffect(() => {
+      const box = boxRef.current;
+      if (!box) return;
+      return watchVisibility(box, "0px", (visible) => {
+         if (visible) delete box.dataset.offscreen;
+         else box.dataset.offscreen = "";
+      });
+   }, []);
 
    return (
       <div

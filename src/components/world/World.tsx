@@ -148,6 +148,18 @@ const World = () => {
       const alive = () => !dead;
       let paintedW = 0;
       let hallReady = false;
+      // Each banner's breeze pauses while it is off screen (M-2); the
+      // observer sees the parallax's transforms.
+      const bannerSeen =
+         typeof IntersectionObserver === "function"
+            ? new IntersectionObserver((entries) => {
+                 for (const e of entries) {
+                    const el = e.target as HTMLElement;
+                    if (e.isIntersecting) delete el.dataset.offscreen;
+                    else el.dataset.offscreen = "";
+                 }
+              })
+            : null;
       // banner sprites by size and cut (World paints them once per width)
       let bannerUrls = new Map<string, string>();
       const bannerUrl = (variant: number, len: number, half: number) => {
@@ -229,10 +241,13 @@ const World = () => {
                }
             for (const b of arcadeBanners(vw, STRIP_B))
                hung.push({ ...b, y: bTop + b.y });
+            bannerSeen?.disconnect();
             banners.replaceChildren(
                ...hung.map((b, i) => {
                   const el = document.createElement("div");
                   el.className = "world-banner";
+                  el.dataset.offscreen = "";
+                  bannerSeen?.observe(el);
                   const w = b.half * 2 + 7;
                   el.style.cssText = `left:${b.x - b.half - 3}px;top:${b.y}px;width:${w}px;height:${b.len + 1}px;background-image:url(${bannerUrl(i % 3, b.len, b.half)});animation-delay:${(-1.7 * i) % 9}s`;
                   return el;
@@ -366,6 +381,7 @@ const World = () => {
          cancelAnimationFrame(frame);
          window.clearTimeout(layoutTimer);
          window.clearTimeout(paintTimer);
+         bannerSeen?.disconnect();
       };
    }, [reducedMotion]);
 
