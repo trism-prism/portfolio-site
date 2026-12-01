@@ -8,7 +8,6 @@ import { getUiCopy } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
 import { segments } from "@utils/accentSegments";
 import FooterStage from "./FooterStage";
-import FooterCredit from "./FooterCredit";
 import FooterSocial from "./FooterSocial";
 import CopyEmail from "./CopyEmail";
 import {
@@ -152,7 +151,6 @@ const Footer = () => {
                <p>
                   {fillTemplate(COPY.copyright, { year: CURRENT_YEAR, name })}
                </p>
-               <FooterCredit />
             </div>
             {/* The utility bar (spec 5.4, 10): the motion switch and Back to
                 top live here, so no corner control covers the page. */}

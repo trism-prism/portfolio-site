@@ -79,8 +79,6 @@
          "label": "Search projects",
          "clear": "Clear search",
          "summary": "{shown} of {total} projects",
-         "order_spotlight": "Spotlight, then newest",
-         "order_newest": "Newest first",
          "empty_title": "No matching projects",
          "empty_body": "Try another name or technology, or clear the search to see all {total} projects.",
          "tech": "Projects using {skill}",

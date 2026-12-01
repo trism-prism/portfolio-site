@@ -10,6 +10,7 @@ import ErrorBoundary from "@components/common/ErrorBoundary";
 import ScrollProgress from "@components/ui/ScrollProgress";
 import BackToTop from "@components/ui/BackToTop";
 import CommandPaletteHost from "@components/ui/CommandPalette/CommandPaletteHost";
+import LicensesHost from "@components/ui/Licenses/LicensesHost";
 import AnnotationsHost from "@components/ui/Annotations/AnnotationsHost";
 import { BreakpointProvider } from "@hooks/BreakpointProvider";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
@@ -86,6 +87,7 @@ const AppContent = () => {
                   </ErrorBoundary>
                   <BackToTop />
                   <CommandPaletteHost />
+                  <LicensesHost />
                   <AnnotationsHost />
                </div>
             </ErrorBoundary>

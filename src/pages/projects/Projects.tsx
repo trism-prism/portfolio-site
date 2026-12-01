@@ -252,23 +252,21 @@ const Projects = () => {
                         <X size={14} aria-hidden="true" />
                      </button>
                   )}
-                  <div className="project-results-summary">
-                     <span
-                        id="project-result-count"
-                        role="status"
-                        aria-live="polite"
-                     >
-                        {fillTemplate(search.summary, {
-                           shown: shownCount,
-                           total: PROJECTS.length,
-                        })}
-                     </span>
-                     <span>
-                        {spotlightSlug
-                           ? search.order_spotlight
-                           : search.order_newest}
-                     </span>
-                  </div>
+                  {/* For screen readers only (Tristan, 2026-12-01: no count
+                      on screen), and only while something narrows the list. */}
+                  <span
+                     id="project-result-count"
+                     className="sr-only"
+                     role="status"
+                     aria-live="polite"
+                  >
+                     {query_ || tech
+                        ? fillTemplate(search.summary, {
+                             shown: shownCount,
+                             total: PROJECTS.length,
+                          })
+                        : ""}
+                  </span>
                </motion.div>
             )}
 

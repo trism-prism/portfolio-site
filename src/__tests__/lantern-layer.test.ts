@@ -75,7 +75,6 @@ const ON_LAYER = [
    "src/components/layout/Header/Hero.tsx",
    "src/components/layout/Header/HeroContent.tsx",
    "src/components/layout/Header/HeroTagline.tsx",
-   "src/components/layout/Header/HeroLatest.tsx",
    "src/components/layout/Header/HeroSocial.tsx",
    "src/components/layout/Navigation/NavBar.tsx",
    "src/components/layout/Navigation/DesktopNav.tsx",

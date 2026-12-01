@@ -165,6 +165,12 @@
          "name": "GitHub",
          "link": "https://github.com/trism-prism",
          "icon": "FaGithub"
+      },
+      {
+         "id": 3,
+         "name": "Instagram",
+         "link": "https://www.instagram.com/tristnn.m/",
+         "icon": "FiInstagram"
       }
    ],
    "site": {

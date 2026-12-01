@@ -64,7 +64,6 @@ const CREDIT = new Set([
    "NOTICE.md",
    "README.md",
    "public/LICENSE.txt",
-   "src/components/layout/Footer/FooterCredit.tsx",
 ]);
 const KIT = "scripts/lib/kit-constants.json";
 /* Upstream's cover scenes stay in the repo as the reference new covers are

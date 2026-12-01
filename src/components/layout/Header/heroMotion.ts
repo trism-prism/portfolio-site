@@ -28,13 +28,6 @@ export const heroLabel: Variants = {
    visible: { opacity: 1, x: 0, transition: entrance(DURATION.default) },
 };
 
-/* LATEST row: same slide, but it mounts whenever its lazy chunk lands rather
-   than on the stagger, so it settles quickly instead of trailing the socials. */
-export const heroLatest: Variants = {
-   hidden: { opacity: 0, x: -14 },
-   visible: { opacity: 1, x: 0, transition: entrance(DURATION.quick) },
-};
-
 /* The intro paragraph is the LCP element (measured at 375px). Chrome skips
    anything painted at opacity 0, so held at 0 it only counted once the splash
    had lifted. At 0.001 it is painted (under the opaque splash) from the first

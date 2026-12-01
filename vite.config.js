@@ -6,7 +6,6 @@ import { parse, resolve } from "node:path";
 import { copyFileSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { PRIVATE_DATA_FILES, contentDir } from "./scripts/lib/data-files.js";
 import { buildMachineFiles } from "./scripts/machine-view.js";
-import heroLatest from "./src/data/heroLatestPlugin.js";
 import copyShell from "./src/data/copyShellPlugin.js";
 import sectionPresence from "./src/data/sectionPresencePlugin.js";
 
@@ -152,7 +151,6 @@ export default defineConfig(() => ({
       machineView(),
       preloadFonts(),
       contentSecurityPolicy(),
-      heroLatest(),
       copyShell(),
       sectionPresence(),
    ],

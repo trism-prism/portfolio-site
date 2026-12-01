@@ -454,8 +454,6 @@ interface ProjectSearchCopy {
    label: string;
    clear: string;
    summary: string;
-   order_spotlight: string;
-   order_newest: string;
    empty_title: string;
    empty_body: string;
    /** The skill picked in search ("Projects using {skill}"), and its clear. */
@@ -665,10 +663,6 @@ export interface UiCopy {
    hero: {
       projects_cta: string;
       cv_cta: string;
-      pdf_cta: string;
-      latest: string;
-      latest_pr: string;
-      latest_project: string;
       scroll: string;
       scroll_label: string;
    };
@@ -740,7 +734,14 @@ export interface UiCopy {
          };
          llms: SettingsItemCopy;
          rss: SettingsItemCopy;
+         licenses: SettingsItemCopy;
       };
+   };
+   /** The Licenses window, opened from Settings. */
+   licenses: {
+      title: string;
+      close: string;
+      tabs: { license: string; notice: string };
    };
    cv: {
       title: string;

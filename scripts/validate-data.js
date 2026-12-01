@@ -599,8 +599,6 @@ const SECTION_EXTRAS = {
          label: [],
          clear: [],
          summary: ["shown", "total"],
-         order_spotlight: [],
-         order_newest: [],
          empty_title: [],
          empty_body: ["total"],
          tech: ["skill"],
@@ -825,10 +823,6 @@ const UI_COPY = {
    hero: {
       projects_cta: [],
       cv_cta: [],
-      pdf_cta: [],
-      latest: [],
-      latest_pr: ["repo", "number"],
-      latest_project: ["title"],
       scroll: [],
       scroll_label: [],
    },
@@ -899,7 +893,13 @@ const UI_COPY = {
          notes: { label: [], detail_show: [], detail_hide: [] },
          llms: { label: [], detail: [] },
          rss: { label: [], detail: [] },
+         licenses: { label: [], detail: [] },
       },
+   },
+   licenses: {
+      title: [],
+      close: [],
+      tabs: { license: [], notice: [] },
    },
    cv: {
       load_failed: [],

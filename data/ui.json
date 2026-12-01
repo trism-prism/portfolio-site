@@ -32,10 +32,6 @@
    "hero": {
       "projects_cta": "See projects",
       "cv_cta": "Read resume",
-      "pdf_cta": "Download PDF",
-      "latest": "Latest",
-      "latest_pr": "{repo} #{number} merged",
-      "latest_project": "{title} shipped",
       "scroll": "Scroll",
       "scroll_label": "Scroll to About section"
    },
@@ -165,7 +161,19 @@
          "rss": {
             "label": "RSS feed",
             "detail": "The news as an RSS feed."
+         },
+         "licenses": {
+            "label": "Licenses",
+            "detail": "The GPL-3.0 license and the notice for the code this site builds on."
          }
+      }
+   },
+   "licenses": {
+      "title": "Licenses",
+      "close": "Close licenses",
+      "tabs": {
+         "license": "License",
+         "notice": "Notice"
       }
    }
 }

@@ -439,22 +439,9 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    }
 }
 
-/* The latest items keep a 44px target; their look is the Lantern layer's (.lh-latest). */
-.hero-latest-link {
-   display: inline-flex;
-   align-items: center;
-   min-height: 44px;
-}
-
 .hero-role {
    max-width: 100%;
    text-wrap: balance;
-}
-
-/* The motion switch under the phone menu's sections (A6). */
-.mobile-menu-motion {
-   align-self: flex-start;
-   margin: 14px 0 0 16px;
 }
 
 .mobile-nav-link {

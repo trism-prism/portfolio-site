@@ -8,6 +8,7 @@ import { getUiCopy } from "@data/copyShell";
 import { getContactOptions } from "@data/contact";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
+import { setLicensesOpen } from "@utils/licensesState";
 import type { MotionPreference } from "@hooks/motionPreferenceContext";
 
 const UI = getUiCopy();
@@ -32,8 +33,8 @@ const HAS_NEWS = NAV_SECTIONS.some(({ id }) => id === "news");
 
 /**
  * The site's settings (Tristan, 2026-12-01): the motion switch, then the
- * booking link, the build notes (when there are any), llms.txt and the RSS
- * feed (when News is on). The gear's dropdown on desks and the drawer's foot
+ * booking link, the build notes (when there are any), llms.txt, the RSS
+ * feed (when News is on) and the Licenses window. The gear's dropdown on desks and the drawer's foot
  * on phones both render this list; `onDone` closes whichever holds it.
  */
 export const SettingsItems = ({ onDone }: { onDone?: () => void }) => {
@@ -104,6 +105,24 @@ export const SettingsItems = ({ onDone }: { onDone?: () => void }) => {
          )}
          {link(siteFile("llms.txt"), COPY.items.llms)}
          {HAS_NEWS && link(siteFile("rss.xml"), COPY.items.rss)}
+         <li>
+            <button
+               type="button"
+               className="nav-more-item"
+               aria-haspopup="dialog"
+               onClick={() => {
+                  onDone?.();
+                  setLicensesOpen(true);
+               }}
+            >
+               <span className="nav-more-item__label">
+                  {COPY.items.licenses.label}
+               </span>
+               <span className="nav-more-item__blurb">
+                  {COPY.items.licenses.detail}
+               </span>
+            </button>
+         </li>
       </ul>
    );
 };
