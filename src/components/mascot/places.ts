@@ -6,9 +6,9 @@
    - about, experience, education, skills, projects, services (Focus
      Areas), stats: built by tools/facet/gs_build.py from PixelLab runs,
      with their breath and props drawn there. About sketches in a book and
-     shows the page (a glowing doodle on it); Projects kneels tinkering
-     with a sparking gadget and holds it up, lit in the prism's colours
-     (Tristan, 2026-12-01).
+     shows the page (a glowing doodle on it); Projects kneels at an anvil
+     hammering an iridescent shard, prism sparks at each strike, and on
+     hover looks up and waves (Tristan, 2026-12-01).
 
    Pure. */
 
