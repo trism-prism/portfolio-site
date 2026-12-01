@@ -1,10 +1,10 @@
 import { motion, type Variants } from "motion/react";
 import useReveal from "@hooks/useReveal";
 import { DURATION, EASING, MAX_WIDTH } from "@/constants/theme";
+import Ledge from "./Ledge";
 import { CONTENT_SECTIONS, type ContentSectionId } from "@/constants/sections";
 import AccentText from "./AccentText";
 import Mascot from "./Mascot";
-import { isPerch } from "@components/mascot/places";
 
 interface Props {
    sectionId: ContentSectionId;
@@ -44,8 +44,10 @@ const ruleReveal: Variants = {
    },
 };
 
-/* On the Lantern layer (D-27, D-29): a cyan lamp before the eyebrow, the
-   title in the display face, a stone rule (styles in lantern.css, .lh-head). */
+/* A section's heading bar (spec 3.2, answer 7): the mono eyebrow, then the
+   title in the display face, a 1 px slate rule and, flush right on the
+   title's baseline, the pixel stone ledge where the companion waits. On
+   phones a title that wraps takes the rule's room, so no stub is left. */
 const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
    const reveal = useReveal();
    const sectionIndex = CONTENT_SECTIONS.findIndex(
@@ -55,7 +57,7 @@ const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
    return (
       <motion.div
          className="section-header lh-head"
-         data-mascot={isPerch(sectionId) ? sectionId : undefined}
+         data-host={sectionId}
          style={{
             maxWidth: MAX_WIDTH,
          }}
@@ -86,13 +88,17 @@ const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
                   <AccentText text={title} />
                </motion.span>
             </h2>
-            <motion.span
-               className="section-header-rule"
-               variants={ruleReveal}
-               style={{ transformOrigin: "left" }}
-               aria-hidden="true"
-            />
-            <Mascot sectionId={sectionId} />
+            <div className="section-header-tail" aria-hidden="true">
+               <motion.span
+                  className="section-header-rule"
+                  variants={ruleReveal}
+                  style={{ transformOrigin: "left" }}
+               />
+               <div className="section-header-ledge">
+                  <Ledge />
+                  <Mascot sectionId={sectionId} />
+               </div>
+            </div>
          </div>
       </motion.div>
    );

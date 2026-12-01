@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { motion, type Variants } from "motion/react";
 import { getSkillIcon } from "@utils/skillIcons";
-import { CHIP_SIZES } from "./skillChipStyles";
 
 interface SkillChipProps {
    name: string;
@@ -12,41 +11,28 @@ interface SkillChipProps {
 }
 
 /**
- * Icon and name, with no box. Brand glyphs carry their official colour (T1,
- * as the hero's stack tiles); the name is bone in the body face. On the
- * Lantern layer (D-29) a chip is not a control, so it doesn't lift or spring
- * on hover (M-4).
+ * A skill (spec 6.04, 5.5, answer 8.4): a chamfered stone pill holding a
+ * 28 x 28 inset tile with the glyph in monochrome body ink, and the name at
+ * 13 px. The glyph takes its brand tint only under the pointer. Not a
+ * control, so it doesn't lift.
  */
-const SkillChip = ({
-   name,
-   dense = false,
-   variants,
-   custom,
-}: Readonly<SkillChipProps>) => {
-   const size = dense ? CHIP_SIZES.small : CHIP_SIZES.regular;
+const SkillChip = ({ name, variants, custom }: Readonly<SkillChipProps>) => {
    const icon = getSkillIcon(name);
-   const style: CSSProperties = {
-      padding: size.padding,
-      gap: size.gap,
-      fontSize: size.fontSize,
-   };
-   const className = "lh-skill";
+   const style = { "--brand": icon?.color } as CSSProperties;
    const content = (
       <>
-         {icon && (
-            <icon.Icon
-               size={size.icon}
-               color={icon.color}
-               style={{ flexShrink: 0 }}
-               aria-hidden="true"
-            />
-         )}
+         <span
+            className="lh-plate lh-icon-tile lh-skill-tile"
+            aria-hidden="true"
+         >
+            {icon && <icon.Icon size={15} style={{ flexShrink: 0 }} />}
+         </span>
          {name}
       </>
    );
    if (!variants)
       return (
-         <span className={className} style={style}>
+         <span className="lh-plate lh-skill" style={style}>
             {content}
          </span>
       );
@@ -54,7 +40,7 @@ const SkillChip = ({
       <motion.span
          custom={custom}
          variants={variants}
-         className={className}
+         className="lh-plate lh-skill"
          style={style}
       >
          {content}

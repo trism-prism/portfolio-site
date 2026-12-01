@@ -3,14 +3,22 @@
 
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ROUTINE } from "@components/layout/Header/mascotHome";
 import {
    clipLength,
    PLACE_SHEETS,
    perchOffset,
    placeFrame,
 } from "@components/mascot/places";
-import { placeAt, screenShare, SHARE } from "@components/mascot/travel";
+import {
+   placeAt,
+   screenShare,
+   SHARE,
+   TELEPORT,
+   visibility,
+} from "@components/mascot/travel";
+
+/** Out, then the hand-over (answer 11). */
+const HANDOFF = TELEPORT.outMs + TELEPORT.handoffMs;
 import Mascot from "@components/ui/Mascot";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import { getShownPlace, registerPlace, travelTo } from "@utils/mascotState";
@@ -54,6 +62,16 @@ describe("where the mascot belongs", () => {
       ).toBe("hero");
    });
 
+   it("counts a tall section by the screen it fills (answer 11)", () => {
+      // Projects on a phone: 4000 px tall, filling the screen, 20 % of it shown
+      expect(visibility(at(-400, 4000), VH)).toBe(1);
+      expect(placeAt("hero", { projects: at(-400, 4000) }, false, VH)).toBe(
+         "projects",
+      );
+      // a short section wholly in view counts by its own share
+      expect(visibility(at(100, 200), VH)).toBe(1);
+   });
+
    it("is the footer's figure whenever that is on screen", () => {
       expect(placeAt("contact", { contact: at(0, 700) }, true, VH)).toBe(
          "footer",
@@ -86,7 +104,7 @@ describe("never two on screen", () => {
    it("vanishes from a place on screen before it appears at the next", () => {
       travelTo("projects");
       expect(getShownPlace()).toBeNull();
-      vi.advanceTimersByTime(ROUTINE.vanishMs - 1);
+      vi.advanceTimersByTime(HANDOFF - 1);
       expect(getShownPlace()).toBeNull();
       vi.advanceTimersByTime(1);
       expect(getShownPlace()).toBe("projects");
@@ -101,7 +119,7 @@ describe("never two on screen", () => {
    it("lands on the newest target of a move under way", () => {
       travelTo("projects");
       travelTo("contact");
-      vi.advanceTimersByTime(ROUTINE.vanishMs);
+      vi.advanceTimersByTime(HANDOFF);
       expect(getShownPlace()).toBe("contact");
    });
 
@@ -110,7 +128,7 @@ describe("never two on screen", () => {
       travelTo("projects");
       travelTo("footer");
       expect(getShownPlace()).toBeNull();
-      vi.advanceTimersByTime(ROUTINE.vanishMs);
+      vi.advanceTimersByTime(HANDOFF);
       expect(getShownPlace()).toBe("footer");
       travelTo("contact");
       expect(getShownPlace()).toBe("contact");
@@ -121,7 +139,7 @@ describe("never two on screen", () => {
          document.documentElement.hasAttribute("data-mascot-leaving");
       travelTo("footer");
       expect(held()).toBe(true);
-      vi.advanceTimersByTime(ROUTINE.vanishMs);
+      vi.advanceTimersByTime(HANDOFF);
       expect(held()).toBe(false);
       expect(getShownPlace()).toBe("footer");
       travelTo("hero");
@@ -138,7 +156,7 @@ describe("never two on screen", () => {
 });
 
 describe("the heading places", () => {
-   it("has a place only at Projects and Contact", () => {
+   it("has a host at every section", () => {
       const perches = (["about", "projects", "contact"] as const).map(
          (id) =>
             render(
@@ -147,7 +165,7 @@ describe("the heading places", () => {
                </MotionPreferenceProvider>,
             ).container.querySelector(".mascot-perch") !== null,
       );
-      expect(perches).toEqual([false, true, true]);
+      expect(perches).toEqual([true, true, true]);
    });
 
    it("keeps each sheet's clips inside its frames", () => {
@@ -197,6 +215,6 @@ describe("the heading places", () => {
       const seat = PLACE_SHEETS.contact;
       expect(perchOffset("projects").top).toBe(-(stand.anchor.y + 1));
       expect(perchOffset("contact").top).toBe(-seat.anchor.y);
-      expect(perchOffset("contact").left).toBeLessThan(-seat.anchor.x);
+      expect(perchOffset("contact").left).toBe(-seat.anchor.x);
    });
 });

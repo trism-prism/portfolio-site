@@ -1,12 +1,13 @@
-/* The two places the travelling mascot has of its own (rounds 82 to 88), from
-   the sheets tools/facet/place_build.py builds and export_site.py exports:
+/* The companion's section hosts (spec 3.2): each a rest loop and one hover
+   gesture, drawn on its heading's ledge at 1 art px per CSS px (answer 7).
 
-   - projects: standing guard, the sword planted, still at rest; the gesture is
-     a salute.
-   - contact: seated cross-legged with a sealed letter, its crossed foot
-     tapping at rest; the gesture holds the letter out.
+   - projects: standing guard, the sword planted; the gesture is a salute.
+   - contact: seated with a sealed letter, the crossed foot tapping; the
+     gesture holds the letter out.
+   - about, experience, education, skills, services (Focus Areas), stats:
+     built for the spec by tools/facet/gs_build.py from PixelLab runs, with
+     their breath and props drawn there.
 
-   Both stand on the right end of their heading's rule, at 1 art px per CSS px.
    Pure. */
 
 import sheets from "@assets/mascot/sheets.json";
@@ -30,24 +31,30 @@ export interface PlaceSheet {
    anchor: { x: number; y: number };
 }
 
+/* Every section's host (spec 3.2): the two approved places, and the six
+   built for this spec by tools/facet/gs_build.py (Focus Areas is the
+   services section). */
 export const PLACE_SHEETS = {
+   about: sheets.loops["host-about"] as PlaceSheet,
+   experience: sheets.loops["host-experience"] as PlaceSheet,
+   education: sheets.loops["host-education"] as PlaceSheet,
+   skills: sheets.loops["host-skills"] as PlaceSheet,
    projects: sheets.loops["place-projects"] as PlaceSheet,
+   services: sheets.loops["host-focus"] as PlaceSheet,
+   stats: sheets.loops["host-stats"] as PlaceSheet,
    contact: sheets.loops["place-contact"] as PlaceSheet,
 };
 export type PerchId = keyof typeof PLACE_SHEETS;
 export const isPerch = (id: string): id is PerchId => id in PLACE_SHEETS;
 
-/** How far the anchor sits from the rule's right end, in CSS px, as placed in
-    the approved mocks (round 83). */
-export const FROM_END: Record<PerchId, number> = { projects: 37, contact: 59 };
-
-/** Where the frame's top left goes, from the rule's right end and top. A
-    standing anchor is the boots' bottom row, so the boots rest on the rule; a
-    seated one is the seat's row, which lies on it. */
+/** Where the frame's top left goes, from the perch's point: the ledge's top
+    at its centre (index.css). A standing anchor is the boots' bottom row, so
+    the boots rest on the ledge; a seated one is the seat's row, which lies
+    on it, the legs hanging over its front. */
 export const perchOffset = (id: PerchId) => {
    const { anchor, kind } = PLACE_SHEETS[id];
    return {
-      left: -(FROM_END[id] + anchor.x),
+      left: -anchor.x,
       top: -(anchor.y + (kind === "stand" ? 1 : 0)),
    };
 };

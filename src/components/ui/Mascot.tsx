@@ -11,10 +11,10 @@ import type { ContentSectionId } from "@/constants/sections";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { registerPlace, useShownPlace } from "@utils/mascotState";
 
-/* The travelling mascot at a heading (rounds 82 to 88): Projects and Contact
-   have a place at the right end of the heading's rule, and it is drawn there
-   only while the mascot is (utils/mascotState). Every other heading has none.
-   Decorative, so hidden from assistive technology. */
+/* The companion at a section's heading (spec 3.2): every section has a host
+   on its ledge, and the figure is drawn there only while the companion is
+   (utils/mascotState), so there is exactly one. Decorative, so hidden from
+   assistive technology. */
 
 const Perch = ({ id }: { id: PerchId }) => {
    const boxRef = useRef<HTMLDivElement>(null);
@@ -40,6 +40,7 @@ const Perch = ({ id }: { id: PerchId }) => {
    }, [id]);
 
    useEffect(() => {
+      playerRef.current?.setReduced(reducedMotion);
       playerRef.current?.setPresent(present, reducedMotion);
    }, [present, reducedMotion]);
 

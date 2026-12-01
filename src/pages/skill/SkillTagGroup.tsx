@@ -1,8 +1,6 @@
 import type { Variants } from "motion/react";
-import useBreakpoint from "@hooks/useBreakpoint";
 import { DURATION, EASING } from "@/constants/theme";
 import SkillChip from "./SkillChip";
-import { CHIP_SIZES } from "./skillChipStyles";
 
 interface SkillTagGroupProps {
    items: string[];
@@ -32,26 +30,12 @@ const chipVariants: Variants = {
  * hidden/visible from the category above, so the wave fires once in view.
  */
 const SkillTagGroup = ({ items }: SkillTagGroupProps) => {
-   // Phones take the small spacing: with no rails, every chip wraps, and the
-   // regular gaps made the section several screens long.
-   const { isMobile } = useBreakpoint();
-   const size = isMobile ? CHIP_SIZES.small : CHIP_SIZES.regular;
-
    return (
-      <div
-         style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            columnGap: size.columnGap,
-            rowGap: size.rowGap,
-         }}
-      >
+      <div className="lh-skill-chips">
          {items.map((skill, index) => (
             <SkillChip
                key={skill}
                name={skill}
-               dense={isMobile}
                variants={chipVariants}
                custom={index}
             />

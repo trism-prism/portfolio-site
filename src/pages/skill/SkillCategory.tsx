@@ -12,6 +12,8 @@ export type CategoryGlyph = ComponentType<{
 
 interface SkillCategoryProps {
    label: string;
+   /** Takes the grid's full width (Developer Tools). */
+   wide?: boolean;
    items: string[];
    glyph: CategoryGlyph;
 }
@@ -33,18 +35,24 @@ const ruleVariants: Variants = {
  * stone tile (no breathing, M-4), and the chips are always the wrapped group
  * (no rails: M-4 has no marquees).
  */
-const SkillCategory = ({ label, items, glyph: Glyph }: SkillCategoryProps) => {
+const SkillCategory = ({
+   label,
+   items,
+   glyph: Glyph,
+   wide = false,
+}: SkillCategoryProps) => {
    const reveal = useReveal();
    return (
-      <motion.div {...reveal}>
+      <motion.div
+         {...reveal}
+         className={`lh-skill-group${wide ? " is-wide" : ""}`}
+      >
          <motion.h3
             className="lh-rule-head"
-            style={{ marginBottom: 24 }}
+            style={{ marginBottom: 16 }}
             variants={ruleVariants}
          >
-            <span className="lh-plate lh-rule-glyph" aria-hidden="true">
-               <Glyph size={16} strokeWidth={2} />
-            </span>
+            <Glyph size={16} strokeWidth={2} aria-hidden="true" />
             {label}
          </motion.h3>
          <SkillTagGroup items={items} />

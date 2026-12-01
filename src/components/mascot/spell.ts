@@ -11,11 +11,12 @@ export const bayer = (x: number, y: number) =>
 
 /** Room around a frame for the spell's particles, in art px. */
 export const PAD = { l: 16, r: 16, t: 44, b: 8 };
-/** The spell's colours: the Prismblade's (canon). */
+/** The teleport's motes (answer 11): the prism's cyan, lavender and rose,
+    with the glass's white. */
 const PRISM = [
    [0x04, 0xc6, 0xf3],
-   [0xac, 0x67, 0xf4],
-   [0xfc, 0xb2, 0x8e],
+   [0xc4, 0xa1, 0xff],
+   [0xf4, 0xb6, 0xc2],
    [0xf1, 0xf8, 0xfb],
 ];
 /** How long one particle lives, as a share of the dissolve. */

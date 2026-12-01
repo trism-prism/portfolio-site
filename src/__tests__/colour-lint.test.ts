@@ -21,6 +21,8 @@ const LISTED = import.meta.glob(
       "!/src/pages/experience/scenes/**",
       "!/src/pages/services/animations/**",
       "!/src/components/layout/Footer/scenes/**",
+      // the page's world: pixel art cut from the footer scene's stone
+      "!/src/components/world/**",
       "!/src/components/layout/intro/**",
       "!/src/components/lantern/lanternArt.ts",
       "!/src/lab/**",

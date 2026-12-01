@@ -37,15 +37,17 @@ const Skill = () => {
 
    return (
       <PageSection id="skills" title={title} subtitle={subtitle}>
-         {/* On the Lantern layer (D-29): still, wrapped rows under stone rules. */}
+         {/* Spec 6.04: on the page's left edge like every section, a two-column
+             bento of hairline-headed groups, Developer Tools across the foot. */}
          <div
             className="lh-section"
             style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}
          >
-            <div style={{ display: "flex", flexDirection: "column", gap: 44 }}>
+            <div className="lh-skills-grid">
                {categories.map(({ key, label, glyph, items }) => (
                   <SkillCategory
                      key={key}
+                     wide={key === "developer_tools"}
                      label={label}
                      glyph={glyph}
                      items={items}

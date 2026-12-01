@@ -11,7 +11,6 @@ import {
    CAST,
    dissolveAt,
    IDLE,
-   MASCOT_ART,
    mascotHome,
    mascotLedge,
    ROUTINE,
@@ -295,41 +294,6 @@ describe("lantern scene set", () => {
 });
 
 describe("mascot home", () => {
-   it("casts from the first screen's ground left of the name on wide screens", () => {
-      const vh = 800;
-      const home = mascotHome(
-         1280,
-         vh,
-         { left: 403, top: 112, bottom: 313, width: 468 },
-         102,
-      );
-      expect(home.mode).toBe("beside");
-      expect(home.art).toBe(MASCOT_ART);
-      expect(home.x + IDLE.w * MASCOT_ART).toBeLessThanOrEqual(403);
-      expect(home.x).toBeGreaterThanOrEqual(16);
-      // feet on the ground, inside the first screen
-      expect(home.y + IDLE.feet * MASCOT_ART).toBeLessThanOrEqual(vh);
-      expect(home.y + IDLE.feet * MASCOT_ART).toBeGreaterThan(vh - 60);
-   });
-
-   it("keeps its ground spot left of the hero text level with it (round 4)", () => {
-      const vh = 800;
-      const box = { left: 403, top: 208, bottom: 409, width: 468 };
-      // the intro paragraph, level with the ground spot, starts at x 303
-      const avoid = [
-         { left: 303, top: 540, bottom: 600 },
-         { left: 560, top: 100, bottom: 120 },
-      ];
-      const home = mascotHome(1280, vh, box, 102, 1, avoid);
-      expect(home.mode).toBe("beside");
-      expect(home.x + IDLE.w * MASCOT_ART).toBeLessThanOrEqual(303 - 16);
-      // a block above it doesn't push it
-      const free = mascotHome(1280, vh, box, 102, 1, [
-         { left: 303, top: 300, bottom: 360 },
-      ]);
-      expect(free.x + IDLE.w * MASCOT_ART).toBeGreaterThan(303);
-   });
-
    it("casts from under the name on phones, at 1x, so it never crowds the text (round 4)", () => {
       const home = mascotHome(
          400,

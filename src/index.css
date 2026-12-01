@@ -351,7 +351,7 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    visibility: visible;
 }
 
-/* ===== Section headings ===== */
+/* ===== Section headings (spec 2.2, 3.2; answer 7) ===== */
 .section-header {
    margin: 0 auto clamp(32px, 4vw, 48px);
    text-align: left;
@@ -360,82 +360,83 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
 .section-header-eyebrow {
    display: flex;
    align-items: baseline;
-   gap: 12px;
-   margin-bottom: 14px;
-   color: var(--color-text-secondary);
-   font-family: var(--font-mono);
-   font-size: 12px;
-   letter-spacing: 0.04em;
-   font-variant-numeric: tabular-nums slashed-zero;
+   gap: 10px;
+   margin-bottom: 12px;
+   font-family: var(--lh-mono);
+   font-size: 13px;
+   letter-spacing: 0.02em;
+   line-height: 1.4;
+   font-variant-numeric: tabular-nums;
 }
 
 .section-header-number {
    flex: none;
-   color: var(--color-accent-blue-light);
-   font-variant-numeric: tabular-nums;
    white-space: nowrap;
 }
 
 .section-header-heading {
    position: relative;
    display: flex;
-   align-items: center;
-   gap: clamp(16px, 3vw, 32px);
+   align-items: flex-end;
+   gap: 16px;
 }
 
 .section-header-heading h2 {
    min-width: 0;
-   max-width: 90%;
    /* clip (not hidden) keeps the title slide-up mask; the span carries 0.1em
       of bottom padding so descenders stay inside it. */
    overflow: clip;
-   font-size: clamp(1.875rem, 1.3rem + 2vw, 2.75rem);
-   font-weight: 680;
-   letter-spacing: -0.03em;
-   line-height: 1.05;
+   font-size: var(--fs-h2);
+   line-height: 1.08;
+   letter-spacing: -0.015em;
    text-wrap: balance;
 }
 
-/* Phones: leave free the room upstream's perched mascot took (78px, 60px from
-   640px down, plus its right offset and 8px of air), so a long title or
-   eyebrow wraps. The two headings with a place for the travelling mascot leave
-   its own width and 8px of air instead (below). */
-@media (max-width: 767px) {
-   .section-header-heading h2,
-   .section-header-eyebrow {
-      max-width: calc(100% - 86px - clamp(4px, 4%, 48px));
-   }
-}
-
-@media (max-width: 640px) {
-   .section-header-heading h2,
-   .section-header-eyebrow {
-      max-width: calc(100% - 68px - clamp(4px, 4%, 48px));
-   }
-}
-
-/* The mascot's own width at each place, plus 8px of air: at Contact its hood
-   reaches up beside the eyebrow and its wider scarf sits beside the title. */
-@media (max-width: 767px) {
-   .section-header[data-mascot="projects"] .section-header-heading h2,
-   .section-header[data-mascot="projects"] .section-header-eyebrow {
-      max-width: calc(100% - 72px);
-   }
-
-   .section-header[data-mascot="contact"] .section-header-eyebrow {
-      max-width: calc(100% - 78px);
-   }
-
-   .section-header[data-mascot="contact"] .section-header-heading h2 {
-      max-width: calc(100% - 104px);
-   }
+/* The rule and the ledge sit on the title's baseline: the rule's line is
+   the ledge's top. A wrapped title takes the rule's room (it shrinks to 0). */
+.section-header-tail {
+   display: flex;
+   flex: 1 1 0;
+   align-items: flex-start;
+   min-width: var(--ledge-w);
+   margin-bottom: 0.32em;
+   font-size: var(--fs-h2);
 }
 
 .section-header-rule {
-   flex: 1;
-   min-width: 16px;
+   flex: 1 1 0;
+   min-width: 0;
    height: 1px;
-   background: var(--color-border-hover);
+}
+
+.section-header-ledge {
+   --ledge-w: 112px;
+   position: relative;
+   flex: none;
+   width: var(--ledge-w);
+   height: 12px;
+}
+
+.section-header-ledge > .section-ledge {
+   display: block;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+.section-header {
+   --ledge-w: 112px;
+}
+
+@media (max-width: 767px) {
+   .section-header,
+   .section-header-ledge {
+      --ledge-w: 88px;
+   }
+
+   /* The title wraps left of the companion (answer 7). */
+   .section-header-heading h2 {
+      max-width: calc(100% - 96px);
+   }
 }
 
 /* The latest items keep a 44px target; their look is the Lantern layer's (.lh-latest). */
@@ -546,8 +547,8 @@ html[data-motion="reduced"] .avatar-face {
    canvas (with room for the spell) hang from it, sized and offset by script. */
 .mascot-perch {
    position: absolute;
-   top: calc(50% - var(--lh-edge) / 2);
-   right: 0;
+   top: 0;
+   right: calc(var(--ledge-w) / 2);
    width: 0;
    height: 0;
    pointer-events: none;

@@ -133,6 +133,144 @@
             "x": 39,
             "y": 66
          }
+      },
+      "host-about": {
+         "frames": 9,
+         "frameWidth": 97,
+         "frameHeight": 106,
+         "clips": {
+            "rest": {
+               "start": 0,
+               "frames": 4,
+               "hold": [800, 800, 800, 800],
+               "sequence": [0, 1, 2, 3]
+            },
+            "gesture": {
+               "start": 4,
+               "frames": 5,
+               "hold": [110, 120, 700, 120, 110]
+            }
+         },
+         "kind": "seat",
+         "anchor": {
+            "x": 44,
+            "y": 65
+         }
+      },
+      "host-experience": {
+         "frames": 13,
+         "frameWidth": 98,
+         "frameHeight": 101,
+         "clips": {
+            "rest": {
+               "start": 0,
+               "frames": 2,
+               "hold": [1600, 1600],
+               "sequence": [0, 1]
+            },
+            "gesture": {
+               "start": 2,
+               "frames": 11,
+               "hold": [100, 100, 110, 120, 140, 700, 140, 120, 110, 100, 100]
+            }
+         },
+         "kind": "seat",
+         "anchor": {
+            "x": 48,
+            "y": 62
+         }
+      },
+      "host-education": {
+         "frames": 15,
+         "frameWidth": 104,
+         "frameHeight": 108,
+         "clips": {
+            "rest": {
+               "start": 0,
+               "frames": 4,
+               "hold": [900, 900, 900, 800],
+               "sequence": [0, 1, 2, 3]
+            },
+            "gesture": {
+               "start": 4,
+               "frames": 11,
+               "hold": [100, 100, 110, 120, 140, 700, 140, 120, 110, 100, 100]
+            }
+         },
+         "kind": "seat",
+         "anchor": {
+            "x": 57,
+            "y": 67
+         }
+      },
+      "host-skills": {
+         "frames": 15,
+         "frameWidth": 87,
+         "frameHeight": 119,
+         "clips": {
+            "rest": {
+               "start": 0,
+               "frames": 4,
+               "hold": [600, 600, 600, 600],
+               "sequence": [0, 1, 2, 3]
+            },
+            "gesture": {
+               "start": 4,
+               "frames": 11,
+               "hold": [100, 100, 110, 120, 140, 700, 140, 120, 110, 100, 100]
+            }
+         },
+         "kind": "stand",
+         "anchor": {
+            "x": 41,
+            "y": 117
+         }
+      },
+      "host-focus": {
+         "frames": 9,
+         "frameWidth": 110,
+         "frameHeight": 104,
+         "clips": {
+            "rest": {
+               "start": 0,
+               "frames": 4,
+               "hold": [600, 600, 600, 600],
+               "sequence": [0, 1, 2, 3]
+            },
+            "gesture": {
+               "start": 4,
+               "frames": 5,
+               "hold": [100, 100, 900, 140, 120]
+            }
+         },
+         "kind": "stand",
+         "anchor": {
+            "x": 97,
+            "y": 102
+         }
+      },
+      "host-stats": {
+         "frames": 13,
+         "frameWidth": 74,
+         "frameHeight": 109,
+         "clips": {
+            "rest": {
+               "start": 0,
+               "frames": 2,
+               "hold": [1600, 1600],
+               "sequence": [0, 1]
+            },
+            "gesture": {
+               "start": 2,
+               "frames": 11,
+               "hold": [100, 100, 110, 120, 140, 700, 140, 120, 110, 100, 100]
+            }
+         },
+         "kind": "seat",
+         "anchor": {
+            "x": 39,
+            "y": 71
+         }
       }
    }
 }

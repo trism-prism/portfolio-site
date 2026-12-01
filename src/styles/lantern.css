@@ -717,6 +717,22 @@ html[data-motion="reduced"] .lh-burger > span {
    mask-composite: intersect;
 }
 
+/* The ambient entrance (spec 6, Hero): the lantern's light blooms in 450 ms
+   behind the already readable name. Reduced: lit at once. */
+.lh-pool {
+   animation: lh-bloom 450ms ease-out both;
+}
+
+@keyframes lh-bloom {
+   from {
+      opacity: 0;
+   }
+}
+
+html[data-motion="reduced"] .lh-pool {
+   animation: none;
+}
+
 /* On phones the lantern is smaller and closer to the text: a smaller pool. */
 @media (max-width: 767px) {
    .lh-pool {
@@ -757,7 +773,7 @@ html[data-motion="reduced"] .lh-burger > span {
 }
 
 .section-header.lh-head .section-header-rule {
-   height: var(--lh-edge);
+   height: 1px;
    background: var(--lh-line);
 }
 
@@ -1404,49 +1420,80 @@ html[data-motion="reduced"] .lh-burger > span {
    font-size: 12px;
 }
 
-/* ===== Skills ===== */
+/* ===== Skills (spec 6.04) ===== */
+.lh-skills-grid {
+   display: grid;
+   gap: 32px;
+}
 
-/* A category's rule: stone on both sides of the label, its glyph still on a
-   small stone tile (no breathing, M-4). */
+@media (min-width: 768px) {
+   .lh-skills-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px 48px;
+   }
+
+   .lh-skill-group.is-wide {
+      grid-column: 1 / -1;
+   }
+}
+
+/* A group's head: its glyph and name, then a hairline to the right edge. */
 .lh-rule-head {
    display: flex;
    align-items: center;
-   gap: 14px;
+   gap: 10px;
    color: var(--lh-text);
    font-family: var(--lh-body);
-   font-size: 16px;
-   font-weight: 650;
-   letter-spacing: 0.01em;
-   text-align: center;
+   font-size: 15px;
+   font-weight: 600;
+   line-height: 1.35;
 }
 
-.lh-rule-head::before,
+.lh-rule-head > svg {
+   flex-shrink: 0;
+   color: var(--lh-muted);
+}
+
 .lh-rule-head::after {
    content: "";
    flex: 1;
-   height: var(--lh-edge);
+   height: 1px;
    background: var(--lh-line);
 }
 
-.lh-plate.lh-rule-glyph {
-   --cut: var(--cut-xs);
-   width: 30px;
-   height: 30px;
-   flex-shrink: 0;
-   color: var(--lh-muted);
-   cursor: default;
+.lh-skill-chips {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
 }
 
-/* A skill: its brand glyph and its name in bone, no box (not a control). */
-.lh-skill {
-   display: inline-flex;
-   align-items: center;
-   flex-shrink: 0;
+.lh-plate.lh-skill {
+   --cut: var(--cut-xs);
+   min-height: 34px;
+   padding: 3px 12px 3px 3px;
+   gap: 10px;
    color: var(--lh-text);
-   font-family: var(--lh-body);
+   font-size: 13px;
    font-weight: 600;
    white-space: nowrap;
    cursor: default;
+}
+
+.lh-plate.lh-icon-tile.lh-skill-tile {
+   width: 28px;
+   height: 28px;
+   color: var(--lh-ink);
+   transition: color var(--dur-micro) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-plate.lh-skill:hover {
+      --edge: var(--lh-line-hi);
+   }
+
+   .lh-plate.lh-skill:hover .lh-skill-tile {
+      color: var(--brand, var(--lh-ink));
+   }
 }
 
 /* ===== Projects (projects.css loads later, so overrides of its one-class

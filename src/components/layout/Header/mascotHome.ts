@@ -15,7 +15,7 @@
 import sheets from "@assets/mascot/sheets.json";
 
 /** The size aimed for, in CSS px per art px. */
-export const MASCOT_ART = 1.5;
+export const MASCOT_ART = 1;
 /** Phones (round 4): drawn at 1x. */
 export const MASCOT_ART_NARROW = 1;
 /** Below this viewport width the mascot is drawn at 1x. */
@@ -24,8 +24,9 @@ export const NARROW_BELOW = 768;
     keeps every art pixel a whole number of device pixels; at 100 % there is
     none between 1x and 2x, so the aim is drawn as it is. */
 export const mascotArt = (vw: number, dpr = 1) => {
-   if (vw < NARROW_BELOW) return MASCOT_ART_NARROW;
-   return dpr > 1 ? Math.round(MASCOT_ART * dpr) / dpr : MASCOT_ART;
+   // Answer 7: every character sprite at 1x, at every width.
+   void dpr;
+   return vw < NARROW_BELOW ? MASCOT_ART_NARROW : MASCOT_ART;
 };
 
 export const IDLE = {
@@ -184,8 +185,9 @@ export const WAVE_ORDER = [0, 1, 2, 3, 4, 5, 2, 3, 4, 6];
 export const ROUTINE = {
    waveMs: (WAVE_ORDER.length * 1000) / WAVE.fps,
    pauseMs: 160, // a beat at rest before the spell
-   vanishMs: 460,
-   appearMs: 440,
+   // The teleport (answer 11): out in 180 ms, in in 180 ms.
+   vanishMs: 180,
+   appearMs: 180,
 };
 export const routineEnd =
    ROUTINE.waveMs + ROUTINE.pauseMs + ROUTINE.vanishMs + ROUTINE.appearMs;
