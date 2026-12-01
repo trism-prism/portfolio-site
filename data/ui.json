@@ -84,20 +84,24 @@
    "palette": {
       "label": "Search the site",
       "placeholder": "Search the site",
-      "close_key": "esc",
       "empty": "Nothing matches that.",
+      "clear": "Clear search",
+      "section_tag": "Section {number}",
+      "chips": {
+         "all": "All",
+         "sections": "Sections",
+         "projects": "Projects",
+         "actions": "Actions"
+      },
       "keys": {
-         "lists": "← → lists",
          "choose": "↑ ↓ choose",
          "open": "Enter open",
          "close": "Esc close"
       },
       "groups": {
          "go": "Go to",
-         "shortcuts": "Shortcuts",
-         "settings": "Settings",
-         "feeds": "Feeds",
          "projects": "Projects",
+         "actions": "Actions & Settings",
          "profiles": "Profiles"
       },
       "rows": {

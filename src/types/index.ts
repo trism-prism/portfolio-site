@@ -716,15 +716,20 @@ export interface UiCopy {
    palette: {
       label: string;
       placeholder: string;
-      close_key: string;
       empty: string;
-      keys: { lists: string; choose: string; open: string; close: string };
+      clear: string;
+      section_tag: string;
+      chips: {
+         all: string;
+         sections: string;
+         projects: string;
+         actions: string;
+      };
+      keys: { choose: string; open: string; close: string };
       groups: {
          go: string;
-         shortcuts: string;
-         settings: string;
-         feeds: string;
          projects: string;
+         actions: string;
          profiles: string;
       };
       rows: {

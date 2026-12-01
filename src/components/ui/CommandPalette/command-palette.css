@@ -1,176 +1,296 @@
-/* ===== The site's search (cmdk), laid out as a command window =====
+/* ===== The site's search (spec 5.3, answer 10) =====
    Imported by CommandPalette.tsx, so it ships in the lazy palette chunk. Only
-   position, size and layout live here; every colour, edge and type choice is
-   the Lantern layer's (lantern.css, "The site's search"). The nav triggers
-   stay in index.css because the eager NavBar renders them. */
+   position, size, layout and motion live here; colours, edges and type are
+   the Lantern layer's (lantern.css, "The site's search"). */
 .palette-overlay {
    position: fixed;
    inset: 0;
    z-index: 90;
-   /* Fades in with the panel instead of snapping on under it */
-   transition: opacity 0.18s var(--ease-cinematic);
+   animation: palette-dim-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@starting-style {
-   .palette-overlay {
-      opacity: 0;
-   }
+.palette-overlay[data-state="closed"] {
+   animation: palette-dim-out 120ms ease-in forwards;
 }
 
+/* Desks: a 640 px window high on the screen, in the details windows' timing
+   (150 ms in, 120 ms out). Radix holds the closing window for its animation. */
 .palette {
    position: fixed;
-   top: min(18vh, 140px);
+   top: min(14vh, 120px);
    left: 50%;
    z-index: 91;
-   width: min(600px, calc(100vw - 24px));
+   display: flex;
+   flex-direction: column;
+   width: min(640px, calc(100vw - 24px));
    transform: translateX(-50%);
-   overflow: hidden;
-   animation: palette-in 0.18s ease-out;
+   animation: palette-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.palette[data-state="closed"] {
+   animation: palette-out 120ms ease-in forwards;
 }
 
 @keyframes palette-in {
    from {
       opacity: 0;
-      transform: translateX(-50%) translateY(-6px);
+      transform: translateX(-50%) translateY(8px) scale(0.98);
    }
 }
 
+@keyframes palette-out {
+   to {
+      opacity: 0;
+      transform: translateX(-50%) translateY(6px);
+   }
+}
+
+@keyframes palette-dim-in {
+   from {
+      opacity: 0;
+   }
+}
+
+@keyframes palette-dim-out {
+   to {
+      opacity: 0;
+   }
+}
+
+/* cmdk wraps everything in its root: it fills the window, the field and
+   chips stay put and the results take what is left. */
+.palette > [cmdk-root] {
+   display: flex;
+   flex: 1;
+   flex-direction: column;
+   width: 100%;
+   min-height: 0;
+}
+
+.lh-window {
+   display: flex;
+   flex: 1;
+   flex-direction: column;
+   min-height: 0;
+}
+
+/* The pinned field: 56 px on desks, 52 on phones. */
 .palette-field {
    display: flex;
+   flex-shrink: 0;
    align-items: center;
    gap: 10px;
-   padding: 12px 14px;
+   min-height: 56px;
+   padding: 0 8px 0 16px;
 }
 
 .palette-input {
    flex: 1;
    min-width: 0;
+   height: 44px;
    border: 0;
    outline: 0;
    background: none;
    font-size: 16px;
 }
 
-.palette-kbd {
-   padding: 3px 7px;
-   font-size: 12px;
+.palette-input:focus-visible {
+   border-image: none;
 }
 
-/* The lists on the left, the chosen list's entries on the right. */
-.palette-body {
-   display: grid;
-   grid-template-columns: 150px minmax(0, 1fr);
-   min-height: 250px;
+.lh-window-clear {
+   display: inline-grid;
+   place-items: center;
+   width: 32px;
+   height: 32px;
+   flex-shrink: 0;
+   border: 0;
+   background: none;
+   cursor: pointer;
 }
 
-.palette-lists {
+.lh-plate.lh-icon.palette-close {
+   width: 40px;
+   height: 40px;
+   flex-shrink: 0;
+}
+
+/* The chips: one 40 px row (36 on phones). */
+.palette-chips {
    display: flex;
-   flex-direction: column;
-   padding: 8px 0;
+   flex-shrink: 0;
+   flex-wrap: wrap;
+   gap: 6px;
+   padding: 8px 16px;
 }
 
+.lh-plate.lh-filter.palette-chip {
+   min-height: 32px;
+   padding: 0 12px;
+   font-size: 13px;
+}
+
+/* The grouped results: one column, 44 px rows (48 on phones). */
 .palette-list {
-   container-type: inline-size;
-   max-height: min(300px, 50vh);
+   min-height: 240px;
+   max-height: 380px;
    overflow-y: auto;
    overscroll-behavior: contain;
-   padding: 8px 0;
+   padding: 4px 8px 8px;
+   scrollbar-width: thin;
 }
 
-/* A long list (data-many) takes two columns, top to bottom then left to
-   right (--rows is half the count, rounded up), where both fit at a readable
-   width (desks; phones keep one). */
-@container (min-width: 360px) {
-   .palette-grid[data-many] {
-      display: grid;
-      grid-auto-flow: column;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(var(--rows), auto);
-   }
-}
-
-/* While typing, each list's matches sit under its name. */
 .palette-group [cmdk-group-heading] {
-   margin: 0 14px 4px;
-   padding: 10px 0 6px;
+   padding: 12px 12px 6px;
    font-size: 12px;
 }
 
-.palette-group + .palette-group {
-   margin-top: 6px;
-}
-
-.palette-lists > button,
 .palette-item {
    position: relative;
    display: flex;
    align-items: center;
-   min-width: 0;
-   min-height: 38px;
-   padding: 6px 10px 6px 26px;
+   gap: 12px;
+   min-height: 44px;
+   padding: 0 12px 0 28px;
    cursor: pointer;
-   text-align: left;
 }
 
-/* A label too long for its column wraps; it is never cut off or scrolled. */
 .palette-label {
+   flex: 1;
    min-width: 0;
-   overflow-wrap: anywhere;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
 }
 
 .palette-empty {
-   padding: 20px 16px;
-   font-size: 13px;
-}
-
-.palette-detail {
-   display: grid;
-   gap: 2px;
-   min-height: 64px;
-   padding: 12px 14px;
-}
-
-.palette-keys {
    display: flex;
-   flex-wrap: wrap;
-   gap: 6px 16px;
-   padding: 10px 16px;
+   flex-direction: column;
+   align-items: center;
+   gap: 12px;
+   padding: 48px 16px;
+   text-align: center;
+}
+
+/* Desks: the chosen row's title and line, 56 px. */
+.palette-detail {
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+   gap: 2px;
+   min-height: 56px;
+   padding: 8px 16px;
+}
+
+/* Fine pointers on desks only. */
+.palette-keys {
+   display: none;
+   justify-content: center;
+   gap: 18px;
+   padding: 8px 12px 10px;
    font-size: 12px;
 }
 
-/* Phones: a narrower list column, its names a size down so each holds one
-   line ("Under the hood" is the longest). */
-@media (max-width: 560px) {
-   .palette-body {
-      grid-template-columns: 128px minmax(0, 1fr);
-   }
-
-   .palette-lists > button {
-      padding-right: 6px;
-      padding-left: 24px;
-      font-size: 14px;
-      white-space: nowrap;
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+   .palette-keys {
+      display: flex;
    }
 }
 
-/* The on-screen keyboard covers the lower part of the viewport without
-   shrinking vh, so on touch screens the entries are capped and the window
-   sits higher, keeping the field, the entries and the description above the
-   keyboard. There are no arrow keys to explain, so the key line goes. */
-@media (pointer: coarse) {
-   .palette {
-      top: max(env(safe-area-inset-top), 8px);
-   }
+/* Phones (answer 10): hung 8 px from the top of the visual viewport, as tall
+   as the keyboard leaves, the input bar pinned, the results taking the rest
+   with a 24 px fade at their foot. */
+.palette.is-phone {
+   top: 8px;
+   left: 8px;
+   right: 8px;
+   width: auto;
+   height: calc(var(--vvh, 100dvh) - 16px);
+   max-height: calc(100dvh - 16px);
+   transform: none;
+   animation: palette-sheet-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-   .palette-body {
-      min-height: 0;
-   }
+.palette.is-phone[data-state="closed"] {
+   animation: palette-sheet-out 160ms ease-in forwards;
+}
 
-   .palette-list {
-      max-height: min(300px, 30dvh);
+@keyframes palette-sheet-in {
+   from {
+      opacity: 0;
+      transform: translateY(-16px);
    }
+}
 
-   .palette-keys {
-      display: none;
+@keyframes palette-sheet-out {
+   to {
+      opacity: 0;
+      transform: translateY(-16px);
+   }
+}
+
+.palette.is-phone .lh-window {
+   flex: 1;
+}
+
+.palette-pill {
+   flex-shrink: 0;
+   width: 32px;
+   height: 3px;
+   margin: 5px auto 0;
+}
+
+.palette.is-phone .palette-field {
+   min-height: 52px;
+   padding-left: 14px;
+}
+
+.palette.is-phone .lh-plate.lh-icon.palette-close {
+   width: 44px;
+   height: 44px;
+}
+
+.palette.is-phone .palette-chips {
+   flex-wrap: nowrap;
+   padding: 4px 14px;
+}
+
+.palette.is-phone .lh-plate.lh-filter.palette-chip {
+   min-height: 28px;
+}
+
+.palette.is-phone .palette-list {
+   flex: 1;
+   min-height: 0;
+   max-height: none;
+   -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+   mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+
+.palette.is-phone .palette-item {
+   min-height: 48px;
+}
+
+html[data-motion="reduced"] :is(.palette, .palette.is-phone, .palette-overlay) {
+   animation-duration: 80ms;
+}
+
+html[data-motion="reduced"] .palette:not(.is-phone) {
+   animation-name: palette-fade-in;
+}
+
+html[data-motion="reduced"] .palette:not(.is-phone)[data-state="closed"] {
+   animation-name: palette-fade-out;
+}
+
+@keyframes palette-fade-in {
+   from {
+      opacity: 0;
+   }
+}
+
+@keyframes palette-fade-out {
+   to {
+      opacity: 0;
    }
 }

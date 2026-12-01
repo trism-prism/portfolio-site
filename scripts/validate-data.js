@@ -874,15 +874,15 @@ const UI_COPY = {
    palette: {
       label: [],
       placeholder: [],
-      close_key: [],
       empty: [],
-      keys: { lists: [], choose: [], open: [], close: [] },
+      clear: [],
+      section_tag: ["number"],
+      chips: { all: [], sections: [], projects: [], actions: [] },
+      keys: { choose: [], open: [], close: [] },
       groups: {
          go: [],
-         shortcuts: [],
-         settings: [],
-         feeds: [],
          projects: [],
+         actions: [],
          profiles: [],
       },
       rows: {

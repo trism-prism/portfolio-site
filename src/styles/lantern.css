@@ -2654,37 +2654,75 @@ html[data-motion="reduced"] .lh-burger > span {
    transform: none;
 }
 
-/* The site's search (D-29, round 15): a command window, one stone plate over
-   the ink. Inside it a double stone frame holds the field, the lists, the
-   entries and the description box; the key line sits under the frame. */
-.lh-scrim.palette-overlay {
-   background: rgb(13 18 28 / 0.82);
-   backdrop-filter: none;
-}
-
-/* One frame, as the details and CV windows (D6, prelaunch review: was a
-   6px stone band round a doubled window edge). */
+/* The site's search (spec 0, 5.3): the window shell's plate (cut 14, ticks,
+   a prism line along the top) over the blurred dim; a faint halftone strip
+   behind the field; the chosen row a cyan wash with a 2 px cyan bar and the
+   stepped cyan pointer. */
 .lh-plate.lh-palette {
+   --cut: var(--cut-lg);
+   --edge: var(--lh-line-hi);
+   --face: var(--lh-prism-edge) 0 1px / 100% 1px no-repeat, var(--lh-panel);
    position: fixed;
-   display: block;
-   padding: 0;
+   display: flex;
+   padding: 1px;
    border: 0;
    border-radius: 0;
-   box-shadow: none;
    text-align: left;
    white-space: normal;
    cursor: default;
+   box-shadow: 0 24px 64px rgb(0 0 0 / 0.72);
 }
 
-.lh-window {
-   margin: 0;
+/* Phones: top corners only, like every sheet. */
+.lh-plate.lh-palette.is-phone::before {
+   clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut)
+   );
+}
+
+.lh-plate.lh-palette.is-phone::after {
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) calc(100% - var(--bw)),
+      var(--bw) calc(100% - var(--bw)),
+      var(--bw) var(--k)
+   );
+}
+
+.palette-pill {
+   background: var(--lh-line-hi);
 }
 
 .lh-window-field {
-   border-bottom: var(--lh-edge) solid var(--lh-line-hi);
+   border-bottom: 1px solid var(--lh-line);
+   background-image: radial-gradient(
+      circle,
+      rgb(143 152 170 / 0.1) 0.8px,
+      transparent 1.2px
+   );
+   background-size: 6px 6px;
    color: var(--lh-muted);
    font-family: var(--lh-mono);
    font-size: 13px;
+}
+
+.lh-window-caret {
+   color: var(--lh-cyan);
+   font-size: 16px;
 }
 
 .lh-window-field .palette-input {
@@ -2696,34 +2734,14 @@ html[data-motion="reduced"] .lh-burger > span {
    color: var(--lh-muted);
 }
 
-.lh-window-key {
-   border: 0;
-   border-radius: 0;
-   background: var(--lh-panel-hi);
+.lh-window-clear {
    color: var(--lh-muted);
-   font-family: var(--lh-mono);
 }
 
-.lh-palette .palette-body {
-   border-bottom: var(--lh-edge) solid var(--lh-line-hi);
-}
-
-.lh-window-lists {
-   border-right: var(--lh-edge) solid var(--lh-line-hi);
-}
-
-.lh-window-list {
-   border: 0;
-   border-radius: 0;
-   background: none;
-   color: var(--lh-muted);
-   font-family: var(--lh-body);
-   font-size: 15px;
-   font-weight: 600;
-}
-
-.lh-window-list.is-on {
-   color: var(--lh-text);
+@media (hover: hover) and (pointer: fine) {
+   .lh-window-clear:hover {
+      color: var(--lh-text);
+   }
 }
 
 .lh-window-entry {
@@ -2732,44 +2750,66 @@ html[data-motion="reduced"] .lh-burger > span {
    font-size: 15px;
 }
 
-/* The pointer: a small stepped arrow. The chosen list's is stone; the chosen
-   entry's carries the prism, C-1's one exception (round 15): the open search
-   hides the hero, so it is the one prismatic thing on screen. */
+.lh-window-entry[data-selected="true"] {
+   background:
+      linear-gradient(var(--lh-cyan), var(--lh-cyan)) 0 0 / 2px 100% no-repeat,
+      rgb(4 198 243 / 0.08);
+}
+
+.lh-window-tag {
+   flex-shrink: 0;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-variant-numeric: tabular-nums;
+}
+
+/* The pointer: an 8 x 8 stepped pixel triangle, cyan. */
 .lh-window-pointer {
    position: absolute;
    top: 50%;
-   left: 8px;
-   width: 10px;
-   height: 12px;
-   margin-top: -6px;
+   left: 12px;
+   width: 8px;
+   height: 8px;
+   margin-top: -4px;
    visibility: hidden;
-   clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-
-.lh-window-list.is-on .lh-window-pointer {
-   visibility: visible;
-   background: var(--lh-line-hi);
+   background: var(--lh-cyan);
+   clip-path: polygon(
+      0 0,
+      25% 0,
+      25% 12.5%,
+      50% 12.5%,
+      50% 25%,
+      75% 25%,
+      75% 37.5%,
+      100% 37.5%,
+      100% 62.5%,
+      75% 62.5%,
+      75% 75%,
+      50% 75%,
+      50% 87.5%,
+      25% 87.5%,
+      25% 100%,
+      0 100%
+   );
 }
 
 .lh-window-entry[data-selected="true"] .lh-window-pointer {
    visibility: visible;
-   background: var(--lh-cyan);
 }
 
-/* A list's name over its matches, on a stone rule: the line between a
-   section and the things in it. */
 .lh-window-group [cmdk-group-heading] {
-   border-bottom: var(--lh-edge) solid var(--lh-line);
    color: var(--lh-muted);
    font-family: var(--lh-mono);
 }
 
 .lh-window-entries .palette-empty {
    color: var(--lh-muted);
-   font-family: var(--lh-mono);
+   font-family: var(--lh-body);
 }
 
 .lh-window-detail {
+   border-top: 1px solid var(--lh-line);
    color: var(--lh-muted);
    font-family: var(--lh-body);
    font-size: 14px;
@@ -2782,6 +2822,7 @@ html[data-motion="reduced"] .lh-burger > span {
 }
 
 .lh-window-keys {
+   border-top: 1px solid var(--lh-line);
    color: var(--lh-muted);
    font-family: var(--lh-mono);
 }

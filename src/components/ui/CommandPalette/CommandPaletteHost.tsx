@@ -18,6 +18,24 @@ const CommandPaletteHost = () => {
 
    useEffect(() => {
       const onKey = (event: KeyboardEvent) => {
+         // "/" opens it too, unless someone is typing (spec 5.3).
+         const target = event.target as HTMLElement | null;
+         const typing =
+            !!target &&
+            (target.isContentEditable ||
+               /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+         if (
+            event.key === "/" &&
+            !open &&
+            !typing &&
+            !event.metaKey &&
+            !event.ctrlKey &&
+            !isScrollLocked()
+         ) {
+            event.preventDefault();
+            setPaletteOpen(true);
+            return;
+         }
          if (
             event.key?.toLowerCase() === "k" &&
             (event.metaKey || event.ctrlKey)

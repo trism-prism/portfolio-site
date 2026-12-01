@@ -1,12 +1,14 @@
 import {
+   useEffect,
    useLayoutEffect,
    useMemo,
    useRef,
    useState,
-   type CSSProperties,
    type KeyboardEvent,
 } from "react";
 import { Command } from "cmdk";
+import { Search, X } from "lucide-react";
+import useBreakpoint from "@hooks/useBreakpoint";
 import { NAV_SECTIONS } from "@/constants/sections";
 import { HAS_BUILD_NOTES } from "virtual:section-presence";
 import { getContactOptions } from "@data/contact";
@@ -22,21 +24,17 @@ import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
 import { fillTemplate } from "@utils/fillTemplate";
 import "./command-palette.css";
 
-/* The site's search, Ctrl/Cmd+K (D-29: the command window, rounds 15 to 18).
-   A classic game menu on the Lantern layer: the lists on the left, their
-   entries on the right, a prism pointer on the chosen entry and a box that
-   describes it. Typing searches every list at once and shows the matches
-   under their list's name, so a section and the things in it read apart.
-   Names are the site's own (T-4): one or two words, or the name the same
-   thing has elsewhere on the site. cmdk keeps the dialog, focus and ↑/↓;
-   the matching and the layout are done here so each list's count is known. */
+/* The site's search, Ctrl/Cmd+K or / (spec 0 and 5.3, answer 10): search
+   first. One field, a row of chips (All, Sections, Projects, Actions), then
+   the grouped results in one column with a cyan pointer on the chosen row,
+   and on desks a strip that previews it and a line of key hints for fine
+   pointers. Phones get a sheet hung from the top of the visual viewport, as
+   tall as the keyboard leaves. Copy is the site's own, plain. cmdk keeps the
+   dialog, focus and ↑/↓; the matching is done here. */
 
 const UI = getUiCopy();
 const COPY = UI.palette;
 const ROWS = COPY.rows;
-
-/** Lists longer than this take two columns where they fit. */
-const GRID_FROM = 6;
 
 const close = () => setPaletteOpen(false);
 
@@ -61,9 +59,20 @@ interface Entry {
    id: string;
    label: string;
    detail: string;
+   /** The right-aligned metadata tag ("Section 02"), where the spec names one. */
+   tag?: string;
    keywords: string[];
    onSelect: () => void;
 }
+
+type ChipId = "all" | "sections" | "projects" | "actions";
+const CHIPS: ChipId[] = ["all", "sections", "projects", "actions"];
+/** The lists each chip shows (spec 5.3); All shows every list. */
+const CHIP_LISTS: Record<Exclude<ChipId, "all">, string[]> = {
+   sections: ["go"],
+   projects: ["projects"],
+   actions: ["actions"],
+};
 
 interface List {
    id: string;
@@ -104,15 +113,7 @@ const matchesIn = (list: List, search: string) =>
       .filter(({ score }) => score > 0)
       .sort((a, b) => b.score - a.score);
 
-/** Rows for a column-major grid: top to bottom, then left to right. */
-const rowsFor = (count: number) =>
-   ({ "--rows": Math.ceil(count / 2) }) as CSSProperties;
-
-interface EntryRowProps {
-   entry: Entry;
-}
-
-const EntryRow = ({ entry }: EntryRowProps) => (
+const EntryRow = ({ entry }: { entry: Entry }) => (
    <Command.Item
       value={entry.id}
       onSelect={entry.onSelect}
@@ -121,32 +122,49 @@ const EntryRow = ({ entry }: EntryRowProps) => (
    >
       <span className="lh-window-pointer" aria-hidden="true" />
       <span className="palette-label">{entry.label}</span>
+      {entry.tag && <span className="lh-window-tag">{entry.tag}</span>}
    </Command.Item>
 );
 
 const CommandPalette = ({ open }: { open: boolean }) => {
    const { navigateToSection } = useSectionNavigation();
    const { preference, setPreference } = useMotionPreference();
-   // Holds the page still behind the window; the entries scroll themselves
+   const { isMobile } = useBreakpoint();
+   // Holds the page still behind the window; the results scroll themselves
    // (data-lenis-prevent), since a stopped Lenis cancels every other wheel.
    useScrollLock(open);
    const annotationsOn = useAnnotationsOn();
    const inputRef = useRef<HTMLInputElement>(null);
    const entriesRef = useRef<HTMLDivElement>(null);
    const [search, setSearch] = useState("");
-   const [listIndex, setListIndex] = useState(0);
+   const [chip, setChip] = useState<ChipId>("all");
    const [selected, setSelected] = useState("");
-   // The window stays mounted once loaded: each opening starts on the first
-   // list with an empty field.
+   // The window stays mounted once loaded: each opening starts on All with
+   // an empty field.
    const [wasOpen, setWasOpen] = useState(open);
    if (open !== wasOpen) {
       setWasOpen(open);
       if (open) {
          setSearch("");
-         setListIndex(0);
+         setChip("all");
          setSelected("");
       }
    }
+
+   // Phones (answer 10): the sheet hangs from the top of the visual viewport
+   // and is as tall as what the on-screen keyboard leaves (--vvh).
+   useEffect(() => {
+      const vv = globalThis.visualViewport;
+      if (!open || !vv) return;
+      const root = document.documentElement;
+      const set = () => root.style.setProperty("--vvh", `${vv.height}px`);
+      set();
+      vv.addEventListener("resize", set);
+      return () => {
+         vv.removeEventListener("resize", set);
+         root.style.removeProperty("--vvh");
+      };
+   }, [open]);
 
    const lists = useMemo<List[]>(() => {
       const booking = getContactOptions().find(
@@ -168,29 +186,30 @@ const CommandPalette = ({ open }: { open: boolean }) => {
       });
       const nextMode = preference === "reduced" ? "full" : "reduced";
 
-      const sections: Entry[] = NAV_SECTIONS.map(({ id, label }, index) => ({
-         id: `section-${id}`,
-         label,
-         detail: fillTemplate(ROWS.section.detail, {
-            number: String(index + 1).padStart(2, "0"),
-            subtitle: getSectionCopy(id).subtitle,
-         }),
-         keywords: words(fillTemplate(ROWS.section.keywords, { id, label })),
-         onSelect: () => go(id),
-      }));
+      const sections: Entry[] = NAV_SECTIONS.map(({ id, label }, index) => {
+         const number = String(index + 1).padStart(2, "0");
+         return {
+            id: `section-${id}`,
+            label,
+            detail: fillTemplate(ROWS.section.detail, {
+               number,
+               subtitle: getSectionCopy(id).subtitle,
+            }),
+            tag: fillTemplate(COPY.section_tag, { number }),
+            keywords: words(fillTemplate(ROWS.section.keywords, { id, label })),
+            onSelect: () => go(id),
+         };
+      });
 
-      const shortcuts: Entry[] = [
+      // Actions & Settings (spec 5.3): the one-entry lists folded together.
+      const actions: Entry[] = [
          fixed("cv", () => openExternal(getResumeUrl())),
          ...(booking ? [fixed("booking", () => openExternal(booking))] : []),
-      ];
-
-      const settings: Entry[] = [
          {
             id: "motion",
-            // The motion switch's own name ("Reduced motion"), for the mode
-            // it switches to.
+            // The live setting, as the switch says it ("Motion: Full").
             label: fillTemplate(UI.motion.chip, {
-               mode: UI.motion.modes[nextMode],
+               mode: UI.motion.modes[preference],
             }),
             detail: fillTemplate(ROWS.motion.detail, {
                mode: UI.motion.modes[preference].toLowerCase(),
@@ -217,9 +236,6 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                  },
               ]
             : []),
-      ];
-
-      const feeds: Entry[] = [
          fixed("llms", () => openExternal(siteFile("llms.txt"))),
          // the RSS feed carries News, so it goes with the section
          ...(NAV_SECTIONS.some(({ id }) => id === "news")
@@ -255,26 +271,27 @@ const CommandPalette = ({ open }: { open: boolean }) => {
 
       return [
          { id: "go", heading: COPY.groups.go, entries: sections },
-         {
-            id: "shortcuts",
-            heading: COPY.groups.shortcuts,
-            entries: shortcuts,
-         },
-         { id: "settings", heading: COPY.groups.settings, entries: settings },
-         { id: "feeds", heading: COPY.groups.feeds, entries: feeds },
          { id: "projects", heading: COPY.groups.projects, entries: projects },
+         { id: "actions", heading: COPY.groups.actions, entries: actions },
          { id: "profiles", heading: COPY.groups.profiles, entries: profiles },
       ].filter((list) => list.entries.length > 0);
    }, [annotationsOn, navigateToSection, preference, setPreference]);
 
    const searching = search.trim().length > 0;
-   const active = lists[Math.min(listIndex, lists.length - 1)];
+   const inChip = useMemo(
+      () =>
+         chip === "all"
+            ? lists
+            : lists.filter((list) => CHIP_LISTS[chip].includes(list.id)),
+      [chip, lists],
+   );
 
-   // While typing: each list with matches, best list first, best match first.
-   const found = useMemo(
+   // Browsing: every list in the chip, in order. Typing: the lists with
+   // matches, best list first, best match first.
+   const groups = useMemo(
       () =>
          searching
-            ? lists
+            ? inChip
                  .map((list) => ({ list, matches: matchesIn(list, search) }))
                  .filter(({ matches }) => matches.length > 0)
                  .sort((a, b) => b.matches[0].score - a.matches[0].score)
@@ -282,59 +299,45 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                     ...list,
                     entries: matches.map(({ entry }) => entry),
                  }))
-            : [],
-      [lists, search, searching],
+            : inChip,
+      [inChip, search, searching],
    );
 
-   const shown = searching
-      ? found.flatMap((list) => list.entries)
-      : active.entries;
+   const shown = groups.flatMap((list) => list.entries);
    const chosen = shown.find((entry) => entry.id === selected) ?? shown[0];
+   const empty = searching && shown.length === 0;
 
-   // A new search or list starts at the top, where its first entry is chosen.
+   // A new search or chip starts at the top, where its first entry is chosen.
    useLayoutEffect(() => {
       if (entriesRef.current) entriesRef.current.scrollTop = 0;
-   }, [search, listIndex]);
+   }, [search, chip]);
 
-   const showList = (index: number) => {
-      const next = (index + lists.length) % lists.length;
-      setListIndex(next);
-      setSearch("");
-      setSelected(lists[next].entries[0].id);
+   const pickChip = (next: ChipId) => {
+      setChip(next);
+      setSelected("");
    };
 
-   /* ↑/↓ follow the entries in reading order (cmdk's own): down a column,
-      then on to the top of the next. While browsing, ←/→ jump to the same
-      row in the other column, and past the edge to the previous or next
-      list; in one column they switch lists. While typing they stay with the
-      caret. */
+   // While browsing, ←/→ step through the chips; while typing they stay with
+   // the caret.
    const onKeyDown = (event: KeyboardEvent) => {
       if (searching) return;
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
       event.preventDefault();
-      const right = event.key === "ArrowRight";
-      const items = [
-         ...(entriesRef.current?.querySelectorAll<HTMLElement>("[cmdk-item]") ??
-            []),
-      ];
-      const at = items.findIndex(
-         (item) => item.getAttribute("data-value") === chosen?.id,
-      );
-      const twoColumns = items.some(
-         (item) =>
-            item.offsetWidth > 0 && item.offsetLeft !== items[0].offsetLeft,
-      );
-      if (twoColumns && at >= 0) {
-         const rows = Math.ceil(items.length / 2);
-         const target = items[right ? at + rows : at - rows];
-         const sameSide = right ? at < rows : at >= rows;
-         if (sameSide && target) {
-            setSelected(target.getAttribute("data-value") ?? "");
-            target.scrollIntoView({ block: "nearest" });
-            return;
-         }
-      }
-      showList(listIndex + (right ? 1 : -1));
+      const at = CHIPS.indexOf(chip);
+      const step = event.key === "ArrowRight" ? 1 : -1;
+      pickChip(CHIPS[(at + step + CHIPS.length) % CHIPS.length]);
+   };
+
+   // Phones: a scroll that starts in the results puts the keyboard away, so
+   // the sheet grows to the foot of the screen (answer 10).
+   const onResultsTouch = () => {
+      if (isMobile && document.activeElement === inputRef.current)
+         inputRef.current?.blur();
+   };
+
+   const clear = () => {
+      setSearch("");
+      inputRef.current?.focus();
    };
 
    return (
@@ -342,9 +345,8 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          open={open}
          onOpenChange={setPaletteOpen}
          label={COPY.label}
-         // On the Lantern layer (D-29): a stone plate over the night's ink.
          overlayClassName="palette-overlay lh-scrim"
-         contentClassName="palette lh-plate lh-palette"
+         contentClassName={`palette lh-plate lh-palette lh-ticks${isMobile ? " is-phone" : ""}`}
          value={chosen?.id ?? ""}
          onValueChange={setSelected}
          shouldFilter={false}
@@ -352,10 +354,19 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          loop
       >
          <div className="lh-window">
+            {isMobile && <div className="palette-pill" aria-hidden="true" />}
             <div className="palette-field lh-window-field">
-               <span className="lh-window-caret" aria-hidden="true">
-                  ›
-               </span>
+               {isMobile ? (
+                  <Search
+                     size={18}
+                     aria-hidden="true"
+                     className="lh-window-q"
+                  />
+               ) : (
+                  <span className="lh-window-caret" aria-hidden="true">
+                     &gt;
+                  </span>
+               )}
                <Command.Input
                   ref={inputRef}
                   value={search}
@@ -367,97 +378,101 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   spellCheck={false}
                   enterKeyHint="go"
                />
-               <kbd className="palette-kbd lh-window-key">{COPY.close_key}</kbd>
-            </div>
-            <div className="palette-body">
-               <div className="palette-lists lh-window-lists">
-                  {lists.map((list, index) => {
-                     const on = !searching && list === active;
-                     return (
-                        <button
-                           key={list.id}
-                           type="button"
-                           // The arrow keys move between lists; the field keeps focus.
-                           tabIndex={-1}
-                           aria-pressed={on}
-                           className={`lh-window-list${on ? " is-on" : ""}`}
-                           onClick={() => {
-                              showList(index);
-                              inputRef.current?.focus();
-                           }}
-                        >
-                           <span
-                              className="lh-window-pointer"
-                              aria-hidden="true"
-                           />
-                           {list.heading}
-                        </button>
-                     );
-                  })}
-               </div>
-               <Command.List
-                  ref={entriesRef}
-                  className="palette-list lh-window-entries"
-                  data-lenis-prevent
+               {searching && (
+                  <button
+                     type="button"
+                     className="lh-window-clear"
+                     onClick={clear}
+                     aria-label={COPY.clear}
+                  >
+                     <X size={16} aria-hidden="true" />
+                  </button>
+               )}
+               <button
+                  type="button"
+                  className="lh-plate lh-icon palette-close"
+                  onClick={close}
+                  aria-label={COPY.keys.close}
                >
-                  {searching && found.length === 0 && (
-                     <div className="palette-empty">{COPY.empty}</div>
-                  )}
-                  {searching ? (
-                     found.map((list) => (
-                        <Command.Group
-                           key={list.id}
-                           heading={list.heading}
-                           className="palette-group lh-window-group"
-                        >
-                           <div
-                              className="palette-grid"
-                              data-many={
-                                 list.entries.length > GRID_FROM || undefined
-                              }
-                              style={rowsFor(list.entries.length)}
-                           >
-                              {list.entries.map((entry) => (
-                                 <EntryRow key={entry.id} entry={entry} />
-                              ))}
-                           </div>
-                        </Command.Group>
-                     ))
-                  ) : (
-                     <div
-                        className="palette-grid"
-                        data-many={
-                           active.entries.length > GRID_FROM || undefined
-                        }
-                        style={rowsFor(active.entries.length)}
+                  <X size={18} aria-hidden="true" />
+               </button>
+            </div>
+            {/* The chips (spec 5.3): one row; on phones it folds away as soon
+                as something is typed, so the matches get the room. */}
+            {!(isMobile && searching) && (
+               <div className="palette-chips" role="group">
+                  {CHIPS.map((id) => (
+                     <button
+                        key={id}
+                        type="button"
+                        tabIndex={-1}
+                        aria-pressed={chip === id}
+                        className="lh-plate lh-filter palette-chip"
+                        onClick={() => {
+                           pickChip(id);
+                           inputRef.current?.focus();
+                        }}
                      >
-                        {active.entries.map((entry) => (
+                        {COPY.chips[id]}
+                     </button>
+                  ))}
+               </div>
+            )}
+            <Command.List
+               ref={entriesRef}
+               className="palette-list lh-window-entries"
+               data-lenis-prevent
+               onTouchStart={onResultsTouch}
+            >
+               {empty ? (
+                  <div className="palette-empty">
+                     <p>{COPY.empty}</p>
+                     <button
+                        type="button"
+                        className="lh-plate lh-chip"
+                        onClick={clear}
+                     >
+                        {COPY.clear}
+                     </button>
+                  </div>
+               ) : (
+                  groups.map((list) => (
+                     <Command.Group
+                        key={list.id}
+                        heading={list.heading}
+                        className="palette-group lh-window-group"
+                     >
+                        {list.entries.map((entry) => (
                            <EntryRow key={entry.id} entry={entry} />
                         ))}
-                     </div>
-                  )}
-               </Command.List>
-            </div>
-            <div
-               id="palette-detail"
-               className="palette-detail lh-window-detail"
-            >
-               {chosen && (
-                  <>
-                     <span className="lh-window-detail-title">
-                        {chosen.label}
-                     </span>
-                     <span>{chosen.detail}</span>
-                  </>
+                     </Command.Group>
+                  ))
                )}
+            </Command.List>
+            {/* Desks: the chosen entry's title and line; gone on no match. */}
+            {!isMobile && !empty && (
+               <div
+                  id="palette-detail"
+                  className="palette-detail lh-window-detail"
+               >
+                  {chosen && (
+                     <>
+                        <span className="lh-window-detail-title">
+                           {chosen.label}
+                        </span>
+                        <span>{chosen.detail}</span>
+                     </>
+                  )}
+               </div>
+            )}
+         </div>
+         {!isMobile && (
+            <div className="palette-keys lh-window-keys" aria-hidden="true">
+               <span>{COPY.keys.choose}</span>
+               <span>{COPY.keys.open}</span>
+               <span>{COPY.keys.close}</span>
             </div>
-         </div>
-         <div className="palette-keys lh-window-keys" aria-hidden="true">
-            {!searching && <span>{COPY.keys.lists}</span>}
-            <span>{COPY.keys.choose}</span>
-            <span>{COPY.keys.open}</span>
-            <span>{COPY.keys.close}</span>
-         </div>
+         )}
       </Command.Dialog>
    );
 };
