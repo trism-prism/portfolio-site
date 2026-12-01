@@ -122,7 +122,13 @@ const EntryRow = ({ entry }: { entry: Entry }) => (
    >
       <span className="lh-window-pointer" aria-hidden="true" />
       <span className="palette-label">{entry.label}</span>
-      {entry.tag && <span className="lh-window-tag">{entry.tag}</span>}
+      {/* Its row is named by its label; the tag repeats the section's
+          number, which the description already says. */}
+      {entry.tag && (
+         <span className="lh-window-tag" aria-hidden="true">
+            {entry.tag}
+         </span>
+      )}
    </Command.Item>
 );
 
