@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import { motion } from "motion/react";
 import { X } from "lucide-react";
-import { DURATION, EASING } from "@/constants/theme";
 
 interface ModalHeaderShellProps {
    isMobile: boolean;
@@ -14,7 +12,8 @@ interface ModalHeaderShellProps {
  * Shared sticky header frame used by ExperienceModal, ProjectModal and the
  * CV viewer, on the Lantern layer (D-29): the panel's fill and a stone rule
  * (.lh-dialog-head) and a stone close button in the top-right corner.
- * Provides the animated entrance and sticky positioning. Callers pass their
+ * Pinned (spec 5.2): the title and its actions never scroll away; the close
+ * button is a 44 x 44 chamfered plate. Callers pass their
  * title/metadata as children and keep control over the inner layout.
  */
 const ModalHeaderShell = ({
@@ -23,14 +22,7 @@ const ModalHeaderShell = ({
    closeLabel,
    children,
 }: ModalHeaderShellProps) => (
-   <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-         delay: 0.1,
-         duration: DURATION.default,
-         ease: EASING.cinematic,
-      }}
+   <div
       className="lh-dialog-head"
       style={{
          position: "sticky",
@@ -51,7 +43,7 @@ const ModalHeaderShell = ({
          </button>
          <div style={{ paddingRight: 56 }}>{children}</div>
       </div>
-   </motion.div>
+   </div>
 );
 
 export default ModalHeaderShell;

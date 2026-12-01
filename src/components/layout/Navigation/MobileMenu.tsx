@@ -1,7 +1,7 @@
 import { memo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import { DURATION, EASING } from "@/constants/theme";
+import useMotionPreference from "@hooks/useMotionPreference";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
 import { getUiCopy } from "@data/copyShell";
@@ -27,6 +27,21 @@ const MobileMenu = ({
    onClose,
 }: MobileMenuProps) => {
    const panelRef = useFocusTrap<HTMLDivElement>(open);
+   const { reducedMotion } = useMotionPreference();
+   // The drawer (spec 5.4): 180 ms in, 140 ms out; Reduced fades in 80 ms.
+   const slide = reducedMotion
+      ? {
+           initial: { opacity: 0 },
+           animate: { opacity: 1 },
+           exit: { opacity: 0 },
+        }
+      : { initial: { x: "100%" }, animate: { x: 0 }, exit: { x: "100%" } };
+   const inT = reducedMotion
+      ? { duration: 0.08 }
+      : { duration: 0.18, ease: [0.16, 1, 0.3, 1] as const };
+   const outT = reducedMotion
+      ? { duration: 0.08 }
+      : { duration: 0.14, ease: [0.4, 0, 1, 1] as const };
    useScrollLock(open);
 
    // Skips an Escape a layer above (the palette) already handled, so one press
@@ -57,9 +72,8 @@ const MobileMenu = ({
                // nav (50).
                style={{ position: "fixed", inset: 0, zIndex: 48 }}
                initial={{ opacity: 0 }}
-               animate={{ opacity: 1 }}
-               exit={{ opacity: 0 }}
-               transition={{ duration: DURATION.quick }}
+               animate={{ opacity: 1, transition: inT }}
+               exit={{ opacity: 0, transition: outT }}
             >
                {/* Backdrop: the night's ink, as the project window's (D-29) */}
                <motion.div
@@ -80,18 +94,18 @@ const MobileMenu = ({
                   className="lh-mobile-menu"
                   style={{
                      position: "absolute",
-                     top: 64,
+                     top: "var(--header-h)",
                      right: 0,
                      bottom: 0,
-                     width: "min(288px, 85vw)",
+                     width: "min(320px, 80vw)",
+                     display: "flex",
+                     flexDirection: "column",
                      overflowY: "auto",
                      overscrollBehavior: "contain",
                   }}
-                  initial={{ x: "100%" }}
-                  animate={{ x: 0 }}
-                  exit={{ x: "100%" }}
-                  // Slides in and settles, no spring (M-4).
-                  transition={{ duration: 0.26, ease: EASING.cinematic }}
+                  initial={slide.initial}
+                  animate={{ ...slide.animate, transition: inT }}
+                  exit={{ ...slide.exit, transition: outT }}
                >
                   <div
                      style={{
@@ -125,14 +139,11 @@ const MobileMenu = ({
                      {sections.map((section, index) => {
                         const isActive = activeSection === section.id;
                         return (
-                           <motion.button
+                           <button
                               key={section.id}
                               type="button"
                               onClick={() => onNavigate(section.id)}
                               className="mobile-nav-link"
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              transition={{ delay: index * 0.03 }}
                               aria-current={isActive ? "location" : undefined}
                               aria-label={fillTemplate(COPY.navigate_label, {
                                  label: section.label,
@@ -150,12 +161,14 @@ const MobileMenu = ({
                                  className="action-arrow"
                                  aria-hidden="true"
                               />
-                           </motion.button>
+                           </button>
                         );
                      })}
-                     {/* The motion switch lives here on phones, not in a
-                         fixed corner over the page (A6, prelaunch review). */}
-                     <MotionPreferenceControl className="mobile-menu-motion" />
+                  </div>
+                  {/* The drawer's foot (spec 5.4): the motion switch, anchored
+                      to the bottom so the drawer never ends in a void. */}
+                  <div className="lh-drawer-foot">
+                     <MotionPreferenceControl />
                   </div>
                </motion.div>
             </motion.div>

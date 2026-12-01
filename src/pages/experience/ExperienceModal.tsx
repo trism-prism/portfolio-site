@@ -3,6 +3,7 @@ import type { ProfessionalExperience } from "@/types";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
+import useHeldWhileClosing from "@hooks/useHeldWhileClosing";
 import ModalShell from "@components/ui/ModalShell";
 import { MAX_WIDTH_WIDE } from "@/constants/theme";
 import ModalHeader from "./ModalHeader";
@@ -14,6 +15,8 @@ interface Props {
 }
 
 const ExperienceModal = ({ experience, onClose }: Props) => {
+   // Shown through the exit, so the window never empties as it closes.
+   const shown = useHeldWhileClosing(experience);
    const { isMobile } = useBreakpoint();
    const dialogRef = useFocusTrap<HTMLDivElement>(experience !== null);
    useScrollLock(experience !== null);
@@ -47,17 +50,17 @@ const ExperienceModal = ({ experience, onClose }: Props) => {
          // scene across the top; two engagements keep the wide two-across
          // dialog (B4, prelaunch review).
          maxWidth={
-            (experience?.projects?.length ?? 0) > 1 ? MAX_WIDTH_WIDE : undefined
+            (shown?.projects?.length ?? 0) > 1 ? MAX_WIDTH_WIDE : undefined
          }
       >
-         {experience && (
+         {shown && (
             <>
                <ModalHeader
-                  experience={experience}
+                  experience={shown}
                   onClose={onClose}
                   isMobile={isMobile}
                />
-               <ModalContent experience={experience} isMobile={isMobile} />
+               <ModalContent experience={shown} isMobile={isMobile} />
             </>
          )}
       </ModalShell>

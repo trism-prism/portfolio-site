@@ -1,8 +1,7 @@
-/* ===== sheet handle =====
-   Imported by ModalShell.tsx, so it ships in the lazy modal chunks. */
-/* Bottom-sheet grab handle (ModalShell on phones). The element is the 20px
-   touch strip; the pill is drawn by ::before. touch-action: none lets the
-   pointer start a drag instead of a page scroll. */
+/* ===== The window shell's grab handle =====
+   Imported by ModalShell.tsx, so it ships in the lazy modal chunks. The
+   element is the 20 px touch strip; the 36 x 4 pill is drawn by ::before.
+   touch-action: none lets the pointer start a drag instead of a page scroll. */
 .sheet-handle {
    position: relative;
    flex-shrink: 0;
@@ -23,6 +22,4 @@
    width: 36px;
    height: 4px;
    margin-left: -18px;
-   border-radius: 999px;
-   background: rgb(var(--ch-white) / 0.24);
 }

@@ -1,10 +1,8 @@
 import { memo, useMemo } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { Menu, ScanEye, Search, X } from "lucide-react";
+import { motion } from "motion/react";
+import { ScanEye, Search } from "lucide-react";
 import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
 import { HAS_BUILD_NOTES } from "virtual:section-presence";
-import { DURATION, EASING } from "@/constants/theme";
-import { LANTERN } from "@/constants/lantern";
 import { getUiCopy } from "@data/copyShell";
 import markSrc from "@assets/brand/mark.svg";
 import DesktopNav from "./DesktopNav";
@@ -22,27 +20,6 @@ interface NavBarProps {
    onToggleMenu: () => void;
    onOpenPalette: () => void;
 }
-
-const ENTRANCE_TRANSITION = {
-   duration: DURATION.slow,
-   ease: "easeOut" as const,
-};
-const COLOR_TRANSITION = { color: { duration: 0.2, ease: EASING.brisk } };
-const ICON_HOVER = { color: LANTERN.text };
-
-// Both glyphs sit absolutely centred in the 44px hit target so the swap never
-// changes the button's box; only the glyph rotates and fades.
-const ICON_TRANSITION = { duration: 0.18, ease: "easeOut" as const };
-const ICON_ENTER = { rotate: -90, opacity: 0 };
-const ICON_REST = { rotate: 0, opacity: 1 };
-const ICON_EXIT = { rotate: 90, opacity: 0 };
-const ICON_STYLE: React.CSSProperties = {
-   position: "absolute",
-   inset: 0,
-   display: "flex",
-   alignItems: "center",
-   justifyContent: "center",
-};
 
 const NavBar = ({
    scrolled,
@@ -72,11 +49,8 @@ const NavBar = ({
             left: 0,
             right: 0,
             zIndex: 50,
-            height: 64,
+            height: "var(--header-h)",
          }}
-         initial={{ y: -80, opacity: 0 }}
-         animate={{ y: 0, opacity: 1 }}
-         transition={ENTRANCE_TRANSITION}
          aria-label={COPY.label}
       >
          <div
@@ -85,9 +59,9 @@ const NavBar = ({
                alignItems: "center",
                justifyContent: "space-between",
                height: "100%",
-               paddingLeft: 24,
-               paddingRight: 24,
-               maxWidth: 1280,
+               paddingLeft: "var(--gutter)",
+               paddingRight: "var(--gutter)",
+               maxWidth: "calc(var(--page-max) + 2 * var(--gutter))",
                marginLeft: "auto",
                marginRight: "auto",
             }}
@@ -173,55 +147,23 @@ const NavBar = ({
                   >
                      <Search size={18} aria-hidden="true" />
                   </button>
-                  <motion.button
+                  {/* Three bars that fold into an X (spec 5.4): the same
+                      lines throughout, so there is never a blank frame. */}
+                  <button
+                     type="button"
                      onClick={onToggleMenu}
-                     style={{
-                        position: "relative",
-                        width: 44,
-                        height: 44,
-                        borderRadius: 10,
-                        color: LANTERN.muted,
-                        cursor: "pointer",
-                        background: "none",
-                        border: "none",
-                     }}
-                     whileHover={ICON_HOVER}
-                     whileFocus={ICON_HOVER}
-                     transition={COLOR_TRANSITION}
+                     className="lh-burger"
+                     data-open={mobileMenuOpen ? "" : undefined}
                      aria-label={
                         mobileMenuOpen ? COPY.menu_close : COPY.menu_open
                      }
                      aria-expanded={mobileMenuOpen}
                      aria-controls="mobile-menu"
                   >
-                     <AnimatePresence mode="wait" initial={false}>
-                        {mobileMenuOpen ? (
-                           <motion.span
-                              key="close"
-                              style={ICON_STYLE}
-                              initial={ICON_ENTER}
-                              animate={ICON_REST}
-                              exit={ICON_EXIT}
-                              transition={ICON_TRANSITION}
-                              aria-hidden="true"
-                           >
-                              <X size={22} />
-                           </motion.span>
-                        ) : (
-                           <motion.span
-                              key="open"
-                              style={ICON_STYLE}
-                              initial={ICON_ENTER}
-                              animate={ICON_REST}
-                              exit={ICON_EXIT}
-                              transition={ICON_TRANSITION}
-                              aria-hidden="true"
-                           >
-                              <Menu size={22} />
-                           </motion.span>
-                        )}
-                     </AnimatePresence>
-                  </motion.button>
+                     <span aria-hidden="true" />
+                     <span aria-hidden="true" />
+                     <span aria-hidden="true" />
+                  </button>
                </div>
             )}
          </div>

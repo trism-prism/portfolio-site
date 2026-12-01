@@ -1,8 +1,7 @@
 import { motion, useScroll } from "motion/react";
-import { LANTERN } from "@/constants/lantern";
 
-/* On the Lantern layer (D-29, small pieces): a thin line in the light's
-   lilac along the top, following the scroll exactly (no spring, M-4). */
+/* The progress rail (spec 5.4): 2 px of the prism along the very top,
+   following the scroll exactly (no spring). */
 const ScrollProgress = () => {
    const { scrollYProgress: scaleX } = useScroll();
 
@@ -14,7 +13,7 @@ const ScrollProgress = () => {
             left: 0,
             right: 0,
             height: 2,
-            background: LANTERN.lilac,
+            background: "var(--lh-prism-edge)",
             transformOrigin: "0%",
             scaleX,
             zIndex: 100,

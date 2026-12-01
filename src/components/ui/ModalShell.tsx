@@ -1,4 +1,10 @@
-import { useState, type ReactNode, type RefObject } from "react";
+import {
+   useEffect,
+   useRef,
+   useState,
+   type ReactNode,
+   type RefObject,
+} from "react";
 import {
    motion,
    AnimatePresence,
@@ -6,10 +12,11 @@ import {
    useMotionValue,
    useTransform,
    type PanInfo,
+   type Transition,
    type Variants,
 } from "motion/react";
 import { createPortal } from "react-dom";
-import { DURATION, EASING } from "@/constants/theme";
+import useMotionPreference from "@hooks/useMotionPreference";
 import "./modal-shell.css";
 
 interface ModalShellProps {
@@ -32,33 +39,79 @@ const DISMISS_VELOCITY = 500;
 const SHEET_ELASTIC = { top: 0, bottom: 0.6 };
 const SHEET_CONSTRAINTS = { top: 0, bottom: 0 };
 
-interface ExitCustom {
+/* Symmetric motion (spec 5.2, 7): desks open in 150 ms on the UI ease and
+   close in 120 ms ease-in; phone sheets rise in 200 ms and drop in 160 ms.
+   Reduced: an 80 ms fade, no travel or scale. */
+const EASE_OPEN = [0.16, 1, 0.3, 1] as const;
+const EASE_CLOSE = [0.4, 0, 1, 1] as const;
+const SHELL_TIMING = {
+   desk: { open: 0.15, close: 0.12 },
+   sheet: { open: 0.2, close: 0.16 },
+   reduced: 0.08,
+} as const;
+
+interface Mode {
    isMobile: boolean;
+   reduced: boolean;
    dragDismissed: boolean;
 }
 
-/* dragDismissed is true when the sheet was flung away: keep sliding down from
-   where the finger let go instead of easing back up to the regular exit. */
 const dialogVariants: Variants = {
-   exit: ({ isMobile, dragDismissed }: ExitCustom) =>
-      dragDismissed
-         ? {
-              opacity: 0,
-              y: globalThis.innerHeight,
-              transition: { duration: 0.3, ease: EASING.cinematic },
-           }
-         : { opacity: 0, y: isMobile ? 100 : 30, scale: 0.97 },
+   hidden: ({ isMobile, reduced }: Mode) =>
+      reduced
+         ? { opacity: 0 }
+         : isMobile
+           ? { y: "100%" }
+           : { opacity: 0, y: 8, scale: 0.98 },
+   shown: ({ isMobile, reduced }: Mode) => ({
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: reduced
+         ? { duration: SHELL_TIMING.reduced }
+         : {
+              duration: isMobile
+                 ? SHELL_TIMING.sheet.open
+                 : SHELL_TIMING.desk.open,
+              ease: EASE_OPEN,
+           },
+   }),
+   exit: ({ isMobile, reduced }: Mode) =>
+      reduced
+         ? { opacity: 0, transition: { duration: SHELL_TIMING.reduced } }
+         : isMobile
+           ? {
+                y: "100%",
+                transition: {
+                   duration: SHELL_TIMING.sheet.close,
+                   ease: EASE_CLOSE,
+                },
+             }
+           : {
+                opacity: 0,
+                y: 6,
+                transition: {
+                   duration: SHELL_TIMING.desk.close,
+                   ease: EASE_CLOSE,
+                },
+             },
 };
 
+const dimTiming = ({ isMobile, reduced }: Mode, open: boolean): Transition =>
+   reduced
+      ? { duration: SHELL_TIMING.reduced }
+      : {
+           duration: isMobile
+              ? SHELL_TIMING.sheet[open ? "open" : "close"]
+              : SHELL_TIMING.desk[open ? "open" : "close"],
+        };
+
 /**
- * Full-viewport modal backdrop + card container used by ExperienceModal,
- * ProjectModal and the CV viewer, on the Lantern layer (D-29): one stone
- * plate (.lh-dialog) on the night's ink (.lh-scrim, no blur). Handles portal
- * mount, AnimatePresence, slide-up-from-bottom on mobile, and the roled
- * dialog frame.
- * Callers supply their own header and body as children; this shell only
- * owns the outer chrome. On phones the sheet also gets a grab handle that
- * drags it down to dismiss, with the backdrop fading as it travels.
+ * The one window shell (spec 5.2), used by the Experience and Project
+ * details, the CV viewer and (through its own frame) the search: a chamfered
+ * plate on a blurred dim, centred on desks and a bottom sheet with chamfered
+ * top corners on phones. Callers supply their own sticky header and body.
+ * The body shows a thin scrollbar and a 32 px fade while more lies below.
  */
 const ModalShell = ({
    isOpen,
@@ -69,11 +122,47 @@ const ModalShell = ({
    maxWidth = 720,
    children,
 }: ModalShellProps) => {
+   const { reducedMotion } = useMotionPreference();
    const dragControls = useDragControls();
    const sheetY = useMotionValue(0);
    const backdropOpacity = useTransform(sheetY, [0, 300], [1, 0]);
    const [dragDismissed, setDragDismissed] = useState(false);
-   const exitCustom: ExitCustom = { isMobile, dragDismissed };
+   const mode: Mode = { isMobile, reduced: reducedMotion, dragDismissed };
+   const scrollRef = useRef<HTMLDivElement>(null);
+
+   // The fade at the foot shows only while there is more below.
+   useEffect(() => {
+      if (!isOpen) return;
+      let frame = 0;
+      const check = () => {
+         frame = 0;
+         const el = scrollRef.current;
+         if (!el) return;
+         el.toggleAttribute(
+            "data-more",
+            el.scrollHeight - el.clientHeight - el.scrollTop > 2,
+         );
+      };
+      const queue = () => {
+         frame ||= requestAnimationFrame(check);
+      };
+      const el = scrollRef.current;
+      el?.addEventListener("scroll", queue, { passive: true });
+      const ro =
+         typeof ResizeObserver === "function"
+            ? new ResizeObserver(queue)
+            : null;
+      if (el) {
+         ro?.observe(el);
+         if (el.firstElementChild) ro?.observe(el.firstElementChild);
+      }
+      queue();
+      return () => {
+         cancelAnimationFrame(frame);
+         el?.removeEventListener("scroll", queue);
+         ro?.disconnect();
+      };
+   }, [isOpen]);
 
    const handleDragEnd = (_e: unknown, info: PanInfo) => {
       if (
@@ -88,17 +177,15 @@ const ModalShell = ({
 
    return createPortal(
       <AnimatePresence
-         custom={exitCustom}
+         custom={mode}
          onExitComplete={() => setDragDismissed(false)}
       >
          {isOpen && (
             <motion.div
-               initial={{ opacity: 0 }}
-               animate={{ opacity: 1 }}
-               exit={{ opacity: 0 }}
-               transition={{ duration: DURATION.quick }}
+               key="shell"
                onClick={onClose}
-               className={isMobile ? undefined : "lh-scrim"}
+               className="lh-shell"
+               data-sheet={isMobile ? "" : undefined}
                style={{
                   position: "fixed",
                   inset: 0,
@@ -106,43 +193,29 @@ const ModalShell = ({
                   display: "flex",
                   alignItems: isMobile ? "flex-end" : "center",
                   justifyContent: "center",
-                  // Phones keep the bottom-anchored sheet but get breathing
-                  // room from the screen edges; desktop pads all around.
-                  // (Docking it was tried and declined: E1, prelaunch review.)
-                  padding: isMobile
-                     ? "12px 12px max(16px, env(safe-area-inset-bottom))"
-                     : 20,
-                  // Phones paint the dim on a child layer so it can fade
-                  // with the drag without fading the sheet along with it.
+                  padding: isMobile ? 0 : 20,
                   overscrollBehavior: "contain",
                }}
             >
-               {isMobile && (
-                  <motion.div
-                     aria-hidden="true"
-                     className="lh-scrim"
-                     style={{
-                        position: "absolute",
-                        inset: 0,
-                        opacity: backdropOpacity,
-                     }}
-                  />
-               )}
+               <motion.div
+                  aria-hidden="true"
+                  className="lh-scrim"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: dimTiming(mode, true) }}
+                  exit={{ opacity: 0, transition: dimTiming(mode, false) }}
+                  style={{
+                     position: "absolute",
+                     inset: 0,
+                     ...(isMobile ? { opacity: backdropOpacity } : {}),
+                  }}
+               />
                <motion.div
                   ref={dialogRef}
-                  custom={exitCustom}
+                  custom={mode}
                   variants={dialogVariants}
-                  initial={{
-                     opacity: 0,
-                     y: isMobile ? 100 : 50,
-                     scale: 0.95,
-                  }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  initial="hidden"
+                  animate="shown"
                   exit="exit"
-                  transition={{
-                     duration: DURATION.default,
-                     ease: EASING.cinematic,
-                  }}
                   drag={isMobile ? "y" : false}
                   dragControls={dragControls}
                   dragListener={false}
@@ -160,11 +233,12 @@ const ModalShell = ({
                   // outside a data-lenis-prevent element, so the dialog's own
                   // scroll needs it.
                   data-lenis-prevent
-                  className="lh-plate lh-dialog"
+                  className={`lh-plate lh-dialog lh-ticks${isMobile ? " lh-sheet" : ""}`}
                   style={{
+                     position: "relative",
                      width: "100%",
                      maxWidth: isMobile ? "100%" : maxWidth,
-                     maxHeight: isMobile ? "calc(100dvh - 28px)" : "85dvh",
+                     maxHeight: isMobile ? "92dvh" : "88vh",
                      y: sheetY,
                   }}
                >
@@ -176,7 +250,9 @@ const ModalShell = ({
                      />
                   )}
                   {/* The plate holds still; its content scrolls. */}
-                  <div className="lh-dialog-scroll">{children}</div>
+                  <div ref={scrollRef} className="lh-dialog-scroll">
+                     {children}
+                  </div>
                </motion.div>
             </motion.div>
          )}

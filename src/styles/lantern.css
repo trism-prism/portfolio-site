@@ -346,6 +346,87 @@ html[data-motion="reduced"] .lh-prism::after {
    transition: none;
 }
 
+/* --- Surfaces (spec 2.3, 5.5; answer 4): cards cut 10 on a 93 % panel
+   with a 4 px blur, so the world behind stays dark under dense copy. --- */
+.lh-plate:is(
+   .lh-panel,
+   .lh-entry,
+   .lh-card,
+   .lh-project,
+   .lh-box,
+   .lh-contrib,
+   .lh-service,
+   .lh-stat,
+   .lh-profile,
+   .lh-profile-link,
+   .lh-contact,
+   .lh-form,
+   .lh-toast,
+   .lh-menu
+) {
+   --cut: var(--cut-md);
+   --focus-ring: var(--ring-md);
+   --face: rgb(20 27 40 / 0.93);
+}
+
+.lh-plate:is(
+      .lh-panel,
+      .lh-entry,
+      .lh-card,
+      .lh-project,
+      .lh-box,
+      .lh-service,
+      .lh-stat,
+      .lh-profile,
+      .lh-form
+   )::before {
+   backdrop-filter: blur(4px);
+}
+
+/* Small things cut 4 (spec 2.3): tags, icon tiles, fields. */
+.lh-plate:is(.lh-tag, .lh-field, .lh-node, .lh-rule-glyph, .lh-icon-tile) {
+   --cut: var(--cut-xs);
+   --focus-ring: var(--ring-xs);
+}
+
+/* A clickable card (spec 5.5): the edge lifts to the hover slate (a project
+   card's to its category at 45 %, answer 9), the face rises, the card lifts
+   2 px and its arrow nudges, over 160 ms. */
+.lh-lift {
+   transition:
+      transform var(--dur-ui) ease-out,
+      color var(--dur-micro) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-plate.lh-lift:hover,
+   .lh-plate.lh-lift:focus-within {
+      --face: var(--lh-panel-hi);
+      --edge: var(--hover-edge, var(--lh-line-hi));
+      transform: translateY(-2px);
+   }
+
+   .lh-lift:hover .lh-nudge {
+      transform: translateX(3px);
+   }
+}
+
+html[data-motion="reduced"] .lh-plate.lh-lift:is(:hover, :focus-within) {
+   transform: none;
+}
+
+/* A monochrome icon tile (answer 8.4): the inset well, cut 4, the glyph in
+   body ink (bone on cards), tinting only under the pointer. */
+.lh-icon-tile {
+   --face: var(--lh-inset);
+   display: inline-flex;
+   flex-shrink: 0;
+   align-items: center;
+   justify-content: center;
+   color: var(--lh-ink);
+   cursor: inherit;
+}
+
 /* --- The page (spec 2.2, 2.4) --- */
 html {
    background: var(--lh-abyss);
@@ -512,22 +593,67 @@ body {
    font-size: 12px;
 }
 
-/* --- The nav --- */
+/* --- The nav (spec 5.4): 60 px on phones, 64 from 768; the night at 94 %
+   with a 12 px blur and a slate rule, at every scroll position. --- */
 .lh-nav {
-   background: rgb(13 18 28 / 0.5);
-   border-bottom: 1px solid transparent;
+   background: rgb(13 18 28 / 0.94);
+   backdrop-filter: blur(12px);
+   border-bottom: 1px solid var(--lh-line);
    font-family: var(--lh-body);
-   transition:
-      background-color 0.3s ease,
-      border-color 0.3s ease;
 }
 
-/* Scrolled, the bar is the night itself: at 0.92 the copy passing under it
-   showed through, and a blur would be glassmorphism (§10) (A7, prelaunch
-   review). */
-.lh-nav.is-scrolled {
-   background: var(--lh-bg);
-   border-bottom-color: var(--lh-line);
+.lh-burger {
+   position: relative;
+   width: 44px;
+   height: 44px;
+   border: 0;
+   background: none;
+   color: var(--lh-muted);
+   cursor: pointer;
+   transition: color var(--dur-micro) ease-out;
+}
+
+.lh-burger > span {
+   position: absolute;
+   top: 50%;
+   left: 13px;
+   width: 18px;
+   height: 1.5px;
+   margin-top: -0.75px;
+   background: currentColor;
+   transition:
+      transform 180ms ease,
+      opacity 180ms ease;
+}
+
+.lh-burger > span:nth-child(1) {
+   transform: translateY(-6px);
+}
+
+.lh-burger > span:nth-child(3) {
+   transform: translateY(6px);
+}
+
+.lh-burger[data-open] > span:nth-child(1) {
+   transform: rotate(45deg);
+}
+
+.lh-burger[data-open] > span:nth-child(2) {
+   opacity: 0;
+}
+
+.lh-burger[data-open] > span:nth-child(3) {
+   transform: rotate(-45deg);
+}
+
+html[data-motion="reduced"] .lh-burger > span {
+   transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-burger:hover {
+      color: var(--lh-text);
+   }
 }
 
 .lh-mark {
@@ -1016,24 +1142,66 @@ body {
 /* ===== The details window (ModalShell; Experience first, Projects and the
    CV viewer keep upstream's until their sections move) ===== */
 
-/* The dim behind it: the night's ink, no blur (C-2). */
+/* The dim behind every window (spec 5.2): the abyss at 78 % with a 6 px blur. */
 .lh-scrim {
-   background: rgb(13 18 28 / 0.82);
+   background: rgb(8 11 18 / 0.78);
+   backdrop-filter: blur(6px);
 }
 
-/* The window: one large stone plate. Its face is the plate's own, so the
-   content scrolls inside (.lh-dialog-scroll) and the stepped edge stays put. */
+/* The window (spec 5.2): one large plate, cut 14, the hover edge's slate, a
+   1 px prism line along its top inside the edge, and a deep shadow. Its face
+   is the plate's own, so the content scrolls inside (.lh-dialog-scroll) and
+   the chamfered edge stays put. */
 .lh-plate.lh-dialog {
+   --cut: var(--cut-lg);
+   --edge: var(--lh-line-hi);
+   --face: var(--lh-prism-edge) 0 1px / 100% 1px no-repeat, var(--lh-panel);
    display: flex;
    flex-direction: column;
    align-items: stretch;
    justify-content: flex-start;
-   padding: var(--lh-edge);
+   padding: 1px;
    overflow: hidden;
    text-align: left;
    white-space: normal;
    cursor: default;
    color: var(--lh-text);
+   box-shadow: 0 24px 64px rgb(0 0 0 / 0.72);
+}
+
+/* Phones: a bottom sheet, chamfered at its top corners only. */
+.lh-plate.lh-dialog.lh-sheet::before {
+   clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut)
+   );
+}
+
+.lh-plate.lh-dialog.lh-sheet::after {
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) 100%,
+      var(--bw) 100%,
+      var(--bw) var(--k)
+   );
+}
+
+.lh-plate.lh-dialog.lh-sheet {
+   padding-bottom: env(safe-area-inset-bottom);
+   box-shadow: 0 -16px 48px rgb(0 0 0 / 0.6);
 }
 
 .lh-dialog-scroll {
@@ -1041,11 +1209,27 @@ body {
    min-height: 0;
    overflow-y: auto;
    overscroll-behavior: contain;
+   scrollbar-width: thin;
+   scrollbar-color: var(--lh-line) transparent;
 }
 
-/* The grab handle on phones: a short stone bar, square. */
+.lh-dialog-scroll::-webkit-scrollbar {
+   width: 4px;
+}
+
+.lh-dialog-scroll::-webkit-scrollbar-thumb {
+   background: var(--lh-line);
+   border-radius: 0;
+}
+
+/* More below: the body fades out over its last 32 px (spec 5.2). */
+.lh-dialog-scroll[data-more] {
+   -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+   mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+}
+
+/* The grab handle on phones: a 36 x 4 slate pill. */
 .lh-dialog .sheet-handle::before {
-   height: 4px;
    border-radius: 0;
    background: var(--lh-line-hi);
 }
@@ -2128,36 +2312,113 @@ body {
    font-weight: 500;
 }
 
-/* A field: the night inside a 2 px stone edge that lights lilac while
-   typing; no rounding and no drawn underline. */
-.lh-contact-section .form-input {
-   border: var(--lh-edge) solid var(--lh-line);
+/* A field (spec 5.5): the inset well, a 1 px slate edge cut 4, 44 px tall,
+   drawn on its wrapper so the focus ring can sit outside it. 15 px text on
+   desks; 16 on touch screens, where less makes iOS zoom the page. Error: a
+   1.5 px edge in the error tone (the light's peach) and a 13 px line. */
+.lh-contact-section .form-field {
+   --cut: var(--cut-xs);
+   --bw: 1px;
+   --face: var(--lh-inset);
+   --edge: var(--lh-line);
+   --focus-ring: var(--ring-xs);
+   position: relative;
+   isolation: isolate;
+}
+
+.lh-contact-section .form-field::before,
+.lh-contact-section .form-field::after {
+   --k: calc(var(--cut) + var(--bw) * 0.4142);
+   content: "";
+   position: absolute;
+   inset: 0;
+   left: 0;
+   right: 0;
+   height: auto;
+   z-index: -1;
    border-radius: 0;
-   background: var(--lh-bg);
+   transform: none;
+   pointer-events: none;
+}
+
+.lh-contact-section .form-field::before {
+   background: var(--face);
+   clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut)
+   );
+}
+
+.lh-contact-section .form-field::after {
+   background: var(--edge);
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) calc(100% - var(--k)),
+      calc(100% - var(--k)) calc(100% - var(--bw)),
+      var(--k) calc(100% - var(--bw)),
+      var(--bw) calc(100% - var(--k)),
+      var(--bw) var(--k)
+   );
+}
+
+.lh-contact-section .form-field:focus-within {
+   --edge: var(--lh-cyan);
+}
+
+.lh-contact-section .form-field:has(.form-input:focus-visible) {
+   border-image: var(--focus-ring);
+}
+
+.lh-contact-section .form-field:has(.form-input--error) {
+   --edge: var(--lh-peach);
+   --bw: 1.5px;
+}
+
+.lh-contact-section .form-input {
+   min-height: 44px;
+   padding: 11px 14px;
+   border: 0;
+   border-radius: 0;
+   background: transparent;
    color: var(--lh-text);
    font-family: var(--lh-body);
+   font-size: 15px;
+}
+
+@media (pointer: coarse) {
+   .lh-contact-section .form-input {
+      font-size: 16px;
+   }
+}
+
+.lh-contact-section .form-input:focus-visible {
+   border-image: none;
 }
 
 .lh-contact-section .form-input::placeholder {
    color: var(--lh-muted);
 }
 
-.lh-contact-section .form-input:focus {
-   border-color: var(--lh-lilac);
-   background: var(--lh-bg);
-}
-
-.lh-contact-section .form-input--error,
-.lh-contact-section .form-input--error:focus {
-   border-color: var(--lh-peach);
-}
-
-.lh-contact-section .form-field::after {
-   display: none;
-}
-
 .lh-form-error {
    margin: 6px 2px 0;
+   font-size: 13px;
    color: var(--lh-peach);
    font-family: var(--lh-body);
    font-size: 13px;
@@ -2239,15 +2500,28 @@ body {
    align-self: center;
 }
 
-/* A toast: a flat stone plate, its icon in the light's colour. */
+/* A toast (spec 5.5): the raised face, a 1 px edge in its meaning's tone
+   (cyan, or the error's peach), a 3 px bar down its left and a heavy shadow,
+   so it lifts clear of the cards behind it. */
 .lh-plate.lh-toast {
+   --face:
+      linear-gradient(var(--tone, var(--lh-cyan)), var(--tone, var(--lh-cyan)))
+         0 0 / 3px 100% no-repeat,
+      var(--lh-panel-hi);
+   --edge: var(--tone, var(--lh-cyan));
    display: flex;
    justify-content: flex-start;
    gap: 12px;
+   max-width: 360px;
    padding: 12px 18px;
    text-align: left;
    white-space: normal;
    cursor: default;
+   filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.75));
+}
+
+.lh-plate.lh-toast.is-error {
+   --tone: var(--lh-peach);
 }
 
 .lh-toast-text {
@@ -2326,10 +2600,17 @@ body {
    font-size: 13px;
 }
 
-/* The mobile menu: the night behind a stone edge, rows in stone. */
+/* The drawer (spec 5.4): the night behind a slate edge, its foot holding
+   the motion switch. */
 .lh-mobile-menu {
-   border-left: var(--lh-edge) solid var(--lh-line);
+   border-left: 1px solid var(--lh-line);
    background: var(--lh-bg);
+}
+
+.lh-drawer-foot {
+   margin-top: auto;
+   padding: 16px 12px max(16px, env(safe-area-inset-bottom));
+   border-top: 1px solid var(--lh-line);
 }
 
 .lh-mobile-menu .mobile-nav-link {

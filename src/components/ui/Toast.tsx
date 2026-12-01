@@ -51,7 +51,7 @@ const Toast = ({ message, type = "success", visible, onClose }: ToastProps) => {
                      : { opacity: 0, y: 20, x: 20, scale: 0.95 }
                }
                transition={{ duration: 0.25, ease: EASING.cinematic }}
-               className="lh-plate lh-toast"
+               className={`lh-plate lh-toast${type === "error" ? " is-error" : ""}`}
                style={{
                   position: "fixed",
                   // Phones: the toast sits at the top so it never covers the
@@ -62,7 +62,7 @@ const Toast = ({ message, type = "success", visible, onClose }: ToastProps) => {
                           left: 16,
                           right: 16,
                        }
-                     : { bottom: 88, right: 32 }),
+                     : { bottom: 24, right: 24 }),
                   zIndex: 300,
                   maxWidth: isMobile ? undefined : 360,
                   minWidth: isMobile ? 0 : 240,
