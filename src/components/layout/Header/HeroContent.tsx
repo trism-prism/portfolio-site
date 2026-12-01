@@ -6,6 +6,7 @@ import {
    getIntro,
    getResumeUrl,
    getRoleLabel,
+   getRoleLabelShort,
    getUiCopy,
 } from "@data/copyShell";
 import { MONO_FONT } from "@/constants/theme";
@@ -84,6 +85,7 @@ const HeroContent = () => {
 
    const intro = getIntro();
    const roleLabel = getRoleLabel();
+   const roleLabelShort = getRoleLabelShort();
 
    const { navigateToSection } = useSectionNavigation();
 
@@ -108,7 +110,9 @@ const HeroContent = () => {
          <motion.div variants={heroLabel}>
             <span className="lh-plate lh-pill hero-role">
                <span className="lh-lamp" aria-hidden="true" />
-               <span>{roleLabel}</span>
+               {/* The short form below 400 px, where the full one wraps. */}
+               <span className="hero-role-full">{roleLabel}</span>
+               <span className="hero-role-short">{roleLabelShort}</span>
             </span>
          </motion.div>
 

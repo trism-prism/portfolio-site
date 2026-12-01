@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { motion } from "motion/react";
-import { getAbout, getAvailability } from "@data/personal";
+import { getAbout } from "@data/personal";
 import { getCertifications, getCodingPlatformStats } from "@data/achievements";
 import { getSectionCopy } from "@data/sections";
 import { staggerContainer, fadeInLeft, fadeInRight } from "@utils/animations";
@@ -14,7 +14,6 @@ import { aboutFacts, fillAbout } from "../../../scripts/lib/about-facts.js";
 
 const About = () => {
    const aboutInfo = getAbout();
-   const availability = getAvailability();
    const { title, subtitle } = getSectionCopy("about");
    const { isMobile } = useBreakpoint();
 
@@ -41,15 +40,6 @@ const About = () => {
                </motion.div>
 
                <motion.div variants={fadeInRight}>
-                  {/* Status: a plaque with a steady lamp, as the hero's role. */}
-                  <div
-                     className="lh-plate lh-pill lh-pill-wrap"
-                     style={{ marginBottom: 20 }}
-                  >
-                     <span aria-hidden="true" className="lh-lamp" />
-                     <span>{availability}</span>
-                  </div>
-
                   {/* The greeting, plain: no typewriter (spec 6.01). */}
                   <h3
                      className="lh-greeting"

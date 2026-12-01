@@ -1,16 +1,16 @@
 {
    "name": "Tristan Morton",
-   "title": "Software Engineering Intern at Formwork",
-   "role": "Software Engineering Intern",
+   "title": "Software Engineering & QA at Formwork",
+   "role": "Software Engineering & QA",
    "employer": "Formwork",
    "location": "Leesburg, VA",
    "timezone": "America/New_York",
-   "intro": "CIS student at JMU and Software Engineering Intern at Formwork. Working across the stack to build polished software and integrate AI to solve business and engineering problems.",
-   "role_label": "Software Engineering Intern @ Formwork",
+   "intro": "CIS student at JMU, handling QA and software engineering at Formwork. Working across the stack to build polished software and integrate AI to solve business and engineering problems.",
+   "role_label": "Software Engineering & QA @ Formwork",
+   "role_label_short": "SWE & QA @ Formwork",
    "hero_taglines": [],
    "headline": "I build *working* software, end to end.",
    "hero_greeting": "Hi, I'm",
-   "availability": "Now: looking for a Summer 2027 software engineering internship",
    "contact": {
       "github": "trism-prism"
    },

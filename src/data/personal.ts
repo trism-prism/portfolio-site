@@ -19,7 +19,6 @@ export {
 export const getEmployer = (): string => personalData.employer;
 export const getLocation = (): string => personalData.location;
 export const getTimezone = (): string => personalData.timezone;
-export const getAvailability = (): string => personalData.availability;
 export const getLanguages = (): { name: string; level: string }[] =>
    personalData.languages;
 export const getAbout = (): Record<string, string> => personalData.about;

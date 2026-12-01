@@ -24,6 +24,7 @@ export const slicePersonal = (personal: PersonalFile) => ({
       "name",
       "role",
       "role_label",
+      "role_label_short",
       "intro",
       "hero_taglines",
       "headline",

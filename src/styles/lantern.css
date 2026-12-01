@@ -959,19 +959,6 @@ html[data-motion="reduced"] .lh-pool {
    margin-top: 7px;
 }
 
-/* A plaque whose words may wrap: the lamp sits on the first line. */
-.lh-pill.lh-pill-wrap {
-   align-items: flex-start;
-   padding-block: 7px;
-   line-height: 20px;
-   text-align: left;
-   white-space: normal;
-}
-
-.lh-pill.lh-pill-wrap .lh-lamp {
-   margin-top: 7px;
-}
-
 /* --- A panel: the plate primitive as a surface for content, not a control --- */
 .lh-plate.lh-panel {
    display: flex;
@@ -3376,4 +3363,20 @@ html[data-motion="reduced"] .lh-pool {
 .lh-plate.lh-chip.project-tech {
    gap: 8px;
    color: var(--lh-text);
+}
+
+/* The hero's role plaque: the full wording, or its short form on phones
+   under 400 px, where the full one would wrap (Tristan, 2026-12-01). */
+.hero-role-short {
+   display: none;
+}
+
+@media (max-width: 399px) {
+   .hero-role-full {
+      display: none;
+   }
+
+   .hero-role-short {
+      display: inline;
+   }
 }

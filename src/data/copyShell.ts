@@ -16,6 +16,8 @@ export const getSocialProfiles = (): SocialProfile[] =>
    personal.social_profiles;
 export const getIntro = (): string => personal.intro;
 export const getRoleLabel = (): string => personal.role_label;
+/** The same, short enough for one line on the narrowest phones. */
+export const getRoleLabelShort = (): string => personal.role_label_short;
 export const getHeroTaglines = (): string[] => personal.hero_taglines;
 export const getHeadline = (): string => personal.headline;
 /** The words before the name in the hero headline ("Hi, I'm"). */
