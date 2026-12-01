@@ -26,11 +26,11 @@ import {
    ambientAt,
    ART,
    bayer,
-   composeLit,
+   composeLitSteps,
    drawLantern,
    levelOfAll,
    noise,
-   paintSet,
+   paintSetSteps,
    type SceneSet,
 } from "./paint";
 import { type Clip, clipFrame, SEATED } from "./seated";
@@ -304,14 +304,38 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       noise(Math.floor(now / 1000), 0, 9) < 0.04 &&
       now % 1000 < 200;
 
-   const build = (cssW: number, cssH: number) => {
+   // The set is painted in slices of about 8 ms (paint.ts), so building it
+   // never stalls a scroll; the last finished set stays up meanwhile.
+   const slices = <T>(g: Generator<void, T, void>) =>
+      new Promise<T>((resolve) => {
+         const step = () => {
+            const t0 = performance.now();
+            let r = g.next();
+            while (!r.done && performance.now() - t0 < 8) r = g.next();
+            if (r.done) resolve(r.value);
+            else window.setTimeout(step, 0);
+         };
+         step();
+      });
+   let building = 0;
+   let buildingKey = "";
+   const build = async (cssW: number, cssH: number) => {
       const w = Math.ceil(cssW / ART);
       const h = Math.ceil(cssH / ART);
       if (set && set.layout.w === w && set.layout.h === h) return;
-      set = paintSet(w, h);
+      const key = `${w}x${h}`;
+      if (key === buildingKey) return;
+      buildingKey = key;
+      const token = ++building;
+      const nextSet = await slices(paintSetSteps(w, h));
+      if (dead || token !== building) return;
+      const nextLit = new Uint8ClampedArray(nextSet.base.length);
+      await slices(composeLitSteps(nextSet, POOL, nextLit));
+      if (dead || token !== building) return;
+      buildingKey = "";
+      set = nextSet;
+      lit = nextLit;
       if (!bannerPoses.length) bannerPoses = [0, 1, 2].map(posesFor);
-      lit = new Uint8ClampedArray(set.base.length);
-      composeLit(set, POOL, lit);
       art.width = w;
       art.height = h;
       frame = artCtx ? artCtx.createImageData(w, h) : null;
@@ -410,20 +434,19 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       const box = entries.at(-1)?.contentRect;
       if (dead || !box || box.width < 1 || box.height < 1) return;
       if (!set) {
-         build(box.width, box.height);
-         sync();
+         void build(box.width, box.height).then(sync);
          return;
       }
       window.clearTimeout(rebuildTimer);
       rebuildTimer = window.setTimeout(() => {
-         build(box.width, box.height);
-         sync();
+         void build(box.width, box.height).then(sync);
       }, REBUILD_MS);
    });
    observer.observe(root);
 
    const loaded = new Promise<void>((done) => {
-      sheet.onload = () => done();
+      // decoded off the main thread first (round 3)
+      sheet.onload = () => void sheet.decode().then(done, done);
       sheet.onerror = () => done();
    });
    sheet.src = seatedSheet;
@@ -433,7 +456,7 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
          const c = document.createElement("canvas");
          c.width = sheet.naturalWidth;
          c.height = sheet.naturalHeight;
-         const g = c.getContext("2d");
+         const g = c.getContext("2d", { willReadFrequently: true });
          if (g) {
             g.drawImage(sheet, 0, 0);
             const d = g.getImageData(0, 0, c.width, c.height).data;

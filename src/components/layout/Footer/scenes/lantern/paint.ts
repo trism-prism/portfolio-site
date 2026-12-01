@@ -143,7 +143,24 @@ export interface SceneSet {
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-export const paintSet = (w: number, h: number): SceneSet => {
+/* The set and its light are painted in slices of rows (yields), so building
+   the footer never holds the main thread for one long task (round 3: it was
+   350-450 ms at 150 % scaling). The plain functions run them to the end. */
+const drain = <T>(g: Generator<void, T, void>): T => {
+   for (;;) {
+      const r = g.next();
+      if (r.done) return r.value;
+   }
+};
+const ROWS = 16;
+
+export const paintSet = (w: number, h: number): SceneSet =>
+   drain(paintSetSteps(w, h));
+
+export function* paintSetSteps(
+   w: number,
+   h: number,
+): Generator<void, SceneSet, void> {
    const layout = layoutFor(w, h);
    const { floor, spring, fx, vp } = layout;
    const base = new Uint8ClampedArray(w * h * 4);
@@ -176,6 +193,7 @@ export const paintSet = (w: number, h: number): SceneSet => {
    for (let y = floor, s = 3; y < h; y += s, s += 2) rowEdges.add(y);
 
    for (let y = 0; y < h; y++) {
+      if (y % ROWS === 0) yield;
       for (let x = 0; x < w; x++) {
          const oc = openingOf(x);
          const dx = x - oc; // from the opening centre
@@ -308,7 +326,7 @@ export const paintSet = (w: number, h: number): SceneSet => {
    });
 
    return { layout, base, lightable, opening };
-};
+}
 
 /* The light is the spell's prism (D-28, round 21), as the hero's pool: cyan
    at the heart, violet through the middle, peach at the rim. Each is the
@@ -392,10 +410,17 @@ export const composeLit = (
    set: SceneSet,
    radius: number,
    out: Uint8ClampedArray,
-) => {
+) => drain(composeLitSteps(set, radius, out));
+
+export function* composeLitSteps(
+   set: SceneSet,
+   radius: number,
+   out: Uint8ClampedArray,
+): Generator<void, void, void> {
    const { base, lightable, layout } = set;
    const { w, h, lanterns } = layout;
    for (let y = 0; y < h; y++) {
+      if (y % ROWS === 0) yield;
       for (let x = 0; x < w; x++) {
          const p = y * w + x;
          const i = p * 4;
@@ -424,6 +449,7 @@ export const composeLit = (
    // Wet floor: where a pool is strong, its lantern glints back as broken
    // cyan dashes, densest straight below it.
    for (let y = layout.floor + 2; y < h; y++) {
+      if (y % ROWS === 0) yield;
       if ((y - layout.floor) % 3 !== 1) continue;
       for (let x = 0; x < w; x++) {
          let near = -1;
@@ -443,7 +469,7 @@ export const composeLit = (
          out[i + 2] = 164 * k;
       }
    }
-};
+}
 
 /* ---- the lantern: shared art (src/components/lantern/lanternArt.ts) ---- */
 

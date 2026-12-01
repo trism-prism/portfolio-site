@@ -1,5 +1,6 @@
 import {
    useEffect,
+   startTransition,
    useLayoutEffect,
    useMemo,
    useRef,
@@ -134,7 +135,9 @@ const ContributionCalendar = ({
       let live = true;
       loadContributions(username).then(
          (days) => {
-            if (live) setState({ status: "ready", data: days });
+            // low priority: React builds the 365 days in slices (round 3)
+            if (live)
+               startTransition(() => setState({ status: "ready", data: days }));
          },
          (error: unknown) => {
             console.warn("GitHub contributions failed to load:", error);

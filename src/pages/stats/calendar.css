@@ -133,26 +133,30 @@
    }
 }
 
-/* Diagonal wave: each cell waits for its column plus its row, so the reveal
-   sweeps from the oldest Sunday to today in about a second. Reduced gets the
-   static mode, so the grid renders with no wave at all. */
-.cal-grid[data-reveal="pending"] .cal-cell {
+/* The reveal sweeps from the oldest week to today in about a second: one
+   animation on the grid (a widening mask), not one per day (round 3: 365
+   animations starting at once stalled the scroll). Reduced gets the static
+   mode, so the grid renders with no sweep at all. */
+.cal-grid[data-reveal="pending"] {
    opacity: 0;
 }
 
-.cal-grid[data-reveal="wave"] .cal-cell {
-   animation: cal-cell-in 0.42s var(--ease-cinematic) both;
-   animation-delay: calc((var(--col) + var(--row)) * 12ms);
+.cal-grid[data-reveal="wave"] {
+   -webkit-mask-image: linear-gradient(90deg, black 45%, transparent 55%);
+   mask-image: linear-gradient(90deg, black 45%, transparent 55%);
+   -webkit-mask-size: 220% 100%;
+   mask-size: 220% 100%;
+   animation: cal-sweep 1s var(--ease-cinematic) both;
 }
 
-@keyframes cal-cell-in {
+@keyframes cal-sweep {
    from {
-      opacity: 0;
-      transform: scale(0.6);
+      -webkit-mask-position: 100% 0;
+      mask-position: 100% 0;
    }
    to {
-      opacity: 1;
-      transform: scale(1);
+      -webkit-mask-position: 0 0;
+      mask-position: 0 0;
    }
 }
 

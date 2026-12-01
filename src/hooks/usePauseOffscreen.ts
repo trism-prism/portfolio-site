@@ -115,20 +115,23 @@ const usePauseOffscreen = (
          }
       };
       // Motion starts its animations a frame or two after React commits, so
-      // look again two frames on and once more a little later. Each look
-      // walks the host's whole subtree and recalculates its style, so a burst
-      // of calls (a lazy section mounting while away) shares one set of looks.
+      // look again a little later; a burst of calls (a lazy section mounting
+      // while away) shares one set of looks. Each look walks the subtree's animations and recalculates its style,
+      // which mid-scroll was a 50-70 ms task per section leaving the screen
+      // (round 3): the looks wait for idle time (or 600 ms at most).
+      let stopped = false;
+      // (requestIdleCallback is in every browser the site supports)
+      const idle = (fn: () => void) =>
+         requestIdleCallback(fn, { timeout: 600 });
       const sweep = () => {
          if (frame) return;
-         pause();
-         frame = requestAnimationFrame(() => {
-            frame = requestAnimationFrame(() => {
-               frame = 0;
-               pause();
-            });
+         frame = 1;
+         idle(() => {
+            frame = 0;
+            if (!stopped) pause();
          });
          window.clearTimeout(timer);
-         timer = window.setTimeout(pause, 400);
+         timer = window.setTimeout(() => idle(() => !stopped && pause()), 900);
       };
       const resume = () => {
          const now = performance.now();
@@ -162,7 +165,7 @@ const usePauseOffscreen = (
       return () => {
          stopWatching();
          mutations.disconnect();
-         cancelAnimationFrame(frame);
+         stopped = true;
          window.clearTimeout(timer);
          resume();
          el.removeAttribute("data-offscreen");

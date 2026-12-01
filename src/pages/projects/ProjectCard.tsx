@@ -112,7 +112,9 @@ const ProjectCard = ({
                "--hover-edge": `color-mix(in srgb, ${colors.accent} 45%, transparent)`,
             } as CSSProperties
          }
-         layout="position"
+         // Measured only once a search reorders the cards: on a first mount
+         // every card measuring itself forced layout mid-scroll (round 3).
+         layout={entering ? "position" : false}
          layoutDependency={layoutKey}
          initial={{ opacity: 0, y: entrance.rise }}
          whileInView={{
