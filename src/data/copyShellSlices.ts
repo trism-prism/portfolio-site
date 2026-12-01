@@ -41,6 +41,7 @@ export const sliceUi = (ui: UiCopy) => ({
       "error",
       "section",
       "nav",
+      "settings",
       "hero",
       "motion",
       "back_to_top",

@@ -1796,7 +1796,7 @@ html[data-motion="reduced"] .lh-pool {
    color: var(--lh-muted);
 }
 
-.lh-plate.lh-filter[aria-pressed="true"] {
+.lh-plate.lh-filter:is([aria-pressed="true"], [aria-checked="true"]) {
    --edge: var(--lh-lilac);
    --face:
       linear-gradient(var(--lh-cyan), var(--lh-cyan)) 50% 100% /
@@ -3077,6 +3077,18 @@ html[data-motion="reduced"] .lh-pool {
    font-size: 15px;
 }
 
+/* A skill is a small stone-edged chip; its count, the projects using it. */
+.lh-window-entry.palette-skill {
+   box-shadow: inset 0 0 0 1px var(--lh-line);
+   font-size: 13px;
+}
+
+.palette-lead,
+.palette-skill-category {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
 .lh-window-entry[data-selected="true"] {
    background:
       linear-gradient(var(--lh-cyan), var(--lh-cyan)) 0 0 / 2px 100% no-repeat,
@@ -3089,45 +3101,6 @@ html[data-motion="reduced"] .lh-pool {
    font-family: var(--lh-mono);
    font-size: 12px;
    font-variant-numeric: tabular-nums;
-}
-
-/* The pointer: an 8 x 8 stepped pixel triangle, cyan. */
-.lh-window-pointer {
-   position: absolute;
-   top: 50%;
-   left: 12px;
-   width: 8px;
-   height: 8px;
-   margin-top: -4px;
-   visibility: hidden;
-   background: var(--lh-cyan);
-   clip-path: polygon(
-      0 0,
-      25% 0,
-      25% 12.5%,
-      50% 12.5%,
-      50% 25%,
-      75% 25%,
-      75% 37.5%,
-      100% 37.5%,
-      100% 62.5%,
-      75% 62.5%,
-      75% 75%,
-      50% 75%,
-      50% 87.5%,
-      25% 87.5%,
-      25% 100%,
-      0 100%
-   );
-}
-
-.lh-window-entry[data-selected="true"] .lh-window-pointer {
-   visibility: visible;
-}
-
-.lh-window-group [cmdk-group-heading] {
-   color: var(--lh-muted);
-   font-family: var(--lh-mono);
 }
 
 .lh-window-entries .palette-empty {
@@ -3243,14 +3216,6 @@ html[data-motion="reduced"] .lh-pool {
    color: var(--lh-text);
 }
 
-/* The nav's "How it's built" chip while the notes are on: the chips' chosen
-   state, a lilac edge over a raised face (it was upstream's blue tint). */
-.lh-plate.annotations-trigger.is-on {
-   --edge: var(--lh-lilac);
-   --face: var(--lh-panel-hi);
-   color: var(--lh-text);
-}
-
 /* ===== The loading and error fallbacks (small pieces) ===== */
 
 /* A section still loading: its name in sentence-case mono over square stone
@@ -3337,4 +3302,78 @@ html[data-motion="reduced"] .lh-pool {
 
 .lh-achievements .competition-event-type {
    color: var(--lh-muted);
+}
+
+/* ===== Settings (Tristan, 2026-12-01): the gear's panel beside Contact Me
+   on desks, and the drawer's foot on phones. The motion switch is a pair of
+   stone chips; the links are the More menu's rows. ===== */
+.lh-plate.lh-icon.lh-settings-trigger[aria-expanded="true"] {
+   --edge: var(--lh-line-hi);
+   color: var(--lh-text);
+}
+
+.lh-plate.lh-menu.lh-settings-panel {
+   position: absolute;
+   top: calc(100% + 8px);
+   right: 0;
+   z-index: 1;
+   width: 280px;
+   margin: 0;
+}
+
+.lh-settings {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.lh-settings .nav-more-item {
+   color: inherit;
+   text-decoration: none;
+}
+
+.lh-settings-motion {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   padding: 8px 12px 10px;
+   border-bottom: 1px solid var(--lh-line);
+   margin-bottom: 4px;
+}
+
+.lh-settings-heading {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+}
+
+.lh-settings-modes {
+   display: flex;
+   gap: 6px;
+}
+
+.lh-settings-modes .lh-plate.lh-filter {
+   min-height: 32px;
+   padding: 0 12px;
+   font-size: 13px;
+}
+
+.lh-drawer-foot .lh-settings-motion {
+   padding-inline: 4px;
+}
+
+.lh-drawer-foot .nav-more-item {
+   padding-inline: 4px;
+}
+
+/* Projects narrowed to a skill picked in search: a stone chip that clears it. */
+.lh-plate.lh-chip.project-tech {
+   gap: 8px;
+   color: var(--lh-text);
 }

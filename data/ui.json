@@ -22,12 +22,12 @@
       "notes": "How it's built",
       "notes_label": "How this site is built",
       "palette_label": "Search the site",
-      "palette_key": "Ctrl K",
       "contact": "Contact Me",
       "more": "More",
       "menu_open": "Open menu",
       "menu_close": "Close menu",
-      "menu_label": "Navigation menu"
+      "menu_label": "Navigation menu",
+      "settings_label": "Settings"
    },
    "hero": {
       "projects_cta": "See projects",
@@ -83,69 +83,39 @@
    },
    "palette": {
       "label": "Search the site",
-      "placeholder": "Search the site",
+      "placeholder": "Search sections, projects and skills",
       "empty": "Nothing matches that.",
       "clear": "Clear search",
-      "section_tag": "Section {number}",
-      "chips": {
-         "all": "All",
+      "tabs": {
          "sections": "Sections",
          "projects": "Projects",
-         "actions": "Actions"
+         "skills": "Skills"
+      },
+      "leads": {
+         "sections": "Jump to a part of the page.",
+         "projects": "Open a project's details.",
+         "skills": "See the projects that use a skill."
       },
       "keys": {
+         "tabs": "← → tabs",
          "choose": "↑ ↓ choose",
          "open": "Enter open",
          "close": "Esc close"
-      },
-      "groups": {
-         "go": "Go to",
-         "projects": "Projects",
-         "actions": "Actions & Settings",
-         "profiles": "Profiles"
       },
       "rows": {
          "section": {
             "keywords": "{id} {label}",
             "detail": "Section {number} · {subtitle}"
          },
-         "cv": {
-            "keywords": "cv resume download pdf",
-            "label": "Download resume",
-            "detail": "The resume as a PDF."
-         },
-         "booking": {
-            "keywords": "book a call schedule chat meeting cal",
-            "label": "Schedule a Chat",
-            "detail": "Book a time to talk."
-         },
-         "motion": {
-            "keywords": "motion animation toggle reduced full calm",
-            "detail": "Motion is {mode} now."
-         },
-         "notes": {
-            "keywords": "notes annotations how it is built behind the scenes",
-            "label": "How it's built",
-            "detail_show": "Pin notes on the page about how it's built.",
-            "detail_hide": "The notes are on; this hides them."
-         },
-         "llms": {
-            "keywords": "llms txt ai agents machine readable index",
-            "label": "llms.txt",
-            "detail": "A plain index of this site for AI agents."
-         },
-         "rss": {
-            "keywords": "rss feed news subscribe xml",
-            "label": "RSS feed",
-            "detail": "The news as an RSS feed."
-         },
          "project": {
-            "keywords": "{title} source github",
-            "detail": "Open the source on GitHub."
+            "keywords": "{title} {category} {tools}",
+            "detail": "{category} · {date}"
          },
-         "profile": {
-            "keywords": "{name}",
-            "detail": "{host}"
+         "skill": {
+            "keywords": "{category}",
+            "detail_one": "Used in 1 project.",
+            "detail_many": "Used in {count} projects.",
+            "detail_none": "Listed under Skills."
          }
       }
    },
@@ -174,5 +144,28 @@
    },
    "demo": {
       "unavailable": "This demo could not load."
+   },
+   "settings": {
+      "label": "Settings",
+      "motion": "Motion",
+      "items": {
+         "booking": {
+            "label": "Schedule a Chat",
+            "detail": "Book a time to talk."
+         },
+         "notes": {
+            "label": "How it's built",
+            "detail_show": "Pin notes on the page about how it's built.",
+            "detail_hide": "The notes are on; this hides them."
+         },
+         "llms": {
+            "label": "llms.txt",
+            "detail": "A plain index of this site for AI agents."
+         },
+         "rss": {
+            "label": "RSS feed",
+            "detail": "The news as an RSS feed."
+         }
+      }
    }
 }

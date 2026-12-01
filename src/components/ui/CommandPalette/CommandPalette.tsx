@@ -1,82 +1,60 @@
 import {
    useEffect,
-   useLayoutEffect,
    useMemo,
    useRef,
    useState,
    type KeyboardEvent,
+   type ReactNode,
 } from "react";
 import { Command } from "cmdk";
 import { Search, X } from "lucide-react";
 import useBreakpoint from "@hooks/useBreakpoint";
 import { NAV_SECTIONS } from "@/constants/sections";
-import { HAS_BUILD_NOTES } from "virtual:section-presence";
-import { getContactOptions } from "@data/contact";
 import { getSectionCopy } from "@data/sections";
-import { getResumeUrl, getSocialProfiles } from "@data/personal";
-import { getFeaturedProjects } from "@data/projects";
+import { getAllProjects } from "@data/projects";
+import { getSkillCategoryLabel, getSkills } from "@data/skills";
 import { getUiCopy } from "@data/ui";
-import useMotionPreference from "@hooks/useMotionPreference";
 import useScrollLock from "@hooks/useScrollLock";
 import useSectionNavigation from "@hooks/useSectionNavigation";
+import type { SkillCategoryKey } from "@/types";
 import { setPaletteOpen } from "@utils/paletteState";
-import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
+import { writeProjectParam } from "@utils/projectLink";
+import { parseProjectDate } from "@utils/projectMetadata";
+import { setProjectTech, usesTech } from "@utils/projectTechState";
 import { fillTemplate } from "@utils/fillTemplate";
 import "./command-palette.css";
 
-/* The site's search, Ctrl/Cmd+K or / (spec 0 and 5.3, answer 10): search
-   first. One field, a row of chips (All, Sections, Projects, Actions), then
-   the grouped results in one column with a cyan pointer on the chosen row,
-   and on desks a strip that previews it and a line of key hints for fine
-   pointers. Phones get a sheet hung from the top of the visual viewport, as
-   tall as the keyboard leaves. Copy is the site's own, plain. cmdk keeps the
-   dialog, focus and ↑/↓; the matching is done here. */
+/* The site's search, Ctrl/Cmd+K or / (Tristan, 2026-12-01): three tabs,
+   Sections, Projects and Skills, each laid out to fit the window with no
+   scrolling. Typing searches all three; the tabs show how many each matched
+   and the open tab's matches show (the first tab with any, when the open one
+   has none). A section scrolls there, a project opens its details, a skill
+   shows the projects that use it. cmdk keeps the dialog, focus and ↑/↓; the
+   matching is done here. Settings live in the gear beside Contact Me. */
 
 const UI = getUiCopy();
 const COPY = UI.palette;
 const ROWS = COPY.rows;
+const PROJECT_COPY = getSectionCopy("projects");
 
 const close = () => setPaletteOpen(false);
 
-// Build-time files from scripts/machine-view.js, served beside index.html.
-const siteFile = (file: string) => `${import.meta.env.BASE_URL}${file}`;
-
-/** Exact hostname match (a substring check would accept evil.com/cal.com). */
-const hostOf = (url: string) => {
-   try {
-      return new URL(url).hostname;
-   } catch {
-      return "";
-   }
-};
-
-const openExternal = (url: string) => {
-   globalThis.open(url, "_blank", "noopener,noreferrer");
-   close();
-};
+type TabId = "sections" | "projects" | "skills";
+const TABS: TabId[] = ["sections", "projects", "skills"];
 
 interface Entry {
    id: string;
    label: string;
    detail: string;
-   /** The right-aligned metadata tag ("Section 02"), where the spec names one. */
+   /** The small right-hand tag: a section's number, a project's group. */
    tag?: string;
    keywords: string[];
    onSelect: () => void;
 }
 
-type ChipId = "all" | "sections" | "projects" | "actions";
-const CHIPS: ChipId[] = ["all", "sections", "projects", "actions"];
-/** The lists each chip shows (spec 5.3); All shows every list. */
-const CHIP_LISTS: Record<Exclude<ChipId, "all">, string[]> = {
-   sections: ["go"],
-   projects: ["projects"],
-   actions: ["actions"],
-};
-
-interface List {
-   id: string;
-   heading: string;
+interface SkillRow {
+   key: SkillCategoryKey;
+   label: string;
    entries: Entry[];
 }
 
@@ -85,13 +63,12 @@ const words = (text: string) => text.split(/\s+/).filter(Boolean);
 const wordsOf = (text: string) =>
    text
       .toLowerCase()
-      .split(/[^\p{L}\p{N}]+/u)
+      .split(/[^\p{L}\p{N}+#]+/u)
       .filter(Boolean);
 
 /** How well an entry matches: every typed word must start a word of its
- *  name or keywords (no scattered letters, so "rss" finds the RSS feed and
- *  not "Projects"). Starting the name scores highest, then a word of the
- *  name, then a keyword; 0 is no match. */
+ *  name or keywords (no scattered letters). Starting the name scores
+ *  highest, then a word of the name, then a keyword; 0 is no match. */
 const scoreEntry = (entry: Entry, search: string) => {
    const typed = wordsOf(search);
    const name = wordsOf(entry.label);
@@ -106,59 +83,62 @@ const scoreEntry = (entry: Entry, search: string) => {
    return score;
 };
 
-/** One list's matches for a search, best first, in list order on a tie. */
-const matchesIn = (list: List, search: string) =>
-   list.entries
-      .map((entry) => ({ entry, score: scoreEntry(entry, search) }))
-      .filter(({ score }) => score > 0)
-      .sort((a, b) => b.score - a.score);
+// In the page's order: by group (Featured, Community, Others), newest first.
+const GROUP_ORDER = ["Featured", "Community", "Collab", "Others"];
+const PROJECTS = [...getAllProjects()].sort(
+   (a, b) =>
+      GROUP_ORDER.indexOf(a.category) - GROUP_ORDER.indexOf(b.category) ||
+      parseProjectDate(b.date).getTime() - parseProjectDate(a.date).getTime(),
+);
+const SKILL_KEYS: SkillCategoryKey[] = [
+   "languages",
+   "databases",
+   "frameworks",
+   "libraries",
+   "developer_tools",
+];
 
-const EntryRow = ({ entry }: { entry: Entry }) => (
+const Item = ({
+   entry,
+   className,
+   children,
+}: {
+   entry: Entry;
+   className: string;
+   children: ReactNode;
+}) => (
    <Command.Item
       value={entry.id}
       onSelect={entry.onSelect}
       aria-describedby="palette-detail"
-      className="palette-item lh-window-entry"
+      className={`${className} lh-window-entry`}
    >
-      <span className="lh-window-pointer" aria-hidden="true" />
-      <span className="palette-label">{entry.label}</span>
-      {/* Its row is named by its label; the tag repeats the section's
-          number, which the description already says. */}
-      {entry.tag && (
-         <span className="lh-window-tag" aria-hidden="true">
-            {entry.tag}
-         </span>
-      )}
+      {children}
    </Command.Item>
 );
 
 const CommandPalette = ({ open }: { open: boolean }) => {
    const { navigateToSection } = useSectionNavigation();
-   const { preference, setPreference } = useMotionPreference();
    const { isMobile } = useBreakpoint();
-   // Holds the page still behind the window; the results scroll themselves
-   // (data-lenis-prevent), since a stopped Lenis cancels every other wheel.
    useScrollLock(open);
-   const annotationsOn = useAnnotationsOn();
    const inputRef = useRef<HTMLInputElement>(null);
-   const entriesRef = useRef<HTMLDivElement>(null);
    const [search, setSearch] = useState("");
-   const [chip, setChip] = useState<ChipId>("all");
+   const [tab, setTab] = useState<TabId>("sections");
    const [selected, setSelected] = useState("");
-   // The window stays mounted once loaded: each opening starts on All with
-   // an empty field.
+   // The window stays mounted once loaded: each opening starts on Sections
+   // with an empty field.
    const [wasOpen, setWasOpen] = useState(open);
    if (open !== wasOpen) {
       setWasOpen(open);
       if (open) {
          setSearch("");
-         setChip("all");
+         setTab("sections");
          setSelected("");
       }
    }
 
-   // Phones (answer 10): the sheet hangs from the top of the visual viewport
-   // and is as tall as what the on-screen keyboard leaves (--vvh).
+   // Phones: the sheet hangs from the top of the visual viewport and is as
+   // tall as what the on-screen keyboard leaves (--vvh).
    useEffect(() => {
       const vv = globalThis.visualViewport;
       if (!open || !vv) return;
@@ -172,179 +152,227 @@ const CommandPalette = ({ open }: { open: boolean }) => {
       };
    }, [open]);
 
-   const lists = useMemo<List[]>(() => {
-      const booking = getContactOptions().find(
-         (c) => hostOf(c.link) === "cal.com",
-      )?.link;
+   const { sections, projects, skills } = useMemo(() => {
       const go = (id: string) => {
          close();
          navigateToSection(id);
       };
-      const fixed = (
-         id: "cv" | "booking" | "llms" | "rss",
-         onSelect: () => void,
-      ): Entry => ({
-         id,
-         label: ROWS[id].label,
-         detail: ROWS[id].detail,
-         keywords: words(ROWS[id].keywords),
-         onSelect,
-      });
-      const nextMode = preference === "reduced" ? "full" : "reduced";
-
-      const sections: Entry[] = NAV_SECTIONS.map(({ id, label }, index) => {
-         const number = String(index + 1).padStart(2, "0");
-         return {
-            id: `section-${id}`,
-            label,
-            detail: fillTemplate(ROWS.section.detail, {
-               number,
-               subtitle: getSectionCopy(id).subtitle,
-            }),
-            tag: fillTemplate(COPY.section_tag, { number }),
-            keywords: words(fillTemplate(ROWS.section.keywords, { id, label })),
-            onSelect: () => go(id),
-         };
-      });
-
-      // Actions & Settings (spec 5.3): the one-entry lists folded together.
-      const actions: Entry[] = [
-         fixed("cv", () => openExternal(getResumeUrl())),
-         ...(booking ? [fixed("booking", () => openExternal(booking))] : []),
-         {
-            id: "motion",
-            // The live setting, as the switch says it ("Motion: Full").
-            label: fillTemplate(UI.motion.chip, {
-               mode: UI.motion.modes[preference],
-            }),
-            detail: fillTemplate(ROWS.motion.detail, {
-               mode: UI.motion.modes[preference].toLowerCase(),
-            }),
-            keywords: words(ROWS.motion.keywords),
-            onSelect: () => {
-               setPreference(nextMode);
-               close();
-            },
+      const sectionEntries: Entry[] = NAV_SECTIONS.map(
+         ({ id, label }, index) => {
+            const number = String(index + 1).padStart(2, "0");
+            return {
+               id: `section-${id}`,
+               label,
+               detail: fillTemplate(ROWS.section.detail, {
+                  number,
+                  subtitle: getSectionCopy(id).subtitle,
+               }),
+               tag: number,
+               keywords: words(
+                  fillTemplate(ROWS.section.keywords, { id, label }),
+               ),
+               onSelect: () => go(id),
+            };
          },
-         ...(HAS_BUILD_NOTES
-            ? [
-                 {
-                    id: "notes",
-                    label: ROWS.notes.label,
-                    detail: annotationsOn
-                       ? ROWS.notes.detail_hide
-                       : ROWS.notes.detail_show,
-                    keywords: words(ROWS.notes.keywords),
-                    onSelect: () => {
-                       toggleAnnotations();
-                       close();
-                    },
-                 },
-              ]
-            : []),
-         fixed("llms", () => openExternal(siteFile("llms.txt"))),
-         // the RSS feed carries News, so it goes with the section
-         ...(NAV_SECTIONS.some(({ id }) => id === "news")
-            ? [fixed("rss", () => openExternal(siteFile("rss.xml")))]
-            : []),
-      ];
-
-      const projects: Entry[] = getFeaturedProjects()
-         .flatMap((project) =>
-            project.github ? [{ ...project, github: project.github }] : [],
-         )
-         .map((project) => ({
+      );
+      const projectEntries: Entry[] = PROJECTS.map((project) => {
+         const category = PROJECT_COPY.filters[project.category];
+         return {
             id: `project-${project.slug}`,
             label: project.title,
-            detail: ROWS.project.detail,
+            detail: fillTemplate(ROWS.project.detail, {
+               category,
+               date: project.date,
+            }),
+            tag: category,
             keywords: words(
-               fillTemplate(ROWS.project.keywords, { title: project.title }),
+               fillTemplate(ROWS.project.keywords, {
+                  title: project.title,
+                  category,
+                  tools: project.tools_tech.join(" "),
+               }),
             ),
-            onSelect: () => openExternal(project.github),
-         }));
-
-      const profiles: Entry[] = getSocialProfiles().map((profile) => ({
-         id: `profile-${profile.id}`,
-         label: profile.name,
-         detail: fillTemplate(ROWS.profile.detail, {
-            host: profile.link.replace(/^https?:\/\/(www\.)?/, ""),
-         }),
-         keywords: words(
-            fillTemplate(ROWS.profile.keywords, { name: profile.name }),
-         ),
-         onSelect: () => openExternal(profile.link),
-      }));
-
-      return [
-         { id: "go", heading: COPY.groups.go, entries: sections },
-         { id: "projects", heading: COPY.groups.projects, entries: projects },
-         { id: "actions", heading: COPY.groups.actions, entries: actions },
-         { id: "profiles", heading: COPY.groups.profiles, entries: profiles },
-      ].filter((list) => list.entries.length > 0);
-   }, [annotationsOn, navigateToSection, preference, setPreference]);
+            // Jumping to Projects mounts it at once (it may still be
+            // waiting for idle time), so its details window opens with it.
+            onSelect: () => {
+               close();
+               navigateToSection("projects");
+               writeProjectParam(project.slug);
+            },
+         };
+      });
+      const skillRows: SkillRow[] = SKILL_KEYS.map((key) => {
+         const label = getSkillCategoryLabel(key);
+         return {
+            key,
+            label,
+            entries: getSkills()[key].map((name) => {
+               const count = PROJECTS.filter((p) =>
+                  usesTech(p.tools_tech, name),
+               ).length;
+               let detail = ROWS.skill.detail_none;
+               if (count === 1) detail = ROWS.skill.detail_one;
+               else if (count > 1)
+                  detail = fillTemplate(ROWS.skill.detail_many, { count });
+               return {
+                  id: `skill-${key}-${name}`,
+                  label: name,
+                  detail,
+                  tag: count ? String(count) : undefined,
+                  keywords: words(
+                     fillTemplate(ROWS.skill.keywords, { category: label }),
+                  ),
+                  onSelect: () => {
+                     close();
+                     if (count) {
+                        setProjectTech(name);
+                        navigateToSection("projects");
+                     } else navigateToSection("skills");
+                  },
+               };
+            }),
+         };
+      });
+      return {
+         sections: sectionEntries,
+         projects: projectEntries,
+         skills: skillRows,
+      };
+   }, [navigateToSection]);
 
    const searching = search.trim().length > 0;
-   const inChip = useMemo(
-      () =>
-         chip === "all"
-            ? lists
-            : lists.filter((list) => CHIP_LISTS[chip].includes(list.id)),
-      [chip, lists],
-   );
+   const match = (entries: Entry[]) =>
+      searching
+         ? entries
+              .map((entry) => ({ entry, score: scoreEntry(entry, search) }))
+              .filter(({ score }) => score > 0)
+              .sort((a, b) => b.score - a.score)
+              .map(({ entry }) => entry)
+         : entries;
 
-   // Browsing: every list in the chip, in order. Typing: the lists with
-   // matches, best list first, best match first.
-   const groups = useMemo(
-      () =>
-         searching
-            ? inChip
-                 .map((list) => ({ list, matches: matchesIn(list, search) }))
-                 .filter(({ matches }) => matches.length > 0)
-                 .sort((a, b) => b.matches[0].score - a.matches[0].score)
-                 .map(({ list, matches }) => ({
-                    ...list,
-                    entries: matches.map(({ entry }) => entry),
-                 }))
-            : inChip,
-      [inChip, search, searching],
-   );
+   const shownSections = match(sections);
+   const shownProjects = match(projects);
+   // Skills keep their category rows (and their own order) while typing.
+   const shownSkills = skills
+      .map((row) => ({
+         ...row,
+         entries: searching
+            ? row.entries.filter((entry) => scoreEntry(entry, search) > 0)
+            : row.entries,
+      }))
+      .filter((row) => row.entries.length > 0);
+   const counts: Record<TabId, number> = {
+      sections: shownSections.length,
+      projects: shownProjects.length,
+      skills: shownSkills.reduce((n, row) => n + row.entries.length, 0),
+   };
+   // Typing in a tab with no matches shows the tab with the best match (a
+   // name before a keyword), the earlier tab on a tie.
+   const best = (entries: Entry[]) =>
+      Math.max(0, ...entries.map((entry) => scoreEntry(entry, search)));
+   const bestIn: Record<TabId, number> = {
+      sections: searching ? best(shownSections) : 0,
+      projects: searching ? best(shownProjects) : 0,
+      skills: searching ? best(shownSkills.flatMap((row) => row.entries)) : 0,
+   };
+   const shownTab: TabId =
+      counts[tab] > 0 || !searching
+         ? tab
+         : TABS.reduce((a, b) => (bestIn[b] > bestIn[a] ? b : a));
+   const empty = searching && counts[shownTab] === 0;
 
-   const shown = groups.flatMap((list) => list.entries);
-   const chosen = shown.find((entry) => entry.id === selected) ?? shown[0];
-   const empty = searching && shown.length === 0;
+   const shownEntries: Entry[] = {
+      sections: shownSections,
+      projects: shownProjects,
+      skills: shownSkills.flatMap((row) => row.entries),
+   }[shownTab];
+   const chosen =
+      shownEntries.find((entry) => entry.id === selected) ?? shownEntries[0];
 
-   // A new search or chip starts at the top, where its first entry is chosen.
-   useLayoutEffect(() => {
-      if (entriesRef.current) entriesRef.current.scrollTop = 0;
-   }, [search, chip]);
-
-   const pickChip = (next: ChipId) => {
-      setChip(next);
+   const pickTab = (next: TabId) => {
+      setTab(next);
       setSelected("");
    };
 
-   // While browsing, ←/→ step through the chips; while typing they stay with
-   // the caret.
+   // ←/→ step through the tabs while the field is empty; typing keeps them
+   // with the caret.
    const onKeyDown = (event: KeyboardEvent) => {
       if (searching) return;
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
       event.preventDefault();
-      const at = CHIPS.indexOf(chip);
+      const at = TABS.indexOf(tab);
       const step = event.key === "ArrowRight" ? 1 : -1;
-      pickChip(CHIPS[(at + step + CHIPS.length) % CHIPS.length]);
-   };
-
-   // Phones: a scroll that starts in the results puts the keyboard away, so
-   // the sheet grows to the foot of the screen (answer 10).
-   const onResultsTouch = () => {
-      if (isMobile && document.activeElement === inputRef.current)
-         inputRef.current?.blur();
+      pickTab(TABS[(at + step + TABS.length) % TABS.length]);
    };
 
    const clear = () => {
       setSearch("");
       inputRef.current?.focus();
    };
+
+   let body: ReactNode;
+   if (empty) {
+      body = (
+         <div className="palette-empty">
+            <p>{COPY.empty}</p>
+            <button type="button" className="lh-plate lh-chip" onClick={clear}>
+               {COPY.clear}
+            </button>
+         </div>
+      );
+   } else if (shownTab === "sections") {
+      body = (
+         <Command.Group className="palette-grid palette-grid--sections">
+            {shownSections.map((entry) => (
+               <Item key={entry.id} entry={entry} className="palette-cell">
+                  <span className="lh-window-tag" aria-hidden="true">
+                     {entry.tag}
+                  </span>
+                  <span className="palette-label">{entry.label}</span>
+               </Item>
+            ))}
+         </Command.Group>
+      );
+   } else if (shownTab === "projects") {
+      body = (
+         <Command.Group className="palette-grid palette-grid--projects">
+            {shownProjects.map((entry) => (
+               <Item key={entry.id} entry={entry} className="palette-cell">
+                  <span className="palette-label">{entry.label}</span>
+                  <span className="lh-window-tag" aria-hidden="true">
+                     {entry.tag}
+                  </span>
+               </Item>
+            ))}
+         </Command.Group>
+      );
+   } else {
+      body = (
+         <Command.Group className="palette-skills">
+            {shownSkills.map((row) => (
+               <div key={row.key} className="palette-skill-row">
+                  <span className="palette-skill-category" aria-hidden="true">
+                     {row.label}
+                  </span>
+                  {row.entries.map((entry) => (
+                     <Item
+                        key={entry.id}
+                        entry={entry}
+                        className="palette-skill"
+                     >
+                        <span>{entry.label}</span>
+                        {entry.tag && (
+                           <span className="lh-window-tag" aria-hidden="true">
+                              {entry.tag}
+                           </span>
+                        )}
+                     </Item>
+                  ))}
+               </div>
+            ))}
+         </Command.Group>
+      );
+   }
 
    return (
       <Command.Dialog
@@ -377,7 +405,8 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   ref={inputRef}
                   value={search}
                   onValueChange={setSearch}
-                  placeholder={COPY.placeholder}
+                  // The full line on desks; phones' field is too narrow for it.
+                  placeholder={isMobile ? COPY.label : COPY.placeholder}
                   className="palette-input"
                   autoCapitalize="none"
                   autoCorrect="off"
@@ -403,59 +432,36 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   <X size={18} aria-hidden="true" />
                </button>
             </div>
-            {/* The chips (spec 5.3): one row; on phones it folds away as soon
-                as something is typed, so the matches get the room. */}
-            {!(isMobile && searching) && (
-               <div className="palette-chips" role="group">
-                  {CHIPS.map((id) => (
+            <div className="palette-tabs">
+               <div className="palette-tab-row" role="group">
+                  {TABS.map((id) => (
                      <button
                         key={id}
                         type="button"
                         tabIndex={-1}
-                        aria-pressed={chip === id}
+                        aria-pressed={shownTab === id}
                         className="lh-plate lh-filter palette-chip"
                         onClick={() => {
-                           pickChip(id);
+                           pickTab(id);
                            inputRef.current?.focus();
                         }}
                      >
-                        {COPY.chips[id]}
+                        {COPY.tabs[id]}
+                        {searching && (
+                           <span className="lh-filter-count">{counts[id]}</span>
+                        )}
                      </button>
                   ))}
                </div>
-            )}
+               <p className="palette-lead">{COPY.leads[shownTab]}</p>
+            </div>
             <Command.List
-               ref={entriesRef}
                className="palette-list lh-window-entries"
                data-lenis-prevent
-               onTouchStart={onResultsTouch}
             >
-               {empty ? (
-                  <div className="palette-empty">
-                     <p>{COPY.empty}</p>
-                     <button
-                        type="button"
-                        className="lh-plate lh-chip"
-                        onClick={clear}
-                     >
-                        {COPY.clear}
-                     </button>
-                  </div>
-               ) : (
-                  groups.map((list) => (
-                     <Command.Group
-                        key={list.id}
-                        heading={list.heading}
-                        className="palette-group lh-window-group"
-                     >
-                        {list.entries.map((entry) => (
-                           <EntryRow key={entry.id} entry={entry} />
-                        ))}
-                     </Command.Group>
-                  ))
-               )}
+               {body}
             </Command.List>
-            {/* Desks: the chosen entry's title and line; gone on no match. */}
+            {/* Desks: the chosen entry's name and line; gone on no match. */}
             {!isMobile && !empty && (
                <div
                   id="palette-detail"
@@ -474,6 +480,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          </div>
          {!isMobile && (
             <div className="palette-keys lh-window-keys" aria-hidden="true">
+               <span>{COPY.keys.tabs}</span>
                <span>{COPY.keys.choose}</span>
                <span>{COPY.keys.open}</span>
                <span>{COPY.keys.close}</span>

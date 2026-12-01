@@ -15,6 +15,11 @@ import PageSection from "@components/layout/PageSection";
 import useMotionPreference from "@hooks/useMotionPreference";
 import useSectionNavigation from "@hooks/useSectionNavigation";
 import { fillTemplate } from "@utils/fillTemplate";
+import {
+   setProjectTech,
+   useProjectTech,
+   usesTech,
+} from "@utils/projectTechState";
 import { parseProjectDate } from "@utils/projectMetadata";
 import {
    readLocationHref,
@@ -109,13 +114,18 @@ const Projects = () => {
       }
    }, [slug, address.hash, selectedProject, navigateToSection]);
 
+   // A skill picked in the site's search narrows the groups to it.
+   const tech = useProjectTech();
    const query_ = deferredQuery.trim();
    const spotlightSlug =
-      COUNTS.Featured >= SPOTLIGHT_FROM && !query_ ? getSpotlightSlug() : null;
+      COUNTS.Featured >= SPOTLIGHT_FROM && !query_ && !tech
+         ? getSpotlightSlug()
+         : null;
 
    const groups = useMemo(() => {
       const terms = query_.toLowerCase().split(/\s+/);
       const matches = PROJECTS.filter((project) => {
+         if (tech && !usesTech(project.tools_tech, tech)) return false;
          const text = [
             project.title,
             project.description,
@@ -139,7 +149,7 @@ const Projects = () => {
                : list,
          };
       }).filter((group) => group.projects.length > 0);
-   }, [query_, spotlightSlug]);
+   }, [query_, spotlightSlug, tech]);
 
    const shownCount = groups.reduce(
       (sum, group) => sum + group.projects.length,
@@ -189,7 +199,7 @@ const Projects = () => {
             className="lh-section lh-projects"
             style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}
          >
-            {SHOW_SEARCH && (
+            {(SHOW_SEARCH || tech) && (
                <motion.div
                   className="project-toolbar"
                   variants={toolbarVariants}
@@ -228,6 +238,20 @@ const Projects = () => {
                         </button>
                      )}
                   </div>
+                  {tech && (
+                     <button
+                        type="button"
+                        className="lh-plate lh-chip project-tech"
+                        onClick={() => setProjectTech(null)}
+                        aria-label={search.tech_clear}
+                        title={search.tech_clear}
+                     >
+                        <span>
+                           {fillTemplate(search.tech, { skill: tech })}
+                        </span>
+                        <X size={14} aria-hidden="true" />
+                     </button>
+                  )}
                   <div className="project-results-summary">
                      <span
                         id="project-result-count"
@@ -271,7 +295,10 @@ const Projects = () => {
                   <button
                      type="button"
                      className="lh-prism lh-btn"
-                     onClick={clearSearch}
+                     onClick={() => {
+                        setProjectTech(null);
+                        clearSearch();
+                     }}
                   >
                      {search.clear}
                   </button>

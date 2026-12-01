@@ -1,4 +1,4 @@
-/* ===== The site's search (spec 5.3, answer 10) =====
+/* ===== The site's search (Tristan, 2026-12-01; spec 5.3, answer 10) =====
    Imported by CommandPalette.tsx, so it ships in the lazy palette chunk. Only
    position, size, layout and motion live here; colours, edges and type are
    the Lantern layer's (lantern.css, "The site's search"). */
@@ -13,16 +13,19 @@
    animation: palette-dim-out 120ms ease-in forwards;
 }
 
-/* Desks: a 640 px window high on the screen, in the details windows' timing
-   (150 ms in, 120 ms out). Radix holds the closing window for its animation. */
+/* Desks: a 760 px window high on the screen, in the details windows' timing
+   (150 ms in, 120 ms out). Radix holds the closing window for its animation.
+   Every tab is laid out to fit it whole; the list scrolls only as a last
+   resort on a window too short for it. */
 .palette {
    position: fixed;
-   top: min(14vh, 120px);
+   top: min(12vh, 96px);
    left: 50%;
    z-index: 91;
    display: flex;
    flex-direction: column;
-   width: min(640px, calc(100vw - 24px));
+   width: min(760px, calc(100vw - 24px));
+   max-height: calc(100dvh - min(12vh, 96px) - 16px);
    transform: translateX(-50%);
    animation: palette-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -115,43 +118,60 @@
    flex-shrink: 0;
 }
 
-/* The chips: one 40 px row (36 on phones). */
-.palette-chips {
+/* The tabs and what the open one is for, one row on desks. */
+.palette-tabs {
    display: flex;
    flex-shrink: 0;
    flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 6px 16px;
+   padding: 10px 16px 6px;
+}
+
+.palette-tab-row {
+   display: flex;
    gap: 6px;
-   padding: 8px 16px;
 }
 
 .lh-plate.lh-filter.palette-chip {
+   gap: 6px;
    min-height: 32px;
    padding: 0 12px;
    font-size: 13px;
 }
 
-/* The grouped results: one column, 44 px rows (48 on phones). */
+.palette-lead {
+   margin: 0;
+   font-size: 13px;
+}
+
 .palette-list {
-   min-height: 240px;
-   max-height: 380px;
+   flex: 1;
+   min-height: 0;
    overflow-y: auto;
    overscroll-behavior: contain;
-   padding: 4px 8px 8px;
+   padding: 6px 12px 12px;
    scrollbar-width: thin;
 }
 
-.palette-group [cmdk-group-heading] {
-   padding: 12px 12px 6px;
-   font-size: 12px;
+/* Sections three across, projects two across: 40 px cells. */
+.palette-grid [cmdk-group-items] {
+   display: grid;
+   grid-template-columns: repeat(3, minmax(0, 1fr));
+   gap: 4px;
 }
 
-.palette-item {
-   position: relative;
+.palette-grid--projects [cmdk-group-items] {
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.palette-cell {
    display: flex;
    align-items: center;
-   gap: 12px;
-   min-height: 44px;
-   padding: 0 12px 0 28px;
+   gap: 10px;
+   min-height: 40px;
+   padding: 0 12px;
    cursor: pointer;
 }
 
@@ -161,6 +181,41 @@
    overflow: hidden;
    text-overflow: ellipsis;
    white-space: nowrap;
+}
+
+/* Skills: one row per category, its name in a fixed column, then the
+   skills as small stone chips, wrapping. */
+.palette-skills [cmdk-group-items] {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+}
+
+.palette-skill-row {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 6px;
+   padding-left: 136px;
+   position: relative;
+}
+
+.palette-skill-category {
+   position: absolute;
+   top: 7px;
+   left: 4px;
+   width: 124px;
+   font-size: 12px;
+}
+
+.palette-skill {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   min-height: 30px;
+   padding: 0 10px;
+   font-size: 13px;
+   cursor: pointer;
 }
 
 .palette-empty {
@@ -250,25 +305,59 @@
    height: 44px;
 }
 
-.palette.is-phone .palette-chips {
-   flex-wrap: nowrap;
-   padding: 4px 14px;
+.palette.is-phone .palette-tabs {
+   padding: 6px 14px 4px;
 }
 
 .palette.is-phone .lh-plate.lh-filter.palette-chip {
+   min-height: 32px;
+}
+
+/* Phones: two across for sections and projects, names on up to two lines;
+   skills with their category inline, so all of them fit a 640 px screen. */
+.palette.is-phone .palette-grid [cmdk-group-items] {
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.palette.is-phone .palette-cell {
+   min-height: 44px;
+   padding: 4px 10px;
+   font-size: 14px;
+}
+
+/* Phones: the project names take the cell; the group is on the page. */
+.palette.is-phone .palette-grid--projects .lh-window-tag {
+   display: none;
+}
+
+.palette.is-phone .palette-label {
+   display: -webkit-box;
+   white-space: normal;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: 2;
+   line-height: 1.25;
+}
+
+.palette.is-phone .palette-skills [cmdk-group-items] {
+   gap: 6px;
+}
+
+.palette.is-phone .palette-skill-row {
+   gap: 5px;
+   padding-left: 0;
+}
+
+.palette.is-phone .palette-skill-category {
+   position: static;
+   width: auto;
+   margin-right: 2px;
+   font-size: 11px;
+}
+
+.palette.is-phone .palette-skill {
    min-height: 28px;
-}
-
-.palette.is-phone .palette-list {
-   flex: 1;
-   min-height: 0;
-   max-height: none;
-   -webkit-mask-image: linear-gradient(black calc(100% - 24px), transparent);
-   mask-image: linear-gradient(black calc(100% - 24px), transparent);
-}
-
-.palette.is-phone .palette-item {
-   min-height: 48px;
+   padding: 0 8px;
+   font-size: 12.5px;
 }
 
 html[data-motion="reduced"] :is(.palette, .palette.is-phone, .palette-overlay) {

@@ -7,7 +7,7 @@ import useScrollLock from "@hooks/useScrollLock";
 import { getUiCopy } from "@data/copyShell";
 import { fillTemplate } from "@utils/fillTemplate";
 import type { NavSection } from "./Nav";
-import MotionPreferenceControl from "@components/ui/MotionPreferenceControl";
+import { SettingsItems } from "./SettingsMenu";
 
 const COPY = getUiCopy().nav;
 
@@ -165,10 +165,11 @@ const MobileMenu = ({
                         );
                      })}
                   </div>
-                  {/* The drawer's foot (spec 5.4): the motion switch, anchored
-                      to the bottom so the drawer never ends in a void. */}
+                  {/* The drawer's foot (spec 5.4): the settings, the gear's
+                      list on desks, anchored to the bottom so the drawer
+                      never ends in a void. */}
                   <div className="lh-drawer-foot">
-                     <MotionPreferenceControl />
+                     <SettingsItems onDone={onClose} />
                   </div>
                </motion.div>
             </motion.div>

@@ -553,50 +553,6 @@ html[data-mascot-leaving] [data-mascot-seat] {
    visibility: hidden;
 }
 
-/* ===== Command palette and notes triggers (nav) =====
-   The palette itself is styled in CommandPalette/command-palette.css. */
-.palette-trigger {
-   display: inline-flex;
-   align-items: center;
-   gap: 8px;
-   min-height: 36px;
-   padding: 0 10px;
-   border: 1px solid rgb(255 255 255 / 0.08);
-   border-radius: 10px;
-   background: rgb(255 255 255 / 0.03);
-   color: var(--color-text-secondary);
-   cursor: pointer;
-   transition:
-      color 0.2s ease,
-      border-color 0.2s ease;
-}
-
-@media (hover: hover) {
-   .palette-trigger:hover {
-      color: var(--color-text-primary);
-      border-color: var(--color-border-hover);
-   }
-}
-
-/* Touch: the 36px trigger grows to a 44px tap target. */
-@media (pointer: coarse) {
-   .palette-trigger {
-      min-height: 44px;
-   }
-}
-
-.palette-trigger kbd {
-   font-family: var(--font-mono);
-   font-size: 11px;
-   letter-spacing: 0.04em;
-}
-
-.annotations-trigger {
-   font-family: var(--font-mono);
-   font-size: 11px;
-   letter-spacing: 0.02em;
-}
-
 /* ===== Section Alternating Backgrounds (flattened -- one canvas) ===== */
 .section-dark,
 .section-darker {

@@ -458,6 +458,9 @@ interface ProjectSearchCopy {
    order_newest: string;
    empty_title: string;
    empty_body: string;
+   /** The skill picked in search ("Projects using {skill}"), and its clear. */
+   tech: string;
+   tech_clear: string;
 }
 
 /** Project modal labels. `demos` titles each case-study demo, keyed by the
@@ -612,8 +615,9 @@ interface PaletteRowCopy {
    detail: string;
 }
 
-interface PaletteActionCopy extends PaletteRowCopy {
+interface SettingsItemCopy {
    label: string;
+   detail: string;
 }
 
 /** data/ui.json `footer.scenes`: what each footer scene says. `name` names
@@ -651,7 +655,7 @@ export interface UiCopy {
       notes: string;
       notes_label: string;
       palette_label: string;
-      palette_key: string;
+      settings_label: string;
       contact: string;
       more: string;
       menu_open: string;
@@ -710,33 +714,32 @@ export interface UiCopy {
       placeholder: string;
       empty: string;
       clear: string;
-      section_tag: string;
-      chips: {
-         all: string;
-         sections: string;
-         projects: string;
-         actions: string;
-      };
-      keys: { choose: string; open: string; close: string };
-      groups: {
-         go: string;
-         projects: string;
-         actions: string;
-         profiles: string;
-      };
+      tabs: { sections: string; projects: string; skills: string };
+      leads: { sections: string; projects: string; skills: string };
+      keys: { tabs: string; choose: string; open: string; close: string };
       rows: {
          section: PaletteRowCopy;
-         cv: PaletteActionCopy;
-         booking: PaletteActionCopy;
-         motion: PaletteRowCopy;
-         notes: Omit<PaletteActionCopy, "detail"> & {
+         project: PaletteRowCopy;
+         skill: {
+            keywords: string;
+            detail_one: string;
+            detail_many: string;
+            detail_none: string;
+         };
+      };
+   };
+   /** The gear menu beside Contact Me (and the drawer's foot on phones). */
+   settings: {
+      label: string;
+      motion: string;
+      items: {
+         booking: SettingsItemCopy;
+         notes: Omit<SettingsItemCopy, "detail"> & {
             detail_show: string;
             detail_hide: string;
          };
-         llms: PaletteActionCopy;
-         rss: PaletteActionCopy;
-         project: PaletteRowCopy;
-         profile: PaletteRowCopy;
+         llms: SettingsItemCopy;
+         rss: SettingsItemCopy;
       };
    };
    cv: {

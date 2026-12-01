@@ -1,11 +1,10 @@
 import { memo, useMemo } from "react";
 import { motion } from "motion/react";
-import { ScanEye, Search } from "lucide-react";
-import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
-import { HAS_BUILD_NOTES } from "virtual:section-presence";
+import { Search } from "lucide-react";
 import { getUiCopy } from "@data/copyShell";
 import markSrc from "@assets/brand/mark.svg";
 import DesktopNav from "./DesktopNav";
+import SettingsMenu from "./SettingsMenu";
 import type { NavSection } from "./Nav";
 
 const COPY = getUiCopy().nav;
@@ -31,7 +30,6 @@ const NavBar = ({
    onToggleMenu,
    onOpenPalette,
 }: NavBarProps) => {
-   const annotationsOn = useAnnotationsOn();
    // A fresh array each render would break DesktopNav's memo on every scroll
    // flip, and its layoutId pill would re-measure layout each time.
    const desktopSections = useMemo(
@@ -83,36 +81,26 @@ const NavBar = ({
                />
             </button>
 
-            {/* Desktop nav links + CTA. Contact is the pill, so the link list skips it;
-                the mobile menu (no pill) keeps the Contact entry. */}
+            {/* Desktop nav links, search, the Contact CTA and the settings gear.
+                Contact is the pill, so the link list skips it; the mobile
+                menu (no pill) keeps the Contact entry. */}
             {!isMobile && (
-               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                   <DesktopNav
                      sections={desktopSections}
                      activeSection={activeSection}
                      onNavigate={onNavigate}
                   />
-                  {HAS_BUILD_NOTES && (
-                     <button
-                        type="button"
-                        onClick={toggleAnnotations}
-                        className={`lh-plate lh-chip annotations-trigger${annotationsOn ? " is-on" : ""}`}
-                        aria-pressed={annotationsOn}
-                        title={COPY.notes_label}
-                     >
-                        <ScanEye size={14} aria-hidden="true" />
-                        <span>{COPY.notes}</span>
-                     </button>
-                  )}
+                  {/* Search is the glass alone (Tristan, 2026-12-01); Ctrl/Cmd+K
+                      and / still open it, unlabelled. */}
                   <button
                      type="button"
                      onClick={onOpenPalette}
-                     className="lh-plate lh-chip"
+                     className="lh-plate lh-icon"
                      aria-label={COPY.palette_label}
-                     aria-keyshortcuts="Control+K Meta+K"
+                     aria-keyshortcuts="Control+K Meta+K /"
                   >
-                     <Search size={14} aria-hidden="true" />
-                     <kbd>{COPY.palette_key}</kbd>
+                     <Search size={18} aria-hidden="true" />
                   </button>
                   <button
                      onClick={() => onNavigate("contact")}
@@ -121,6 +109,7 @@ const NavBar = ({
                   >
                      {COPY.contact}
                   </button>
+                  <SettingsMenu />
                </div>
             )}
 
@@ -128,17 +117,6 @@ const NavBar = ({
                 so a tap never leaves the button stuck in its hover colour. */}
             {isMobile && (
                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  {HAS_BUILD_NOTES && (
-                     <button
-                        type="button"
-                        onClick={toggleAnnotations}
-                        className={`lh-plate lh-icon annotations-trigger${annotationsOn ? " is-on" : ""}`}
-                        aria-pressed={annotationsOn}
-                        aria-label={COPY.notes_label}
-                     >
-                        <ScanEye size={18} aria-hidden="true" />
-                     </button>
-                  )}
                   <button
                      type="button"
                      onClick={onOpenPalette}
