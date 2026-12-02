@@ -7,9 +7,9 @@ import { createStore } from "./createStore";
 const introDone = createStore(true);
 
 /* The mascot's routine after the reveal (wave, vanish, appear on the
-   ledge) runs about 1.35 s (mascotHome ROUTINE); a little more, and the
-   first screen is still. */
-const SETTLE_MS = 1600;
+   ledge) runs about 2.45 s since the wave slowed (mascotHome ROUTINE,
+   2026-12-02); a little more, and the first screen is still. */
+const SETTLE_MS = 2700;
 let settled = true;
 const settling: (() => void)[] = [];
 let settleTimer = 0;

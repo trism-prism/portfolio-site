@@ -395,8 +395,9 @@ describe("mascot home", () => {
          });
          expect(r.frame).toBeLessThan(SEAT.frames);
       }
-      // brief: under 2.2 s from the wave to resting
-      expect(end).toBeLessThan(2200);
+      // brief: under 2.7 s from the wave to resting (the wave unhurried
+      // since 2026-12-02)
+      expect(end).toBeLessThan(2700);
    });
 
    it("waves back once when the pointer arrives on the ledge, then rests (round 5)", () => {
@@ -409,12 +410,13 @@ describe("mascot home", () => {
          SEATWAVE.frames - 1,
       );
       expect(SEAT_WAVE_ORDER).not.toContain(0);
-      // two swings, about a second
+      // two unhurried swings, about two seconds (Tristan, 2026-12-02: the
+      // one-second wave read as frantic)
       expect(
          SEAT_WAVE_ORDER.filter((f) => f === 6).length,
       ).toBeGreaterThanOrEqual(2);
-      expect(seatWaveMs).toBeGreaterThan(800);
-      expect(seatWaveMs).toBeLessThan(1400);
+      expect(seatWaveMs).toBeGreaterThan(1500);
+      expect(seatWaveMs).toBeLessThan(2400);
       expect(seatWaveAt(seatWaveMs)).toBeNull();
    });
 

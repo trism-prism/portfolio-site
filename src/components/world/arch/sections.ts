@@ -17,7 +17,6 @@
 
 import {
    FOG,
-   GL as GLASS,
    INSET,
    INSET_TABLET,
    IRON,
@@ -122,22 +121,22 @@ export const paintWallBand = (w: number, content: number): Px => {
 /** The margins hold bays where they are this wide (less the pilaster). */
 export const BAYS_MIN = 44;
 
-type BayKind = "open" | "pair" | "rose" | "triple" | "lamp" | "blind";
-/* The storeys' order down a margin: open loggias often, so the wall is
-   lighter and the city shows through; the rest varied, never twice running. */
+type BayKind = "balcony" | "pair" | "tall" | "triple" | "lamp" | "blind";
+/* The storeys' order down a margin: varied, never twice running; every
+   window lit. */
 const BAY_ORDER: BayKind[] = [
-   "open",
+   "balcony",
    "pair",
-   "rose",
-   "open",
+   "tall",
    "lamp",
    "triple",
-   "open",
    "blind",
+   "balcony",
+   "tall",
    "pair",
-   "open",
-   "rose",
    "lamp",
+   "triple",
+   "blind",
 ];
 
 /** One margin's bays, `bw` wide (the margin less its pilaster) and `h`
@@ -168,53 +167,28 @@ export const paintBays = (
       const kind =
          BAY_ORDER[(seed + k * 5 + (side > 0 ? 3 : 0)) % BAY_ORDER.length];
       const room = y1 - y0;
-      if (kind === "open" && bw >= 60) {
-         const a = Math.round(Math.min(bw * 0.34, 46));
-         const R = a * 1.28;
-         const sill = y1 - 16;
-         const spring = Math.max(
-            y0 + 14 + Math.round(archRise(a, R)),
-            y0 + Math.round(room * 0.42),
-         );
-         const inO = lancetIn(cx, spring, a, R, sill);
-         for (let y = y0; y <= sill; y++)
-            for (let x = cx - a - 1; x <= cx + a + 1; x++)
-               if (inO(x, y)) clearPx(p, x, y);
-         ringArch(p, s, cx, spring, a, R, sill, null, 4);
-         // a sill and a low iron rail across the opening
-         for (let x = cx - a - 3; x <= cx + a + 3; x++) {
+      if (kind === "balcony" && bw >= 60) {
+         // a lit doorway onto a small corbelled balcony with an iron rail
+         const a = Math.round(Math.min(bw * 0.16, 12));
+         const sill = y1 - 34;
+         const spring = Math.max(y0 + 30, sill - Math.round(room * 0.5));
+         lancet(p, s, cx, spring, a, a * 1.9, sill);
+         for (let x = cx - a - 10; x <= cx + a + 10; x++) {
             set(p, x, sill + 1, s.blockTop);
             set(p, x, sill + 2, s.block);
             set(p, x, sill + 3, s.blockUnder);
-            if (x >= cx - a && x <= cx + a) {
-               set(p, x, sill - 9, IRON.mid, TAG.light);
-               if (x % 5 === 0)
-                  for (let y = sill - 8; y <= sill; y++)
-                     set(p, x, y, IRON.dark, TAG.light);
-            }
+            set(p, x, sill - 10, IRON.mid, TAG.light);
+            if ((x - cx) % 4 === 0)
+               for (let y = sill - 9; y <= sill; y++)
+                  set(p, x, y, IRON.dark, TAG.light);
          }
-      } else if (kind === "rose" && bw >= 50) {
-         const r = Math.round(Math.min(bw * 0.26, 24));
-         const cy = y0 + Math.round(room * 0.48);
-         for (let y = cy - r - 4; y <= cy + r + 4; y++)
-            for (let x = cx - r - 4; x <= cx + r + 4; x++) {
-               const d = Math.hypot(x - cx, y - cy);
-               const ang = Math.atan2(y - cy, x - cx);
-               if (d <= r) {
-                  const spoke = Math.abs(Math.sin(ang * 4)) < 0.12 && d > 3;
-                  const ring = Math.abs(d - r * 0.55) < 0.7;
-                  const c =
-                     spoke || ring
-                        ? s.ring[0]
-                        : d < r * 0.55
-                          ? GLASS.v2
-                          : bayer(x, y) < (d / r) * 0.8
-                            ? GLASS.c2
-                            : GLASS.v1;
-                  set(p, x, y, c, spoke || ring ? TAG.none : TAG.glass);
-               } else if (d <= r + 3.5)
-                  set(p, x, y, x <= cx ? s.ring[1] : s.ring[0]);
-            }
+         for (const dx of [-a - 7, 0, a + 7])
+            for (let r = 0; r < 3; r++)
+               for (let x = cx + dx - 3 + r; x <= cx + dx + 3 - r; x++)
+                  set(p, x, sill + 4 + r * 2, r === 0 ? s.block : s.blockUnder);
+      } else if (kind === "tall" && bw >= 44) {
+         const a = bw >= 90 ? 5 : 4;
+         lancet(p, s, cx, y0 + Math.round(room * 0.22), a, a * 2.6, y1 - 20);
       } else if (kind === "triple" && bw >= 56) {
          relieving(
             p,
@@ -240,7 +214,7 @@ export const paintBays = (
                a,
                a * 1.3,
                y1 - 20,
-               (x, y) => sc(ashlar(s, x + xOff, y, 4), 0.7),
+               (x, y) => sc(ashlar(s, x + xOff, y, 4), 0.9),
                2,
             );
          }
@@ -638,4 +612,127 @@ export const paintIronBottom = (w: number, phone: boolean): Cap => {
    girder(p, w, 0, 8);
    truss(p, w, 8, H - 10);
    return { art: p, lamps: [], reach: H };
+};
+
+/* ---------- the companion's place on a walkway ---------- */
+
+export interface PerchSpec {
+   /** the host's anchor x on the walkway */
+   x: number;
+   /** what stands there: a bench, a pinnacle, or nothing (the figure alone) */
+   piece: { art: Px; x: number; shade: [number, number] } | null;
+}
+
+const blit = (p: Px, art: Px, ox: number, oy: number) => {
+   for (let y = 0; y < art.h; y++)
+      for (let x = 0; x < art.w; x++) {
+         const i = (y * art.w + x) * 4;
+         if (!art.data[i + 3]) continue;
+         set(
+            p,
+            ox + x,
+            oy + y,
+            [art.data[i], art.data[i + 1], art.data[i + 2]],
+            TAG.bench,
+         );
+      }
+};
+
+/** Grows a cap upward by `extra` rows (transparent), keeping its lamps. */
+const growTop = (cap: Cap, extra: number): Cap => {
+   if (extra <= 0) return cap;
+   const p = px(cap.art.w, cap.art.h + extra);
+   p.data.set(cap.art.data, cap.art.w * extra * 4);
+   p.tag.set(cap.art.tag, cap.art.w * extra);
+   return {
+      art: p,
+      lamps: cap.lamps.map((l) => ({ ...l, y: l.y + extra })),
+      reach: cap.reach + extra,
+   };
+};
+
+/** Makes room on a walkway for what stands on it and sets it there: the
+    balustrade breaks between two pedestals (viaduct), the cresting stops
+    over a corbelled balcony (bay), the railing ends at heavy posts (iron);
+    the piece stands on the walkway with its shadow under it. */
+export const withPerch = (
+   kind: ArchKind,
+   cap0: Cap,
+   perch: PerchSpec,
+   phone: boolean,
+): Cap => {
+   const piece = perch.piece;
+   if (!piece) return cap0;
+   const walk0 = kind === "iron" ? 12 : cap0.reach;
+   const extra = Math.max(0, piece.art.h + 2 - walk0);
+   let cap = growTop(cap0, extra);
+   // room below the walkway for a balcony's corbels
+   const below = walk0 + extra + 18 - cap.art.h;
+   if (below > 0) {
+      const q = px(cap.art.w, cap.art.h + below);
+      q.data.set(cap.art.data);
+      q.tag.set(cap.art.tag);
+      cap = { ...cap, art: q };
+   }
+   const p = cap.art;
+   const walk = walk0 + extra;
+   const s = NEAR;
+   const left = Math.round(perch.x - piece.x);
+   const g0 = left - 8;
+   const g1 = left + piece.art.w + 8;
+   // open the rail or the cresting over the gap
+   for (let y = 0; y < walk; y++)
+      for (let x = Math.max(0, g0); x < Math.min(p.w, g1); x++)
+         if (p.tag[y * p.w + x] === TAG.light) clearPx(p, x, y);
+   if (kind === "viaduct") {
+      for (const cx of [g0 + 4, g1 - 5])
+         for (let y = walk - 18; y < walk; y++)
+            for (let x = cx - 5; x <= cx + 5; x++)
+               set(
+                  p,
+                  x,
+                  y,
+                  y === walk - 18
+                     ? s.blockTop
+                     : x === cx - 5
+                       ? s.lit
+                       : x === cx + 5
+                         ? s.shade
+                         : rustic(s, x, y, 6, 5),
+               );
+   } else if (kind === "bay") {
+      // the balcony: the cornice's slab carried out a step, on corbels
+      for (let x = g0 - 2; x < g1 + 2; x++) {
+         set(p, x, walk, s.blockTop);
+         set(p, x, walk + 1, s.block);
+         set(p, x, walk + 2, s.block);
+         set(p, x, walk + 3, s.blockUnder);
+      }
+      const n = Math.max(3, Math.round((g1 - g0) / 26));
+      for (let k = 0; k <= n; k++) {
+         const cx = Math.round(g0 + ((g1 - g0) * k) / n);
+         for (let r = 0; r < 3; r++)
+            for (let x = cx - 4 + r; x <= cx + 4 - r; x++) {
+               set(p, x, walk + 4 + r * 3, r === 0 ? s.blockTop : s.block);
+               set(p, x, walk + 5 + r * 3, s.block);
+               set(p, x, walk + 6 + r * 3, s.blockUnder);
+            }
+      }
+   } else {
+      for (const cx of [g0 + 1, g1 - 2])
+         for (let y = walk - 16; y < walk; y++) {
+            set(p, cx - 1, y, IRON.edge, TAG.light);
+            set(p, cx, y, IRON.mid, TAG.light);
+            set(p, cx + 1, y, IRON.dark, TAG.light);
+         }
+   }
+   blit(p, piece.art, left, walk - piece.art.h);
+   // its shadow on the walkway
+   for (let x = left + piece.shade[0]; x < left + piece.shade[1]; x++)
+      for (const y of [walk, walk + 1]) {
+         const c = get(p, x, y);
+         if (c) set(p, x, y, sc(c, y === walk ? 0.62 : 0.8));
+      }
+   void phone;
+   return cap;
 };

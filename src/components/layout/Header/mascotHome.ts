@@ -182,8 +182,22 @@ export const nightCopy = (
 
 /** The wave clip's frames in play order: raise, two swings, lower. */
 export const WAVE_ORDER = [0, 1, 2, 3, 4, 5, 2, 3, 4, 6];
+/** How long each step of the wave holds, in ms (Tristan, 2026-12-02: the
+    wave read as frantic at 12 fps): an easy raise, two unhurried swings, a
+    gentle lowering. */
+export const WAVE_HOLDS = [120, 120, 150, 210, 230, 260, 190, 210, 240, 200];
+const sum = (a: readonly number[]) => a.reduce((x, y) => x + y, 0);
+/** The step of a clip of `holds` that `ms` falls in (the last past the end). */
+const stepAt = (holds: readonly number[], ms: number) => {
+   let t = ms;
+   for (let i = 0; i < holds.length; i++) {
+      if (t < holds[i]) return i;
+      t -= holds[i];
+   }
+   return holds.length - 1;
+};
 export const ROUTINE = {
-   waveMs: (WAVE_ORDER.length * 1000) / WAVE.fps,
+   waveMs: sum(WAVE_HOLDS),
    pauseMs: 160, // a beat at rest before the spell
    // The teleport (answer 11): out in 180 ms, in in 180 ms.
    vanishMs: 180,
@@ -205,10 +219,7 @@ export interface RoutineFrame {
 export const routineAt = (ms: number): RoutineFrame => {
    const { waveMs, pauseMs, vanishMs, appearMs } = ROUTINE;
    if (ms < waveMs) {
-      const i = Math.min(
-         WAVE_ORDER.length - 1,
-         Math.floor((ms * WAVE.fps) / 1000),
-      );
+      const i = stepAt(WAVE_HOLDS, ms);
       return {
          place: "ground",
          clip: "wave",
@@ -271,13 +282,17 @@ export const dissolveAt = (
    tap lands on it). One wave per arrival, then back to its rest loop. */
 
 /** The seated wave's frames in play order: raise, two swings, lower. */
-export const SEAT_WAVE_ORDER = [1, 2, 3, 4, 5, 6, 5, 4, 3, 4, 5, 6, 7];
-export const seatWaveMs = (SEAT_WAVE_ORDER.length * 1000) / SEATWAVE.fps;
+export const SEAT_WAVE_ORDER = [1, 2, 3, 4, 5, 6, 5, 4, 5, 6, 7];
+/** Each step's hold in ms: unhurried, like the wave on the ground. */
+export const SEAT_WAVE_HOLDS = [
+   110, 120, 140, 160, 200, 240, 200, 180, 200, 240, 200,
+];
+export const seatWaveMs = sum(SEAT_WAVE_HOLDS);
 
 /** The seated wave's frame at `ms` after the pointer arrived, or null once it's over. */
 export const seatWaveAt = (ms: number) => {
    if (ms < 0 || ms >= seatWaveMs) return null;
-   return SEAT_WAVE_ORDER[Math.floor((ms * SEATWAVE.fps) / 1000)];
+   return SEAT_WAVE_ORDER[stepAt(SEAT_WAVE_HOLDS, ms)];
 };
 
 /**

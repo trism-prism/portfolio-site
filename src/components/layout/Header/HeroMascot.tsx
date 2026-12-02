@@ -7,10 +7,7 @@ import seatWaveSrc from "@assets/mascot/seatwave.png";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { loadImage, pixels } from "@components/mascot/pixels";
 import { frameAt } from "@components/mascot/spritePlayer";
-import {
-   createCrystalPlatform,
-   heroWall,
-} from "@components/world/crystalPlatform";
+import { createCrystalPlatform } from "@components/world/crystalPlatform";
 import { whenLockup } from "@utils/lockupBridge";
 import {
    bayer,
@@ -148,11 +145,10 @@ const HeroMascot = ({
       const placeLedge = (at: MascotHome) => {
          const feet = Math.round(at.y + IDLE.feet * at.art) + 1;
          if (!platform) return;
-         const wall = at.mode === "beside" ? heroWall(window.innerWidth) : 0;
-         const right = Math.round(
-            at.x + (CAST.idleAt.x + IDLE.w + 10) * at.art,
-         );
-         platform.place(wall, feet, Math.max(40, right - wall));
+         // under Facet's feet, a little past them each side
+         const left = Math.round(at.x + (CAST.idleAt.x - 8) * at.art);
+         const right = Math.round(at.x + (CAST.idleAt.x + IDLE.w + 8) * at.art);
+         platform.place(left, feet, Math.max(40, right - left));
       };
       // Its dissolve: the teleport's own spell, a beat after the arrival.
       const PLATFORM_AFTER_MS = 2500;

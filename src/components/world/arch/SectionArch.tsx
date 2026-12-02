@@ -3,9 +3,15 @@ import { MAX_WIDTH, MEDIA_QUERIES } from "@/constants/theme";
 import { whenIntroSettled } from "@utils/introState";
 import { watchVisibility } from "@hooks/usePauseOffscreen";
 import { litRainPool } from "../litRain";
-import type { Lamp, Px } from "./kit";
+import type { Lamp } from "./kit";
 import { baysUrl, installRootArt, once, toUrl } from "./archArt";
-import { paintBench, paintPinnacle, seatFor, type BenchKind } from "./benches";
+import {
+   benchSeatFor,
+   paintBench,
+   paintPinnacle,
+   seatFor,
+   type BenchKind,
+} from "./benches";
 import Mascot from "@components/ui/Mascot";
 import { PLACE_SHEETS, isPerch } from "@components/mascot/places";
 import type { ContentSectionId } from "@/constants/sections";
@@ -21,8 +27,10 @@ import {
    paintIronTop,
    paintViaductBottom,
    paintViaductTop,
+   withPerch,
    type ArchKind,
    type Cap,
+   type PerchSpec,
 } from "./sections";
 
 /** The radius of the rain a structure's lights catch (litRain.ts). */
@@ -38,26 +46,6 @@ const SEEDS: Record<string, number> = {
    contact: 1,
 };
 
-const caps = (kind: ArchKind, w: number, content: number, phone: boolean) =>
-   once(`caps:${kind}:${w}:${content}:${phone}`, () => {
-      const pair: [Cap, Cap] =
-         kind === "viaduct"
-            ? [
-                 paintViaductTop(w, content, phone),
-                 paintViaductBottom(w, content, phone),
-              ]
-            : kind === "iron"
-              ? [paintIronTop(w, content, phone), paintIronBottom(w, phone)]
-              : [paintBayTop(w), paintBayBottom(w)];
-      return pair.map((c) => ({
-         url: toUrl(c.art),
-         w: c.art.w,
-         h: c.art.h,
-         reach: c.reach,
-         lamps: c.lamps,
-      }));
-   });
-
 /** The bench each zone builds (benches.ts); Contact is the street's. */
 const BENCH: Record<ArchKind, BenchKind> = {
    viaduct: "bridge",
@@ -69,10 +57,88 @@ const LEANS = new Set<string>(["skills"]);
 /** The iron top's girder: its top row, from the art's top (sections.ts). */
 const GIRDER_TOP = 12;
 
-const seatArt = (key: string, paint: () => { art: Px; x: number }) =>
-   once(`seat:${key}`, () => {
-      const { art, x } = paint();
-      return { url: toUrl(art), w: art.w, h: art.h, x };
+/** Where the companion goes on its section's walkway, and what stands
+    there with it: its zone's bench where it sits, a pinnacle where it
+    leans, nothing where it stands free. Near the field's right end; on
+    phones the whole figure (and a pinnacle behind a lean) on screen. */
+const perchOf = (
+   id: string,
+   kind: ArchKind,
+   w: number,
+   content: number,
+   phone: boolean,
+) => {
+   if (!isPerch(id)) return null;
+   const sheet = PLACE_SHEETS[id];
+   const lean = LEANS.has(id);
+   const room = sheet.frameWidth - sheet.anchor.x + (lean ? 24 : 0) + 10;
+   const at = phone ? w - room - 12 : fieldOf(w, content).x1 - 150;
+   if (sheet.kind !== "stand") {
+      const bench: BenchKind = id === "contact" ? "street" : BENCH[kind];
+      const seat = seatFor(id);
+      return {
+         at,
+         seat,
+         spec: {
+            x: at,
+            piece: paintBench(bench, benchSeatFor(id)),
+         } as PerchSpec,
+      };
+   }
+   if (lean) {
+      // its left face against the lean sprite's back (x 61 of 64)
+      const piece = paintPinnacle();
+      return {
+         at,
+         seat: 0,
+         spec: {
+            x: at + sheet.frameWidth - sheet.anchor.x - 7 + piece.x,
+            piece,
+         },
+      };
+   }
+   return { at, seat: 0, spec: { x: at, piece: null } as PerchSpec };
+};
+
+const caps = (
+   id: string,
+   kind: ArchKind,
+   w: number,
+   content: number,
+   phone: boolean,
+) =>
+   once(`caps:${id}:${kind}:${w}:${content}:${phone}`, () => {
+      const perch = perchOf(id, kind, w, content, phone);
+      let top: Cap =
+         kind === "viaduct"
+            ? paintViaductTop(w, content, phone)
+            : kind === "iron"
+              ? paintIronTop(w, content, phone)
+              : paintBayTop(w);
+      const walk0 = kind === "iron" ? GIRDER_TOP : top.reach;
+      const reach0 = top.reach;
+      if (perch) top = withPerch(kind, top, perch.spec, phone);
+      // the walkway's row, from the section's top edge
+      const walk = walk0 + (top.reach - reach0) - top.reach;
+      const bottom =
+         kind === "viaduct"
+            ? paintViaductBottom(w, content, phone)
+            : kind === "iron"
+              ? paintIronBottom(w, phone)
+              : paintBayBottom(w);
+      const pair = [top, bottom].map((c) => ({
+         url: toUrl(c.art),
+         w: c.art.w,
+         h: c.art.h,
+         reach: c.reach,
+         lamps: c.lamps,
+      }));
+      return {
+         top: pair[0],
+         bottom: pair[1],
+         walk,
+         perch: perch && { at: perch.at, seat: perch.seat },
+      };
    });
 
 const showArt = (el: HTMLElement, url: string, w: number, h: number) => {
@@ -102,7 +168,6 @@ const SectionArch = ({
    const baysRRef = useRef<HTMLDivElement>(null);
    const lightsRef = useRef<HTMLDivElement>(null);
    const perchRef = useRef<HTMLDivElement>(null);
-   const seatRef = useRef<HTMLDivElement>(null);
 
    useEffect(() => {
       const root = rootRef.current;
@@ -125,7 +190,12 @@ const SectionArch = ({
          if (key === painted) return;
          painted = key;
          installRootArt(w, content);
-         const [t, b] = caps(kind, w, content, phone);
+         const {
+            top: t,
+            bottom: b,
+            walk,
+            perch: place,
+         } = caps(id, kind, w, content, phone);
          showArt(top, t.url, t.w, t.h);
          top.style.top = `${-t.reach}px`;
          showArt(bottom, b.url, b.w, b.h);
@@ -134,46 +204,12 @@ const SectionArch = ({
             ...t.lamps.map((l) => ({ ...l, y: l.y - t.reach })),
             ...b.lamps.map((l) => ({ ...l, y: l.y + h })),
          ];
-         // the companion on the walkway above the heading, near its right
-         // end: on its zone's bench, against a pinnacle, or standing free
+         // the companion on its walkway (perchOf, withPerch)
          const perch = perchRef.current;
-         const seatEl = seatRef.current;
-         if (perch && seatEl && isPerch(id)) {
-            const { x1: fx1 } = fieldOf(w, content);
-            const walk = kind === "iron" ? GIRDER_TOP - t.reach : 0;
+         if (perch && place && isPerch(id)) {
             const sheet = PLACE_SHEETS[id];
-            // near the field's right end; on phones, the whole figure (and a
-            // pinnacle behind a lean) kept on screen
-            const room =
-               sheet.frameWidth -
-               sheet.anchor.x +
-               (LEANS.has(id) ? 24 : 0) +
-               10;
-            const at = phone ? w - room - 12 : fx1 - 150;
-            let piece: { url: string; w: number; h: number; x: number } | null =
-               null;
-            let pieceLeft = 0;
-            if (sheet.kind !== "stand") {
-               const bench: BenchKind =
-                  id === "contact" ? "street" : BENCH[kind];
-               const seat = seatFor(id);
-               piece = seatArt(`${bench}:${seat}`, () =>
-                  paintBench(bench, seat),
-               );
-               pieceLeft = at - piece.x;
-            } else if (LEANS.has(id)) {
-               piece = seatArt("pinnacle", paintPinnacle);
-               // its left face against the lean sprite's back (x 61 of 64)
-               pieceLeft = at + sheet.frameWidth - sheet.anchor.x - 7;
-            }
-            if (piece) {
-               showArt(seatEl, piece.url, piece.w, piece.h);
-               seatEl.style.left = `${pieceLeft}px`;
-               seatEl.style.top = `${walk - piece.h + 1}px`;
-               seatEl.hidden = false;
-            } else seatEl.hidden = true;
-            perch.style.left = `${at}px`;
-            perch.style.top = `${sheet.kind === "stand" ? walk : walk - seatFor(id)}px`;
+            perch.style.left = `${place.at}px`;
+            perch.style.top = `${sheet.kind === "stand" ? walk : walk - place.seat}px`;
          }
          // the margins' bays, storeys fitted to the section's height
          const { x1, margin } = fieldOf(w, content);
@@ -261,7 +297,6 @@ const SectionArch = ({
             aria-hidden="true"
          />
          <div ref={lightsRef} className="arch-lights" aria-hidden="true" />
-         <div ref={seatRef} className="arch-seat" aria-hidden="true" hidden />
          {isPerch(id) && (
             <div ref={perchRef} className="arch-perch">
                <Mascot sectionId={id} />

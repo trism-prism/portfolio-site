@@ -5,13 +5,14 @@
      gesture holds the letter out.
    - about, experience, education, skills, projects, services (Focus
      Areas), stats: built by tools/facet/gs_build.py from PixelLab runs,
-     with their breath and props drawn there. About sketches in a book and
-     shows the page (a glowing doodle on it); Projects kneels at an anvil
-     hammering an iridescent shard, prism sparks at each strike, and on
-     hover looks up and waves; Focus Areas weaves constellations from a raised
-     fingertip (facing left, 2026-12-02), drawn live by constellation.ts
-     (Tristan, 2026-12-01). Skills leans against a pinnacle, a rune tile
-     over the open palm cycling through code marks (2026-12-02).
+     with their breath and props drawn there. Round 5 (Tristan,
+     2026-12-02): About plays a handheld game on its bench (hover: holds it
+     out to you); Experience rests with a lantern staff (hover: lifts the
+     lantern, turns to you); Education reads a floating book (hover: closes
+     it and waves); Focus Areas gazes into a scrying orb (hover: lifts it to
+     you); Skills leans on a pinnacle, a rune tile over its palm (hover: it
+     rises and fans into three); Projects kneels at an anvil hammering an
+     iridescent shard (hover: looks up and waves).
    Since the architecture (round 5) every host is on its section's
    structure (SectionArch.tsx): standing, leaning, or on its zone's bench.
 
@@ -57,15 +58,10 @@ export const isPerch = (id: string): id is PerchId => id in PLACE_SHEETS;
     at its centre (index.css). A standing anchor is the boots' bottom row, so
     the boots rest on the ledge; a seated one is the seat's row, which lies
     on it, the legs hanging over its front. */
-/** How far in from the ledge's end a host sits, in px: Focus areas sits in
-    a little, so its constellation (drawn up and to the left of the raised
-    hand) clears the railing's end (Tristan, 2026-12-02). */
-const PERCH_INSET: Partial<Record<PerchId, number>> = { services: 24 };
-
 export const perchOffset = (id: PerchId) => {
    const { anchor, kind } = PLACE_SHEETS[id];
    return {
-      left: -anchor.x - (PERCH_INSET[id] ?? 0),
+      left: -anchor.x,
       top: -(anchor.y + (kind === "stand" ? 1 : 0)),
    };
 };

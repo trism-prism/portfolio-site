@@ -3866,12 +3866,3 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    left: 0;
    right: auto;
 }
-
-.arch-seat {
-   position: absolute;
-   z-index: 2;
-   background-repeat: no-repeat;
-   image-rendering: pixelated;
-   image-rendering: crisp-edges;
-   pointer-events: none;
-}

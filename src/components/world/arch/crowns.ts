@@ -5,7 +5,6 @@
    are rare. Pure. */
 
 import {
-   DARK_OPEN,
    WIN,
    archRise,
    archW,
@@ -275,7 +274,7 @@ export const crown = (
             );
             for (let y = top - bh + 3; y < top - 2; y++)
                for (let x = ox - oa - 1; x <= ox + oa + 1; x++)
-                  if (inO(x, y)) set(p, x, y, DARK_OPEN);
+                  if (inO(x, y)) set(p, x, y, glow);
          }
          const H = Math.round(bw * 1.25);
          profile(
