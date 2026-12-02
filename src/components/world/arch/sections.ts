@@ -17,6 +17,7 @@
 
 import {
    FOG,
+   GL as GLASS,
    INSET,
    INSET_TABLET,
    IRON,
@@ -31,6 +32,7 @@ import {
    hang,
    lampStandard,
    lampStandardHeight,
+   lancet,
    lancetIn,
    light,
    mix,
@@ -67,8 +69,6 @@ export const ARCH_KIND: Record<string, ArchKind> = {
 export const PILASTER = 14;
 /** The quiet field reaches this far past the content on each side. */
 export const FIELD_PAD = 28;
-/** The bays' storey: a lancet pair a storey, a lantern every other one. */
-export const BAY_PERIOD = 200;
 const BAND_H = 32;
 const FADE = 56;
 
@@ -88,10 +88,13 @@ export const paintWallBand = (w: number, content: number): Px => {
    const p = px(w, BAND_H);
    const s = NEAR;
    const { x0, x1, margin } = fieldOf(w, content);
+   // where the margins hold bays, they paint the margins themselves
+   const bays = margin - PILASTER >= BAYS_MIN;
    const base = sc(s.stone[0], 0.92);
    const pil = margin >= PILASTER + 8;
    for (let y = 0; y < BAND_H; y++)
       for (let x = 0; x < w; x++) {
+         if (bays && (x < x0 - PILASTER || x >= x1 + PILASTER)) continue;
          const c = ashlar(s, x, y, 1);
          // quietness: 0 in the margins, 1 inside the field, dithered between
          const k = Math.max(
@@ -116,35 +119,160 @@ export const paintWallBand = (w: number, content: number): Px => {
    return p;
 };
 
-/** One margin's bays, `bw` wide (the margin less its pilaster), two
-    storeys tall: a lancet pair under a relieving arch a storey, a lantern
-    on the pilaster in the first. `side` -1 is the left margin. */
+/** The margins hold bays where they are this wide (less the pilaster). */
+export const BAYS_MIN = 44;
+
+type BayKind = "open" | "pair" | "rose" | "triple" | "lamp" | "blind";
+/* The storeys' order down a margin: open loggias often, so the wall is
+   lighter and the city shows through; the rest varied, never twice running. */
+const BAY_ORDER: BayKind[] = [
+   "open",
+   "pair",
+   "rose",
+   "open",
+   "lamp",
+   "triple",
+   "open",
+   "blind",
+   "pair",
+   "open",
+   "rose",
+   "lamp",
+];
+
+/** One margin's bays, `bw` wide (the margin less its pilaster) and `h`
+    tall: storeys fitted to the height, each a different bay (an open
+    pointed loggia onto the city, a lancet pair or triple under a relieving
+    arch, a rose window, a blind arcade, a lantern on the pilaster).
+    `side` -1 is the left margin; `seed` varies the order per section. */
 export const paintBays = (
    bw: number,
    side: -1 | 1,
-   xOff = 0,
+   xOff: number,
+   h: number,
+   seed: number,
 ): { art: Px; lamps: Lamp[] } => {
-   const H = BAY_PERIOD * 2;
-   const p = px(bw, H);
+   const p = px(bw, h);
    const s = NEAR;
-   for (let y = 0; y < H; y++)
+   for (let y = 0; y < h; y++)
       for (let x = 0; x < bw; x++) set(p, x, y, ashlar(s, x + xOff, y, 1));
    const lamps: Lamp[] = [];
-   for (let k = 0; k < 2; k++) {
-      const y0 = k * BAY_PERIOD;
-      stringcourse(p, s, 0, bw, y0 + 2);
-      if (bw >= 44) {
-         const a = bw >= 90 ? 4 : 3;
-         const cx = Math.round(bw / 2);
-         relieving(p, s, cx, y0 + 64, y0 + 168, 2, a);
+   const n = Math.max(1, Math.round(h / 230));
+   const sh = h / n;
+   const cx = Math.round(bw / 2);
+   const wall = side < 0 ? bw - 1 : 0;
+   for (let k = 0; k < n; k++) {
+      const y0 = Math.round(k * sh);
+      const y1 = Math.round((k + 1) * sh);
+      if (k > 0) stringcourse(p, s, 0, bw, y0);
+      const kind =
+         BAY_ORDER[(seed + k * 5 + (side > 0 ? 3 : 0)) % BAY_ORDER.length];
+      const room = y1 - y0;
+      if (kind === "open" && bw >= 60) {
+         const a = Math.round(Math.min(bw * 0.34, 46));
+         const R = a * 1.28;
+         const sill = y1 - 16;
+         const spring = Math.max(
+            y0 + 14 + Math.round(archRise(a, R)),
+            y0 + Math.round(room * 0.42),
+         );
+         const inO = lancetIn(cx, spring, a, R, sill);
+         for (let y = y0; y <= sill; y++)
+            for (let x = cx - a - 1; x <= cx + a + 1; x++)
+               if (inO(x, y)) clearPx(p, x, y);
+         ringArch(p, s, cx, spring, a, R, sill, null, 4);
+         // a sill and a low iron rail across the opening
+         for (let x = cx - a - 3; x <= cx + a + 3; x++) {
+            set(p, x, sill + 1, s.blockTop);
+            set(p, x, sill + 2, s.block);
+            set(p, x, sill + 3, s.blockUnder);
+            if (x >= cx - a && x <= cx + a) {
+               set(p, x, sill - 9, IRON.mid, TAG.light);
+               if (x % 5 === 0)
+                  for (let y = sill - 8; y <= sill; y++)
+                     set(p, x, y, IRON.dark, TAG.light);
+            }
+         }
+      } else if (kind === "rose" && bw >= 50) {
+         const r = Math.round(Math.min(bw * 0.26, 24));
+         const cy = y0 + Math.round(room * 0.48);
+         for (let y = cy - r - 4; y <= cy + r + 4; y++)
+            for (let x = cx - r - 4; x <= cx + r + 4; x++) {
+               const d = Math.hypot(x - cx, y - cy);
+               const ang = Math.atan2(y - cy, x - cx);
+               if (d <= r) {
+                  const spoke = Math.abs(Math.sin(ang * 4)) < 0.12 && d > 3;
+                  const ring = Math.abs(d - r * 0.55) < 0.7;
+                  const c =
+                     spoke || ring
+                        ? s.ring[0]
+                        : d < r * 0.55
+                          ? GLASS.v2
+                          : bayer(x, y) < (d / r) * 0.8
+                            ? GLASS.c2
+                            : GLASS.v1;
+                  set(p, x, y, c, spoke || ring ? TAG.none : TAG.glass);
+               } else if (d <= r + 3.5)
+                  set(p, x, y, x <= cx ? s.ring[1] : s.ring[0]);
+            }
+      } else if (kind === "triple" && bw >= 56) {
+         relieving(
+            p,
+            s,
+            cx,
+            y0 + Math.round(room * 0.3),
+            y1 - 22,
+            3,
+            bw >= 100 ? 4 : 3,
+         );
+      } else if (kind === "blind") {
+         const arches = bw >= 90 ? 3 : 2;
+         const span = Math.floor((bw - 12) / arches);
+         const a = Math.floor(span / 2) - 3;
+         for (let i = 0; i < arches; i++) {
+            const acx = Math.round(6 + span * (i + 0.5));
+            const sp = y0 + Math.round(room * 0.4);
+            ringArch(
+               p,
+               s,
+               acx,
+               sp,
+               a,
+               a * 1.3,
+               y1 - 20,
+               (x, y) => sc(ashlar(s, x + xOff, y, 4), 0.7),
+               2,
+            );
+         }
+         for (let x = 0; x < bw; x++) {
+            set(p, x, y1 - 19, s.blockTop);
+            set(p, x, y1 - 18, s.blockUnder);
+         }
+      } else if (kind === "lamp" && bw >= 70) {
+         lancet(
+            p,
+            s,
+            side < 0 ? Math.round(bw * 0.38) : Math.round(bw * 0.62),
+            y0 + Math.round(room * 0.4),
+            3,
+            7.2,
+            y1 - 26,
+         );
+         const hy = y0 + Math.round(room * 0.3);
+         const hook = bracket(p, wall, hy, side < 0 ? -1 : 1, 16);
+         const g = hang(p, hook, hy + 2, 3);
+         lamps.push({ x: g.x, y: g.y, r: 70 });
+      } else {
+         relieving(
+            p,
+            s,
+            cx,
+            y0 + Math.round(room * 0.32),
+            y1 - 24,
+            2,
+            bw >= 90 ? 4 : 3,
+         );
       }
-   }
-   if (bw >= 120) {
-      // the lantern hangs from the pilaster's face, out over the bay
-      const wall = side < 0 ? bw - 1 : 0;
-      const hook = bracket(p, wall, 92, side < 0 ? -1 : 1, 16);
-      const g = hang(p, hook, 94, 3);
-      lamps.push({ x: g.x, y: g.y, r: 70 });
    }
    light(p, lamps);
    return { art: p, lamps };

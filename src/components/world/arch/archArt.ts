@@ -62,8 +62,14 @@ export const installRootArt = (w: number, content: number) => {
    root.setProperty("--arch-wall", `url(${toUrl(paintWallBand(w, content))})`);
 };
 
-export const baysUrl = (bw: number, side: -1 | 1, xOff: number) =>
-   once(`bays:${bw}:${side}:${xOff}`, () => {
-      const { art, lamps } = paintBays(bw, side, xOff);
+export const baysUrl = (
+   bw: number,
+   side: -1 | 1,
+   xOff: number,
+   h: number,
+   seed: number,
+) =>
+   once(`bays:${bw}:${side}:${xOff}:${h}:${seed}`, () => {
+      const { art, lamps } = paintBays(bw, side, xOff, h, seed);
       return { url: toUrl(art), lamps, h: art.h };
    });

@@ -10,7 +10,10 @@
      hammering an iridescent shard, prism sparks at each strike, and on
      hover looks up and waves; Focus Areas weaves constellations from a raised
      fingertip (facing left, 2026-12-02), drawn live by constellation.ts
-     (Tristan, 2026-12-01).
+     (Tristan, 2026-12-01). Skills leans against a pinnacle, a rune tile
+     over the open palm cycling through code marks (2026-12-02).
+   Since the architecture (round 5) every host is on its section's
+   structure (SectionArch.tsx): standing, leaning, or on its zone's bench.
 
    Pure. */
 

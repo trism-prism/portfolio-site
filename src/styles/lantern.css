@@ -427,7 +427,9 @@ body {
 }
 
 .lh-page-section {
-   padding: var(--section-pad) var(--gutter);
+   /* the gaps between the structures show the city (architecture, round 5):
+      half again the section rhythm */
+   padding: calc(var(--section-pad) * 1.5) var(--gutter);
 }
 
 /* Body copy holds a readable measure (spec 2.2). */
@@ -3704,7 +3706,6 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    position: relative;
    margin-inline: calc(-1 * var(--gutter));
    padding: 40px var(--gutter) 48px;
-   background-color: var(--lh-panel);
    background-image: var(--arch-wall, none);
    background-repeat: repeat;
    image-rendering: pixelated;
@@ -3726,7 +3727,7 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 }
 
 .arch-bays {
-   background-repeat: repeat-y;
+   background-repeat: no-repeat;
 }
 
 .arch-lights {
@@ -3768,8 +3769,6 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 
 .section-header.arch-tablet .section-header-eyebrow {
    margin: 8px 0 0;
-   /* clear of the companion standing at the tablet's right end */
-   padding-right: calc(var(--ledge-w, 112px) + 8px);
    font-size: 12.5px;
 }
 
@@ -3851,4 +3850,28 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    .arch .lh-plate:is(a, button):hover::after {
       filter: brightness(1.35);
    }
+}
+
+/* The companion on the structure (SectionArch): on the walkway above the
+   heading, standing, leaning or on its zone's bench. */
+.arch-perch {
+   position: absolute;
+   width: 0;
+   height: 0;
+   z-index: 3;
+   pointer-events: none;
+}
+
+.arch-perch .mascot-perch {
+   left: 0;
+   right: auto;
+}
+
+.arch-seat {
+   position: absolute;
+   z-index: 2;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   pointer-events: none;
 }

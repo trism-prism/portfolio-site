@@ -940,16 +940,3 @@ html.intro-active .hero-crystal {
    image-rendering: pixelated;
    image-rendering: crisp-edges;
 }
-
-/* The hero's pier (architecture, round 5): page stone against the left
-   tower's face, behind the platform and Facet. */
-.hero-pier {
-   position: absolute;
-   pointer-events: none;
-   background-repeat: no-repeat;
-   image-rendering: pixelated;
-}
-
-.hero-pier[hidden] {
-   display: none;
-}

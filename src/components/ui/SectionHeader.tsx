@@ -4,7 +4,6 @@ import useReveal from "@hooks/useReveal";
 import { DURATION, EASING, MAX_WIDTH } from "@/constants/theme";
 import { CONTENT_SECTIONS, type ContentSectionId } from "@/constants/sections";
 import AccentText from "./AccentText";
-import Mascot from "./Mascot";
 
 interface Props {
    sectionId: ContentSectionId;
@@ -37,8 +36,8 @@ const titleReveal: Variants = {
 
 /* A section's heading (architecture spec, round 5): the title in the
    display face cut into the structure's inscription tablet (stone) or
-   nameplate (iron), the mono eyebrow under it, the companion at its right
-   end. On phones the title wraps left of the companion. */
+   nameplate (iron), the mono eyebrow under it. The companion is on the
+   structure above it (SectionArch). */
 const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
    const reveal = useReveal();
    const titleRef = useRef<HTMLHeadingElement>(null);
@@ -66,11 +65,6 @@ const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
                   <AccentText text={title} />
                </motion.span>
             </h2>
-            <div className="section-header-tail" aria-hidden="true">
-               <div className="section-header-ledge">
-                  <Mascot sectionId={sectionId} />
-               </div>
-            </div>
          </div>
          {subtitle && (
             <motion.div

@@ -84,8 +84,8 @@ export const mascotHome = (
    const w = IDLE.w * art;
    const h = IDLE.h * art;
    const feet = IDLE.feet * art;
-   // Beside the name (round 4; the pier since the architecture, round 5):
-   // on the crystal platform fixed to the hero's pier, its feet level with the name's last line, so the
+   // Beside the name (round 4; the architecture, round 5): on the crystal
+   // platform fixed to the left tower's face, its feet level with the name's last line, so the
    // bolt crosses to the lantern instead of climbing the whole screen.
    const feetY = box.bottom;
    const top = feetY - feet;

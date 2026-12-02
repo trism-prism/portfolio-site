@@ -1,12 +1,12 @@
 /* Facet's crystal platform (architecture spec, round 5: B1): where Facet
    stands to cast at the start of the intro. A thin deck built of their
    prism magic in clean faceted segments, bevelled, its end cut square,
-   carried on one faceted strut back to a crystal mounting plate on the
-   hero's pier (a small rune on the plate): something set there for the
-   purpose, to be taken away. The spell's palette, not the stone's. It is
-   there when the night lifts and dissolves in Facet's own spell (spell.ts)
-   a few seconds after Facet has crossed to the T. Only when the intro
-   plays; never in Reduced. The pier (paintPier) stays: it is the city's.
+   carried on one faceted strut back to a crystal mounting plate pressed
+   to the left tower's face (a small rune on the plate): set against the
+   city's own wall for the moment, to be taken away. The spell's palette,
+   not the stone's. It is there when the night lifts and dissolves in
+   Facet's own spell (spell.ts) a few seconds after Facet has crossed to
+   the T. Only when the intro plays; never in Reduced.
 
    The painters are pure (art px = CSS px); the controller owns one canvas. */
 
@@ -14,16 +14,15 @@ import { make, put, type Canvas, type RGB } from "@components/world/paintWorld";
 import { drawSpelled, PAD } from "@components/mascot/spell";
 import { backingScale } from "@components/mascot/spritePlayer";
 import { bayer } from "./stone";
-import { NEAR, ashlar, rustic } from "./arch/kit";
 import { towerW } from "./arch/world";
 
 /** Rows of the art above the deck's top (the mounting plate). */
 export const PLATFORM_TOP = 8;
 const H = 32; // rows below the deck's top
-/** The hero's pier: page-layer masonry against the left tower's face. */
-export const PIER_W = 36;
-/** The pier's face, where the platform is fixed, in a page `vw` wide. */
-export const heroWall = (vw: number) => towerW(vw) + PIER_W;
+/** The left tower's inner face, where the platform is fixed, in a page
+    `vw` wide (at the top of the page, where the towers' layer and the page
+    agree; the controller keeps it on the tower as the page scrolls). */
+export const heroWall = (vw: number) => towerW(vw);
 
 const hexc = (h: string): RGB => [
    parseInt(h.slice(1, 3), 16),
@@ -129,36 +128,6 @@ export const paintCrystalPlatform = (w: number): Canvas => {
    return c;
 };
 
-/** The hero's pier, `h` rows: a rusticated foot, dressed stone above, lit
-    on its open side, a moulded cap and a small pyramid on top. */
-export const paintPier = (h: number): Canvas => {
-   const w = PIER_W + 4;
-   const c = make(w, h);
-   const s = NEAR;
-   const capH = 16;
-   for (let y = capH; y < h; y++)
-      for (let x = 2; x < w - 2; x++) {
-         let col: RGB =
-            y > h - 120 ? rustic(s, x, y, 18, 9) : ashlar(s, x, y, 7, 12, 6);
-         if (x === w - 3) col = s.lit;
-         else if (x === w - 4) col = mixc(s.lit, col, 0.5);
-         else if (x === 2) col = s.shade;
-         put(c, x, y, col);
-      }
-   for (const [y, col] of [
-      [capH, s.blockTop],
-      [capH + 1, s.block],
-      [capH + 2, s.blockUnder],
-   ] as const)
-      for (let x = 0; x < w; x++) put(c, x, y, col);
-   for (let y = 0; y < capH; y++) {
-      const hw = ((w - 8) / 2) * (y / capH);
-      for (let x = Math.floor(w / 2 - hw); x <= Math.ceil(w / 2 + hw); x++)
-         put(c, x, y, x < w / 2 ? s.ring[1] : s.ring[0]);
-   }
-   return c;
-};
-
 /** Facet's platform on `canvas`: placed and painted by `place`, dissolved
     in the teleport's spell by `dissolve`, gone after. */
 export const createCrystalPlatform = (canvas: HTMLCanvasElement) => {
@@ -201,6 +170,15 @@ export const createCrystalPlatform = (canvas: HTMLCanvasElement) => {
       g.drawImage(s, 0, 0, canvas.width, canvas.height);
    };
 
+   // The tower it is fixed to moves at the towers' rate (World.tsx, 0.3x);
+   // the page at 1x: while it lives, it is held to the tower.
+   const follow = () => {
+      if (gone) return;
+      canvas.style.transform = `translateY(${(window.scrollY * 0.7).toFixed(1)}px)`;
+   };
+   window.addEventListener("scroll", follow, { passive: true });
+   const unfollow = () => window.removeEventListener("scroll", follow);
+
    return {
       /** Puts the deck's top at (left, deck) in the hero, `w` long. */
       place: (left: number, deck: number, w: number) => {
@@ -230,6 +208,7 @@ export const createCrystalPlatform = (canvas: HTMLCanvasElement) => {
                const t = (now - t0) / ms;
                if (t >= 1) {
                   gone = true;
+                  unfollow();
                   canvas.hidden = true;
                   return;
                }
@@ -242,9 +221,11 @@ export const createCrystalPlatform = (canvas: HTMLCanvasElement) => {
       /** Gone at once (no intro, or Reduced). */
       remove: () => {
          gone = true;
+         unfollow();
          canvas.hidden = true;
       },
       destroy: () => {
+         unfollow();
          window.clearTimeout(timer);
          cancelAnimationFrame(raf);
       },

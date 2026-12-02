@@ -183,26 +183,26 @@
          }
       },
       "host-skills": {
-         "frames": 15,
-         "frameWidth": 87,
-         "frameHeight": 119,
+         "frames": 9,
+         "frameWidth": 64,
+         "frameHeight": 115,
          "clips": {
             "rest": {
                "start": 0,
                "frames": 4,
-               "hold": [600, 600, 600, 600],
+               "hold": [900, 900, 900, 900],
                "sequence": [0, 1, 2, 3]
             },
             "gesture": {
                "start": 4,
-               "frames": 11,
-               "hold": [100, 100, 110, 120, 140, 700, 140, 120, 110, 100, 100]
+               "frames": 5,
+               "hold": [110, 120, 700, 120, 110]
             }
          },
          "kind": "stand",
          "anchor": {
-            "x": 41,
-            "y": 117
+            "x": 15,
+            "y": 113
          }
       },
       "host-focus": {
