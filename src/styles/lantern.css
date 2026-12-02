@@ -3866,3 +3866,63 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    left: 0;
    right: auto;
 }
+
+/* The Projects forge (SectionArch): the smelter's fire, two frames of
+   prism flame stepping, and smoke rising from its chimney and thinning.
+   Still in Reduced; paused off screen. */
+.forge-fire,
+.forge-smoke {
+   position: absolute;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   pointer-events: none;
+}
+
+.forge-fire {
+   width: 18px;
+   height: 16px;
+   animation: forge-flicker 0.5s steps(1, end) infinite;
+}
+
+@keyframes forge-flicker {
+   0% {
+      background-position: 0 0;
+   }
+   50% {
+      background-position: -18px 0;
+   }
+}
+
+.forge-smoke {
+   width: 12px;
+   height: 10px;
+   opacity: 0;
+   animation: forge-smoke 3.9s linear infinite;
+}
+
+@keyframes forge-smoke {
+   0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.6);
+   }
+   15% {
+      opacity: 0.85;
+   }
+   100% {
+      opacity: 0;
+      transform: translate(10px, -54px) scale(1.6);
+   }
+}
+
+.arch[data-offscreen] :is(.forge-fire, .forge-smoke) {
+   animation-play-state: paused;
+}
+
+html[data-motion="reduced"] :is(.forge-fire, .forge-smoke) {
+   animation: none;
+}
+
+html[data-motion="reduced"] .forge-smoke {
+   display: none;
+}

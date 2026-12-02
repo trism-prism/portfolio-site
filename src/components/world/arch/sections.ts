@@ -18,7 +18,7 @@
 import {
    INSET,
    INSET_TABLET,
-   IRON,
+   IRON_COOL as IRON,
    NEAR,
    TAG,
    archRise,
@@ -685,12 +685,12 @@ const openAt = (p: Px, piers: readonly number[], pw: number, row: number) => {
 
 /** Where an arcade's piers stand, across the whole width (past the screen
     edges): at the content field's edges, evenly between, and on out into
-    the margins; never where a host sits on the walkway below (`avoid`). */
+    the margins; never across what stands on the walkway below (`avoid`, a span). */
 export const piersFor = (
    w: number,
    content: number,
    phone: boolean,
-   avoid: number | null,
+   avoid: readonly [number, number] | null,
 ) => {
    const { x0, x1 } = fieldOf(w, content);
    const a = phone ? Math.max(6, x0 + 6) : x0 - PILASTER / 2;
@@ -703,7 +703,12 @@ export const piersFor = (
    for (let x = b + step; x < w + step; x += step) xs.push(x);
    return xs
       .map(Math.round)
-      .filter((x) => avoid === null || Math.abs(x - avoid) > (phone ? 64 : 86))
+      .filter(
+         (x) =>
+            avoid === null ||
+            x < avoid[0] - pierW(phone) / 2 ||
+            x > avoid[1] + pierW(phone) / 2,
+      )
       .sort((m, k) => m - k);
 };
 

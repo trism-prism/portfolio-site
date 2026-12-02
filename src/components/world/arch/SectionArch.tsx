@@ -3,10 +3,12 @@ import { MAX_WIDTH, MEDIA_QUERIES } from "@/constants/theme";
 import { whenIntroSettled } from "@utils/introState";
 import { watchVisibility } from "@hooks/usePauseOffscreen";
 import { litRainPool } from "../litRain";
-import type { Lamp } from "./kit";
+import { px, set, type Lamp } from "./kit";
 import { baysUrl, installRootArt, once, toUrl } from "./archArt";
 import {
    benchSeatFor,
+   paintForge,
+   depthFor,
    paintBench,
    paintPinnacle,
    seatFor,
@@ -75,31 +77,52 @@ const perchOf = (
    const lean = LEANS.has(id);
    const room = sheet.frameWidth - sheet.anchor.x + (lean ? 24 : 0) + 10;
    const at = phone ? w - room - 12 : fieldOf(w, content).x1 - 150;
+   const span = (piece: { art: { w: number }; x: number } | null, x: number) =>
+      (piece
+         ? [x - piece.x - 8, x - piece.x + piece.art.w + 8]
+         : [at - 60, at + 40]) as [number, number];
    if (sheet.kind !== "stand") {
       const bench: BenchKind = id === "contact" ? "street" : BENCH[kind];
       const seat = seatFor(id);
+      const piece = paintBench(bench, benchSeatFor(id), depthFor(id));
       return {
          at,
          seat,
-         spec: {
-            x: at,
-            piece: paintBench(bench, benchSeatFor(id)),
-         } as PerchSpec,
+         span: span(piece, at),
+         forge: null,
+         spec: { x: at, piece } as PerchSpec,
+      };
+   }
+   if (id === "projects") {
+      // the outdoor forge: the city's anvil, a smelter, a rack, a trough
+      const piece = paintForge();
+      return {
+         at,
+         seat: 0,
+         span: span(piece, at),
+         forge: piece,
+         spec: { x: at, piece } as PerchSpec,
       };
    }
    if (lean) {
       // its left face against the lean sprite's back (x 61 of 64)
       const piece = paintPinnacle();
+      const x = at + sheet.frameWidth - sheet.anchor.x - 7 + piece.x;
       return {
          at,
          seat: 0,
-         spec: {
-            x: at + sheet.frameWidth - sheet.anchor.x - 7 + piece.x,
-            piece,
-         },
+         span: span(piece, x),
+         forge: null,
+         spec: { x, piece },
       };
    }
-   return { at, seat: 0, spec: { x: at, piece: null } as PerchSpec };
+   return {
+      at,
+      seat: 0,
+      span: span(null, at),
+      forge: null,
+      spec: { x: at, piece: null } as PerchSpec,
+   };
 };
 
 /** The sections in page order: each structure's neighbours decide how it
@@ -133,7 +156,7 @@ const piersOnto = (id: string, w: number, content: number, phone: boolean) => {
       w,
       content,
       phone,
-      perchOf(id, k, w, content, phone)?.at ?? null,
+      perchOf(id, k, w, content, phone)?.span ?? null,
    );
 };
 
@@ -183,7 +206,7 @@ const caps = (
                                 w,
                                 content,
                                 phone,
-                             )?.at ?? null)
+                             )?.span ?? null)
                            : null,
                      ),
                      content,
@@ -201,8 +224,58 @@ const caps = (
          bottom: pair[1],
          walk,
          perch: perch && { at: perch.at, seat: perch.seat },
+         forge: perch?.forge && {
+            fire: [
+               perch.at - perch.forge.x + perch.forge.fire[0],
+               walk - perch.forge.art.h + perch.forge.fire[1],
+            ] as const,
+            smoke: [
+               perch.at - perch.forge.x + perch.forge.smoke[0],
+               walk - perch.forge.art.h + perch.forge.smoke[1],
+            ] as const,
+         },
       };
    });
+
+/** The forge's moving parts as images: two frames of flame in the city's
+    prism light (side by side), a puff of smoke. */
+let forgeImages: { fire: string; puff: string } | null = null;
+const forgeArt = () => {
+   if (forgeImages) return forgeImages;
+   const f = px(36, 16);
+   const flame = (ox: number, lean: number) => {
+      for (let y = 0; y < 16; y++) {
+         const t = y / 15;
+         const hw = Math.round(1 + t * 6);
+         const cx = ox + 9 + Math.round((1 - t) * lean);
+         for (let x = cx - hw; x <= cx + hw; x++) {
+            const d = Math.abs(x - cx) / Math.max(1, hw);
+            if (y < 3 && (x + y + ox) % 2) continue;
+            set(
+               f,
+               x,
+               y,
+               d < 0.35 && t > 0.4
+                  ? [241, 248, 251]
+                  : d < 0.65
+                    ? [4, 198, 243]
+                    : [114, 107, 246],
+            );
+         }
+      }
+   };
+   flame(0, -2);
+   flame(18, 2);
+   const s = px(12, 10);
+   for (let y = 0; y < 10; y++)
+      for (let x = 0; x < 12; x++) {
+         const d = Math.hypot((x - 5.5) / 6, (y - 5) / 5);
+         if (d < 1 && (x * 7 + y * 3) % 5 !== 0)
+            set(s, x, y, d < 0.55 ? [74, 78, 104] : [52, 55, 78]);
+      }
+   forgeImages = { fire: toUrl(f), puff: toUrl(s) };
+   return forgeImages;
+};
 
 const showArt = (el: HTMLElement, url: string, w: number, h: number) => {
    el.style.backgroundImage = url ? `url(${url})` : "";
@@ -276,6 +349,7 @@ const SectionArch = ({
             bottom: b,
             walk,
             perch: place,
+            forge,
          } = caps(id, kind, w, content, phone, gap, down);
          showArt(top, t.url, t.w, t.h);
          top.style.top = `${-t.reach}px`;
@@ -315,7 +389,25 @@ const SectionArch = ({
             baysL.style.backgroundImage = "";
             baysR.style.backgroundImage = "";
          }
+         // the forge's fire flickering in the smelter's mouth, smoke rising
+         // from its chimney (lantern.css)
+         const forgeEls: HTMLElement[] = [];
+         if (forge) {
+            const art = forgeArt();
+            const fire = document.createElement("div");
+            fire.className = "forge-fire";
+            fire.style.cssText = `left:${forge.fire[0] - 9}px;top:${forge.fire[1] - 14}px;background-image:url(${art.fire})`;
+            forgeEls.push(fire);
+            for (let i = 0; i < 3; i++) {
+               const puff = document.createElement("div");
+               puff.className = "forge-smoke";
+               puff.style.cssText = `left:${forge.smoke[0] - 6}px;top:${forge.smoke[1] - 10}px;background-image:url(${art.puff});animation-delay:${-i * 1.3}s`;
+               forgeEls.push(puff);
+            }
+            lamps.push({ x: forge.fire[0], y: forge.fire[1], r: 70 });
+         }
          lights.replaceChildren(
+            ...forgeEls,
             ...lamps.map((l) => litRainPool(l.x, l.y, LIT_RAIN_R)),
             ...lamps.map((l) => {
                const g = document.createElement("div");

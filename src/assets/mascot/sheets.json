@@ -116,7 +116,7 @@
       "host-about": {
          "frames": 11,
          "frameWidth": 92,
-         "frameHeight": 115,
+         "frameHeight": 105,
          "clips": {
             "rest": {
                "start": 0,
@@ -137,32 +137,32 @@
          }
       },
       "host-experience": {
-         "frames": 9,
-         "frameWidth": 103,
-         "frameHeight": 115,
+         "frames": 13,
+         "frameWidth": 104,
+         "frameHeight": 105,
          "clips": {
             "rest": {
                "start": 0,
-               "frames": 4,
-               "hold": [260, 220, 260, 220],
-               "sequence": [0, 1, 2, 3]
+               "frames": 8,
+               "hold": [180, 120, 120, 130, 160, 130, 120, 140],
+               "sequence": [0, 1, 2, 3, 4, 5, 6, 7]
             },
             "gesture": {
-               "start": 4,
+               "start": 8,
                "frames": 5,
                "hold": [140, 160, 1600, 160, 140]
             }
          },
          "kind": "seat",
          "anchor": {
-            "x": 49,
+            "x": 50,
             "y": 74
          }
       },
       "host-education": {
          "frames": 15,
          "frameWidth": 99,
-         "frameHeight": 115,
+         "frameHeight": 105,
          "clips": {
             "rest": {
                "start": 0,
@@ -208,7 +208,7 @@
       "host-focus": {
          "frames": 14,
          "frameWidth": 98,
-         "frameHeight": 115,
+         "frameHeight": 105,
          "clips": {
             "rest": {
                "start": 0,

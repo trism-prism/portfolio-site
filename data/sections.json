@@ -211,7 +211,7 @@
    },
    "contact": {
       "nav": "Contact",
-      "title": "Let's *talk*",
+      "title": "Contact me",
       "subtitle": "Send a note or find me online",
       "card_label": "{title}: {value}",
       "form": {

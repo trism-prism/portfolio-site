@@ -134,6 +134,16 @@ export const IRON = {
    plate: hx("#2a241e"),
    plateHi: hx("#3a3129"),
 };
+/** The city's own wrought iron (Tristan, 2026-12-02): the footer bench's
+    cool blue-grey with a touch of rainy violet, for rails, cresting,
+    girders and benches. The lanterns keep their own warm iron (IRON). */
+export const IRON_COOL = {
+   dark: hx("#121320"),
+   mid: hx("#2d3047"),
+   edge: hx("#6f7396"),
+   plate: hx("#1c1e2d"),
+   plateHi: hx("#3b3e5a"),
+};
 export const FLAME = {
    o: hx("#726bf6"),
    y: hx("#04c6f3"),
@@ -642,7 +652,7 @@ export const crest = (
    x0: number,
    x1: number,
    y: number,
-   col: RGB = IRON.mid,
+   col: RGB = IRON_COOL.mid,
 ) => {
    for (let x = x0; x <= x1; x++) {
       set(p, x, y, col, TAG.light);
