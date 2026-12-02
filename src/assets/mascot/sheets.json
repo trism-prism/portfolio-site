@@ -1,44 +1,34 @@
 {
-   "frameWidth": 108,
-   "frameHeight": 111,
+   "frameWidth": 69,
+   "frameHeight": 117,
    "loops": {
       "idle": {
          "frames": 24,
          "fps": 6,
-         "feet": 109
+         "feet": 114
       },
       "cast": {
          "frames": 8,
          "fps": 16,
-         "frameWidth": 108,
-         "frameHeight": 111,
+         "frameWidth": 104,
+         "frameHeight": 128,
          "idleAt": {
-            "x": 0,
-            "y": 0
+            "x": 6,
+            "y": 11
          },
          "hand": {
-            "x": 54,
-            "y": 1
-         },
-         "wall": {
-            "hand": {
-               "x": 12,
-               "y": 30
-            },
-            "boot": {
-               "x": 14,
-               "y": 75
-            }
+            "x": 81,
+            "y": 9
          }
       },
       "wave": {
          "frames": 7,
          "fps": 12,
-         "frameWidth": 108,
-         "frameHeight": 111,
+         "frameWidth": 104,
+         "frameHeight": 128,
          "idleAt": {
-            "x": 0,
-            "y": 0
+            "x": 6,
+            "y": 11
          }
       },
       "seat": {

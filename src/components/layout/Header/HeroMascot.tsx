@@ -7,6 +7,8 @@ import seatWaveSrc from "@assets/mascot/seatwave.png";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { loadImage, pixels } from "@components/mascot/pixels";
 import { frameAt } from "@components/mascot/spritePlayer";
+import { paintHeroLedge } from "@components/world/bridge";
+import { towerFace } from "@components/world/paintWorld";
 import {
    bayer,
    drawSpelled,
@@ -114,6 +116,7 @@ const HeroMascot = ({
    sectionRef: RefObject<HTMLElement | null>;
 }) => {
    const canvasRef = useRef<HTMLCanvasElement>(null);
+   const ledgeRef = useRef<HTMLDivElement>(null);
    const { reducedMotion } = useMotionPreference();
    const reducedRef = useRef(reducedMotion);
    const syncRef = useRef<() => void>(() => {});
@@ -134,6 +137,46 @@ const HeroMascot = ({
       const canvas = canvasRef.current;
       const section = sectionRef.current;
       if (!canvas || !section) return;
+      // The stone ledge Facet stands on at its home (world/bridge.ts): from
+      // the left tower's face (the page's edge on phones) out under its
+      // feet. It stays when Facet leaves for the T.
+      const ledgeEl = ledgeRef.current;
+      let ledgeKey = "";
+      const placeLedge = (at: MascotHome) => {
+         if (!ledgeEl) return;
+         const feet = Math.round(at.y + IDLE.feet * at.art) + 1;
+         const wall =
+            at.mode === "beside"
+               ? Math.max(0, towerFace(window.innerWidth, feet) - 6)
+               : 0;
+         const right = Math.round(
+            at.x + (CAST.idleAt.x + IDLE.w + 10) * at.art,
+         );
+         const w = Math.max(40, right - wall);
+         const key = `${wall}:${w}:${feet}`;
+         if (key === ledgeKey) return;
+         ledgeKey = key;
+         const art = paintHeroLedge(w);
+         const stage = document.createElement("canvas");
+         stage.width = art.w;
+         stage.height = art.h;
+         stage
+            .getContext("2d")
+            ?.putImageData(
+               new ImageData(
+                  new Uint8ClampedArray(art.data.buffer as ArrayBuffer),
+                  art.w,
+                  art.h,
+               ),
+               0,
+               0,
+            );
+         ledgeEl.style.left = `${wall}px`;
+         ledgeEl.style.top = `${feet}px`;
+         ledgeEl.style.width = `${art.w}px`;
+         ledgeEl.style.height = `${art.h}px`;
+         ledgeEl.style.backgroundImage = `url(${stage.toDataURL("image/png")})`;
+      };
       let g: CanvasRenderingContext2D | null;
       try {
          g = canvas.getContext("2d");
@@ -423,6 +466,7 @@ const HeroMascot = ({
          );
          art = home.art;
          section.dataset.mascot = home.mode;
+         placeLedge(home);
          ground = {
             x: home.x - CAST.idleAt.x * art,
             y: home.y - CAST.idleAt.y * art,
@@ -623,7 +667,12 @@ const HeroMascot = ({
       };
    }, [sectionRef]);
 
-   return <canvas ref={canvasRef} className="hero-mascot" aria-hidden="true" />;
+   return (
+      <>
+         <div ref={ledgeRef} className="hero-ledge" aria-hidden="true" />
+         <canvas ref={canvasRef} className="hero-mascot" aria-hidden="true" />
+      </>
+   );
 };
 
 export default HeroMascot;

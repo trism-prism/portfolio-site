@@ -901,6 +901,21 @@ html.intro-active .hero-mascot {
    z-index: 101;
 }
 
+/* The ledge Facet stands on at its home (HeroMascot.tsx): above the night
+   while the intro runs, but unlit until the light reaches it. */
+.hero-ledge {
+   position: absolute;
+   pointer-events: none;
+   background-repeat: no-repeat;
+   background-size: 100% 100%;
+   image-rendering: pixelated;
+}
+
+html.intro-active .hero-ledge {
+   z-index: 101;
+   filter: brightness(0.42) saturate(0.6);
+}
+
 .intro-splash {
    position: fixed;
    inset: 0;

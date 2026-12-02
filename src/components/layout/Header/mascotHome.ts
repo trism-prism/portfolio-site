@@ -80,26 +80,36 @@ export const mascotHome = (
    dpr = 1,
    avoid: { left: number; top: number; bottom: number }[] = [],
 ): MascotHome => {
-   void vh;
-   void avoid;
    const art = mascotArt(vw, dpr);
+   const w = IDLE.w * art;
    const h = IDLE.h * art;
-   // Clinging to the left tower's inner face by magic (Tristan, 2026-12-01):
-   // the hand that holds the wall touches the stone (world/paintWorld.ts's
-   // tower, at scroll 0 the hero's own coordinates); its body level with
-   // the name. On phones the tower is a sliver at the edge, so it clings
-   // there under the name.
-   const wallAt = (y: number) => towerFace(vw, y);
-   const wide = vw >= 768;
-   const top = wide
-      ? Math.round((box.top + box.bottom) / 2 - h / 2)
-      : Math.round(box.bottom + 0.3 * fs);
-   const x = wallAt(top + CAST.wall.hand.y * art) + 1 - CAST.wall.hand.x * art;
+   const feet = IDLE.feet * art;
+   // Beside the name (round 4): on a short stone ledge jutting from the
+   // left tower's face, its feet level with the name's last line, so the
+   // bolt crosses to the lantern instead of climbing the whole screen.
+   const feetY = box.bottom;
+   const top = feetY - feet;
+   const edge = Math.min(
+      box.left - 0.22 * fs,
+      ...avoid
+         .filter((r) => r.bottom > top && r.top < top + h)
+         .map((r) => r.left - 16),
+   );
+   const tower = towerFace(vw, feetY) + 12;
+   // Beside the name from 768 px (the art scale no longer tells desks from
+   // phones: both are 1x since the Gemini round).
+   if (vw >= NARROW_BELOW && tower + w <= edge) {
+      const x = Math.floor(tower * dpr) / dpr;
+      return { mode: "beside", art, x, y: snap(top, dpr) };
+   }
+   // Under the name, at its left edge, in the night: the rest of the hero
+   // arrives once it has gone (lanternIntro's heroAtUnder).
+   const underFeet = box.bottom + 0.3 * fs + feet;
    return {
-      mode: wide ? "beside" : "under",
+      mode: "under",
       art,
-      x: snap(Math.max(0, x), dpr),
-      y: snap(top, dpr),
+      x: snap(box.left, dpr),
+      y: snap(underFeet - feet, dpr),
    };
 };
 

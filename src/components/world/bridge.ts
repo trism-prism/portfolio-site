@@ -282,3 +282,80 @@ export const paintBridge = (
    drain(light(c, lamps, 1.4));
    return { canvas: c, lamps };
 };
+
+/** The hero's ledge (round 4): a stone slab jutting from the left tower
+    that Facet stands on to cast the intro's bolt, in the balconies' stone:
+    a lit deck, a carved band, a moulding, corbels stepping back into the
+    wall, and a lantern hung from the outer end whose light falls on it.
+    `w` wide; the deck is row 0. */
+export const LEDGE_H = 72;
+export const paintHeroLedge = (w: number): Canvas => {
+   const c = make(w, LEDGE_H);
+   const s = stoneAt(1.25);
+   const slab = 26;
+   for (let y = 0; y < slab; y++)
+      for (let x = 0; x < w; x++) {
+         let col: RGB =
+            y === 0
+               ? s.blockTop
+               : y < 4
+                 ? s.block
+                 : y === 5 || y === 16
+                   ? BAND_EDGE
+                   : y > 5 && y < 16
+                     ? BAND
+                     : y === 17
+                       ? s.ring[1]
+                       : y === slab - 1
+                         ? s.blockUnder
+                         : ashlar(s, x, y, 7);
+         if (x >= w - 2) col = s.shade;
+         if (y > 0 && y < 4 && noise(x, y, 41) < 0.06) col = GLINT_DIM;
+         put(c, x, y, col);
+      }
+   // the band's carving: a row of small lozenges
+   for (let x = 8; x < w - 8; x += 12)
+      for (const [dx, dy] of [
+         [0, 7],
+         [1, 6],
+         [1, 8],
+         [2, 7],
+      ])
+         put(c, x + dx, dy, s.ring[0]);
+   // corbels stepping back into the wall
+   const corbelAt = (cx: number) => {
+      for (let k = 0; k < 22; k++) {
+         const half = Math.max(1, 9 - Math.floor((k * k) / 54));
+         for (let dx = -half; dx <= half; dx++)
+            put(
+               c,
+               cx + dx,
+               slab + k,
+               k === 21 || half === 1
+                  ? s.blockUnder
+                  : dx === -half
+                    ? s.lit
+                    : dx === half
+                      ? s.shade
+                      : s.block,
+            );
+      }
+   };
+   for (let cx = 22; cx < w - 34; cx += 56) corbelAt(cx);
+   // the lantern, hung from an iron bracket at the outer end
+   const lx = w - 14;
+   for (let x = lx - 6; x <= w - 2; x++) {
+      put(c, x, slab, IRON_EDGE);
+      put(c, x, slab + 1, IRON_MID);
+   }
+   hangLantern(c, lx, slab + 2, slab + 30);
+   drain(light(c, [{ x: lx, y: slab + 30, r: 80 }], 1.6));
+   // its light glinting on the wet deck above
+   for (let y = 1; y < 5; y++)
+      for (let x = Math.max(0, lx - 50); x < w; x++) {
+         const near = 1 - Math.abs(x - lx) / 50;
+         if (y % 2 === 1 && noise(x, y, 5) < 0.12 + 0.4 * near)
+            put(c, x, y, near > 0.5 ? GLINT : GLINT_DIM);
+      }
+   return c;
+};
