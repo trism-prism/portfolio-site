@@ -57,6 +57,78 @@ export const BALUSTRADE_W = 150;
 export const bridgeHeight = (frieze: number) =>
    BRIDGE_ABOVE + LIP + frieze + 2 + 6 + BELOW;
 export const friezeTop = () => BRIDGE_ABOVE + LIP;
+/* The blind arcade under the eaves (Tristan, 2026-12-02: the band under
+   each heading was empty): its height, and how far past the balcony's box
+   it reaches (into the content's top margin, never moving the layout). */
+const ARCADE = 46;
+const ARCADE_PHONE = 34;
+const ARCADE_PAST = 15;
+
+/** A blind arcade from `top`, `ah` tall: a string course, pointed bays
+    recessed between piers, a sill; returns the bays' centres and the
+    crown's row. */
+const blindArcade = (
+   c: Canvas,
+   s: Stone,
+   w: number,
+   top: number,
+   ah: number,
+   bay: number,
+) => {
+   const pier = 6;
+   const sill = top + ah - 4;
+   const spring = top + Math.round(ah * 0.66);
+   const crown = top + 4;
+   const centres: number[] = [];
+   const x0 = Math.round(((w - 12) % bay) / 2) + 6;
+   for (let y = top; y < top + ah; y++)
+      for (let x = 2; x < w - 2; x++) {
+         // the string course and the sill
+         let col: RGB;
+         if (y < top + 3)
+            col =
+               y === top ? s.blockTop : y === top + 1 ? s.block : s.blockUnder;
+         else if (y >= sill)
+            col =
+               y === sill
+                  ? s.blockTop
+                  : y === sill + 3
+                    ? s.blockUnder
+                    : s.block;
+         else {
+            const m = (((x - x0) % bay) + bay) % bay;
+            const fromPier = Math.min(m, bay - m);
+            const inner = bay / 2 - pier / 2; // the bay's half-width
+            const u = Math.abs(m - bay / 2);
+            // the pointed head: two arcs meeting at the crown
+            const r = inner * 1.2;
+            const k = r - inner;
+            const above = Math.sqrt(Math.max(0, r * r - (u + k) ** 2));
+            const headTop =
+               spring - Math.round(Math.min(spring - crown, above));
+            const inBay = fromPier >= pier / 2 && y >= headTop;
+            if (!inBay) {
+               col = ashlar(s, x, y, 9);
+               if (fromPier < pier / 2) {
+                  // the pier: lit on its left face, shaded on its right
+                  col =
+                     m < pier / 2
+                        ? s.shade
+                        : m > bay - pier / 2 - 1
+                          ? s.lit
+                          : s.block;
+               }
+            } else {
+               // the recess: dark, the ring's lit edge round its head
+               const edge = y === headTop || fromPier === pier / 2;
+               col = edge ? s.ring[1] : bayer(x, y) < 0.5 ? s.soffit : s.joint;
+            }
+         }
+         put(c, x, y, col);
+      }
+   for (let x = x0 + bay / 2; x < w - 8; x += bay) centres.push(Math.round(x));
+   return { centres, crown };
+};
 
 const BAND = hex("#0d121c");
 const BAND_EDGE = hex("#1b2335");
@@ -137,7 +209,9 @@ export const paintBridge = (
    post: number | null,
    phone: boolean,
 ): { canvas: Canvas; lamps: Lamp[] } => {
-   const h = bridgeHeight(frieze);
+   // the arcade hangs past the box, into the space above the content
+   const arcade = phone ? ARCADE_PHONE : ARCADE;
+   const h = bridgeHeight(frieze) + ARCADE_PAST + (phone ? -12 : 0);
    const c = make(w, h);
    const s = stoneAt(1.18);
    const deck = BRIDGE_ABOVE;
@@ -248,6 +322,10 @@ export const paintBridge = (
          put(c, x, y, col);
       }
 
+   // the blind arcade under the eaves, behind the corbels
+   const bay = phone ? 40 : 48;
+   const { centres, crown } = blindArcade(c, s, w, sole + 13, arcade, bay);
+
    // the corbel table under the slab (round 4, the Gothic eaves): small
    // corbels every 24 px with a pointed arch hung between each pair, and a
    // great bracket every 96 px (64 on phones) carrying the lamps
@@ -312,12 +390,28 @@ export const paintBridge = (
          if (noise(x, sole, 8) < 0.5) put(c, x, sole + 19, GLINT_DIM);
       }
 
-   // a lantern hung from a corbel
-   if (spec.lantern !== undefined) {
-      const x = corbelX(phone ? 0.5 : spec.lantern);
-      const gy = sole + 34;
-      hangLantern(c, x, sole + 18, gy);
-      lamps.push({ x, y: gy, r: 70 });
+   // lanterns hung in the arcade's bays from their crowns, each a light
+   // the stone round it takes: two on desks (the section's own place and a
+   // second clear of it and of Facet), one on phones
+   if (spec.lantern !== undefined && centres.length) {
+      const near = (f: number) =>
+         centres.reduce((a, b) =>
+            Math.abs(b - w * f) < Math.abs(a - w * f) ? b : a,
+         );
+      const first = near(phone ? 0.5 : spec.lantern);
+      const xs = phone
+         ? [first]
+         : [
+              first,
+              near(
+                 spec.lantern < 0.4 ? spec.lantern + 0.38 : spec.lantern - 0.3,
+              ),
+           ];
+      for (const x of new Set(xs)) {
+         const gy = crown + (phone ? 18 : 24);
+         hangLantern(c, x, sole + 13, gy);
+         lamps.push({ x, y: gy, r: 76 });
+      }
    }
    // banners hung from the slab's sole, between corbels
    if (spec.banner)
