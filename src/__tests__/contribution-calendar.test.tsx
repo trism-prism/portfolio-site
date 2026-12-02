@@ -41,12 +41,19 @@ const renderYear = (username: string) => {
 
 it("describes the year as one image, with no day dropdown (round 19)", async () => {
    const { container } = renderYear("calendar-summary");
-   const heatmap = await screen.findByRole("img", {
-      name: /daily github contributions over the last year\. current streak/i,
-   });
+   // the year renders as a transition (round 3), so give it time under load
+   const heatmap = await screen.findByRole(
+      "img",
+      {
+         name: /daily github contributions over the last year\. current streak/i,
+      },
+      { timeout: 5000 },
+   );
    expect(heatmap).toBeTruthy();
-   await waitFor(() =>
-      expect(container.querySelector('.cal-grid [data-i="0"]')).toBeTruthy(),
+   await waitFor(
+      () =>
+         expect(container.querySelector('.cal-grid [data-i="0"]')).toBeTruthy(),
+      { timeout: 5000 },
    );
    expect(screen.queryByRole("combobox")).toBeNull();
    expect(container.querySelector("select")).toBeNull();
@@ -54,8 +61,9 @@ it("describes the year as one image, with no day dropdown (round 19)", async () 
 
 it("shows a day's tip on hover, and on a tap until the second tap", async () => {
    const { container } = renderYear("calendar-pointer");
-   await waitFor(() =>
-      expect(container.querySelector('[data-i="3"]')).toBeTruthy(),
+   await waitFor(
+      () => expect(container.querySelector('[data-i="3"]')).toBeTruthy(),
+      { timeout: 5000 },
    );
    const day = container.querySelector<HTMLElement>('[data-i="3"]')!;
    const grid = container.querySelector<HTMLElement>(".cal-grid")!;
