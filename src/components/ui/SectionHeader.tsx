@@ -5,7 +5,6 @@ import { DURATION, EASING, MAX_WIDTH } from "@/constants/theme";
 import { CONTENT_SECTIONS, type ContentSectionId } from "@/constants/sections";
 import AccentText from "./AccentText";
 import Mascot from "./Mascot";
-import SectionBridge from "./SectionBridge";
 
 interface Props {
    sectionId: ContentSectionId;
@@ -36,18 +35,10 @@ const titleReveal: Variants = {
    },
 };
 
-const bridgeReveal: Variants = {
-   hidden: { opacity: 0 },
-   visible: {
-      opacity: 1,
-      transition: { duration: 0.5, ease: EASING.cinematic },
-   },
-};
-
-/* A section's heading (Tristan, 2026-12-01): the title in the display face
-   standing on a stone balcony (SectionBridge), the companion in front of
-   its balustrade at the right end, its carved band carrying the mono
-   eyebrow. On phones the title wraps left of the companion. */
+/* A section's heading (architecture spec, round 5): the title in the
+   display face cut into the structure's inscription tablet (stone) or
+   nameplate (iron), the mono eyebrow under it, the companion at its right
+   end. On phones the title wraps left of the companion. */
 const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
    const reveal = useReveal();
    const titleRef = useRef<HTMLHeadingElement>(null);
@@ -57,7 +48,7 @@ const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
 
    return (
       <motion.div
-         className="section-header lh-head"
+         className="section-header lh-head arch-tablet"
          data-host={sectionId}
          style={{
             maxWidth: MAX_WIDTH,
@@ -81,27 +72,20 @@ const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
                </div>
             </div>
          </div>
-         <motion.div variants={bridgeReveal}>
-            <SectionBridge sectionId={sectionId} titleRef={titleRef}>
-               {subtitle && (
-                  <motion.div
-                     className="section-header-eyebrow"
-                     variants={badgeReveal}
-                  >
-                     <span aria-hidden="true" className="lh-lamp" />
-                     {sectionIndex >= 0 && (
-                        <span
-                           aria-hidden="true"
-                           className="section-header-number"
-                        >
-                           {String(sectionIndex + 1).padStart(2, "0")} /
-                        </span>
-                     )}
-                     {subtitle}
-                  </motion.div>
+         {subtitle && (
+            <motion.div
+               className="section-header-eyebrow"
+               variants={badgeReveal}
+            >
+               <span aria-hidden="true" className="lh-lamp" />
+               {sectionIndex >= 0 && (
+                  <span aria-hidden="true" className="section-header-number">
+                     {String(sectionIndex + 1).padStart(2, "0")} /
+                  </span>
                )}
-            </SectionBridge>
-         </motion.div>
+               {subtitle}
+            </motion.div>
+         )}
       </motion.div>
    );
 };

@@ -6,9 +6,6 @@ import {
    FLANK_OVERHANG,
    FLANK_TILE,
    HALL_TILE,
-   arcadeBanners,
-   hallBanners,
-   paintBanner,
    type Canvas,
    type Painting,
 } from "./paintWorld";
@@ -170,11 +167,9 @@ const docTop = (id: string) => {
    return el ? el.getBoundingClientRect().top + window.scrollY : null;
 };
 
-const flankWidth = (vw: number) => {
-   const room = Math.max(0, Math.floor((vw - COLUMN) / 2));
-   if (vw >= 1280) return Math.min(440, room);
-   return vw >= 768 ? 44 : 0;
-};
+/* No flanks since the architecture (round 5): the sections are built full
+   width, so near pillars would only show in the gaps. */
+const flankWidth = (vw: number) => (vw < 0 ? COLUMN : 0);
 
 const World = () => {
    const rootRef = useRef<HTMLDivElement>(null);
@@ -195,15 +190,13 @@ const World = () => {
       const hall = q<HTMLElement>(".world-hall");
       const stripB = q<HTMLElement>(".world-strip-b");
       const halls = q<HTMLElement>(".world-halls");
-      const banners = q<HTMLElement>(".world-banners");
       const flankL = q<HTMLElement>(".world-flank-l");
       const flankR = q<HTMLElement>(".world-flank-r");
       const flanks = q<HTMLElement>(".world-flanks");
       const flankRain = q<HTMLElement>(".world-flank-rain");
       const glowsL = q<HTMLElement>(".world-light-track", lightL);
       const glowsR = q<HTMLElement>(".world-light-track", lightR);
-      if (!far || !top || !stripA || !hall || !stripB || !halls || !banners)
-         return;
+      if (!far || !top || !stripA || !hall || !stripB || !halls) return;
       if (!flankL || !flankR || !flanks || !glowsL || !glowsR || !flankRain)
          return;
 
@@ -212,32 +205,6 @@ const World = () => {
       const painter = createPainter();
       let paintedW = 0;
       let hallReady = false;
-      // Each banner's breeze pauses while it is off screen (M-2); the
-      // observer sees the parallax's transforms.
-      const bannerSeen =
-         typeof IntersectionObserver === "function"
-            ? new IntersectionObserver((entries) => {
-                 for (const e of entries) {
-                    const el = e.target as HTMLElement;
-                    if (e.isIntersecting) delete el.dataset.offscreen;
-                    else el.dataset.offscreen = "";
-                 }
-              })
-            : null;
-      // banner sprites by size and cut (World paints them once per width)
-      let bannerUrls = new Map<string, string>();
-      const bannerUrl = (variant: number, len: number, half: number) => {
-         const key = `${variant}:${len}:${half}`;
-         let url = bannerUrls.get(key);
-         if (!url) {
-            const c = paintBanner(variant, len, half);
-            const el = document.createElement("canvas");
-            toCanvas(el, c);
-            url = el.toDataURL("image/png");
-            bannerUrls.set(key, url);
-         }
-         return url;
-      };
       let topH = 0;
       let fw = 0;
       let layoutTimer = 0;
@@ -291,33 +258,6 @@ const World = () => {
          hall.style.width = `${vw}px`;
          hall.style.height = `${hallH}px`;
          halls.style.height = `${bTop + STRIP_B + vh}px`;
-         // The banners hang as sprites over the hall and the arcade, so a
-         // breeze can stir them (lantern.css).
-         if (hallReady) {
-            const hung: { x: number; y: number; len: number; half: number }[] =
-               [];
-            const storeys = Math.ceil(hallH / HALL_TILE);
-            for (let t = 0; t < storeys; t++)
-               for (const b of hallBanners(vw)) {
-                  const y = aTop + STRIP_A + t * HALL_TILE + b.y;
-                  if (y + b.len < aTop + STRIP_A + hallH)
-                     hung.push({ ...b, y });
-               }
-            for (const b of arcadeBanners(vw, STRIP_B))
-               hung.push({ ...b, y: bTop + b.y });
-            bannerSeen?.disconnect();
-            banners.replaceChildren(
-               ...hung.map((b, i) => {
-                  const el = document.createElement("div");
-                  el.className = "world-banner";
-                  el.dataset.offscreen = "";
-                  bannerSeen?.observe(el);
-                  const w = b.half * 2 + 7;
-                  el.style.cssText = `left:${b.x - b.half - 3}px;top:${b.y}px;width:${w}px;height:${b.len + 1}px;background-image:url(${bannerUrl(i % 3, b.len, b.half)});animation-delay:${(-1.7 * i) % 9}s`;
-                  return el;
-               }),
-            );
-         }
          // The flanks and their light run the page's length at their rate.
          const flankH = vh + RATE.flanks * max + vh;
          flanks.style.height = `${flankH}px`;
@@ -393,7 +333,6 @@ const World = () => {
          const vw = document.documentElement.clientWidth;
          if (vw === paintedW) return;
          paintedW = vw;
-         bannerUrls = new Map();
          const vh = window.innerHeight;
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
          fw = flankWidth(vw);
@@ -471,7 +410,6 @@ const World = () => {
          cancelAnimationFrame(frame);
          window.clearTimeout(layoutTimer);
          window.clearTimeout(paintTimer);
-         bannerSeen?.disconnect();
       };
    }, [reducedMotion]);
 
@@ -486,7 +424,6 @@ const World = () => {
                <div className="world-strip-a" />
                <div className="world-hall" />
                <div className="world-strip-b" />
-               <div className="world-banners" />
             </div>
             <div className="world-rain">
                <div className="world-rain-far" />

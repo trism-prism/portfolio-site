@@ -7,8 +7,12 @@ import seatWaveSrc from "@assets/mascot/seatwave.png";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { loadImage, pixels } from "@components/mascot/pixels";
 import { frameAt } from "@components/mascot/spritePlayer";
-import { createCrystalPlatform } from "@components/world/crystalPlatform";
-import { towerFace } from "@components/world/paintWorld";
+import {
+   PIER_W,
+   createCrystalPlatform,
+   heroWall,
+   paintPier,
+} from "@components/world/crystalPlatform";
 import { whenLockup } from "@utils/lockupBridge";
 import {
    bayer,
@@ -118,6 +122,7 @@ const HeroMascot = ({
 }) => {
    const canvasRef = useRef<HTMLCanvasElement>(null);
    const ledgeRef = useRef<HTMLCanvasElement>(null);
+   const pierRef = useRef<HTMLDivElement>(null);
    const { reducedMotion } = useMotionPreference();
    const reducedRef = useRef(reducedMotion);
    const syncRef = useRef<() => void>(() => {});
@@ -143,13 +148,50 @@ const HeroMascot = ({
       // it dissolves after Facet has crossed to the T.
       const platformEl = ledgeRef.current;
       const platform = platformEl ? createCrystalPlatform(platformEl) : null;
+      // The pier the platform is fixed to (architecture, round 5): page
+      // stone against the left tower's face, from above the deck to the
+      // hero's foot. It stays when the platform has gone.
+      const pierEl = pierRef.current;
+      let pierKey = "";
+      const placePier = (at: MascotHome, feet: number) => {
+         if (!pierEl) return;
+         if (at.mode !== "beside") {
+            pierEl.hidden = true;
+            return;
+         }
+         const top = feet - 86;
+         const h = Math.max(0, Math.round(section.clientHeight - top));
+         const left = heroWall(window.innerWidth) - PIER_W - 2;
+         const key = `${left}:${top}:${h}`;
+         if (key === pierKey) return;
+         pierKey = key;
+         const art = paintPier(h);
+         const c = document.createElement("canvas");
+         c.width = art.w;
+         c.height = art.h;
+         c.getContext("2d")?.putImageData(
+            new ImageData(
+               new Uint8ClampedArray(art.data.buffer as ArrayBuffer),
+               art.w,
+               art.h,
+            ),
+            0,
+            0,
+         );
+         Object.assign(pierEl.style, {
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${art.w}px`,
+            height: `${art.h}px`,
+            backgroundImage: `url(${c.toDataURL("image/png")})`,
+         });
+         pierEl.hidden = false;
+      };
       const placeLedge = (at: MascotHome) => {
-         if (!platform) return;
          const feet = Math.round(at.y + IDLE.feet * at.art) + 1;
-         const wall =
-            at.mode === "beside"
-               ? Math.max(0, towerFace(window.innerWidth, feet) - 6)
-               : 0;
+         placePier(at, feet);
+         if (!platform) return;
+         const wall = at.mode === "beside" ? heroWall(window.innerWidth) : 0;
          const right = Math.round(
             at.x + (CAST.idleAt.x + IDLE.w + 10) * at.art,
          );
@@ -702,6 +744,7 @@ const HeroMascot = ({
 
    return (
       <>
+         <div ref={pierRef} className="hero-pier" aria-hidden="true" hidden />
          <canvas
             ref={ledgeRef}
             className="hero-crystal"

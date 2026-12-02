@@ -12,7 +12,7 @@
    Its size (round 90): a step below the lockup's 2x grid, as 2x read too big
    beside the other places, and 1x on phones (D-24). */
 
-import { towerFace } from "@components/world/paintWorld";
+import { heroWall } from "@components/world/crystalPlatform";
 import sheets from "@assets/mascot/sheets.json";
 
 /** The size aimed for, in CSS px per art px. */
@@ -84,8 +84,8 @@ export const mascotHome = (
    const w = IDLE.w * art;
    const h = IDLE.h * art;
    const feet = IDLE.feet * art;
-   // Beside the name (round 4): on a short stone ledge jutting from the
-   // left tower's face, its feet level with the name's last line, so the
+   // Beside the name (round 4; the pier since the architecture, round 5):
+   // on the crystal platform fixed to the hero's pier, its feet level with the name's last line, so the
    // bolt crosses to the lantern instead of climbing the whole screen.
    const feetY = box.bottom;
    const top = feetY - feet;
@@ -95,7 +95,7 @@ export const mascotHome = (
          .filter((r) => r.bottom > top && r.top < top + h)
          .map((r) => r.left - 16),
    );
-   const tower = towerFace(vw, feetY) + 12;
+   const tower = heroWall(vw) + 12;
    // Beside the name from 768 px (the art scale no longer tells desks from
    // phones: both are 1x since the Gemini round).
    if (vw >= NARROW_BELOW && tower + w <= edge) {

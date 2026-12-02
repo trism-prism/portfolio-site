@@ -49,8 +49,8 @@ export interface Layout {
    figure: { x: number; y: number }; // the seated figure's frame, top-left
    lantern: { x: number; y: number }; // centre of the glass: the figure's lantern
    lanterns: Lamp[]; // every lantern on the stage, the figure's first
-   /** The bare piers (every other one, Tristan 2026-12-01): a statue in a
-       niche above the impost, a banner hung on the face below it. */
+   /** The bare piers: none hold banners or statues since the architecture
+       (round 5), so this stays empty. */
    bare: number[];
    bench: { x0: number; x1: number; top: number; seat: number; feet: number };
    mug: { x: number; y: number }; // the left of the rim of the mug in its hands
@@ -81,27 +81,29 @@ export const layoutFor = (w: number, h: number): Layout => {
    const pier = fx + BAY / 2;
    const benchFeet = floor + 9;
    const benchTop = benchFeet - (BENCH_ART.h - 1);
+   // The bench stands in its alcove (architecture, round 5): the arch left
+   // of the lantern's pier, walled up at the back to hold it.
+   const alcove = fx;
    const bench = {
-      x0: pier - Math.floor(BENCH_ART.w / 2),
-      x1: pier - Math.floor(BENCH_ART.w / 2) + BENCH_ART.w - 1,
+      x0: alcove - Math.floor(BENCH_ART.w / 2),
+      x1: alcove - Math.floor(BENCH_ART.w / 2) + BENCH_ART.w - 1,
       top: benchTop,
       seat: benchTop + BENCH_ART.seat,
       feet: benchFeet,
    };
    const figure = {
-      x: pier + SEATED.place.x,
+      x: alcove + SEATED.place.x,
       y: floor + SEATED.place.y,
    };
    const ly = feet - 124;
    const lanterns: Lamp[] = [{ x: pier - LAMP_OUT, y: ly, pier, side: -1 }];
+   // No statues or banners on the bare piers since the architecture
+   // (round 5): the bare piers stay bare.
    const bare: number[] = [];
    for (let k = Math.floor(-pier / BAY) - 1; k * BAY + pier < w + BAY; k++) {
       const p = pier + k * BAY;
       // a pair of lanterns on every other pier (the figure's among them)
-      if (k % 2 !== 0) {
-         if (p > -BAY && p < w + BAY) bare.push(p);
-         continue;
-      }
+      if (k % 2 !== 0) continue;
       for (const side of [-1, 1] as const) {
          if (k === 0 && side === -1) continue;
          const x = p + side * LAMP_OUT;
@@ -130,7 +132,6 @@ export const layoutFor = (w: number, h: number): Layout => {
 };
 
 import { bayer, C, hex, noise, relight } from "@components/world/stone";
-import { make, niche, stoneAt } from "@components/world/paintWorld";
 
 export { bayer, noise };
 
@@ -209,10 +210,22 @@ export function* paintSetSteps(
             // wet: the night in each opening reflects straight below it
             if (
                !jointX &&
+               oc !== fx &&
                Math.abs(dx) < OPEN_R - 6 &&
                noise(x, y, 3) < 0.2 * (1 - (y - floor) / (h - floor))
             )
                c = C.wetSky;
+            put(x, y, c);
+         } else if (inOpening(x, y) && oc === fx) {
+            // The bench's alcove: the arch walled up a stone's depth back,
+            // in shadow, its soffit and both reveals showing.
+            const course = Math.floor(y / 8);
+            const off = (course % 2) * 8;
+            let c: string = C.reveal;
+            if (y % 8 === 7 || mod(x + off, 16) === 15) c = C.soffit;
+            if (Math.abs(dx) > OPEN_R - 5) c = dx < 0 ? C.pierLit : C.reveal;
+            if (y < spring && archDist(x, y, oc) > OPEN_R - 5) c = C.soffit;
+            if (y >= sill - 3) c = y === sill - 3 ? C.blockTop : C.plinth;
             put(x, y, c);
          } else if (inOpening(x, y)) {
             // Beyond: night sky bands and a low balustrade. The arch's own
@@ -294,29 +307,17 @@ export function* paintSetSteps(
       }
    }
 
-   // A statue in a niche above each bare pier's impost (the world's own,
-   // world/paintWorld.ts), lit like the stone around it.
-   for (const p of layout.bare) {
-      const box = make(24, 40);
-      niche(box, stoneAt(1), 12, 2);
-      for (let y = 0; y < box.h; y++)
-         for (let x = 0; x < box.w; x++) {
-            const i = (y * box.w + x) * 4;
-            if (!box.data[i + 3]) continue;
-            const X = p - 12 + x;
-            const Y = spring - 48 + y;
-            if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
-            const o = (Y * w + X) * 4;
-            base[o] = box.data[i];
-            base[o + 1] = box.data[i + 1];
-            base[o + 2] = box.data[i + 2];
-            base[o + 3] = 255;
-            lightable[Y * w + X] = 1;
-         }
-   }
-
-   // Bench in front of the lantern's pier; the mug is in the figure's hands.
+   // Bench in its alcove; the mug is in the figure's hands. Its shadow
+   // falls on the slabs under it.
    const { bench } = layout;
+   for (let y = floor + 1; y < Math.min(h, bench.feet + 3); y++)
+      for (let x = bench.x0 + 6; x <= bench.x1 - 6; x++) {
+         const i = (y * w + x) * 4;
+         if (!base[i + 3]) continue;
+         base[i] = Math.round(base[i] * 0.62);
+         base[i + 1] = Math.round(base[i + 1] * 0.62);
+         base[i + 2] = Math.round(base[i + 2] * 0.62);
+      }
    BENCH_ART.rows.forEach((row, ry) => {
       for (let rx = 0; rx < row.length; rx++) {
          const k = row.charCodeAt(rx) - 97; // "a" is palette 0, "." is clear

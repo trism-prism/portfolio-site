@@ -24,7 +24,7 @@ import { frameAt } from "@components/mascot/spritePlayer";
 import { CAST, IDLE } from "@components/layout/Header/mascotHome";
 import type { LanternLook, LockupHandle } from "@utils/lockupBridge";
 import type { MascotHandle, MascotPose } from "@utils/heroMascotBridge";
-import { towerFace } from "@components/world/paintWorld";
+import { towerW } from "@components/world/arch/world";
 
 export const INTRO_ART = 2;
 
@@ -433,10 +433,8 @@ export const createLanternIntro = (
       ctx.fillRect(0, 0, aw, ah);
       // The towers' silhouettes in the night (round 3): Facet clings to the
       // left one's inner face, so the wall shows before the light comes.
+      const face = Math.floor(towerW(window.innerWidth) / INTRO_ART);
       for (let y = 0; y < ah; y++) {
-         const face = Math.floor(
-            towerFace(window.innerWidth, y * INTRO_ART) / INTRO_ART,
-         );
          ctx.fillStyle = TOWER;
          ctx.fillRect(0, y, face, 1);
          ctx.fillRect(aw - face, y, face, 1);

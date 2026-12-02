@@ -416,34 +416,8 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    height: 0;
 }
 
-/* The bridge: its stone painted on a canvas that reaches up behind the
-   title's foot (for the post lantern), its band holding the eyebrow. */
-.section-bridge {
-   position: relative;
-   z-index: 1;
-   width: 100%;
-}
-
-.section-bridge-art {
-   position: absolute;
-   left: 0;
-   background-repeat: no-repeat;
-   background-size: 100% 100%;
-   image-rendering: pixelated;
-   image-rendering: crisp-edges;
-   pointer-events: none;
-}
-
-/* The balcony's lights (SectionBridge): lit rain round each lantern, and
-   under the eaves a glow falling on the content's top, flickering. */
-.section-bridge-lights {
-   position: absolute;
-   left: 0;
-   width: 100%;
-   height: 0;
-   pointer-events: none;
-}
-
+/* A structure's lights (SectionArch): under each lantern a glow falling
+   on what is below it, flickering. */
 .bridge-glow {
    position: absolute;
    width: 360px;
@@ -461,21 +435,6 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
 
 html[data-motion="reduced"] .bridge-glow {
    animation: none;
-}
-
-.section-bridge-band {
-   position: absolute;
-   left: 14px;
-   /* clear of the companion, whose legs may hang over the slab's face */
-   right: calc(var(--ledge-w, 112px) + 8px);
-   display: flex;
-   align-items: center;
-}
-
-.section-bridge-band .section-header-eyebrow {
-   margin: 0;
-   padding: 3px 0;
-   font-size: 12.5px;
 }
 
 .section-header {
@@ -980,4 +939,17 @@ html.intro-active .hero-crystal {
    pointer-events: none;
    image-rendering: pixelated;
    image-rendering: crisp-edges;
+}
+
+/* The hero's pier (architecture, round 5): page stone against the left
+   tower's face, behind the platform and Facet. */
+.hero-pier {
+   position: absolute;
+   pointer-events: none;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+}
+
+.hero-pier[hidden] {
+   display: none;
 }

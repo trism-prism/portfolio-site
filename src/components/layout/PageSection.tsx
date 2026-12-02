@@ -4,6 +4,7 @@ import { sectionRevealEnhanced } from "@utils/animations";
 import useReveal from "@hooks/useReveal";
 import SectionHeader from "@components/ui/SectionHeader";
 import type { ContentSectionId } from "@/constants/sections";
+import SectionArch from "@components/world/arch/SectionArch";
 
 interface PageSectionProps {
    id: ContentSectionId;
@@ -30,25 +31,27 @@ const PageSection = ({
          {...reveal}
          variants={sectionRevealEnhanced}
       >
-         {maxWidth ? (
-            <div style={{ maxWidth, margin: "0 auto" }}>
-               <SectionHeader
-                  sectionId={id}
-                  title={title}
-                  subtitle={subtitle}
-               />
-               {children}
-            </div>
-         ) : (
-            <>
-               <SectionHeader
-                  sectionId={id}
-                  title={title}
-                  subtitle={subtitle}
-               />
-               {children}
-            </>
-         )}
+         <SectionArch id={id}>
+            {maxWidth ? (
+               <div style={{ maxWidth, margin: "0 auto" }}>
+                  <SectionHeader
+                     sectionId={id}
+                     title={title}
+                     subtitle={subtitle}
+                  />
+                  {children}
+               </div>
+            ) : (
+               <>
+                  <SectionHeader
+                     sectionId={id}
+                     title={title}
+                     subtitle={subtitle}
+                  />
+                  {children}
+               </>
+            )}
+         </SectionArch>
       </motion.div>
    );
 };
