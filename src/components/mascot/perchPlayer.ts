@@ -83,7 +83,8 @@ export const createPerchPlayer = (
    // Focus Areas weaves a constellation over the figure (constellation.ts),
    // from the raised fingertip (in the sheet's frame).
    const weave = id === "services" ? createConstellation() : null;
-   const TIP = [PAD.l + 82, PAD.t + 2] as const;
+   // Facet faces left here (Tristan, 2026-12-02), the hand in open air.
+   const TIP = [PAD.l + 8, PAD.t + 2] as const;
 
    const inView = () => {
       const r = box.getBoundingClientRect();

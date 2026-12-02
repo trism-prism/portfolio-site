@@ -255,8 +255,9 @@ export const createConstellation = () => {
       reduced: boolean,
    ) => {
       const s = SHAPES[shape];
-      // the shape sits up and to the right of the fingertip
-      const o: Pt = [tip[0] - 6, tip[1] - 30];
+      // the shape sits up and to the left of the fingertip (Facet faces
+      // left, the hand raised out over the ledge)
+      const o: Pt = [tip[0] - 24, tip[1] - 30];
       const at = (i: number): Pt => [o[0] + s.pts[i][0], o[1] + s.pts[i][1]];
       const all = s.edges.length;
       const shown = Math.ceil((all * 2) / 3);
