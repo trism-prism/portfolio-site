@@ -55,7 +55,7 @@
    },
    "skills": {
       "nav": "Skills",
-      "title": "Skills & Technologies",
+      "title": "Skills & technologies",
       "subtitle": "What I work with"
    },
    "projects": {
@@ -151,8 +151,8 @@
       }
    },
    "services": {
-      "nav": "Focus Areas",
-      "title": "Focus Areas",
+      "nav": "Focus areas",
+      "title": "Focus areas",
       "subtitle": "What I work on",
       "blurb": "My areas of focus, for work and my own projects.",
       "cta": "Ask me about this",

@@ -5,7 +5,7 @@
    "error": {
       "title": "Something went wrong",
       "body": "Sorry for the inconvenience. Try refreshing the page to continue.",
-      "refresh": "Refresh Page",
+      "refresh": "Refresh page",
       "refresh_label": "Refresh the page"
    },
    "section": {
@@ -22,7 +22,7 @@
       "notes": "How it's built",
       "notes_label": "How this site is built",
       "palette_label": "Search the site",
-      "contact": "Contact Me",
+      "contact": "Contact me",
       "more": "More",
       "menu_open": "Open menu",
       "menu_close": "Close menu",
@@ -146,7 +146,7 @@
       "motion": "Motion",
       "items": {
          "booking": {
-            "label": "Schedule a Chat",
+            "label": "Schedule a chat",
             "detail": "Book a time to talk."
          },
          "notes": {

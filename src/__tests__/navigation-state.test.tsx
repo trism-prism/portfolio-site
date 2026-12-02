@@ -41,7 +41,7 @@ vi.mock("@pages/projects/covers/ProjectCover", () => ({
 describe("navigation and persistent UI state", () => {
    it("preserves a real contact draft and focus through both motion modes", async () => {
       render(<App />);
-      fireEvent.click(screen.getByRole("button", { name: "Contact Me" }));
+      fireEvent.click(screen.getByRole("button", { name: "Contact me" }));
       const name = await screen.findByRole<HTMLInputElement>(
          "textbox",
          { name: "Name" },
