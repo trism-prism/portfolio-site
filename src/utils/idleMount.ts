@@ -6,9 +6,13 @@
  * on navigation if the queue hasn't reached them; the queue only goes first.
  */
 
-/* After the intro clears, the hero's entrance plays for about a second and a
-   half; nothing mounts under it. */
-const START_DELAY_MS = 1800;
+import { whenIntroSettled } from "./introState";
+
+/* Once the intro and the routine after it are over (introState), a beat
+   more, so the first frames after them stay free. Measured 2026-12-02: the
+   old fixed 1.8 s from load fell inside the intro and built sections under
+   it (a 480 ms task). */
+const START_DELAY_MS = 300;
 /* A breath between sections, so input and a running scroll get frames. */
 const GAP_MS = 250;
 const IDLE_TIMEOUT_MS = 2000;
@@ -45,10 +49,13 @@ export const queueIdleMount = (index: number, mount: () => void) => {
    waiting.set(index, mount);
    if (state === "idle") {
       state = "waiting";
-      timer = window.setTimeout(() => {
-         state = "running";
-         whenIdle(step);
-      }, START_DELAY_MS);
+      void whenIntroSettled().then(() => {
+         if (state !== "waiting") return;
+         timer = window.setTimeout(() => {
+            state = "running";
+            whenIdle(step);
+         }, START_DELAY_MS);
+      });
    }
    return () => {
       waiting.delete(index);

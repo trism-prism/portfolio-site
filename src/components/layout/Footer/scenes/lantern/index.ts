@@ -7,9 +7,12 @@
    Three layers, back to front:
    - the set: static, repainted only on a resize, a Reduced change or the
      rare draught that dims the flame;
-   - the weather: rain and the mug's steam on their own canvas, redrawn every
-     display frame so drops move a pixel at a time (review round 2: smooth,
-     not stepped);
+   - the rain: the page's own rain sheets (world/rain.ts), the same tiles,
+     speeds and colours, sliding on the compositor and masked to the arch
+     openings, so the weather does not change at the footer (Tristan,
+     2026-12-02: no downpour after the page's drizzle);
+   - the weather: the banners in the breeze and the mug's steam on their own
+     canvas, repainted only when one of them moves a pixel;
    - the figure's own canvas: it rests still and raises the mug to the
      viewer when the pointer arrives on it or it is tapped (round 81 removed
      the sip). The steam rises only while it rests.
@@ -23,36 +26,23 @@ import { backingScale } from "@components/mascot/spritePlayer";
 import seatedSheet from "@assets/mascot/mugseat.png";
 import type { FooterSceneMount } from "../types";
 import {
-   ambientAt,
    ART,
    bayer,
    composeLitSteps,
    drawLantern,
-   levelOfAll,
    noise,
    paintSetSteps,
    type SceneSet,
 } from "./paint";
 import { type Clip, clipFrame, SEATED } from "./seated";
 import { paintBanner } from "@components/world/paintWorld";
+import { RAIN as SHEETS, rainTile } from "@components/world/rain";
+import { whenIntroSettled } from "@utils/introState";
 import "./lantern.css";
 
 const POOL = 72; // the lantern's pool radius, art pixels
 const REBUILD_MS = 150;
-const RAIN_DENSITY = 1 / 340; // drops per opening pixel
-// Art pixels per second: near real rain (round 81). At the figure's scale
-// (117 px for about 1.75 m) real rain's 9 m/s is about 600 px/s; this sits
-// between that and the GitHub README's scene.
-const RAIN_SPEED = [320, 460];
-const STREAK = 8; // a drop's streak in art pixels, its tail fainter
 const STEAM_RATE = 0.18; // wisp cycles per second
-const RAIN = ["#9fb2cc", "#5a6a86", "#2a3854"]; // in the pool, at its edge, in the night
-
-interface Drop {
-   x: number;
-   y0: number;
-   v: number;
-}
 
 /* A drop's fill for a colour at a strength, built once and reused: the rain
    asks for the same few hundred every frame (note 6). Same colours as
@@ -91,11 +81,25 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    view.className = "ln-set";
    const weather = document.createElement("canvas");
    weather.className = "ln-set ln-weather";
+   // The page's rain, carried on into the arches (world/rain.ts, the same
+   // seeds as World.tsx): far and mid sheets, masked to the openings.
+   const rain = document.createElement("div");
+   rain.className = "ln-rain";
+   for (const [sheet, seed] of [
+      [SHEETS.far, 7],
+      [SHEETS.mid, 19],
+   ] as const) {
+      const d = document.createElement("div");
+      d.style.backgroundImage = `url(${rainTile(sheet, seed)})`;
+      d.style.setProperty("--tile", `${sheet.h}px`);
+      d.style.setProperty("--fall", `${(sheet.h / sheet.speed).toFixed(3)}s`);
+      rain.append(d);
+   }
    const figure = document.createElement("div");
    figure.className = "ln-figure";
    // The travelling mascot hands over to this figure (utils/mascotState).
    figure.dataset.mascotSeat = "";
-   root.append(view, weather, figure);
+   root.append(view, rain, weather, figure);
    el.append(root);
 
    const art = document.createElement("canvas");
@@ -119,7 +123,7 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    let set: SceneSet | null = null;
    let lit: Uint8ClampedArray | null = null;
    let frame: ImageData | null = null;
-   let drops: Drop[] = [];
+   let weatherKey = "";
    let backing = 1;
    let shownDim: boolean | null = null;
 
@@ -234,14 +238,29 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    // The weather: rain beyond the arches and steam from the mug while it rests.
    const paintWeather = (now: number, steam = true) => {
       if (!set || !weatherCtx) return;
-      const { layout, opening } = set;
-      const { w, h, lanterns, mug } = layout;
+      const { layout } = set;
+      const { w, h, mug } = layout;
+      const t = now / 1000;
+      // Where everything is this frame; nothing is drawn unless it moved.
+      const poses = layout.bare.map((_, i) =>
+         reduced ? 0 : breeze(now / 1000 + i * 1.7),
+      );
+      const wisps: [number, number][] = [];
+      for (let s = 0; steam && s < 3; s++) {
+         const phase = reduced ? 0.3 + s * 0.2 : (t * STEAM_RATE + s / 3) % 1;
+         if (phase >= 0.85) continue;
+         wisps.push([phase, Math.floor(phase * 12)]);
+      }
+      const drift = reduced ? 0 : Math.floor(t * 0.45 * 8) / 8;
+      const key = `${poses.join("")}|${wisps.map(([p, top], s) => `${s}:${top}:${Math.round(p * 10)}`).join(",")}|${drift}|${backing}`;
+      if (key === weatherKey) return;
+      weatherKey = key;
       weatherCtx.clearRect(0, 0, weather.width, weather.height);
       weatherCtx.imageSmoothingEnabled = false;
       layout.bare.forEach((p, i) => {
-         const poses = bannerPoses[i % bannerPoses.length];
-         if (!poses) return;
-         const pose = poses[reduced ? 0 : breeze(now / 1000 + i * 1.7)];
+         const banner = bannerPoses[i % bannerPoses.length];
+         if (!banner) return;
+         const pose = banner[poses[i]];
          weatherCtx.drawImage(
             pose,
             (p - BANNER.half - 6) * backing,
@@ -255,32 +274,6 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
          weatherCtx.fillStyle = fillOf(c, k);
          weatherCtx.fillRect(x * backing, y * backing, backing, backing);
       };
-      const t = now / 1000;
-      if (!reduced) {
-         const span = layout.floor + 12;
-         for (const d of drops) {
-            const y = Math.floor((d.y0 + d.v * t) % span) - STREAK;
-            for (let k = 0; k < STREAK; k++) {
-               const yy = y + k;
-               const xx = d.x + Math.floor(yy * 0.08);
-               if (
-                  yy < 0 ||
-                  yy >= h ||
-                  xx < 0 ||
-                  xx >= w ||
-                  !opening[yy * w + xx]
-               )
-                  continue;
-               const lvl = levelOfAll(xx, yy, lanterns, POOL);
-               dot(
-                  xx,
-                  yy,
-                  lvl <= 1 ? RAIN[0] : lvl <= 3 ? RAIN[1] : RAIN[2],
-                  ambientAt(layout, xx, yy) * (k < STREAK / 2 ? 0.6 : 1),
-               );
-            }
-         }
-      }
       for (let s = 0; steam && s < 3; s++) {
          const phase = reduced ? 0.3 + s * 0.2 : (t * STEAM_RATE + s / 3) % 1;
          const top = mug.y - 1 - Math.floor(phase * 12);
@@ -290,9 +283,7 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
                mug.x +
                1 +
                s +
-               Math.round(
-                  Math.sin(yy * 0.5 + s * 2 + (reduced ? 0 : t * 0.45)) * 1.3,
-               );
+               Math.round(Math.sin(yy * 0.5 + s * 2 + drift) * 1.3);
             if (phase < 0.85 && bayer(xx, yy) < 0.85 - phase * 0.6)
                dot(xx, yy, "#8f98aa");
          }
@@ -350,16 +341,23 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       const { figure: f } = set.layout;
       figure.style.left = `${f.x * ART}px`;
       figure.style.top = `${f.y * ART}px`;
-      let open = 0;
-      for (const v of set.opening) open += v;
-      drops = Array.from(
-         { length: Math.round(open * RAIN_DENSITY) },
-         (_, i) => ({
-            x: Math.floor(noise(i, 1, 7) * w),
-            y0: noise(i, 2, 7) * h,
-            v: RAIN_SPEED[0] + noise(i, 3, 7) * (RAIN_SPEED[1] - RAIN_SPEED[0]),
-         }),
-      );
+      // the rain shows only through the openings
+      const m = document.createElement("canvas");
+      m.width = w;
+      m.height = h;
+      const mg = m.getContext("2d");
+      if (mg) {
+         const img = mg.createImageData(w, h);
+         for (let i = 0; i < set.opening.length; i++)
+            if (set.opening[i]) img.data[i * 4 + 3] = 255;
+         mg.putImageData(img, 0, 0);
+         const url = `url(${m.toDataURL("image/png")})`;
+         rain.style.maskImage = url;
+         rain.style.webkitMaskImage = url;
+         rain.style.maskSize = `${w * ART}px ${h * ART}px`;
+         rain.style.webkitMaskSize = `${w * ART}px ${h * ART}px`;
+      }
+      weatherKey = "";
       const now = performance.now();
       paintSetLayer(dimAt(now));
       paintWeather(now, clip === "rest");
@@ -376,6 +374,7 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    };
    const sync = () => {
       const run = visible && !reduced && !dead && set !== null;
+      rain.toggleAttribute("data-running", run);
       if (run && !raf) {
          // Every visit starts at rest, the mug in the lap.
          rest(performance.now());
@@ -434,7 +433,10 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       const box = entries.at(-1)?.contentRect;
       if (dead || !box || box.width < 1 || box.height < 1) return;
       if (!set) {
-         void build(box.width, box.height).then(sync);
+         // off screen below the intro: paint once the intro is over
+         void whenIntroSettled()
+            .then(() => build(box.width, box.height))
+            .then(sync);
          return;
       }
       window.clearTimeout(rebuildTimer);

@@ -6,11 +6,42 @@ import { createStore } from "./createStore";
 
 const introDone = createStore(true);
 
+/* The mascot's routine after the reveal (wave, vanish, appear on the
+   ledge) runs about 1.35 s (mascotHome ROUTINE); a little more, and the
+   first screen is still. */
+const SETTLE_MS = 1600;
+let settled = true;
+const settling: (() => void)[] = [];
+let settleTimer = 0;
+
 // Runs during IntroSplash's first render, before the hero subscribes, so it
 // stays silent rather than waking listeners mid-render.
-export const markIntroActive = () => introDone.set(false, false);
+export const markIntroActive = () => {
+   settled = false;
+   window.clearTimeout(settleTimer);
+   introDone.set(false, false);
+};
 
-export const markIntroDone = () => introDone.set(true);
+export const markIntroDone = () => {
+   if (!introDone.get() || !settled) {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+         settled = true;
+         for (const go of settling.splice(0)) go();
+      }, SETTLE_MS);
+   }
+   introDone.set(true);
+};
 
 /** True once no splash is covering the page (always true when none ran). */
 export const useIntroDone = introDone.useValue;
+
+/** Resolves once the intro and the routine after it are over, at once when
+    no intro ran. Heavy off-screen work (the world's lower storeys, the
+    footer's set, the sections built ahead) waits for it, so it never takes
+    the intro's frames (Tristan, 2026-12-02: the intro stuttered). */
+export const whenIntroSettled = () =>
+   new Promise<void>((resolve) => {
+      if (settled) resolve();
+      else settling.push(resolve);
+   });

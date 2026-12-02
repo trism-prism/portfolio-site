@@ -15,6 +15,7 @@ import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
 import { getUiCopy } from "@data/copyShell";
 import { fillTemplate } from "@utils/fillTemplate";
 import { queueIdleMount } from "@utils/idleMount";
+import { whenIntroSettled } from "@utils/introState";
 
 const COPY = getUiCopy().section;
 
@@ -62,9 +63,13 @@ const DeferredSection = ({
    usePauseOffscreen(sectionRef, SECTION_MARGIN);
 
    // A transition, so React builds the section in slices between frames and
-   // a scroll in progress keeps moving (note 6).
+   // a scroll in progress keeps moving (note 6). Never under the intro: the
+   // page is held at its top while it plays, so nothing is needed sooner.
    const mount = useCallback(
-      () => startTransition(() => setNearViewport(true)),
+      () =>
+         void whenIntroSettled().then(() =>
+            startTransition(() => setNearViewport(true)),
+         ),
       [],
    );
 

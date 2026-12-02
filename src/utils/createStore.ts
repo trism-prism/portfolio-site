@@ -15,6 +15,7 @@ export const createStore = <T>(initial: T) => {
 
    return {
       get: () => value,
+      subscribe,
       /** `notify: false` updates the value without waking subscribers. */
       set: (next: T, notify = true) => {
          if (Object.is(value, next)) return;

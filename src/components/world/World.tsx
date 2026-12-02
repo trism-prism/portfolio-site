@@ -9,18 +9,14 @@ import {
    arcadeBanners,
    hallBanners,
    paintBanner,
-   paintFar,
-   paintFlankTile,
-   paintHallTile,
-   paintStripA,
-   paintStripB,
-   paintTop,
    topLanterns,
    type Canvas,
    type Painting,
 } from "./paintWorld";
 import { RAIN, rainTile } from "./rain";
 import { setWorldLamps } from "@utils/worldLamps";
+import { whenIntroSettled } from "@utils/introState";
+import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
 
 /* The world behind the page (Tristan, 2026-12-01; paintWorld.ts): fixed,
    behind everything, decorative, pointer-events none.
@@ -100,6 +96,68 @@ const toUrl = (c: Canvas) =>
       }, "image/png");
    });
 
+/** Paints the world's layers to data URLs: in a worker where there is one
+    (paint.worker.ts), so the intro and the scroll never share a thread with
+    the painting (2026-12-02); else here, in slices. */
+const createPainter = () => {
+   let worker: Worker | null = null;
+   try {
+      if (typeof Worker === "function")
+         worker = new Worker(new URL("./paint.worker.ts", import.meta.url), {
+            type: "module",
+         });
+   } catch {
+      worker = null;
+   }
+   let nextId = 0;
+   const waiting = new Map<number, (reply: PaintReply | null) => void>();
+   const settleAll = () => {
+      for (const done of waiting.values()) done(null);
+      waiting.clear();
+   };
+   if (worker) {
+      worker.onmessage = (e: MessageEvent<PaintReply>) => {
+         waiting.get(e.data.id)?.(e.data);
+         waiting.delete(e.data.id);
+      };
+      // a worker that cannot start (or fails) hands its jobs back
+      worker.onerror = () => {
+         worker?.terminate();
+         worker = null;
+         settleAll();
+      };
+   }
+   const layer = async (
+      job: PaintJob,
+      alive: () => boolean,
+   ): Promise<{ w: number; h: number; url: string } | null> => {
+      const w = worker;
+      if (w) {
+         const id = ++nextId;
+         const reply = await new Promise<PaintReply | null>((done) => {
+            waiting.set(id, done);
+            w.postMessage({ id, job });
+         });
+         if (!alive()) return null;
+         if (reply) {
+            if ("url" in reply) return reply;
+            return { w: reply.w, h: reply.h, url: await toUrl(reply) };
+         }
+      }
+      const c = await run(painterFor(job), alive);
+      if (!c) return null;
+      return { w: c.w, h: c.h, url: await toUrl(c) };
+   };
+   return {
+      layer,
+      destroy: () => {
+         worker?.terminate();
+         worker = null;
+         settleAll();
+      },
+   };
+};
+
 const show = (el: HTMLElement, url: string, w: number, h: number) => {
    el.style.backgroundImage = url ? `url(${url})` : "";
    el.style.width = `${w}px`;
@@ -148,6 +206,7 @@ const World = () => {
 
       let dead = false;
       const alive = () => !dead;
+      const painter = createPainter();
       let paintedW = 0;
       let hallReady = false;
       // Each banner's breeze pauses while it is off screen (M-2); the
@@ -323,29 +382,30 @@ const World = () => {
                : []),
          ]);
          // the flanks first: the tile is small and the light depends on it
-         const tile = await run(paintFlankTile(fw), alive);
-         if (!tile) return;
-         const url = await toUrl(tile);
-         if (dead) return;
+         const tile = await painter.layer({ kind: "flank", args: [fw] }, alive);
+         if (!tile || dead) return;
+         const { url } = tile;
          for (const el of [flankL, flankR]) {
             el.style.width = fw ? `${fw + FLANK_OVERHANG}px` : "0";
             el.style.backgroundImage = url ? `url(${url})` : "";
          }
          place();
          const farH = Math.round(vh + RATE.far * max + 200);
-         const jobs: [HTMLElement, Painting][] = [
-            [far, paintFar(vw, farH, Math.round(vh * 0.92))],
-            [top, paintTop(vw, topH)],
-            [stripA, paintStripA(vw, STRIP_A)],
-            [hall, paintHallTile(vw)],
-            [stripB, paintStripB(vw, STRIP_B)],
+         const jobs: [HTMLElement, PaintJob][] = [
+            [far, { kind: "far", args: [vw, farH, Math.round(vh * 0.92)] }],
+            [top, { kind: "top", args: [vw, topH] }],
+            [stripA, { kind: "stripA", args: [vw, STRIP_A] }],
+            [hall, { kind: "hall", args: [vw] }],
+            [stripB, { kind: "stripB", args: [vw, STRIP_B] }],
          ];
-         for (const [el, painting] of jobs) {
-            const c = await run(painting, alive);
-            if (!c) return;
-            const u = await toUrl(c);
+         for (const [i, [el, job]] of jobs.entries()) {
+            // The first screen (sky and towers) paints now; the storeys
+            // below wait until the intro is over (introState).
+            if (i === 2) await whenIntroSettled();
             if (dead) return;
-            show(el, u, c.w, c.h);
+            const c = await painter.layer(job, alive);
+            if (!c || dead) return;
+            show(el, c.url, c.w, c.h);
          }
          hall.style.backgroundSize = `${vw}px ${HALL_TILE}px`;
          hallReady = true;
@@ -387,6 +447,7 @@ const World = () => {
       ro?.observe(document.body);
       return () => {
          dead = true;
+         painter.destroy();
          window.removeEventListener("scroll", onScroll);
          window.removeEventListener("resize", onResize);
          ro?.disconnect();

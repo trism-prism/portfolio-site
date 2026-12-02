@@ -954,11 +954,12 @@ html[data-motion="reduced"] .world-light {
    font-size: 12px;
 }
 
-/* --- The nav (spec 5.4): 60 px on phones, 64 from 768; the night at 94 %
-   with a 12 px blur and a slate rule, at every scroll position. --- */
+/* --- The nav (spec 5.4): 60 px on phones, 64 from 768; the night at 96 %
+   and a slate rule, at every scroll position. No backdrop blur (2026-12-02):
+   the rain moves under it, so the blur was redone every frame, and at this
+   opacity it barely showed. --- */
 .lh-nav {
-   background: rgb(13 18 28 / 0.94);
-   backdrop-filter: blur(12px);
+   background: rgb(13 18 28 / 0.96);
    border-bottom: 1px solid var(--lh-line);
    font-family: var(--lh-body);
 }

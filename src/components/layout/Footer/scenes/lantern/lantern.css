@@ -35,6 +35,40 @@
    image-rendering: crisp-edges;
 }
 
+/* The page's rain carried into the arches (index.ts): the same sheets and
+   fall as .world-rain at the page's foot (its 0.75, fully thickened), shown
+   only through the openings by a mask, still unless the scene runs. */
+.ln-rain {
+   position: absolute;
+   inset: 0;
+   overflow: hidden;
+   pointer-events: none;
+   opacity: 0.75;
+   mask-repeat: no-repeat;
+   mask-position: 0 0;
+}
+
+.ln-rain > div {
+   position: absolute;
+   top: calc(var(--tile, 256px) * -1);
+   bottom: 0;
+   left: 0;
+   right: 0;
+   background-repeat: repeat;
+   image-rendering: pixelated;
+   will-change: transform;
+   animation: world-rain-fall var(--fall, 1.2s) linear infinite;
+   animation-play-state: paused;
+}
+
+.ln-rain[data-running] > div {
+   animation-play-state: running;
+}
+
+html[data-motion="reduced"] .ln-rain {
+   display: none;
+}
+
 .ln-figure {
    position: absolute;
    line-height: 0;
