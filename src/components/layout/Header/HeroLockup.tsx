@@ -12,6 +12,7 @@ import {
    type LanternLook,
    type LockupLight,
 } from "@utils/lockupBridge";
+import { litRainPool, placeLitRain } from "@components/world/litRain";
 import {
    LOCKUP_ART,
    NAV_BAR_HEIGHT,
@@ -20,6 +21,8 @@ import {
    type LanternPlacement,
 } from "./lockup";
 
+/** The radius of the rain the hero's lantern lights. */
+const LIT_RAIN_R = 80;
 const FACE = '400 1em "Young Serif"';
 const INK = "#ebe4d6"; // spec text
 const UNLIT = "#1b2030"; // the name before the lantern catches: half seen on the night
@@ -70,6 +73,10 @@ const HeroLockup = () => {
       let lantern: LanternLook = { state: isLockupHeld() ? "off" : "lit" };
       let fontSize = 0;
       let cancelled = false;
+      // The rain the lantern lights (litRain.ts), under the letters.
+      const pool = litRainPool(0, 0, LIT_RAIN_R);
+      pool.hidden = lantern.state !== "lit";
+      root.prepend(pool);
       let unregister: (() => void) | null = null;
 
       const draw = () => {
@@ -142,6 +149,7 @@ const HeroLockup = () => {
             width: `${place.width}px`,
             height: `${place.height + LOCKUP_ART}px`,
          });
+         placeLitRain(pool, place.glassX, place.glassY, LIT_RAIN_R);
          draw();
       };
 
@@ -192,6 +200,7 @@ const HeroLockup = () => {
             fontSize: () => fontSize,
             setLantern: (look) => {
                lantern = typeof look === "string" ? { state: look } : look;
+               pool.hidden = lantern.state !== "lit";
                draw();
             },
             setLight,
@@ -213,6 +222,7 @@ const HeroLockup = () => {
       window.addEventListener("resize", onResize);
       return () => {
          cancelled = true;
+         pool.remove();
          ro?.disconnect();
          window.removeEventListener("resize", onResize);
          unregister?.();

@@ -48,7 +48,7 @@
    mask-position: 0 0;
 }
 
-.ln-rain > div {
+.ln-rain > div:not(.lit-rain) {
    position: absolute;
    top: calc(var(--tile, 256px) * -1);
    bottom: 0;
@@ -61,8 +61,12 @@
    animation-play-state: paused;
 }
 
-.ln-rain[data-running] > div {
+.ln-rain[data-running] > div:not(.lit-rain) {
    animation-play-state: running;
+}
+
+.ln-rain:not([data-running]) .lit-rain > div {
+   animation-play-state: paused;
 }
 
 html[data-motion="reduced"] .ln-rain {

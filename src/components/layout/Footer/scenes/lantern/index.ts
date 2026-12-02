@@ -38,9 +38,11 @@ import { type Clip, clipFrame, SEATED } from "./seated";
 import { paintBanner } from "@components/world/paintWorld";
 import { RAIN as SHEETS, rainTile } from "@components/world/rain";
 import { whenIntroSettled } from "@utils/introState";
+import { litRainPool } from "@components/world/litRain";
 import "./lantern.css";
 
 const POOL = 72; // the lantern's pool radius, art pixels
+const LIT_RAIN_R = 64; // the rain a lantern lights (litRain.ts), art pixels
 const REBUILD_MS = 150;
 const STEAM_RATE = 0.18; // wisp cycles per second
 
@@ -358,6 +360,13 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
          rain.style.webkitMaskSize = `${w * ART}px ${h * ART}px`;
       }
       weatherKey = "";
+      // the rain each lantern lights (litRain.ts), in the openings too
+      for (const p of rain.querySelectorAll(".lit-rain")) p.remove();
+      rain.append(
+         ...set.layout.lanterns.map((l) =>
+            litRainPool(l.x * ART, l.y * ART, LIT_RAIN_R),
+         ),
+      );
       const now = performance.now();
       paintSetLayer(dimAt(now));
       paintWeather(now, clip === "rest");

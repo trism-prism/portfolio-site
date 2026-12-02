@@ -8,10 +8,13 @@ import {
 } from "@components/world/bridge";
 import { MEDIA_QUERIES } from "@/constants/theme";
 import { watchVisibility } from "@hooks/usePauseOffscreen";
+import { litRainPool } from "@components/world/litRain";
 
 /** The companion's ledge at the deck's right end, kept clear of the post. */
 const FACET_ROOM = 150;
 const MIN_FRIEZE = 24;
+/** The radius of the rain a balcony's lantern lights (litRain.ts). */
+const LIT_RAIN_R = 46;
 
 /* A heading's balcony (world/bridge.ts): pixel stone at 1 art px per CSS px
    under the title, its band holding the eyebrow (real text, `children`).
@@ -30,6 +33,7 @@ const SectionBridge = ({
    const boxRef = useRef<HTMLDivElement>(null);
    const bandRef = useRef<HTMLDivElement>(null);
    const canvasRef = useRef<HTMLDivElement>(null);
+   const lightsRef = useRef<HTMLDivElement>(null);
    const [frieze, setFrieze] = useState(MIN_FRIEZE);
 
    useEffect(() => {
@@ -60,7 +64,7 @@ const SectionBridge = ({
          const key = `${w}:${f}:${post}:${phone}`;
          if (!w || key === painted) return;
          painted = key;
-         const { canvas: art } = paintBridge(spec, w, f, post, phone);
+         const { canvas: art, lamps } = paintBridge(spec, w, f, post, phone);
          // Shown as a plain image (round 3): eight large live canvases cost
          // the compositor more than the same pixels as a background.
          const stage = document.createElement("canvas");
@@ -80,6 +84,25 @@ const SectionBridge = ({
          canvas.style.width = `${art.w}px`;
          canvas.style.height = `${art.h}px`;
          canvas.style.backgroundImage = `url(${stage.toDataURL("image/png")})`;
+         // Its lanterns as lights (Tristan, 2026-12-02): the rain round each
+         // catches it, and the ones hung under the eaves wash the top of the
+         // content below with their glow.
+         const lights = lightsRef.current;
+         if (lights) {
+            const sole = Math.max(...lamps.map((l) => l.y), 0);
+            lights.replaceChildren(
+               ...lamps.map((l) => litRainPool(l.x, l.y, LIT_RAIN_R)),
+               ...lamps
+                  .filter((l) => l.y >= sole - 4)
+                  .map((l) => {
+                     const g = document.createElement("div");
+                     g.className = "bridge-glow";
+                     g.style.left = `${l.x}px`;
+                     g.style.top = `${l.y}px`;
+                     return g;
+                  }),
+            );
+         }
       };
       // Painted in idle time (round 3: eight balconies measuring and
       // painting as their sections mounted held React for ~800 ms mid-
@@ -133,6 +156,12 @@ const SectionBridge = ({
          <div
             ref={canvasRef}
             className="section-bridge-art"
+            aria-hidden="true"
+            style={{ top: -BRIDGE_ABOVE }}
+         />
+         <div
+            ref={lightsRef}
+            className="section-bridge-lights"
             aria-hidden="true"
             style={{ top: -BRIDGE_ABOVE }}
          />

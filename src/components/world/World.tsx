@@ -13,6 +13,7 @@ import {
    type Painting,
 } from "./paintWorld";
 import { RAIN, rainTile } from "./rain";
+import { litRainColumn } from "./litRain";
 import { whenIntroSettled } from "@utils/introState";
 import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
 
@@ -43,6 +44,8 @@ const COLUMN = 1040;
 const SLICE_MS = 8;
 /** How far a flank lantern's light reaches past its glass (.world-glow). */
 const GLOW_REACH = 260;
+/** The radius of the rain a flank lantern lights (litRain.ts). */
+const LIT_RAIN_R = 70;
 
 /** Runs a painter in slices of about SLICE_MS, a task each. */
 const run = (painting: Painting, alive: () => boolean) =>
@@ -196,11 +199,13 @@ const World = () => {
       const flankL = q<HTMLElement>(".world-flank-l");
       const flankR = q<HTMLElement>(".world-flank-r");
       const flanks = q<HTMLElement>(".world-flanks");
+      const flankRain = q<HTMLElement>(".world-flank-rain");
       const glowsL = q<HTMLElement>(".world-light-track", lightL);
       const glowsR = q<HTMLElement>(".world-light-track", lightR);
       if (!far || !top || !stripA || !hall || !stripB || !halls || !banners)
          return;
-      if (!flankL || !flankR || !flanks || !glowsL || !glowsR) return;
+      if (!flankL || !flankR || !flanks || !glowsL || !glowsR || !flankRain)
+         return;
 
       let dead = false;
       const alive = () => !dead;
@@ -353,6 +358,30 @@ const World = () => {
                s[side] = `${fw + FLANK_LAMP_OUT}px`;
             });
          }
+         // the rain each flank lantern lights, in the flanks' own layer
+         // (behind the page, like all the rain), so it moves with them: one
+         // column a side, lit round every lantern down it
+         if (!fw) flankRain.replaceChildren();
+         else {
+            if (flankRain.childElementCount !== 2)
+               flankRain.replaceChildren(
+                  document.createElement("div"),
+                  document.createElement("div"),
+               );
+            const [l, r] = [...flankRain.children] as HTMLElement[];
+            for (const [el, x] of [
+               [l, fw + FLANK_LAMP_OUT],
+               [r, vw - fw - FLANK_LAMP_OUT],
+            ] as const)
+               litRainColumn(
+                  el,
+                  x,
+                  LIT_RAIN_R,
+                  flankH,
+                  FLANK_LAMPS,
+                  FLANK_TILE,
+               );
+         }
          onScroll();
       };
       const queuePlace = () => {
@@ -469,6 +498,7 @@ const World = () => {
             <div className="world-layer world-flanks">
                <div className="world-flank-l" />
                <div className="world-flank-r" />
+               <div className="world-flank-rain" />
             </div>
          </div>
          <div

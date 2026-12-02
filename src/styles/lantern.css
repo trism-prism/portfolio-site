@@ -534,6 +534,12 @@ html[data-motion="reduced"] .world-banner {
    left: 0;
 }
 
+/* The flank lanterns' lit rain (World.tsx, litRain.ts). */
+.world-flanks > .world-flank-rain {
+   left: 0;
+   right: 0;
+}
+
 /* The right flank is the left one mirrored. */
 .world-flank-r {
    right: 0;
@@ -578,6 +584,40 @@ html[data-motion="reduced"] .world-banner {
 }
 
 html[data-motion="reduced"] .world-rain {
+   display: none;
+}
+
+/* Rain lit by a lantern (litRain.ts): a soft disc round the glass where
+   the drops catch its light, falling on the compositor. */
+.lit-rain {
+   position: absolute;
+   overflow: hidden;
+   pointer-events: none;
+}
+
+.lit-rain:not(.lit-rain-column) {
+   mask-image: radial-gradient(
+      circle,
+      #000 0,
+      rgb(0 0 0 / 0.75) 38%,
+      rgb(0 0 0 / 0.3) 58%,
+      transparent 72%
+   );
+}
+
+.lit-rain > div {
+   position: absolute;
+   top: calc(var(--tile, 192px) * -1);
+   bottom: 0;
+   left: 0;
+   right: 0;
+   background-repeat: repeat;
+   image-rendering: pixelated;
+   will-change: transform;
+   animation: world-rain-fall var(--fall, 0.6s) linear infinite;
+}
+
+html[data-motion="reduced"] .lit-rain {
    display: none;
 }
 

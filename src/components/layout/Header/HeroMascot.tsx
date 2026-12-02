@@ -9,6 +9,7 @@ import { loadImage, pixels } from "@components/mascot/pixels";
 import { frameAt } from "@components/mascot/spritePlayer";
 import { createCrystalPlatform } from "@components/world/crystalPlatform";
 import { towerFace } from "@components/world/paintWorld";
+import { whenLockup } from "@utils/lockupBridge";
 import {
    bayer,
    drawSpelled,
@@ -245,11 +246,46 @@ const HeroMascot = ({
                },
                fx,
             );
+            if (place === "ledge" && lamp) rimLight(img.data, lamp);
          }
          sg.putImageData(img, 0, 0);
          ctx.imageSmoothingEnabled = false;
          ctx.clearRect(0, 0, canvas.width, canvas.height);
          ctx.drawImage(stage, 0, 0, canvas.width, canvas.height);
+      };
+
+      // The name's lantern lights Facet on the T (Tristan, 2026-12-02): the
+      // edges facing the glass take its cyan, nearest strongest, and a
+      // faint wash the rest. The glass in stage px, found when placed.
+      let lamp: { x: number; y: number } | null = null;
+      let lockupGlass: (() => { x: number; y: number }) | null = null;
+      void whenLockup(4000).then((h) => {
+         lockupGlass = h ? () => h.glass() : null;
+         shown = "";
+         position();
+      });
+      const RIM: readonly number[] = [127, 227, 255];
+      const REACH = 220; // stage px
+      const rimLight = (d: Uint8ClampedArray, at: { x: number; y: number }) => {
+         const a = (x: number, y: number) =>
+            x < 0 || y < 0 || x >= STAGE_W || y >= STAGE_H
+               ? 0
+               : d[(y * STAGE_W + x) * 4 + 3];
+         for (let y = 0; y < STAGE_H; y++)
+            for (let x = 0; x < STAGE_W; x++) {
+               const i = (y * STAGE_W + x) * 4;
+               if (!d[i + 3]) continue;
+               const dx = at.x - x;
+               const dy = at.y - y;
+               const dist = Math.hypot(dx, dy);
+               const near = 1 - dist / REACH;
+               if (near <= 0) continue;
+               const sx = Math.round(dx / dist);
+               const sy = Math.round(dy / dist);
+               const k = a(x + sx, y + sy) ? 0.12 * near : 0.8 * near;
+               for (let c = 0; c < 3; c++)
+                  d[i + c] = d[i + c] + (RIM[c] - d[i + c]) * k;
+            }
       };
 
       const position = () => {
@@ -260,6 +296,16 @@ const HeroMascot = ({
             width: `${STAGE_W * art}px`,
             height: `${STAGE_H * art}px`,
          });
+         const g = lockupGlass?.();
+         if (g) {
+            const r = canvas.getBoundingClientRect();
+            lamp = r.width
+               ? {
+                    x: Math.round((g.x - r.left) / art),
+                    y: Math.round((g.y - r.top) / art),
+                 }
+               : null;
+         }
       };
 
       const apply = (r: RoutineFrame) => {
