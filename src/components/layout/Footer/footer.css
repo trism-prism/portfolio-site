@@ -5,7 +5,10 @@
    arrives). */
 .footer {
    position: relative;
-   background: linear-gradient(transparent, var(--lh-abyss) 300px);
+   /* clear over the scene (300 px), where it rises out of Contact's wall
+      (the architecture, round 6: the ground floor's wall runs on down into
+      the arcade); the night below it */
+   background: linear-gradient(transparent 300px, var(--lh-abyss) 300px);
 }
 
 /* The scene fills this box. pan-y leaves vertical scrolling to the page;

@@ -6,11 +6,12 @@
    - about, experience, education, skills, projects, services (Focus
      Areas), stats: built by tools/facet/gs_build.py from PixelLab runs,
      with their breath and props drawn there. Round 5 (Tristan,
-     2026-12-02): About plays a handheld game on its bench (hover: holds it
-     out to you); Experience rests with a lantern staff (hover: lifts the
-     lantern, turns to you); Education reads a floating book (hover: closes
-     it and waves); Focus Areas gazes into a scrying orb (hover: lifts it to
-     you); Skills leans on a pinnacle, a rune tile over its palm (hover: it
+     2026-12-02): About journals on its bench (hover: lifts the quill and
+     looks off into the distance); Experience sharpens its sword with a
+     whetstone (hover: stops and looks up at you); Education reads a
+     floating book (hover: closes it and waves); Focus Areas ponders the orb
+     on its palm (hover: it flares, light swirling round it, and Facet leans
+     back); Skills leans on a pinnacle, a rune tile over its palm (hover: it
      rises and fans into three); Projects kneels at an anvil hammering an
      iridescent shard (hover: looks up and waves).
    Since the architecture (round 5) every host is on its section's

@@ -36,6 +36,7 @@ export type BenchKind = "bridge" | "shaft" | "iron" | "street";
     lowest pixel comes to rest on the walkway (measured from the sheets). */
 export const SEAT: Record<string, number> = {
    about: 39,
+   experience: 39,
    education: 39,
    services: 39,
    stats: 36,

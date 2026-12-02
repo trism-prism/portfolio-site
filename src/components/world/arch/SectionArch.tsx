@@ -14,19 +14,21 @@ import {
 } from "./benches";
 import Mascot from "@components/ui/Mascot";
 import { PLACE_SHEETS, isPerch } from "@components/mascot/places";
-import type { ContentSectionId } from "@/constants/sections";
+import { CONTENT_SECTIONS, type ContentSectionId } from "@/constants/sections";
 import {
    ARCH_KIND,
    BAYS_MIN,
    IRON_HANG,
    PILASTER,
    fieldOf,
-   paintBayBottom,
    paintBayTop,
    paintIronBottom,
    paintIronTop,
-   paintViaductBottom,
    paintViaductTop,
+   paintArcade,
+   paintGreatArch,
+   paintWallDown,
+   piersFor,
    withPerch,
    type ArchKind,
    type Cap,
@@ -100,32 +102,93 @@ const perchOf = (
    return { at, seat: 0, spec: { x: at, piece: null } as PerchSpec };
 };
 
+/** The sections in page order: each structure's neighbours decide how it
+    meets them (sections.ts, "how the structures hold together"). */
+const ORDER = CONTENT_SECTIONS.map((c) => c.id as string);
+const neighbour = (id: string, d: -1 | 1) => {
+   const i = ORDER.indexOf(id);
+   return i < 0 ? null : (ORDER[i + d] ?? (d > 0 ? "footer" : null));
+};
+const kindOf = (id: string | null) =>
+   id && id in ARCH_KIND ? ARCH_KIND[id] : null;
+type Bottom = "arcade" | "great" | "down" | "truss";
+/** What is below a structure: an arcade down onto the next storey (the
+    viaduct's tiers, the building's storeys), a great arch to the towers, the
+    wall down to the street, or a girder's truss. */
+const bottomOf = (id: string): Bottom => {
+   const k = kindOf(id);
+   const next = neighbour(id, 1);
+   const nk = kindOf(next);
+   if (k === "iron") return "truss";
+   if (next === "footer") return "down";
+   if (k === "viaduct") return nk === "viaduct" ? "arcade" : "great";
+   return nk === "bay" && next !== "contact" ? "arcade" : "great";
+};
+/** The arcade's piers that come down onto `id`'s walkway, if any. */
+const piersOnto = (id: string, w: number, content: number, phone: boolean) => {
+   const prev = neighbour(id, -1);
+   if (!prev || bottomOf(prev) !== "arcade") return null;
+   const k = kindOf(id) ?? "bay";
+   return piersFor(
+      w,
+      content,
+      phone,
+      perchOf(id, k, w, content, phone)?.at ?? null,
+   );
+};
+
 const caps = (
    id: string,
    kind: ArchKind,
    w: number,
    content: number,
    phone: boolean,
+   gap: number,
+   down: number,
 ) =>
-   once(`caps:${id}:${kind}:${w}:${content}:${phone}`, () => {
+   once(`caps:${id}:${kind}:${w}:${content}:${phone}:${gap}:${down}`, () => {
       const perch = perchOf(id, kind, w, content, phone);
+      const onto = piersOnto(id, w, content, phone);
       let top: Cap =
          kind === "viaduct"
-            ? paintViaductTop(w, content, phone)
+            ? paintViaductTop(w, content, phone, onto)
             : kind === "iron"
               ? paintIronTop(w, content, phone)
-              : paintBayTop(w);
+              : paintBayTop(w, onto, phone);
       const walk0 = kind === "iron" ? GIRDER_TOP : top.reach;
       const reach0 = top.reach;
       if (perch) top = withPerch(kind, top, perch.spec, phone);
       // the walkway's row, from the section's top edge
       const walk = walk0 + (top.reach - reach0) - top.reach;
+      const b = bottomOf(id);
+      const next = neighbour(id, 1);
       const bottom =
-         kind === "viaduct"
-            ? paintViaductBottom(w, content, phone)
-            : kind === "iron"
-              ? paintIronBottom(w, phone)
-              : paintBayBottom(w);
+         b === "truss"
+            ? paintIronBottom(w, phone)
+            : b === "down"
+              ? paintWallDown(w, down, content, phone)
+              : b === "great"
+                ? paintGreatArch(w, content, phone)
+                : paintArcade(
+                     w,
+                     gap,
+                     piersFor(
+                        w,
+                        content,
+                        phone,
+                        next
+                           ? (perchOf(
+                                next,
+                                kindOf(next) ?? "bay",
+                                w,
+                                content,
+                                phone,
+                             )?.at ?? null)
+                           : null,
+                     ),
+                     content,
+                     phone,
+                  );
       const pair = [top, bottom].map((c) => ({
          url: toUrl(c.art),
          w: c.art.w,
@@ -186,7 +249,25 @@ const SectionArch = ({
          const phone = !!globalThis.matchMedia?.(MEDIA_QUERIES.mobile).matches;
          const gutter = parseFloat(getComputedStyle(root).paddingLeft) || 16;
          const content = Math.min(w - gutter * 2, MAX_WIDTH);
-         const key = `${w}:${content}:${phone}:${h}`;
+         // the gap to the next structure (both paddings), and for the
+         // ground floor, the way down into the footer's arcade
+         const pad = root.parentElement
+            ? parseFloat(getComputedStyle(root.parentElement).paddingBottom) ||
+              0
+            : 0;
+         const gap = Math.round(pad * 2);
+         const footer = document.querySelector("footer");
+         const down = footer
+            ? Math.max(
+                 0,
+                 Math.round(
+                    footer.getBoundingClientRect().top -
+                       root.getBoundingClientRect().bottom +
+                       96,
+                 ),
+              )
+            : 0;
+         const key = `${w}:${content}:${phone}:${h}:${gap}:${down}`;
          if (key === painted) return;
          painted = key;
          installRootArt(w, content);
@@ -195,7 +276,7 @@ const SectionArch = ({
             bottom: b,
             walk,
             perch: place,
-         } = caps(id, kind, w, content, phone);
+         } = caps(id, kind, w, content, phone, gap, down);
          showArt(top, t.url, t.w, t.h);
          top.style.top = `${-t.reach}px`;
          showArt(bottom, b.url, b.w, b.h);

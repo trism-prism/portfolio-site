@@ -16,7 +16,6 @@
    (frames()). */
 
 import {
-   FOG,
    INSET,
    INSET_TABLET,
    IRON,
@@ -367,6 +366,7 @@ export const paintViaductTop = (
    w: number,
    content: number,
    phone: boolean,
+   piers: readonly number[] | null = null,
 ): Cap => {
    const shaft = phone ? 14 : 24;
    const lampH = lampStandardHeight(shaft, !phone);
@@ -394,6 +394,12 @@ export const paintViaductTop = (
       }
    }
    const { x0, x1, margin } = fieldOf(w, content);
+   if (piers) {
+      // the lower tier: the upper tier's piers stand on this deck, so the
+      // balustrade stops at each, and the light hangs in their arches
+      openAt(p, piers, pierW(phone), deck);
+      return { art: p, lamps: [], reach: H - 4 };
+   }
    const posts = phone
       ? [Math.round(w * 0.82)]
       : margin >= 40
@@ -412,74 +418,12 @@ export const paintViaductTop = (
    return { art: p, lamps, reach: H - 4 };
 };
 
-/** Below a viaduct: a stringcourse, then pointed arches springing from
-    piers under the pilasters, open onto the city; lanterns hang in them. */
-export const paintViaductBottom = (
-   w: number,
-   content: number,
-   phone: boolean,
-): Cap => {
-   const H = phone ? 76 : 104;
-   const p = px(w, H);
-   const s = NEAR;
-   for (let y = 0; y < H; y++)
-      for (let x = 0; x < w; x++) set(p, x, y, ashlar(s, x, y, 4));
-   const { x0, x1, margin } = fieldOf(w, content);
-   // piers: under the pilasters, the bays between split evenly
-   const pw = phone ? 16 : 24;
-   const piers: number[] = [];
-   const span = phone ? 120 : 190;
-   const inner = x1 - x0;
-   const n = Math.max(1, Math.round(inner / span));
-   for (let i = 0; i <= n; i++) piers.push(Math.round(x0 + (inner * i) / n));
-   for (let x = x0 - inner / n; x > -span; x -= inner / n)
-      piers.unshift(Math.round(x));
-   for (let x = x1 + inner / n; x < w + span; x += inner / n)
-      piers.push(Math.round(x));
-   const lamps: Lamp[] = [];
-   const top = 10;
-   for (let i = 0; i < piers.length - 1; i++) {
-      const a = (piers[i + 1] - piers[i] - pw) / 2;
-      if (a < 6) continue;
-      const cx = Math.round((piers[i] + piers[i + 1]) / 2);
-      const R = a * 1.22;
-      const rise = archRise(a, R);
-      const spring = top + 8 + Math.round(rise);
-      const inO = lancetIn(cx, spring, a, R, H + 40);
-      for (let y = top; y < H; y++)
-         for (let x = Math.floor(cx - a - 1); x <= cx + a + 1; x++)
-            if (inO(x, y)) clearPx(p, x, y);
-      ringArch(p, s, cx, spring, Math.round(a), R, H + 40, null, phone ? 4 : 5);
-      // a lantern from the crown of every other arch inside the field
-      const crown = Math.round(spring - rise);
-      if (!phone && cx > x0 && cx < x1 && i % 2 === 0) {
-         const g = hang(p, cx, crown + 6, 8);
-         lamps.push({ x: g.x, y: g.y, r: 60 });
-      }
-   }
-   // pier faces
-   for (const x of piers)
-      for (let y = top + 6; y < H; y++) {
-         if (!get(p, x - pw / 2, y)) continue;
-         set(p, x - Math.round(pw / 2), y, s.lit);
-         set(p, x + Math.round(pw / 2) - 1, y, s.shade);
-      }
-   stringcourse(p, s, 0, w, 0);
-   // the piers fade into the fog below
-   for (let y = H - 30; y < H; y++)
-      for (let x = 0; x < w; x++) {
-         const c = get(p, x, y);
-         if (!c) continue;
-         const t = (y - (H - 30)) / 30;
-         if (bayer(x, y) < t * 0.9) set(p, x, y, mix(c, FOG, 0.6));
-      }
-   light(p, lamps);
-   void margin;
-   return { art: p, lamps, reach: H };
-};
-
 /** Above a bay: a moulded cornice with dentils, iron cresting on top. */
-export const paintBayTop = (w: number): Cap => {
+export const paintBayTop = (
+   w: number,
+   piers: readonly number[] | null = null,
+   phone = false,
+): Cap => {
    const H = 16;
    const p = px(w, H);
    const s = NEAR;
@@ -507,38 +451,9 @@ export const paintBayTop = (w: number): Cap => {
       set(p, x, 1, IRON.edge, TAG.light);
       set(p, x, 0, IRON.mid, TAG.light);
    }
+   // under a loggia, its piers stand on this cornice: the cresting stops
+   if (piers) openAt(p, piers, pierW(phone), 5);
    return { art: p, lamps: [], reach: 5 };
-};
-
-/** Below a bay: a stringcourse and a corbel table of small pointed arches. */
-export const paintBayBottom = (w: number): Cap => {
-   const H = 18;
-   const p = px(w, H);
-   const s = NEAR;
-   stringcourse(p, s, 0, w, 0, false);
-   for (let x = 0; x < w; x += 14) {
-      const cx = x + 7;
-      const inO = lancetIn(cx, 10, 5, 7, 16);
-      for (let y = 3; y < 12; y++)
-         for (let xx = x; xx < x + 14; xx++)
-            set(
-               p,
-               xx,
-               y,
-               inO(xx, y)
-                  ? s.soffit
-                  : y < 5
-                    ? s.ring[1]
-                    : xx - x < 2 || xx - x > 11
-                      ? s.ring[0]
-                      : s.stone[0],
-            );
-      for (let y = 10; y < 16; y++) {
-         set(p, x, y, y === 15 ? s.blockUnder : s.block);
-         set(p, x + 1, y, s.blockUnder);
-      }
-   }
-   return { art: p, lamps: [], reach: H };
 };
 
 const girder = (p: Px, w: number, g0: number, g1: number) => {
@@ -735,4 +650,217 @@ export const withPerch = (
       }
    void phone;
    return cap;
+};
+
+/* ---------- how the structures hold together (Tristan, 2026-12-02) ----------
+   Every support goes down until something carries it or covers it; nothing
+   stops in the air. The page's story, top to bottom:
+   - Bridges: About is the upper tier of a two-tier viaduct between the
+     framing towers; its arcade's piers stand on Experience's deck.
+     Experience, the lower tier, spans tower to tower on one great arch
+     (its underside below it), so nothing under it needs a footing.
+   - Shafts: Education to Achievements is one building between the towers,
+     its roof cornice at Education; each storey is joined to the next by a
+     loggia whose piers stand on the cornice below; the block rests on a
+     great arch under Achievements.
+   - Foundations: the iron girders each span tower to tower.
+   - Street: Contact is the ground floor; its wall goes down into the
+     footer's arcade, at the street. */
+
+export const pierW = (phone: boolean) => (phone ? 14 : 22);
+
+/** Clears what stands on a walkway (a rail, cresting: TAG.light) above
+    `row` where piers come down onto it. */
+const openAt = (p: Px, piers: readonly number[], pw: number, row: number) => {
+   for (const cx of piers)
+      for (let y = 0; y < row; y++)
+         for (
+            let x = Math.round(cx - pw / 2) - 3;
+            x <= Math.round(cx + pw / 2) + 3;
+            x++
+         )
+            if (x >= 0 && x < p.w && p.tag[y * p.w + x] === TAG.light)
+               clearPx(p, x, y);
+};
+
+/** Where an arcade's piers stand, across the whole width (past the screen
+    edges): at the content field's edges, evenly between, and on out into
+    the margins; never where a host sits on the walkway below (`avoid`). */
+export const piersFor = (
+   w: number,
+   content: number,
+   phone: boolean,
+   avoid: number | null,
+) => {
+   const { x0, x1 } = fieldOf(w, content);
+   const a = phone ? Math.max(6, x0 + 6) : x0 - PILASTER / 2;
+   const b = phone ? Math.min(w - 6, x1 - 6) : x1 + PILASTER / 2;
+   const n = Math.max(1, Math.round((b - a) / (phone ? 180 : 250)));
+   const step = (b - a) / n;
+   const xs: number[] = [];
+   for (let x = a - step; x > -step; x -= step) xs.push(x);
+   for (let i = 0; i <= n; i++) xs.push(a + step * i);
+   for (let x = b + step; x < w + step; x += step) xs.push(x);
+   return xs
+      .map(Math.round)
+      .filter((x) => avoid === null || Math.abs(x - avoid) > (phone ? 64 : 86))
+      .sort((m, k) => m - k);
+};
+
+/** The gap below a storey filled by an arcade, `h` tall: a stringcourse
+    under the storey above, pointed arches open onto the city, and the piers
+    going all the way down onto the walkway below (their plinths on it).
+    Lanterns hang in some arches. */
+export const paintArcade = (
+   w: number,
+   h: number,
+   piers: readonly number[],
+   content: number,
+   phone: boolean,
+): Cap => {
+   const p = px(w, h);
+   const s = NEAR;
+   const pw = pierW(phone);
+   for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) set(p, x, y, ashlar(s, x, y, 4));
+   const { x0, x1 } = fieldOf(w, content);
+   const lamps: Lamp[] = [];
+   const ext = [
+      piers[0] - (piers[1] - piers[0] || w),
+      ...piers,
+      piers[piers.length - 1] +
+         (piers[piers.length - 1] - piers[piers.length - 2] || w),
+   ];
+   for (let i = 0; i < ext.length - 1; i++) {
+      const a = (ext[i + 1] - ext[i] - pw) / 2;
+      if (a < 6) continue;
+      const cx = Math.round((ext[i] + ext[i + 1]) / 2);
+      const R = a * 1.18;
+      const rise = archRise(a, R);
+      const spring = Math.min(h - 24, 12 + Math.round(rise));
+      const inO = lancetIn(cx, spring, a, R, h + 10);
+      for (let y = 0; y < h; y++)
+         for (let x = Math.floor(cx - a - 1); x <= cx + a + 1; x++)
+            if (inO(x, y)) clearPx(p, x, y);
+      ringArch(p, s, cx, spring, Math.round(a), R, h + 10, null, phone ? 4 : 5);
+      const crown = Math.round(spring - rise);
+      if (cx > x0 && cx < x1 && i % 2 === 1 && crown + 40 < h - 20) {
+         const g = hang(p, cx, crown + 6, 8);
+         lamps.push({ x: g.x, y: g.y, r: 60 });
+      }
+   }
+   // the piers: lit and shaded faces, impost blocks, plinths on the walkway
+   for (const cx of piers) {
+      const l = Math.round(cx - pw / 2);
+      for (let y = 6; y < h; y++)
+         for (let x = l; x < l + pw; x++) {
+            let c = ashlar(s, x, y, 6, 11, 6);
+            if (x === l) c = s.lit;
+            else if (x === l + pw - 1) c = s.shade;
+            set(p, x, y, c);
+         }
+      for (let x = l - 3; x < l + pw + 3; x++) {
+         set(p, x, h - 7, s.blockTop);
+         for (let y = h - 6; y < h; y++)
+            set(
+               p,
+               x,
+               y,
+               x === l - 3 ? s.lit : x === l + pw + 2 ? s.shade : s.block,
+            );
+      }
+   }
+   stringcourse(p, s, 0, w, 0);
+   light(p, lamps);
+   return { art: p, lamps, reach: h };
+};
+
+/** The underside of a great arch spanning tower to tower beneath a
+    structure: the spandrel wall, a pointed ring of voussoirs, the soffit;
+    open below. Its springings are in the towers, past the screen's edges. */
+export const paintGreatArch = (
+   w: number,
+   content: number,
+   phone: boolean,
+): Cap => {
+   const H = phone ? 84 : 120;
+   const p = px(w, H);
+   const s = NEAR;
+   const cx = w / 2;
+   const apex = phone ? 14 : 18;
+   const ring = phone ? 9 : 13;
+   // two circular arcs meeting at a point: near flat by the crown, falling
+   // ever faster toward the springings in the towers
+   const curve = (x: number) => {
+      const t = Math.min(1, Math.abs(x - cx) / (w * 0.56));
+      return (
+         apex +
+         (H - ring - 8 - apex) * (0.18 * t + 0.82 * (1 - Math.sqrt(1 - t * t)))
+      );
+   };
+   const lamps: Lamp[] = [];
+   for (let x = 0; x < w; x++) {
+      const yc = Math.round(curve(x));
+      for (let y = 0; y < Math.min(H, yc); y++)
+         set(p, x, y, ashlar(s, x, y, 4));
+      for (let y = yc; y < Math.min(H, yc + ring); y++) {
+         const j = Math.floor((x + (y - yc) * (x < cx ? 1 : -1) * 0.5) / 11);
+         const joint = (x + (y - yc) * (x < cx ? 1 : -1) * 0.5) % 11 < 1;
+         set(
+            p,
+            x,
+            y,
+            joint
+               ? s.ringJoint
+               : y === yc
+                 ? s.blockTop
+                 : j % 2
+                   ? s.ring[0]
+                   : s.ring[1],
+         );
+      }
+      for (let y = yc + ring; y < Math.min(H, yc + ring + 3); y++)
+         set(p, x, y, s.soffit);
+   }
+   stringcourse(p, s, 0, w, 0);
+   const { x0, x1 } = fieldOf(w, content);
+   if (!phone)
+      for (const lx of [
+         Math.round(x0 + (x1 - x0) * 0.25),
+         Math.round(x0 + (x1 - x0) * 0.75),
+      ]) {
+         const top = Math.round(curve(lx)) + ring + 3;
+         if (top + 30 < H + 30) {
+            const g = hang(p, lx, top, 6);
+            lamps.push({ x: g.x, y: g.y, r: 60 });
+         }
+      }
+   light(p, lamps);
+   return { art: p, lamps, reach: H };
+};
+
+/** The ground floor's wall going on down past its last storey to the
+    street (the footer's arcade), `h` tall: dressed stone, a stringcourse,
+    lit windows. */
+export const paintWallDown = (
+   w: number,
+   h: number,
+   content: number,
+   phone: boolean,
+): Cap => {
+   const p = px(w, Math.max(1, h));
+   const s = NEAR;
+   for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+         set(p, x, y, y > h - 40 ? rustic(s, x, y) : ashlar(s, x, y, 1));
+   stringcourse(p, s, 0, w, 0, false);
+   if (h > 60) stringcourse(p, s, 0, w, h - 44);
+   const { x0, x1 } = fieldOf(w, content);
+   if (h > 120)
+      for (const f of phone ? [0.5] : [0.15, 0.5, 0.85]) {
+         const cx = Math.round(x0 + (x1 - x0) * f);
+         lancet(p, s, cx - 6, 30, 3, 7, Math.min(h - 56, 30 + 46));
+         lancet(p, s, cx + 6, 30, 3, 7, Math.min(h - 56, 30 + 46));
+      }
+   return { art: p, lamps: [], reach: h };
 };

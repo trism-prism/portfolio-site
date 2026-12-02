@@ -114,49 +114,49 @@
          }
       },
       "host-about": {
-         "frames": 15,
-         "frameWidth": 100,
-         "frameHeight": 114,
+         "frames": 11,
+         "frameWidth": 92,
+         "frameHeight": 115,
          "clips": {
             "rest": {
                "start": 0,
                "frames": 4,
-               "hold": [600, 600, 600, 600],
+               "hold": [700, 700, 700, 900],
                "sequence": [0, 1, 2, 3]
             },
             "gesture": {
                "start": 4,
-               "frames": 11,
-               "hold": [100, 100, 110, 120, 140, 700, 140, 120, 110, 100, 100]
+               "frames": 7,
+               "hold": [120, 130, 150, 1500, 150, 130, 120]
             }
          },
          "kind": "seat",
          "anchor": {
-            "x": 50,
-            "y": 73
+            "x": 47,
+            "y": 74
          }
       },
       "host-experience": {
          "frames": 9,
-         "frameWidth": 95,
-         "frameHeight": 110,
+         "frameWidth": 103,
+         "frameHeight": 115,
          "clips": {
             "rest": {
                "start": 0,
                "frames": 4,
-               "hold": [750, 750, 750, 750],
+               "hold": [260, 220, 260, 220],
                "sequence": [0, 1, 2, 3]
             },
             "gesture": {
                "start": 4,
                "frames": 5,
-               "hold": [140, 160, 1100, 160, 140]
+               "hold": [140, 160, 1600, 160, 140]
             }
          },
-         "kind": "stand",
+         "kind": "seat",
          "anchor": {
-            "x": 52,
-            "y": 108
+            "x": 49,
+            "y": 74
          }
       },
       "host-education": {
@@ -206,26 +206,26 @@
          }
       },
       "host-focus": {
-         "frames": 15,
-         "frameWidth": 114,
-         "frameHeight": 116,
+         "frames": 14,
+         "frameWidth": 98,
+         "frameHeight": 115,
          "clips": {
             "rest": {
                "start": 0,
                "frames": 4,
-               "hold": [650, 650, 650, 650],
+               "hold": [750, 750, 750, 750],
                "sequence": [0, 1, 2, 3]
             },
             "gesture": {
                "start": 4,
-               "frames": 11,
-               "hold": [100, 100, 110, 120, 140, 700, 140, 120, 110, 100, 100]
+               "frames": 10,
+               "hold": [140, 150, 150, 160, 160, 170, 170, 180, 170, 140]
             }
          },
          "kind": "seat",
          "anchor": {
-            "x": 55,
-            "y": 75
+            "x": 44,
+            "y": 74
          }
       },
       "host-stats": {
