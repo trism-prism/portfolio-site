@@ -22,6 +22,7 @@ import { loadImage, pixels } from "./pixels";
 import { clipLength, PLACE_SHEETS, placeFrame, type PerchId } from "./places";
 import { backingScale } from "./spritePlayer";
 import { drawSpelled, PAD, type SpellFx } from "./spell";
+import { createConstellation } from "./constellation";
 
 const SRC: Record<PerchId, string> = {
    about: aboutSrc,
@@ -79,6 +80,10 @@ export const createPerchPlayer = (
    let raf = 0;
    let drawn = "";
    let over = false; // the pointer is on the figure
+   // Focus Areas weaves a constellation over the figure (constellation.ts),
+   // from the raised fingertip (in the sheet's frame).
+   const weave = id === "services" ? createConstellation() : null;
+   const TIP = [PAD.l + 82, PAD.t + 2] as const;
 
    const inView = () => {
       const r = box.getBoundingClientRect();
@@ -115,7 +120,9 @@ export const createPerchPlayer = (
               : gestureAt >= 0
                 ? placeFrame(clips.gesture, now - gestureAt, false)
                 : placeFrame(clips.rest, now - restAt, true);
-      const key = `${frame}:${fx.kind}:${fx.t.toFixed(3)}:${canvas.width}`;
+      // the constellation moves on its own: redraw at 30 fps while it shows
+      const tick30 = weave && fx.kind === "none" ? Math.floor(now / 33) : 0;
+      const key = `${frame}:${fx.kind}:${fx.t.toFixed(3)}:${canvas.width}:${tick30}:${over}`;
       if (key === drawn) return;
       drawn = key;
       img.data.fill(0);
@@ -137,6 +144,31 @@ export const createPerchPlayer = (
          },
          fx,
       );
+      if (weave && fx.kind === "none") {
+         const d = img.data;
+         const put = (
+            x: number,
+            y: number,
+            rgb: readonly number[],
+            a: number,
+         ) => {
+            if (x < 0 || y < 0 || x >= w || y >= h || a <= 0) return;
+            const i = (y * w + x) * 4;
+            const k = Math.min(1, a);
+            const under = d[i + 3] / 255;
+            d[i] = rgb[0] * k + d[i] * (1 - k) * under;
+            d[i + 1] = rgb[1] * k + d[i + 1] * (1 - k) * under;
+            d[i + 2] = rgb[2] * k + d[i + 2] * (1 - k) * under;
+            d[i + 3] = Math.max(d[i + 3], Math.round(255 * k));
+         };
+         const g =
+            gestureAt >= 0
+               ? Math.min(1, (now - gestureAt) / clipLength(clips.gesture))
+               : reduced && over
+                 ? 1
+                 : -1;
+         weave.draw(put, TIP, now, reduced && !over ? -1 : g, reduced);
+      }
       sg.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);

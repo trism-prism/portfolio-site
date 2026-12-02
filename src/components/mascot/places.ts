@@ -8,7 +8,8 @@
      with their breath and props drawn there. About sketches in a book and
      shows the page (a glowing doodle on it); Projects kneels at an anvil
      hammering an iridescent shard, prism sparks at each strike, and on
-     hover looks up and waves (Tristan, 2026-12-01).
+     hover looks up and waves; Focus Areas weaves constellations from a raised
+     fingertip, drawn live by constellation.ts (Tristan, 2026-12-01).
 
    Pure. */
 

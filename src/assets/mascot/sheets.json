@@ -216,26 +216,26 @@
          }
       },
       "host-focus": {
-         "frames": 9,
-         "frameWidth": 110,
-         "frameHeight": 104,
+         "frames": 7,
+         "frameWidth": 91,
+         "frameHeight": 97,
          "clips": {
             "rest": {
                "start": 0,
-               "frames": 4,
-               "hold": [600, 600, 600, 600],
-               "sequence": [0, 1, 2, 3]
+               "frames": 2,
+               "hold": [1400, 1400],
+               "sequence": [0, 1]
             },
             "gesture": {
-               "start": 4,
+               "start": 2,
                "frames": 5,
-               "hold": [100, 100, 900, 140, 120]
+               "hold": [110, 120, 900, 120, 110]
             }
          },
-         "kind": "stand",
+         "kind": "seat",
          "anchor": {
-            "x": 97,
-            "y": 102
+            "x": 39,
+            "y": 56
          }
       },
       "host-stats": {
