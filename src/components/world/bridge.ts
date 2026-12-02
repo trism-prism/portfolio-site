@@ -1,29 +1,22 @@
-/* A section heading's bridge (Tristan, 2026-12-01): a span of the world's
-   stone in front of the page, the heading's base. Its deck is the line the
-   title stands on and Facet perches on (right end); its face carries a
-   carved band for the eyebrow (the eyebrow's text is the page's own, laid
-   over the band); below it hang lanterns. Each section has its own kind,
-   so the descent varies:
-   - arch: one long shallow arch under the span, a voussoir ring;
-   - corbels: a corbel table under a flat span, gargoyles at its ends;
-   - arcade: a row of small round arches;
-   - swags: chains slung in swags under a slim span;
-   - turret: the arch, ending in a small turret under Facet, its window lit.
-   Extras: banners hung under the span, a prism crystal in a sconce, and a
-   lantern on a post on the deck where the title leaves room, whose light
-   glints on the wet deck as the footer's lanterns do on its floor.
-   Pure and deterministic (P-6); painted once per width. */
+/* A section heading's balcony (Tristan, 2026-12-01, round 3): a slab of the
+   world's stone whose top is the title's line, the eyebrow carved into its
+   face (the eyebrow's text is the page's own, laid over the band), a
+   moulded lip, corbels under it with lanterns hung from them, and a short
+   balustrade at the right end that the companion stands in front of (the
+   companion's layer sits above this one, so nothing ever covers it). Each
+   section varies by its decoration, not its form: urns on the balustrade's
+   end posts, a banner hung from the slab, a prism crystal in a sconce, a
+   cage lamp. Where the title leaves room a lantern stands on the deck and
+   its light glints on the wet stone. Pure and deterministic (P-6); painted
+   once per width. */
 
 import { IRON } from "@components/lantern/lanternArt";
 import {
    ashlar,
    banner,
-   gargoyle,
    hangLantern,
-   lancet,
    light,
    make,
-   mod,
    put,
    sconce,
    stoneAt,
@@ -33,38 +26,37 @@ import {
 } from "./paintWorld";
 import { bayer, hex, noise } from "./stone";
 
-export type BridgeKind = "arch" | "corbels" | "arcade" | "swags" | "turret";
-
 export interface BridgeSpec {
-   kind: BridgeKind;
-   banners?: boolean;
-   sconce?: boolean;
+   urns?: boolean;
+   banner?: boolean;
+   crystal?: boolean;
+   cage?: boolean;
+   /** where the corbel lantern hangs, as a share of the width */
+   lantern?: number;
 }
 
-/** Each section's bridge. */
+/** Each section's decoration. */
 export const BRIDGES: Record<string, BridgeSpec> = {
-   about: { kind: "arch" },
-   experience: { kind: "corbels", banners: true },
-   education: { kind: "arcade" },
-   skills: { kind: "swags", sconce: true },
-   projects: { kind: "turret" },
-   services: { kind: "arch", banners: true },
-   stats: { kind: "corbels", sconce: true },
-   contact: { kind: "arcade", banners: true },
+   about: { urns: true, lantern: 0.3 },
+   experience: { banner: true, lantern: 0.55 },
+   education: { cage: true, lantern: 0.25 },
+   skills: { crystal: true, urns: true },
+   projects: { banner: true, urns: true, lantern: 0.4 },
+   services: { crystal: true, lantern: 0.22 },
+   stats: { cage: true, urns: true },
+   contact: { banner: true, lantern: 0.35 },
 };
 
-/** Room above the deck, for the post lantern: the canvas starts this far
-    above the deck, behind the title's foot. */
+/** Room above the deck: the balustrade and the post lantern. */
 export const BRIDGE_ABOVE = 40;
-const DECK = 7;
-const BODY = 26;
-const HANG = 44;
+const LIP = 5;
+const BELOW = 46;
+/** The balustrade's run, from the right end; the companion stands in front. */
+export const BALUSTRADE_W = 150;
 
-/** The canvas height for a band of `frieze` px. */
 export const bridgeHeight = (frieze: number) =>
-   BRIDGE_ABOVE + DECK + frieze + 2 + BODY + HANG;
-/** Where the band starts, from the canvas top. */
-export const friezeTop = () => BRIDGE_ABOVE + DECK;
+   BRIDGE_ABOVE + LIP + frieze + 2 + 6 + BELOW;
+export const friezeTop = () => BRIDGE_ABOVE + LIP;
 
 const BAND = hex("#0d121c");
 const BAND_EDGE = hex("#1b2335");
@@ -72,6 +64,9 @@ const GLINT: RGB = [22, 132, 164];
 const GLINT_DIM: RGB = [14, 74, 96];
 const IRON_MID = hex(IRON.mid);
 const IRON_DARK = hex(IRON.dark);
+const IRON_EDGE = hex(IRON.edge);
+const CAGE_GLASS = hex("#04c6f3");
+const CAGE_CORE = hex("#f1f8fb");
 
 const drain = (g: Generator<void>) => {
    for (const _ of g) void _;
@@ -87,11 +82,53 @@ const postLantern = (c: Canvas, x: number, deck: number) => {
    hangLantern(c, x, deck - 14, deck - 14 - 11);
 };
 
+type Stone = ReturnType<typeof stoneAt>;
+
+/** An urn on a post top: a squat stone vase with a lip. */
+const urn = (c: Canvas, s: Stone, cx: number, base: number) => {
+   const rows = [3, 5, 6, 6, 5, 4, 3, 4, 5];
+   rows.forEach((hw, k) => {
+      const y = base - rows.length + k;
+      for (let dx = -hw; dx <= hw; dx++)
+         put(
+            c,
+            cx + dx,
+            y,
+            dx === -hw
+               ? s.lit
+               : dx === hw
+                 ? s.shade
+                 : k === 0
+                   ? s.blockTop
+                   : s.block,
+         );
+   });
+};
+
+/** A small iron cage lamp hung on a chain, its glass the lantern's cyan. */
+const cage = (c: Canvas, x: number, top: number, glass: number) => {
+   for (let y = top; y < glass - 5; y++)
+      put(c, x, y, y % 2 ? IRON_MID : IRON_DARK);
+   for (let y = glass - 5; y <= glass + 5; y++)
+      for (let dx = -4; dx <= 4; dx++) {
+         const edge = Math.abs(dx) === 4 || y === glass - 5 || y === glass + 5;
+         const bar = dx % 2 === 0;
+         if (edge) put(c, x + dx, y, IRON_DARK);
+         else if (bar) put(c, x + dx, y, IRON_EDGE);
+         else
+            put(
+               c,
+               x + dx,
+               y,
+               Math.abs(dx) + Math.abs(y - glass) < 4 ? CAGE_CORE : CAGE_GLASS,
+            );
+      }
+};
+
 /**
- * Paints a heading's bridge `w` wide, its band `frieze` px tall. `post` is
- * where a lantern may stand on the deck (null: no room beside the title);
- * `facet` is the deck's right end, where the companion perches. Returns the
- * picture and its lights (canvas coordinates), for the glows over it.
+ * Paints a heading's balcony `w` wide, its band `frieze` px tall. `post` is
+ * where a lantern may stand on the deck (null: no room beside the title).
+ * Returns the picture and its lights (canvas coordinates), for the glows.
  */
 export const paintBridge = (
    spec: BridgeSpec,
@@ -102,31 +139,52 @@ export const paintBridge = (
 ): { canvas: Canvas; lamps: Lamp[] } => {
    const h = bridgeHeight(frieze);
    const c = make(w, h);
-   const s = stoneAt(1.22);
+   const s = stoneAt(1.18);
    const deck = BRIDGE_ABOVE;
-   const bandTop = deck + DECK;
+   const bandTop = deck + LIP;
    const bandBottom = bandTop + frieze + 1;
-   const body = bandBottom + 1;
-   const bottom = body + BODY; // the underside of a flat span
+   const sole = bandBottom + 7; // the slab's underside
    const lamps: Lamp[] = [];
-   const seed = spec.kind.length;
 
-   // the underside's depth below `bottom` at x, by kind
-   const under = (x: number) => {
-      const t = x / Math.max(1, w - 1);
-      if (spec.kind === "arch" || spec.kind === "turret") {
-         // springs at the ends, rising to the flat at the crown
-         return Math.round(20 * Math.pow(Math.abs(2 * t - 1), 3));
-      }
-      return 0;
-   };
-   const bodyRows = spec.kind === "swags" ? 12 : BODY;
+   // the balustrade at the right end, behind the companion
+   const bw = Math.min(BALUSTRADE_W, Math.round(w * 0.4));
+   const bx0 = w - bw;
+   const railTop = deck - 22;
+   for (let x = bx0; x < w; x++) {
+      put(c, x, railTop, s.blockTop);
+      put(c, x, railTop + 1, s.block);
+      put(c, x, railTop + 2, s.blockUnder);
+      const m = (x - bx0) % 8;
+      if (m >= 3 && m <= 5)
+         for (let y = railTop + 3; y < deck; y++)
+            put(c, x, y, m === 3 ? s.lit : m === 5 ? s.shade : s.block);
+   }
+   // its end posts
+   for (const px0 of [bx0 - 2, w - 6])
+      for (let y = railTop - 3; y < deck; y++)
+         for (let dx = 0; dx < 6; dx++)
+            put(
+               c,
+               px0 + dx,
+               y,
+               y === railTop - 3
+                  ? s.blockTop
+                  : dx === 0
+                    ? s.lit
+                    : dx === 5
+                      ? s.shade
+                      : s.block,
+            );
+   if (spec.urns) {
+      urn(c, s, bx0 + 1, railTop - 3);
+      urn(c, s, w - 3, railTop - 3);
+   }
 
-   for (let y = deck; y < h; y++) {
+   // the slab: a lit deck, the band, a moulded lip, and its face
+   for (let y = deck; y < sole; y++)
       for (let x = 0; x < w; x++) {
-         let col: RGB | null = null;
+         let col: RGB;
          if (y < bandTop) {
-            // the deck: a lit top, wet stone, a shadowed lip
             col =
                y === deck
                   ? s.blockTop
@@ -140,143 +198,72 @@ export const paintBridge = (
                y === bandTop || y === bandBottom || x < 2 || x >= w - 2
                   ? BAND_EDGE
                   : BAND;
-         } else if (y < body + bodyRows + under(x)) {
-            col = ashlar(s, x, y, seed + 3);
-            if (y === body + bodyRows + under(x) - 1) col = s.blockUnder;
-            if (x < 2) col = s.lit;
-            else if (x >= w - 2) col = s.shade;
-            // the voussoir ring along an arched underside
-            if (
-               (spec.kind === "arch" || spec.kind === "turret") &&
-               body + bodyRows + under(x) - y <= 6
-            ) {
-               col =
-                  mod(x, 9) === 0 ? s.ringJoint : s.ring[Math.floor(x / 9) % 2];
-            }
+         } else {
+            // the moulding under the band: a bead, a cove, the sole
+            const k = y - bandBottom;
+            col =
+               k === 1
+                  ? s.ring[1]
+                  : k === 2
+                    ? s.block
+                    : k < 6
+                      ? ashlar(s, x, y, 3)
+                      : s.blockUnder;
          }
-         if (col) put(c, x, y, col);
+         if (x === 0) col = s.lit;
+         put(c, x, y, col);
       }
-   }
 
-   // the kinds' undersides
-   const span = bottom;
-   if (spec.kind === "corbels") {
-      for (let x = 6; x < w - 6; x += 24) {
-         for (let k = 0; k < 4; k++)
-            for (let dx = -5 + k; dx <= 5 - k; dx++)
-               put(c, x + dx, span + k, k === 3 ? s.blockUnder : s.block);
-      }
-      if (w > 200) {
-         gargoyle(c, s, 2, span, -1);
-         gargoyle(c, s, w - 3, span, 1);
-      }
-   } else if (spec.kind === "arcade") {
-      const n = Math.max(3, Math.round(w / 170));
-      const pitch = w / n;
-      for (let i = 0; i <= n; i++) {
-         const px = Math.round(i * pitch);
-         for (let y = span; y < span + 30; y++)
-            for (let dx = -5; dx <= 5; dx++) {
-               const x = px + dx;
-               if (x < 0 || x >= w) continue;
-               put(c, x, y, Math.abs(dx) === 5 ? s.shade : ashlar(s, x, y, 9));
-            }
-      }
-      // round arches between the piers
-      for (let i = 0; i < n; i++) {
-         const cx = (i + 0.5) * pitch;
-         const r = pitch / 2 - 5;
-         for (let x = Math.ceil(cx - r - 5); x <= cx + r + 5; x++) {
-            const dx = x - cx;
-            const archY =
-               Math.abs(dx) < r
-                  ? Math.round(
-                       span +
-                          30 -
-                          Math.min(28, Math.sqrt(r * r - dx * dx) * 0.75),
-                    )
-                  : span + 30;
-            for (let y = span; y < Math.min(span + 30, archY); y++)
-               put(
-                  c,
-                  x,
-                  y,
-                  archY - y <= 3 ? s.ring[(x >> 3) % 2] : ashlar(s, x, y, 11),
-               );
-         }
-         if (i % 2 === (n > 3 ? 1 : 0) || n === 3) {
-            if (!(n === 3 && i !== 1)) {
-               hangLantern(c, Math.round(cx), span + 3, span + 38);
-               lamps.push({ x: Math.round(cx), y: span + 38, r: 64 });
-            }
-         }
-      }
-   } else if (spec.kind === "swags") {
-      const n = Math.max(2, Math.round(w / 160));
-      for (let i = 0; i < n; i++) {
-         const xa = Math.round((i * w) / n) + 4;
-         const xb = Math.round(((i + 1) * w) / n) - 4;
-         for (let x = xa; x <= xb; x++) {
-            const t = (x - xa) / Math.max(1, xb - xa);
-            const y = Math.round(
-               body + bodyRows + 2 + Math.sin(Math.PI * t) * 14,
+   // corbels under the slab: stepped brackets every 96 px (64 on phones)
+   const pitch = phone ? 64 : 96;
+   const corbelX = (fx: number) =>
+      12 + Math.round(((w - 20) * fx) / pitch) * pitch;
+   for (let x = 12; x < w - 8; x += pitch)
+      for (let k = 0; k < 18; k++) {
+         // a scroll-like bracket: a broad head, stepping in to a point
+         const half = Math.max(1, 9 - Math.floor((k * k) / 36));
+         for (let dx = -half; dx <= half; dx++)
+            put(
+               c,
+               x + dx,
+               sole + k,
+               k === 17 || half === 1
+                  ? s.blockUnder
+                  : dx === -half
+                    ? s.lit
+                    : dx === half
+                      ? s.shade
+                      : s.block,
             );
-            put(c, x, y, x % 3 ? IRON_MID : IRON_DARK);
-         }
-         for (const rx of [xa, xb]) {
-            put(c, rx, body + bodyRows, IRON_DARK);
-            put(c, rx, body + bodyRows + 1, IRON_MID);
-         }
       }
-   } else if (spec.kind === "turret" && w > 160) {
-      // a small turret under the right end, its window lit
-      const tw = phone ? 30 : 40;
-      const x0 = w - tw;
-      for (let y = body; y < h - 4; y++)
-         for (let x = x0; x < w; x++) {
-            let col = ashlar(s, x, y, 13);
-            if (x < x0 + 2) col = s.lit;
-            if (y === h - 5) col = s.blockUnder;
-            put(c, x, y, col);
-         }
-      const wx = x0 + Math.round(tw / 2);
-      lancet(c, s, wx, body + 6, h - 14, phone ? 5 : 7, true);
-      lamps.push({ x: wx, y: h - 24, r: 54 });
+
+   // a lantern hung from a corbel
+   if (spec.lantern !== undefined) {
+      const x = corbelX(phone ? 0.5 : spec.lantern);
+      const gy = sole + 34;
+      hangLantern(c, x, sole + 18, gy);
+      lamps.push({ x, y: gy, r: 70 });
    }
-
-   // the lanterns hung under the span
-   const hangAt = (fx: number) => {
-      const x = Math.round(w * fx);
-      let top = deck;
-      while (top < h - 1 && c.data[((top + 1) * w + x) * 4 + 3]) top++;
-      const gy = Math.min(h - 12, top + 22);
-      hangLantern(c, x, top + 1, gy);
-      lamps.push({ x, y: gy, r: 72 });
-   };
-   if (spec.kind === "arch") (phone ? [0.5] : [0.3, 0.7]).forEach(hangAt);
-   if (spec.kind === "corbels" && !spec.sconce) hangAt(0.5);
-   if (spec.kind === "turret") hangAt(phone ? 0.35 : 0.22);
-   if (spec.kind === "swags" && !phone) hangAt(0.2);
-
-   // banners hung from the span's foot, away from the lanterns
-   if (spec.banners) {
-      const xs = phone ? [0.16, 0.84] : [0.12, 0.5, 0.88];
-      for (const fx of xs) {
-         const x = Math.round(w * fx);
-         if (lamps.some((l) => Math.abs(l.x - x) < 30)) continue;
-         let top = deck;
-         while (top < h - 1 && c.data[((top + 1) * w + x) * 4 + 3]) top++;
-         banner(c, x, top + 1, Math.min(40, h - top - 4), 6);
+   // banners hung from the slab's sole, between corbels
+   if (spec.banner)
+      for (const fx of phone ? [0.75] : [0.12, 0.66]) {
+         const x = Math.round(corbelX(fx) + pitch / 2);
+         if (x > w - 10 || lamps.some((l) => Math.abs(l.x - x) < 24)) continue;
+         banner(c, x, sole, Math.min(38, h - sole - 3), 6, "point", "diamond");
       }
+   if (spec.crystal) {
+      const x = corbelX(phone ? 0.4 : 0.45);
+      sconce(c, x, sole + 10);
+      lamps.push({ x, y: sole + 15, r: 62 });
    }
-   if (spec.sconce) {
-      const x = Math.round(w / 2);
-      sconce(c, x, body + bodyRows);
-      lamps.push({ x, y: body + bodyRows + 5, r: 66 });
+   if (spec.cage) {
+      const x = Math.round(corbelX(phone ? 0.5 : 0.6) + pitch / 2);
+      cage(c, x, sole + 1, sole + 26);
+      lamps.push({ x, y: sole + 26, r: 64 });
    }
 
    // the lantern on its post, and its light glinting on the wet deck
-   if (post !== null && !phone) {
+   if (post !== null && !phone && post < bx0 - 30) {
       postLantern(c, post, deck);
       lamps.push({ x: post, y: deck - 25, r: 80 });
       for (let y = deck + 1; y < bandTop - 1; y++)
@@ -292,6 +279,6 @@ export const paintBridge = (
          }
    }
 
-   drain(light(c, lamps, 1.5));
+   drain(light(c, lamps, 1.4));
    return { canvas: c, lamps };
 };

@@ -394,6 +394,12 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
 
 /* The companion's ledge: an anchor at the deck's right end, where the
    bridge (SectionBridge) begins under the heading row. */
+/* Above the balcony (its art reaches up behind the heading row), so the
+   companion is never covered by it (round 3). */
+.section-header-heading {
+   z-index: 2;
+}
+
 .section-header-tail {
    display: flex;
    flex: 1 1 0;
@@ -414,6 +420,7 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    title's foot (for the post lantern), its band holding the eyebrow. */
 .section-bridge {
    position: relative;
+   z-index: 1;
    width: 100%;
 }
 
@@ -428,7 +435,8 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
 .section-bridge-band {
    position: absolute;
    left: 14px;
-   right: 14px;
+   /* clear of the companion, whose legs may hang over the slab's face */
+   right: calc(var(--ledge-w, 112px) + 8px);
    display: flex;
    align-items: center;
 }

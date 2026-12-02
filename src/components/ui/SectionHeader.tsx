@@ -45,8 +45,8 @@ const bridgeReveal: Variants = {
 };
 
 /* A section's heading (Tristan, 2026-12-01): the title in the display face
-   standing on a stone bridge (SectionBridge), whose deck the companion
-   perches on at its right end and whose carved band carries the mono
+   standing on a stone balcony (SectionBridge), the companion in front of
+   its balustrade at the right end, its carved band carrying the mono
    eyebrow. On phones the title wraps left of the companion. */
 const SectionHeader = ({ sectionId, title, subtitle }: Props) => {
    const reveal = useReveal();

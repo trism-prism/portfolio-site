@@ -15,7 +15,7 @@ import { watchVisibility } from "@hooks/usePauseOffscreen";
 const FACET_ROOM = 150;
 const MIN_FRIEZE = 24;
 
-/* A heading's bridge (world/bridge.ts): pixel stone at 1 art px per CSS px
+/* A heading's balcony (world/bridge.ts): pixel stone at 1 art px per CSS px
    under the title, its band holding the eyebrow (real text, `children`).
    Painted once per width (and band height), in whole device pixels. The
    lanterns' glows flicker over it (CSS, still in Reduced). Decorative but
@@ -40,7 +40,7 @@ const SectionBridge = ({
       const band = bandRef.current;
       const canvas = canvasRef.current;
       if (!box || !band || !canvas) return;
-      const spec = BRIDGES[sectionId] ?? { kind: "arch" as const };
+      const spec = BRIDGES[sectionId] ?? { lantern: 0.3 };
       let painted = "";
       const paint = () => {
          const w = Math.round(box.clientWidth);
