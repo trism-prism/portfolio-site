@@ -9,12 +9,10 @@ import {
    arcadeBanners,
    hallBanners,
    paintBanner,
-   topLanterns,
    type Canvas,
    type Painting,
 } from "./paintWorld";
 import { RAIN, rainTile } from "./rain";
-import { setWorldLamps } from "@utils/worldLamps";
 import { whenIntroSettled } from "@utils/introState";
 import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
 
@@ -371,16 +369,6 @@ const World = () => {
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
          fw = flankWidth(vw);
          topH = Math.round(Math.max(vh * 1.4, 1100));
-         // The first screen's lights, for the intro's chain of light.
-         setWorldLamps([
-            ...topLanterns(vw, topH),
-            ...(fw
-               ? FLANK_LAMPS.flatMap((y) => [
-                    { x: fw + FLANK_LAMP_OUT, y },
-                    { x: vw - fw - FLANK_LAMP_OUT, y },
-                 ])
-               : []),
-         ]);
          // the flanks first: the tile is small and the light depends on it
          const tile = await painter.layer({ kind: "flank", args: [fw] }, alive);
          if (!tile || dead) return;

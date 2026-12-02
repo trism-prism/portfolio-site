@@ -24,7 +24,6 @@ import { frameAt } from "@components/mascot/spritePlayer";
 import { CAST, IDLE } from "@components/layout/Header/mascotHome";
 import type { LanternLook, LockupHandle } from "@utils/lockupBridge";
 import type { MascotHandle, MascotPose } from "@utils/heroMascotBridge";
-import { getWorldLamps } from "@utils/worldLamps";
 import { towerFace } from "@components/world/paintWorld";
 
 export const INTRO_ART = 2;
@@ -52,7 +51,6 @@ export const INTRO = {
    lowerFrom: 1740, // the lantern is steady: the mascot lowers its hand
    nameFrom: 1520, // the light reaches across the name
    nameTo: 2240,
-   chainFrom: 1760, // the lantern steady, the world's lanterns catch from it, nearest first
    poolFrom: 1840, // the light spreads past the name
    poolTo: 2940, // ...and has reached every corner
    departAt: 2115, // its hand is down: the mascot's own routine takes over (wave, vanish, the ledge)
@@ -63,19 +61,6 @@ export const INTRO = {
    end: 3320,
    endUnder: 3470, // phones: the night's canvas stays (clear) until the hero is in
 } as const;
-
-/* The chain of light (Tristan, 2026-12-01): each of the world's lanterns
-   in view catches CHAIN_MS_PER_PX after the one before it, by its distance
-   from the hero's lantern, with a flash, and opens its own pool of light
-   in the night, CHAIN_POOL art px wide, over CHAIN_GROW ms. */
-export const CHAIN_MS_PER_PX = 0.35;
-const CHAIN_GROW = 520;
-const CHAIN_POOL = 44;
-const CHAIN_FLASH = 110;
-
-/** When a world lantern `dist` CSS px from the hero's catches. */
-export const chainAt = (dist: number) =>
-   INTRO.chainFrom + dist * CHAIN_MS_PER_PX;
 
 /** How long the mascot takes to cross from the night to lit, once the
     light's warm edge reaches it. */
@@ -478,36 +463,7 @@ export const createLanternIntro = (
          ctx.fillStyle = "#000";
          disc(a.x, a.y, r);
       }
-      // The chain: the world's lanterns catch in turn, each carving its own
-      // pool, so the light spreads lantern to lantern ahead of the main one.
-      for (const l of getWorldLamps()) {
-         const lx = l.x / INTRO_ART;
-         const ly = l.y / INTRO_ART;
-         const at = chainAt(Math.hypot(l.x - g.x, l.y - g.y));
-         if (ms < at) continue;
-         const grow = easeInOut(clamp((ms - at) / CHAIN_GROW));
-         const lr = grow * CHAIN_POOL;
-         const le = edgeFor(lr);
-         ctx.globalCompositeOperation = "destination-out";
-         [patterns[0], patterns[1], patterns[2]].forEach((p, i) => {
-            if (!p) return;
-            ctx.fillStyle = p;
-            disc(lx, ly, lr + le * (3 - i) * 0.5);
-         });
-         ctx.fillStyle = "#000";
-         disc(lx, ly, lr);
-      }
       ctx.globalCompositeOperation = "source-over";
-      // ...each with a flash as it catches: a white core, a cyan ring.
-      for (const l of getWorldLamps()) {
-         const since = ms - chainAt(Math.hypot(l.x - g.x, l.y - g.y));
-         if (since < 0 || since > CHAIN_FLASH) continue;
-         const k = since / CHAIN_FLASH;
-         ctx.fillStyle = "#f1f8fb";
-         disc(l.x / INTRO_ART, l.y / INTRO_ART, 2.5 * (1 - k) + 0.5);
-         ctx.fillStyle = "#04c6f3";
-         ring(l.x / INTRO_ART, l.y / INTRO_ART, 3 + k * 9, "#04c6f3", 1 - k);
-      }
       // Rain, only where the night is left, warm where the light catches it.
       ctx.globalCompositeOperation = "source-atop";
       const t = ms / 1000;

@@ -7,7 +7,7 @@ import seatWaveSrc from "@assets/mascot/seatwave.png";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { loadImage, pixels } from "@components/mascot/pixels";
 import { frameAt } from "@components/mascot/spritePlayer";
-import { paintHeroLedge } from "@components/world/bridge";
+import { createCrystalPlatform } from "@components/world/crystalPlatform";
 import { towerFace } from "@components/world/paintWorld";
 import {
    bayer,
@@ -116,7 +116,7 @@ const HeroMascot = ({
    sectionRef: RefObject<HTMLElement | null>;
 }) => {
    const canvasRef = useRef<HTMLCanvasElement>(null);
-   const ledgeRef = useRef<HTMLDivElement>(null);
+   const ledgeRef = useRef<HTMLCanvasElement>(null);
    const { reducedMotion } = useMotionPreference();
    const reducedRef = useRef(reducedMotion);
    const syncRef = useRef<() => void>(() => {});
@@ -137,13 +137,13 @@ const HeroMascot = ({
       const canvas = canvasRef.current;
       const section = sectionRef.current;
       if (!canvas || !section) return;
-      // The stone ledge Facet stands on at its home (world/bridge.ts): from
-      // the left tower's face (the page's edge on phones) out under its
-      // feet. It stays when Facet leaves for the T.
-      const ledgeEl = ledgeRef.current;
-      let ledgeKey = "";
+      // Facet's crystal platform at its home (crystalPlatform.ts): from the
+      // left tower's face (the page's edge on phones) out under its feet;
+      // it dissolves after Facet has crossed to the T.
+      const platformEl = ledgeRef.current;
+      const platform = platformEl ? createCrystalPlatform(platformEl) : null;
       const placeLedge = (at: MascotHome) => {
-         if (!ledgeEl) return;
+         if (!platform) return;
          const feet = Math.round(at.y + IDLE.feet * at.art) + 1;
          const wall =
             at.mode === "beside"
@@ -152,31 +152,13 @@ const HeroMascot = ({
          const right = Math.round(
             at.x + (CAST.idleAt.x + IDLE.w + 10) * at.art,
          );
-         const w = Math.max(40, right - wall);
-         const key = `${wall}:${w}:${feet}`;
-         if (key === ledgeKey) return;
-         ledgeKey = key;
-         const art = paintHeroLedge(w);
-         const stage = document.createElement("canvas");
-         stage.width = art.w;
-         stage.height = art.h;
-         stage
-            .getContext("2d")
-            ?.putImageData(
-               new ImageData(
-                  new Uint8ClampedArray(art.data.buffer as ArrayBuffer),
-                  art.w,
-                  art.h,
-               ),
-               0,
-               0,
-            );
-         ledgeEl.style.left = `${wall}px`;
-         ledgeEl.style.top = `${feet}px`;
-         ledgeEl.style.width = `${art.w}px`;
-         ledgeEl.style.height = `${art.h}px`;
-         ledgeEl.style.backgroundImage = `url(${stage.toDataURL("image/png")})`;
+         platform.place(wall, feet, Math.max(40, right - wall));
       };
+      // Its dissolve: the teleport's own spell, a beat after the arrival.
+      const PLATFORM_AFTER_MS = 2500;
+      const PLATFORM_DISSOLVE_MS = 420;
+      const platformGoes = () =>
+         platform?.dissolve(PLATFORM_AFTER_MS, PLATFORM_DISSOLVE_MS);
       let g: CanvasRenderingContext2D | null;
       try {
          g = canvas.getContext("2d");
@@ -204,6 +186,8 @@ const HeroMascot = ({
       let art = 2;
       const held0 = isMascotHeld();
       let held = held0;
+      // No intro, no platform: Facet is already on the T.
+      if (!held0) platform?.remove();
       // Without the intro it starts on the ledge; with it, on the ground in the night.
       let place: RoutineFrame["place"] = held0 ? "ground" : "ledge";
       let pose: { clip: Clip; frame: number } = held0
@@ -302,6 +286,7 @@ const HeroMascot = ({
             apply(routineAt(routine));
             if (routine >= routineEnd) {
                elapsed = 0;
+               platformGoes();
                sync();
             }
             return;
@@ -572,6 +557,7 @@ const HeroMascot = ({
                   light = 1;
                   // The intro ended before it sent the mascot off: straight to the ledge.
                   if (routine < 0) {
+                     platformGoes();
                      routine = routineEnd;
                      elapsed = 0;
                      apply({
@@ -651,6 +637,7 @@ const HeroMascot = ({
       window.addEventListener("resize", onResize);
       document.addEventListener("visibilitychange", sync);
       return () => {
+         platform?.destroy();
          dead = true;
          cancelAnimationFrame(raf);
          io?.disconnect();
@@ -669,7 +656,12 @@ const HeroMascot = ({
 
    return (
       <>
-         <div ref={ledgeRef} className="hero-ledge" aria-hidden="true" />
+         <canvas
+            ref={ledgeRef}
+            className="hero-crystal"
+            aria-hidden="true"
+            hidden
+         />
          <canvas ref={canvasRef} className="hero-mascot" aria-hidden="true" />
       </>
    );

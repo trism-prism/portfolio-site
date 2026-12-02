@@ -903,17 +903,21 @@ html.intro-active .hero-mascot {
 
 /* The ledge Facet stands on at its home (HeroMascot.tsx): above the night
    while the intro runs, but unlit until the light reaches it. */
-.hero-ledge {
+.hero-crystal {
    position: absolute;
    pointer-events: none;
-   background-repeat: no-repeat;
-   background-size: 100% 100%;
    image-rendering: pixelated;
 }
 
-html.intro-active .hero-ledge {
+.hero-crystal[hidden] {
+   display: none;
+}
+
+/* In the night the crystal keeps some of its own glow: it is Facet's
+   magic, not stone waiting for the lantern. */
+html.intro-active .hero-crystal {
    z-index: 101;
-   filter: brightness(0.42) saturate(0.6);
+   filter: brightness(0.72) saturate(0.85);
 }
 
 .intro-splash {
