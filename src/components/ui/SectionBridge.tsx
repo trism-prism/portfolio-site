@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { backingScale } from "@components/mascot/spritePlayer";
 import {
    BRIDGE_ABOVE,
    BRIDGES,
@@ -7,7 +6,6 @@ import {
    friezeTop,
    paintBridge,
 } from "@components/world/bridge";
-import type { Lamp } from "@components/world/paintWorld";
 import { MEDIA_QUERIES } from "@/constants/theme";
 import { watchVisibility } from "@hooks/usePauseOffscreen";
 
@@ -31,9 +29,8 @@ const SectionBridge = ({
 }) => {
    const boxRef = useRef<HTMLDivElement>(null);
    const bandRef = useRef<HTMLDivElement>(null);
-   const canvasRef = useRef<HTMLCanvasElement>(null);
+   const canvasRef = useRef<HTMLDivElement>(null);
    const [frieze, setFrieze] = useState(MIN_FRIEZE);
-   const [lamps, setLamps] = useState<Lamp[]>([]);
 
    useEffect(() => {
       const box = boxRef.current;
@@ -63,18 +60,9 @@ const SectionBridge = ({
          const key = `${w}:${f}:${post}:${phone}`;
          if (!w || key === painted) return;
          painted = key;
-         const { canvas: art, lamps: lights } = paintBridge(
-            spec,
-            w,
-            f,
-            post,
-            phone,
-         );
-         const b = backingScale(1, globalThis.devicePixelRatio || 1);
-         canvas.width = art.w * b;
-         canvas.height = art.h * b;
-         canvas.style.width = `${art.w}px`;
-         canvas.style.height = `${art.h}px`;
+         const { canvas: art } = paintBridge(spec, w, f, post, phone);
+         // Shown as a plain image (round 3): eight large live canvases cost
+         // the compositor more than the same pixels as a background.
          const stage = document.createElement("canvas");
          stage.width = art.w;
          stage.height = art.h;
@@ -89,21 +77,41 @@ const SectionBridge = ({
                0,
                0,
             );
-         const ctx = canvas.getContext("2d");
-         if (!ctx) return;
-         ctx.imageSmoothingEnabled = false;
-         ctx.drawImage(stage, 0, 0, canvas.width, canvas.height);
-         setLamps(lights);
+         canvas.style.width = `${art.w}px`;
+         canvas.style.height = `${art.h}px`;
+         canvas.style.backgroundImage = `url(${stage.toDataURL("image/png")})`;
       };
-      paint();
+      // Painted in idle time (round 3: eight balconies measuring and
+      // painting as their sections mounted held React for ~800 ms mid-
+      // scroll); a resize or the fonts arriving ask again.
+      let handle = 0;
+      let stopped = false;
+      const later = () => {
+         if (handle || stopped) return;
+         const run = () => {
+            handle = 0;
+            if (!stopped) paint();
+         };
+         handle =
+            typeof requestIdleCallback === "function"
+               ? requestIdleCallback(run, { timeout: 1500 })
+               : window.setTimeout(run, 120);
+      };
+      later();
       const ro =
          typeof ResizeObserver === "function"
-            ? new ResizeObserver(() => paint())
+            ? new ResizeObserver(later)
             : null;
       ro?.observe(box);
       ro?.observe(band);
-      document.fonts?.ready.then(paint).catch(() => {});
-      return () => ro?.disconnect();
+      document.fonts?.ready.then(later).catch(() => {});
+      return () => {
+         stopped = true;
+         ro?.disconnect();
+         if (handle && typeof cancelIdleCallback === "function")
+            cancelIdleCallback(handle);
+         else window.clearTimeout(handle);
+      };
    }, [sectionId, titleRef]);
 
    // The glows' flicker pauses off screen, as every loop does (M-2).
@@ -122,24 +130,12 @@ const SectionBridge = ({
          className="section-bridge"
          style={{ height: bridgeHeight(frieze) - BRIDGE_ABOVE }}
       >
-         <canvas
+         <div
             ref={canvasRef}
             className="section-bridge-art"
             aria-hidden="true"
             style={{ top: -BRIDGE_ABOVE }}
          />
-         {lamps.map((l, i) => (
-            <span
-               key={`${l.x}-${l.y}`}
-               aria-hidden="true"
-               className="section-bridge-glow"
-               style={{
-                  left: l.x,
-                  top: l.y - BRIDGE_ABOVE,
-                  animationDelay: `${-1.3 * i}s`,
-               }}
-            />
-         ))}
          <div
             ref={bandRef}
             className="section-bridge-band"
