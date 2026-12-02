@@ -96,6 +96,8 @@ const P = {
    winOff: hex("#0b0f19"),
    winCyan: hex("#0f5f7a"),
    winViolet: hex("#3d3278"),
+   winHi: hex("#2a9cc0"),
+   glass: [hex("#12708f"), hex("#2a9cc0"), hex("#46378a"), hex("#6a58c0")],
 } as const;
 
 /* The stone at a depth: the cloister's own colours, darker further back. */
@@ -285,12 +287,118 @@ const tower = (
          }
    }
    if (!windows) return;
-   for (let wy = top + 7; wy < horizon + 30; wy += 10)
-      for (let wx = x0 + 3; wx < x1 - 3; wx += 5) {
+   // Lancets (round 4: the City of Tears' lit windows): two pixels wide with
+   // a pointed head, lit here and there, a few burning brighter; a lit one
+   // throws a faint sill of light under it.
+   for (let wy = top + 7; wy < horizon + 30; wy += 11)
+      for (let wx = x0 + 3; wx < x1 - 4; wx += 6) {
          const n = noise(wx, wy, 21);
-         const col = n < 0.07 ? P.winCyan : n < 0.11 ? P.winViolet : P.winOff;
-         for (let k = 0; k < 3; k++) put(c, wx, wy + k, col);
+         const lit = n < 0.13;
+         const col =
+            n < 0.025
+               ? P.winHi
+               : n < 0.1
+                 ? P.winCyan
+                 : lit
+                   ? P.winViolet
+                   : P.winOff;
+         put(c, wx, wy, col);
+         for (let k = 1; k < 5; k++) {
+            put(c, wx - 0, wy + k, col);
+            put(c, wx + 1, wy + k, col);
+         }
+         if (lit) put(c, wx, wy + 6, rim);
       }
+};
+
+/** A great cathedral of the far city (round 4): a nave between two
+    buttressed towers, a tall spire over the crossing, a rose window and a
+    row of tall lit lancets, the glass in the lanterns' cyans and violets. */
+const cathedral = (c: Canvas, cx: number, base: number, size: number) => {
+   const body = P.front;
+   const rim = P.frontRim;
+   const nw = Math.round(size * 1.3); // the nave's width
+   const nh = Math.round(size * 1.15);
+   const x0 = cx - Math.round(nw / 2);
+   const top = base - nh;
+   // the nave, its gable
+   for (let y = top; y < c.h; y++)
+      for (let x = x0; x < x0 + nw; x++) put(c, x, y, body);
+   const gable = Math.round(nw * 0.45);
+   for (let k = 0; k < gable; k++) {
+      const half = Math.round((nw / 2) * (1 - k / gable));
+      for (let x = cx - half; x <= cx + half; x++)
+         put(c, x, top - k, x === cx + half ? rim : body);
+   }
+   // the towers flanking it, each with a needle
+   const tw = Math.round(size * 0.32);
+   const th = Math.round(size * 1.35);
+   for (const tx of [x0 - tw + 2, x0 + nw - 2]) {
+      tower(c, tx, base - th, tw, body, rim, "needle", false, base);
+      // flying buttresses down to the nave
+      for (let k = 0; k < 10; k++) {
+         const bx = tx < cx ? tx + tw + k : tx - k;
+         put(c, bx, top + 8 + Math.round(k * 1.4), rim);
+      }
+   }
+   // the crossing spire
+   const sh = Math.round(size * 1.6);
+   for (let k = 0; k < sh; k++) {
+      const half = Math.max(0, Math.round(6 * (1 - k / sh)));
+      for (let x = cx - half; x <= cx + half; x++)
+         put(c, x, top - gable + 4 - k, x === cx + half ? rim : body);
+   }
+   // the rose window
+   const ry = top + Math.round(nh * 0.22);
+   const rr = Math.max(7, Math.round(size * 0.13));
+   for (let y = -rr; y <= rr; y++)
+      for (let x = -rr; x <= rr; x++) {
+         const d = Math.hypot(x, y);
+         if (d > rr) continue;
+         const a = Math.atan2(y, x);
+         const spoke = Math.abs(Math.sin(a * 4)) < 0.22 || d < 1.5;
+         put(
+            c,
+            cx + x,
+            ry + y,
+            d > rr - 1
+               ? rim
+               : spoke
+                 ? rim
+                 : P.glass[
+                      (Math.floor((a + Math.PI) / (Math.PI / 4)) +
+                         (d > rr / 2 ? 1 : 0)) %
+                         4
+                   ],
+         );
+      }
+   // tall lancets along the nave
+   const ly = ry + rr + 6;
+   const lh = Math.round(nh * 0.42);
+   // tall lancets along the nave: two lights each, a mullion between, a
+   // pointed head and a transom, most of them lit
+   const lw = 7;
+   const pitch = Math.max(lw + 5, Math.round(nw / 6));
+   for (let lx = x0 + 6; lx + lw < x0 + nw - 5; lx += pitch) {
+      if (Math.abs(lx + lw / 2 - cx) < lw) continue;
+      const lit = noise(lx, ly, 31) < 0.8;
+      for (let k = 0; k < lh; k++)
+         for (let dx = 0; dx < lw; dx++) {
+            const head = Math.round(
+               pointedHalf(lw / 2 + 1, lh * 0.18 - k) + 0.5,
+            );
+            if (k < lh * 0.18 && Math.abs(dx - (lw - 1) / 2) > head) continue;
+            const frame =
+               dx === 0 ||
+               dx === lw - 1 ||
+               dx === (lw - 1) / 2 ||
+               k === Math.round(lh * 0.6);
+            const glassCol = frame
+               ? rim
+               : P.glass[(Math.floor(k / 9) + (dx < lw / 2 ? 0 : 1)) % 4];
+            put(c, lx + dx, ly + k, lit || frame ? glassCol : P.winOff);
+         }
+   }
 };
 
 const bridge = (
@@ -376,13 +484,40 @@ export function* paintFar(w: number, h: number, horizon: number): Painting {
       tower(c, x, top, tw, P.front, P.frontRim, roof, true, horizon);
       if (prev && x - prev.right > 18 && x - prev.right < 150 && rnd() < 0.5) {
          const by = Math.max(prev.top, top) + 24 + Math.floor(rnd() * 60);
-         if (by < horizon - 20)
+         if (by < horizon - 20) {
             bridge(c, prev.right, x, by, P.front, P.frontRim);
+            // lanterns hung under it, a lit point on a short chain
+            for (
+               let lx = prev.right + 8;
+               lx < x - 6;
+               lx += 16 + Math.floor(rnd() * 10)
+            ) {
+               put(c, lx, by + 4, P.frontRim);
+               put(c, lx, by + 5, P.winHi);
+               put(c, lx, by + 6, P.winCyan);
+            }
+         }
       }
       prev = { right: x + tw, top };
       x += tw + 14 + Math.floor(rnd() * 70);
       yield;
    }
+   // Two great cathedrals rise out of the front row, one each side of the
+   // glow, their glass lit (round 4).
+   cathedral(
+      c,
+      Math.round(w * 0.24),
+      horizon,
+      Math.round(Math.min(110, horizon * 0.32)),
+   );
+   if (w > 900)
+      cathedral(
+         c,
+         Math.round(w * 0.8),
+         horizon + 10,
+         Math.round(Math.min(80, horizon * 0.24)),
+      );
+   yield;
    // The city sinks into the fog: dissolve toward it below the horizon, and
    // a faint band of mist across the towers' lower floors.
    for (let y = Math.max(0, horizon - 120); y < h; y++) {

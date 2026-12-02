@@ -154,11 +154,29 @@ export const paintBridge = (
       put(c, x, railTop, s.blockTop);
       put(c, x, railTop + 1, s.block);
       put(c, x, railTop + 2, s.blockUnder);
-      const m = (x - bx0) % 8;
-      if (m >= 3 && m <= 5)
-         for (let y = railTop + 3; y < deck; y++)
-            put(c, x, y, m === 3 ? s.lit : m === 5 ? s.shade : s.block);
    }
+   // turned balusters: a vase profile, swelling low, necked under the rail
+   const bh = deck - railTop - 3;
+   for (let bx = bx0 + 5; bx < w - 7; bx += 8)
+      for (let k = 0; k < bh; k++) {
+         const t = k / bh;
+         const half =
+            t < 0.18
+               ? 1
+               : t < 0.3
+                 ? 0.5
+                 : t < 0.8
+                   ? 1 + Math.sin(((t - 0.3) / 0.5) * Math.PI) * 1.5
+                   : 1.5;
+         const hw = Math.round(half);
+         for (let dx = -hw; dx <= hw; dx++)
+            put(
+               c,
+               bx + dx,
+               railTop + 3 + k,
+               dx === -hw ? s.lit : dx === hw ? s.shade : s.block,
+            );
+      }
    // its end posts
    for (const px0 of [bx0 - 2, w - 6])
       for (let y = railTop - 3; y < deck; y++)
@@ -178,7 +196,23 @@ export const paintBridge = (
    if (spec.urns) {
       urn(c, s, bx0 + 1, railTop - 3);
       urn(c, s, w - 3, railTop - 3);
-   }
+   } else
+      // Gothic finials: a short crocketed spire on each newel
+      for (const fx of [bx0 + 1, w - 3])
+         for (let k = 0; k < 12; k++) {
+            const half = Math.max(0, Math.round(3 * (1 - k / 12)));
+            for (let dx = -half; dx <= half; dx++)
+               put(
+                  c,
+                  fx + dx,
+                  railTop - 4 - k,
+                  dx === -half ? s.lit : dx === half ? s.shade : s.block,
+               );
+            if (k % 4 === 1 && half > 0) {
+               put(c, fx - half - 1, railTop - 4 - k, s.lit);
+               put(c, fx + half + 1, railTop - 4 - k, s.shade);
+            }
+         }
 
    // the slab: a lit deck, the band, a moulded lip, and its face
    for (let y = deck; y < sole; y++)
@@ -214,10 +248,45 @@ export const paintBridge = (
          put(c, x, y, col);
       }
 
-   // corbels under the slab: stepped brackets every 96 px (64 on phones)
+   // the corbel table under the slab (round 4, the Gothic eaves): small
+   // corbels every 24 px with a pointed arch hung between each pair, and a
+   // great bracket every 96 px (64 on phones) carrying the lamps
    const pitch = phone ? 64 : 96;
    const corbelX = (fx: number) =>
       12 + Math.round(((w - 20) * fx) / pitch) * pitch;
+   const small = 32;
+   for (let x = 12; x < w - 8; x += small) {
+      // the little corbel: a three-step bracket
+      for (let k = 0; k < 12; k++) {
+         const half = 4 - Math.floor(k / 3);
+         for (let dx = -half; dx <= half; dx++)
+            put(
+               c,
+               x + dx,
+               sole + k,
+               dx === -half ? s.lit : dx === half ? s.shade : s.block,
+            );
+      }
+      // the arch to the next one: a pointed soffit, its ring catching light
+      const nx = x + small;
+      if (nx >= w - 8) break;
+      const span = nx - x - 6;
+      const r = span * 0.75;
+      for (let dx = 0; dx <= span; dx++) {
+         const u = dx - span / 2;
+         // a pointed arch's height above its springing at this x
+         const k = r * 0.5;
+         const yy = Math.sqrt(Math.max(0, r * r - (Math.abs(u) + k) ** 2));
+         const rise = Math.round(Math.min(10, yy));
+         const ax = x + 3 + dx;
+         // the spandrel's stone, the arch's lit ring, its shadowed soffit
+         for (let y = sole; y < sole + 12 - rise; y++)
+            put(c, ax, y, y === sole ? s.blockUnder : ashlar(s, ax, y, 5));
+         put(c, ax, sole + 12 - rise, s.ring[1]);
+         put(c, ax, sole + 13 - rise, s.ring[0]);
+         put(c, ax, sole + 14 - rise, s.blockUnder);
+      }
+   }
    for (let x = 12; x < w - 8; x += pitch)
       for (let k = 0; k < 18; k++) {
          // a scroll-like bracket: a broad head, stepping in to a point
@@ -235,6 +304,12 @@ export const paintBridge = (
                       ? s.shade
                       : s.block,
             );
+      }
+   // rain gathering on the eaves: drips under some of the little arches
+   for (let x = 12; x < w - 8; x += small)
+      if (noise(x, sole, 7) < 0.5) {
+         put(c, x, sole + 14, GLINT_DIM);
+         if (noise(x, sole, 8) < 0.5) put(c, x, sole + 19, GLINT_DIM);
       }
 
    // a lantern hung from a corbel
