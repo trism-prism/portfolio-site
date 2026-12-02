@@ -483,3 +483,43 @@ html:not([data-motion="reduced"]) .compare-slider:active .compare-knob {
 .project-group > .lh-subhead {
    margin-bottom: 24px;
 }
+
+/* A folded group (Community, Others): its heading opens it; until then its
+   projects as a row of name chips, each opening its details. */
+.project-group-toggle {
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
+   min-height: 44px;
+   padding: 0;
+   border: 0;
+   background: none;
+   color: inherit;
+   font: inherit;
+   cursor: pointer;
+}
+
+.project-group-chevron {
+   transition: transform var(--dur-ui, 160ms) ease-out;
+}
+
+.project-group-toggle[aria-expanded="true"] .project-group-chevron {
+   transform: rotate(180deg);
+}
+
+.project-group.is-folded > .lh-subhead {
+   margin-bottom: 14px;
+}
+
+.project-names {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.project-groups:has(.is-folded) {
+   gap: 40px;
+}

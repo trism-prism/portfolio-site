@@ -7,7 +7,7 @@ import {
    useSyncExternalStore,
 } from "react";
 import { motion, type Variants } from "motion/react";
-import { Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import { getAllProjects, getSpotlightSlug } from "@data/projects";
 import { getSectionCopy } from "@data/sections";
 import { DURATION, EASING, MAX_WIDTH } from "@/constants/theme";
@@ -70,6 +70,8 @@ const SEARCH_FROM = 7;
 const SPOTLIGHT_FROM = 4;
 const SHOW_HEADINGS = VISIBLE_GROUPS.length > 1;
 const SHOW_SEARCH = PROJECTS.length >= SEARCH_FROM;
+
+const DETAILS_LABEL = getSectionCopy("projects").links.details_label;
 
 const PROJECTS_BY_SLUG = new Map(
    PROJECTS.map((project) => [project.slug, project]),
@@ -163,32 +165,93 @@ const Projects = () => {
 
    // One element per deferred result, so a keystroke's urgent render reuses
    // it and skips the grids until the deferred filter has caught up.
+   // Featured opens; the other groups fold to a row of their projects'
+   // names until opened (Tristan, 2026-12-01: Projects was 5,400 px tall).
+   // A search or a skill opens every group with a match.
+   const [opened, setOpened] = useState<Set<string>>(() => new Set());
+   const narrowing = !!query_ || !!tech;
    const projectGroups = useMemo(
       () =>
-         groups.map(({ category, projects }) => (
-            <div
-               key={category}
-               className="project-group"
-               role={SHOW_HEADINGS ? "group" : undefined}
-               aria-labelledby={
-                  SHOW_HEADINGS ? `project-group-${category}` : undefined
-               }
-            >
-               {SHOW_HEADINGS && (
-                  <h3 id={`project-group-${category}`} className="lh-subhead">
-                     {filterLabel(category)}
-                     <span className="lh-plate lh-tag">{projects.length}</span>
-                  </h3>
-               )}
-               <ProjectGrid
-                  projects={projects}
-                  spotlightSlug={spotlightSlug}
-                  hasFiltered={hasFiltered}
-                  onOpenProject={openProject}
-               />
-            </div>
-         )),
-      [groups, spotlightSlug, hasFiltered],
+         groups.map(({ category, projects }) => {
+            const folds = SHOW_HEADINGS && category !== "Featured";
+            const open = !folds || narrowing || opened.has(category);
+            const id = `project-group-${category}`;
+            return (
+               <div
+                  key={category}
+                  className={`project-group${open ? "" : " is-folded"}`}
+                  role={SHOW_HEADINGS ? "group" : undefined}
+                  aria-labelledby={SHOW_HEADINGS ? id : undefined}
+               >
+                  {SHOW_HEADINGS && (
+                     <h3 id={id} className="lh-subhead">
+                        {folds && !narrowing ? (
+                           <button
+                              type="button"
+                              className="project-group-toggle"
+                              aria-expanded={open}
+                              aria-controls={`${id}-cards`}
+                              onClick={() =>
+                                 setOpened((was) => {
+                                    const next = new Set(was);
+                                    if (next.has(category))
+                                       next.delete(category);
+                                    else next.add(category);
+                                    return next;
+                                 })
+                              }
+                           >
+                              {filterLabel(category)}
+                              <span className="lh-plate lh-tag">
+                                 {projects.length}
+                              </span>
+                              <ChevronDown
+                                 size={18}
+                                 aria-hidden="true"
+                                 className="project-group-chevron"
+                              />
+                           </button>
+                        ) : (
+                           <>
+                              {filterLabel(category)}
+                              <span className="lh-plate lh-tag">
+                                 {projects.length}
+                              </span>
+                           </>
+                        )}
+                     </h3>
+                  )}
+                  {open ? (
+                     <div id={`${id}-cards`}>
+                        <ProjectGrid
+                           projects={projects}
+                           spotlightSlug={spotlightSlug}
+                           hasFiltered={hasFiltered}
+                           onOpenProject={openProject}
+                        />
+                     </div>
+                  ) : (
+                     <ul id={`${id}-cards`} className="project-names">
+                        {projects.map((project) => (
+                           <li key={project.slug}>
+                              <button
+                                 type="button"
+                                 className="lh-plate lh-chip"
+                                 onClick={() => openProject(project)}
+                                 aria-label={fillTemplate(DETAILS_LABEL, {
+                                    title: project.title,
+                                 })}
+                              >
+                                 {project.title}
+                              </button>
+                           </li>
+                        ))}
+                     </ul>
+                  )}
+               </div>
+            );
+         }),
+      [groups, spotlightSlug, hasFiltered, opened, narrowing],
    );
 
    return (
