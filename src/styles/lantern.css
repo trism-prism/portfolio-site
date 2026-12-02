@@ -1447,6 +1447,66 @@ html[data-motion="reduced"] .lh-pool {
    background: var(--lh-line-hi);
 }
 
+/* The fill on a view timeline (TimelineSpine, where supported): empty
+   while the list's top is below 80 % of the screen, full once its foot is
+   above 60 %, as motion's offsets were. */
+.lh-spine-scroll {
+   view-timeline: --spine block;
+}
+
+.lh-rail-fill-scroll {
+   position: absolute;
+   inset: 0;
+   transform-origin: top;
+   animation-name: lh-spine-fill;
+   animation-duration: auto;
+   animation-timing-function: linear;
+   animation-fill-mode: both;
+   animation-timeline: --spine;
+   animation-range: cover 20vh cover calc(100% - 60vh);
+}
+
+@keyframes lh-spine-fill {
+   from {
+      transform: scaleY(0);
+   }
+   to {
+      transform: scaleY(1);
+   }
+}
+
+html[data-motion="reduced"] .lh-rail-fill-scroll {
+   animation: none;
+   transform: none;
+}
+
+/* The progress rail (ScrollProgress, where supported): 2 px of the prism
+   along the very top, following the page's scroll exactly. */
+.lh-progress {
+   position: fixed;
+   top: 0;
+   left: 0;
+   right: 0;
+   height: 2px;
+   z-index: 100;
+   background: var(--lh-prism-edge);
+   transform-origin: 0 50%;
+   animation-name: lh-progress;
+   animation-duration: auto;
+   animation-timing-function: linear;
+   animation-fill-mode: both;
+   animation-timeline: scroll(root block);
+}
+
+@keyframes lh-progress {
+   from {
+      transform: scaleX(0);
+   }
+   to {
+      transform: scaleX(1);
+   }
+}
+
 /* The head: org in the display face, role in bone, lines muted. */
 .lh-org-tile {
    cursor: default;

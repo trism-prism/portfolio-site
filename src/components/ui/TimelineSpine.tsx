@@ -66,7 +66,53 @@ interface TimelineSpineProps {
 
 /* On the Lantern layer: a square stone rail that fills in a lighter stone
    (lantern.css: .lh-rail, .lh-rail-fill). */
-const DrawnList = ({ count, children }: TimelineSpineProps) => {
+/* Where the browser has view timelines (Chrome, Edge), the fill follows
+   the scroll in CSS on the compositor (lantern.css .lh-rail-fill-scroll),
+   with no script per frame (2026-12-02: motion's useScroll measured the
+   list every scroll frame); elsewhere motion drives it, sprung. */
+const CSS_SCROLL =
+   typeof CSS !== "undefined" &&
+   typeof CSS.supports === "function" &&
+   CSS.supports("animation-timeline: view()");
+
+const Rail = ({ count, fill }: { count: number; fill: ReactNode }) => (
+   <div
+      aria-hidden
+      style={{
+         gridColumn: 1,
+         gridRow: count === 1 ? "1" : `1 / ${count}`,
+         position: "relative",
+      }}
+   >
+      <div
+         className="lh-rail"
+         style={{
+            position: "absolute",
+            left: RAIL_LEFT,
+            top: NODE_CENTRE,
+            bottom: -NODE_CENTRE,
+            width: RAIL_WIDTH,
+         }}
+      >
+         {fill}
+      </div>
+   </div>
+);
+
+const listClass = (count: number) =>
+   `timeline-spine-list${count === 1 ? " is-single" : ""}`;
+
+const CssDrawnList = ({ count, children }: TimelineSpineProps) => (
+   <div className={`${listClass(count)} lh-spine-scroll`} style={LIST_STYLE}>
+      <Rail
+         count={count}
+         fill={<div className="lh-rail-fill lh-rail-fill-scroll" />}
+      />
+      {children}
+   </div>
+);
+
+const MotionDrawnList = ({ count, children }: TimelineSpineProps) => {
    const listRef = useRef<HTMLDivElement>(null);
    const { reducedMotion } = useMotionPreference();
 
@@ -90,27 +136,12 @@ const DrawnList = ({ count, children }: TimelineSpineProps) => {
          ref={listRef}
          // One entry (spec 6.02): a short rail fading below its node, so the
          // node is anchored, not orphaned.
-         className={`timeline-spine-list${count === 1 ? " is-single" : ""}`}
+         className={listClass(count)}
          style={LIST_STYLE}
       >
-         <div
-            aria-hidden
-            style={{
-               gridColumn: 1,
-               gridRow: count === 1 ? "1" : `1 / ${count}`,
-               position: "relative",
-            }}
-         >
-            <div
-               className="lh-rail"
-               style={{
-                  position: "absolute",
-                  left: RAIL_LEFT,
-                  top: NODE_CENTRE,
-                  bottom: -NODE_CENTRE,
-                  width: RAIL_WIDTH,
-               }}
-            >
+         <Rail
+            count={count}
+            fill={
                <motion.div
                   className="lh-rail-fill"
                   style={{
@@ -120,12 +151,14 @@ const DrawnList = ({ count, children }: TimelineSpineProps) => {
                      scaleY,
                   }}
                />
-            </div>
-         </div>
+            }
+         />
          {children}
       </div>
    );
 };
+
+const DrawnList = CSS_SCROLL ? CssDrawnList : MotionDrawnList;
 
 /**
  * Wraps a desktop timeline list in one continuous rail that runs from the
