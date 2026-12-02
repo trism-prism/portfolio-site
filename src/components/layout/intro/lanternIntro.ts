@@ -25,6 +25,7 @@ import { CAST, IDLE } from "@components/layout/Header/mascotHome";
 import type { LanternLook, LockupHandle } from "@utils/lockupBridge";
 import type { MascotHandle, MascotPose } from "@utils/heroMascotBridge";
 import { getWorldLamps } from "@utils/worldLamps";
+import { towerFace } from "@components/world/paintWorld";
 
 export const INTRO_ART = 2;
 
@@ -81,6 +82,8 @@ export const chainAt = (dist: number) =>
 export const MASCOT_LIGHT_MS = 100;
 
 const NIGHT = "#0a0f1a";
+const TOWER = "#0e1420";
+const TOWER_EDGE = "#1a2436";
 const RAIN = "#2a3854";
 // The night and rain near the light take its prism colours (D-28): cyan
 // near the glass, violet further out.
@@ -443,6 +446,19 @@ export const createLanternIntro = (
       ctx.clearRect(0, 0, aw, ah);
       ctx.fillStyle = NIGHT;
       ctx.fillRect(0, 0, aw, ah);
+      // The towers' silhouettes in the night (round 3): Facet clings to the
+      // left one's inner face, so the wall shows before the light comes.
+      for (let y = 0; y < ah; y++) {
+         const face = Math.floor(
+            towerFace(window.innerWidth, y * INTRO_ART) / INTRO_ART,
+         );
+         ctx.fillStyle = TOWER;
+         ctx.fillRect(0, y, face, 1);
+         ctx.fillRect(aw - face, y, face, 1);
+         ctx.fillStyle = TOWER_EDGE;
+         ctx.fillRect(face - 1, y, 1, 1);
+         ctx.fillRect(aw - face, y, 1, 1);
+      }
 
       const r = f.pool * fullRadius(aw, ah, a.x, a.y);
       const e = edgeFor(r);

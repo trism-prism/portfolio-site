@@ -1,3 +1,4 @@
+import { towerFace } from "@components/world/paintWorld";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
    backingScale,
@@ -294,7 +295,7 @@ describe("lantern scene set", () => {
 });
 
 describe("mascot home", () => {
-   it("casts from under the name on phones, at 1x, so it never crowds the text (round 4)", () => {
+   it("clings under the name on phones, at 1x, its hand on the tower's sliver (round 3)", () => {
       const home = mascotHome(
          400,
          860,
@@ -303,10 +304,11 @@ describe("mascot home", () => {
       );
       expect(home.mode).toBe("under");
       expect(home.art).toBe(1);
-      expect(home.x).toBe(33);
+      // the hand that holds the wall touches the tower's inner face
+      expect(home.x + CAST.wall.hand.x).toBe(
+         towerFace(400, home.y + CAST.wall.hand.y) + 1,
+      );
       expect(home.y).toBeGreaterThan(277);
-      // a quarter of the screen wide at most
-      expect(IDLE.w * home.art).toBeLessThanOrEqual(400 / 4 + 2);
    });
 
    it("sits on whole device pixels", () => {
@@ -333,14 +335,13 @@ describe("mascot home", () => {
       expect(CAST.frameWidth).toBeGreaterThanOrEqual(CAST.idleAt.x + IDLE.w);
       expect(CAST.frameHeight).toBeGreaterThanOrEqual(CAST.idleAt.y + IDLE.h);
       expect(CAST.frames).toBe(8);
-      expect(CAST.hand.x).toBeGreaterThan(CAST.idleAt.x + IDLE.w / 2);
+      expect(CAST.hand.x).toBeGreaterThanOrEqual(CAST.idleAt.x + IDLE.w / 2);
       expect(CAST.hand.y).toBeLessThan(CAST.idleAt.y + IDLE.h * 0.2);
-      // every clip shares the cast frame
-      for (const c of [WAVE, SEAT]) {
-         expect(c.frameWidth).toBe(CAST.frameWidth);
-         expect(c.frameHeight).toBe(CAST.frameHeight);
-         expect(c.idleAt).toEqual(CAST.idleAt);
-      }
+      // the wave shares the clinging home's frame (round 3: the seated
+      // clips on the T keep their own box; the stage fits the largest)
+      expect(WAVE.frameWidth).toBe(CAST.frameWidth);
+      expect(WAVE.frameHeight).toBe(CAST.frameHeight);
+      expect(WAVE.idleAt).toEqual(CAST.idleAt);
    });
 
    it("sits on the T's crossbar, its seat on the bar and its body above it (round 4)", () => {
@@ -400,7 +401,7 @@ describe("mascot home", () => {
    });
 
    it("waves back once when the pointer arrives on the ledge, then rests (round 5)", () => {
-      expect(SEATWAVE.frameWidth).toBe(CAST.frameWidth);
+      expect(SEATWAVE.frameWidth).toBe(SEAT.frameWidth);
       expect(seatWaveAt(-1)).toBeNull();
       expect(seatWaveAt(0)).toBe(SEAT_WAVE_ORDER[0]);
       // it raises the hand first and lowers it last; frame 0 (the seat at rest) never plays in it

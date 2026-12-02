@@ -6,8 +6,7 @@ import seatSrc from "@assets/mascot/seat.png";
 import seatWaveSrc from "@assets/mascot/seatwave.png";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { loadImage, pixels } from "@components/mascot/pixels";
-import { backingScale, frameAt } from "@components/mascot/spritePlayer";
-import { paintPerch } from "@components/world/bridge";
+import { frameAt } from "@components/mascot/spritePlayer";
 import {
    bayer,
    drawSpelled,
@@ -46,8 +45,11 @@ import {
    type RoutineFrame,
 } from "./mascotHome";
 
-const STAGE_W = CAST.frameWidth + PAD.l + PAD.r;
-const STAGE_H = CAST.frameHeight + PAD.t + PAD.b;
+// The stage holds the largest clip: the clinging home clips (cast, wave)
+// and the seated ones on the T have their own frame boxes (round 3).
+const CLIPS = [CAST, WAVE, SEAT, SEATWAVE];
+const STAGE_W = Math.max(...CLIPS.map((c) => c.frameWidth)) + PAD.l + PAD.r;
+const STAGE_H = Math.max(...CLIPS.map((c) => c.frameHeight)) + PAD.t + PAD.b;
 /** The contact shadow's ink, on the cream letter: the night's own ink. */
 const SHADOW_INK = [0x1b, 0x20, 0x30];
 
@@ -112,7 +114,6 @@ const HeroMascot = ({
    sectionRef: RefObject<HTMLElement | null>;
 }) => {
    const canvasRef = useRef<HTMLCanvasElement>(null);
-   const perchRef = useRef<HTMLCanvasElement>(null);
    const { reducedMotion } = useMotionPreference();
    const reducedRef = useRef(reducedMotion);
    const syncRef = useRef<() => void>(() => {});
@@ -133,45 +134,6 @@ const HeroMascot = ({
       const canvas = canvasRef.current;
       const section = sectionRef.current;
       if (!canvas || !section) return;
-      // The hung slab the companion stands on at its home (world/bridge.ts):
-      // under its feet, its chains rising to the top of the hero. It stays
-      // when the companion moves to the T.
-      const perch = perchRef.current;
-      let perchKey = "";
-      const paintPerchAt = (at: MascotHome) => {
-         if (!perch) return;
-         const w = Math.round(IDLE.w * at.art * 0.78);
-         const feet = Math.round(at.y + IDLE.feet * at.art);
-         const h = feet + 15;
-         const key = `${at.x}:${w}:${h}`;
-         if (key === perchKey) return;
-         perchKey = key;
-         const art = paintPerch(w, h);
-         const b = backingScale(1, window.devicePixelRatio || 1);
-         perch.width = w * b;
-         perch.height = h * b;
-         perch.style.width = `${w}px`;
-         perch.style.height = `${h}px`;
-         perch.style.left = `${Math.round(at.x + (IDLE.w * at.art - w) / 2)}px`;
-         const stage = document.createElement("canvas");
-         stage.width = w;
-         stage.height = h;
-         stage
-            .getContext("2d")
-            ?.putImageData(
-               new ImageData(
-                  new Uint8ClampedArray(art.data.buffer as ArrayBuffer),
-                  w,
-                  h,
-               ),
-               0,
-               0,
-            );
-         const pg = perch.getContext("2d");
-         if (!pg) return;
-         pg.imageSmoothingEnabled = false;
-         pg.drawImage(stage, 0, 0, perch.width, perch.height);
-      };
       let g: CanvasRenderingContext2D | null;
       try {
          g = canvas.getContext("2d");
@@ -461,7 +423,6 @@ const HeroMascot = ({
          );
          art = home.art;
          section.dataset.mascot = home.mode;
-         paintPerchAt(home);
          ground = {
             x: home.x - CAST.idleAt.x * art,
             y: home.y - CAST.idleAt.y * art,
@@ -662,12 +623,7 @@ const HeroMascot = ({
       };
    }, [sectionRef]);
 
-   return (
-      <>
-         <canvas ref={perchRef} className="hero-perch" aria-hidden="true" />
-         <canvas ref={canvasRef} className="hero-mascot" aria-hidden="true" />
-      </>
-   );
+   return <canvas ref={canvasRef} className="hero-mascot" aria-hidden="true" />;
 };
 
 export default HeroMascot;

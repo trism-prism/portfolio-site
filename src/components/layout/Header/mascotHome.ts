@@ -12,6 +12,7 @@
    Its size (round 90): a step below the lockup's 2x grid, as 2x read too big
    beside the other places, and 1x on phones (D-24). */
 
+import { towerFace } from "@components/world/paintWorld";
 import sheets from "@assets/mascot/sheets.json";
 
 /** The size aimed for, in CSS px per art px. */
@@ -34,7 +35,7 @@ export const IDLE = {
    h: sheets.frameHeight,
    frames: sheets.loops.idle.frames,
    fps: sheets.loops.idle.fps,
-   feet: 114, // the last opaque row of the idle frames
+   feet: sheets.loops.idle.feet, // the last opaque row of the idle frames
 };
 /** The clips on the cast frame: every one holds the idle frame at idleAt. */
 export const CAST = sheets.loops.cast;
@@ -63,7 +64,6 @@ export interface MascotHome {
 }
 
 const snap = (v: number, dpr: number) => Math.round(v * dpr) / dpr;
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /**
  * The ground. `box`: the name's two lines; `avoid`: the hero's other
@@ -80,36 +80,26 @@ export const mascotHome = (
    dpr = 1,
    avoid: { left: number; top: number; bottom: number }[] = [],
 ): MascotHome => {
+   void vh;
+   void avoid;
    const art = mascotArt(vw, dpr);
-   const w = IDLE.w * art;
    const h = IDLE.h * art;
-   const feet = IDLE.feet * art;
-   // Feet near the bottom of the first screen, but never up into the name.
-   const feetY = Math.max(
-      vh - Math.max(24, vh * 0.05),
-      box.bottom + 0.2 * fs + feet,
-   );
-   const top = feetY - feet;
-   const edge = Math.min(
-      box.left - 0.22 * fs,
-      ...avoid
-         .filter((r) => r.bottom > top && r.top < top + h)
-         .map((r) => r.left - 16),
-   );
-   if (art !== MASCOT_ART_NARROW && edge - 16 >= w) {
-      const left = clamp(edge - w, 16, Math.max(16, vw - w - 16));
-      // Rounded down, so it never creeps into the clearance beside the text.
-      const x = Math.floor(left * dpr) / dpr;
-      return { mode: "beside", art, x, y: snap(top, dpr) };
-   }
-   // Under the name, at its left edge, in the night: the rest of the hero
-   // arrives once it has gone (lanternIntro's heroAtUnder).
-   const underFeet = box.bottom + 0.3 * fs + feet;
+   // Clinging to the left tower's inner face by magic (Tristan, 2026-12-01):
+   // the hand that holds the wall touches the stone (world/paintWorld.ts's
+   // tower, at scroll 0 the hero's own coordinates); its body level with
+   // the name. On phones the tower is a sliver at the edge, so it clings
+   // there under the name.
+   const wallAt = (y: number) => towerFace(vw, y);
+   const wide = vw >= 768;
+   const top = wide
+      ? Math.round((box.top + box.bottom) / 2 - h / 2)
+      : Math.round(box.bottom + 0.3 * fs);
+   const x = wallAt(top + CAST.wall.hand.y * art) + 1 - CAST.wall.hand.x * art;
    return {
-      mode: "under",
+      mode: wide ? "beside" : "under",
       art,
-      x: snap(box.left, dpr),
-      y: snap(underFeet - feet, dpr),
+      x: snap(Math.max(0, x), dpr),
+      y: snap(top, dpr),
    };
 };
 

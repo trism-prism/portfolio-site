@@ -906,17 +906,8 @@ html.intro-active .hero-lockup-line:not(.is-lighting) {
    color: #1b2030;
 }
 
-html.intro-active :is(.hero-mascot, .hero-perch) {
+html.intro-active .hero-mascot {
    z-index: 101;
-}
-
-/* The slab the companion stands on at its home (HeroMascot.tsx). */
-.hero-perch {
-   position: absolute;
-   top: 0;
-   pointer-events: none;
-   image-rendering: pixelated;
-   image-rendering: crisp-edges;
 }
 
 .intro-splash {

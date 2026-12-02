@@ -776,6 +776,11 @@ export const sconce = (c: Canvas, x: number, y: number) => {
    });
 };
 
+/** The left tower's inner face at `y` (the top piece's own coordinates,
+    which at scroll 0 are the hero's): where its buttress steps out. */
+export const towerFace = (w: number, y: number) =>
+   sideTowerW(w) - 18 + Math.min(3, Math.floor(Math.max(0, y) / 170)) * 8;
+
 /** The lanterns hung from the top piece's bridge, clear of the hero's own
     at the centre: their glass, in the piece's px (also where the intro's
     chain of light finds them). */
