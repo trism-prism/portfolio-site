@@ -492,7 +492,7 @@ html:not([data-motion="reduced"]) .compare-slider:active .compare-knob {
    gap: 10px;
    min-height: 44px;
    padding: 0;
-   border: 0;
+   border-width: 0;
    background: none;
    color: inherit;
    font: inherit;

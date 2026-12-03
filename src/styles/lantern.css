@@ -142,10 +142,11 @@
 :focus-visible {
    outline: none;
    border-image: var(--focus-ring, var(--ring-xs));
+   border-style: solid;
 }
 
 [tabindex="-1"]:focus-visible {
-   border-image: none;
+   border-image-source: none;
 }
 
 /* --- The plate: a chamfered face and a 1 px edge, the host unclipped --- */
@@ -162,7 +163,7 @@
    align-items: center;
    justify-content: center;
    gap: 8px;
-   border: 0;
+   border-width: 0;
    border-radius: 0;
    background: none;
    font-family: var(--lh-body);
@@ -1012,7 +1013,7 @@ html[data-motion="reduced"] .world-light {
    position: relative;
    width: 44px;
    height: 44px;
-   border: 0;
+   border-width: 0;
    background: none;
    color: var(--lh-muted);
    cursor: pointer;
@@ -2115,7 +2116,7 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 }
 
 .lh-plate.lh-field input:focus-visible {
-   border-image: none;
+   border-image-source: none;
 }
 
 .lh-plate.lh-field > svg {
@@ -2782,7 +2783,7 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 
 /* A linked row lights its face in stone under the pointer; it doesn't slide. */
 .lh-news .news-row {
-   border: 0;
+   border-width: 0;
    border-radius: 0;
    transition: background-color 0.15s ease;
 }
@@ -3026,7 +3027,7 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 }
 
 .lh-contact-section .form-input:focus-visible {
-   border-image: none;
+   border-image-source: none;
 }
 
 .lh-contact-section .form-input::placeholder {
@@ -3740,7 +3741,9 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    pointer-events: none;
 }
 
-.arch[data-offscreen] .bridge-glow {
+.arch[data-offscreen] :is(.bridge-glow, .lit-rain > div),
+.bridge-glow[data-offscreen],
+.lit-rain[data-offscreen] > div {
    animation-play-state: paused;
 }
 
@@ -3862,6 +3865,10 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    pointer-events: none;
 }
 
+.arch-perch:not([data-placed]) {
+   visibility: hidden;
+}
+
 .arch-perch .mascot-perch {
    left: 0;
    right: auto;
@@ -3915,7 +3922,8 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    }
 }
 
-.arch[data-offscreen] :is(.forge-fire, .forge-smoke) {
+.arch[data-offscreen] :is(.forge-fire, .forge-smoke),
+:is(.forge-fire, .forge-smoke)[data-offscreen] {
    animation-play-state: paused;
 }
 

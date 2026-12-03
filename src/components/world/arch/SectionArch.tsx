@@ -73,20 +73,27 @@ const perchOf = (
    if (!isPerch(id)) return null;
    const sheet = PLACE_SHEETS[id];
    const lean = LEANS.has(id);
-   const room = sheet.frameWidth - sheet.anchor.x + (lean ? 24 : 0) + 10;
+   const bench = BENCH_HOSTS.has(id)
+      ? paintBench(BENCH[kind] ?? "bridge")
+      : null;
+   const forge = id === "projects" ? paintForge() : null;
+   const pinnacle = lean ? paintPinnacle() : null;
+   const rightPiece = bench ?? forge;
+   const spriteRight = sheet.frameWidth - sheet.anchor.x + (lean ? 24 : 0);
+   const pieceRight = rightPiece ? rightPiece.art.w - rightPiece.x : 0;
+   const room = Math.max(spriteRight, pieceRight) + 10;
    const at = phone ? w - room - 12 : fieldOf(w, content).x1 - 150;
    const span = (piece: { art: { w: number }; x: number } | null, x: number) =>
       (piece
          ? [x - piece.x - 8, x - piece.x + piece.art.w + 8]
          : [at - 60, at + 40]) as [number, number];
-   if (BENCH_HOSTS.has(id)) {
-      const piece = paintBench(BENCH[kind] ?? "bridge");
+   if (bench) {
       return {
          at,
          seat: seatFor(id),
-         span: span(piece, at),
+         span: span(bench, at),
          forge: null,
-         spec: { x: at, piece } as PerchSpec,
+         spec: { x: at, piece: bench } as PerchSpec,
       };
    }
    if (sheet.kind !== "stand")
@@ -98,27 +105,25 @@ const perchOf = (
          forge: null,
          spec: { x: at, piece: null } as PerchSpec,
       };
-   if (id === "projects") {
+   if (forge) {
       // the outdoor forge: the city's anvil, a smelter, a rack, a trough
-      const piece = paintForge();
       return {
          at,
          seat: 0,
-         span: span(piece, at),
-         forge: piece,
-         spec: { x: at, piece } as PerchSpec,
+         span: span(forge, at),
+         forge,
+         spec: { x: at, piece: forge } as PerchSpec,
       };
    }
-   if (lean) {
+   if (pinnacle) {
       // its left face against the lean sprite's back (x 61 of 64)
-      const piece = paintPinnacle();
-      const x = at + sheet.frameWidth - sheet.anchor.x - 7 + piece.x;
+      const x = at + sheet.frameWidth - sheet.anchor.x - 7 + pinnacle.x;
       return {
          at,
          seat: 0,
-         span: span(piece, x),
+         span: span(pinnacle, x),
          forge: null,
-         spec: { x, piece },
+         spec: { x, piece: pinnacle },
       };
    }
    return {
@@ -320,6 +325,11 @@ const SectionArch = ({
       if (!root || !top || !bottom || !baysL || !baysR || !lights) return;
       let painted = "";
       let stopped = false;
+      let lightUnsubs: (() => void)[] = [];
+      const unobserveLights = () => {
+         for (const off of lightUnsubs) off();
+         lightUnsubs = [];
+      };
       const paint = () => {
          const w = Math.round(root.clientWidth);
          const h = Math.round(root.clientHeight);
@@ -370,6 +380,9 @@ const SectionArch = ({
             const sheet = PLACE_SHEETS[id];
             perch.style.left = `${place.at}px`;
             perch.style.top = `${sheet.kind === "stand" ? walk : walk - place.seat}px`;
+            perch.dataset.placed = "";
+         } else if (perch) {
+            delete perch.dataset.placed;
          }
          // the margins' bays, storeys fitted to the section's height
          const { x1, margin } = fieldOf(w, content);
@@ -411,6 +424,7 @@ const SectionArch = ({
             }
             lamps.push({ x: forge.fire[0], y: forge.fire[1], r: 70 });
          }
+         unobserveLights();
          lights.replaceChildren(
             ...forgeEls,
             ...lamps.map((l) => litRainPool(l.x, l.y, LIT_RAIN_R)),
@@ -422,8 +436,18 @@ const SectionArch = ({
                return g;
             }),
          );
+         for (const el of Array.from(lights.children)) {
+            lightUnsubs.push(
+               watchVisibility(el, "0px", (visible) => {
+                  if (!(el instanceof HTMLElement)) return;
+                  if (visible) delete el.dataset.offscreen;
+                  else el.dataset.offscreen = "";
+               }),
+            );
+         }
       };
       let handle = 0;
+      let raf = 0;
       const later = () => {
          if (handle || stopped) return;
          const run = () => {
@@ -438,7 +462,15 @@ const SectionArch = ({
       let ro: ResizeObserver | null = null;
       void whenIntroSettled().then(() => {
          if (stopped) return;
-         later();
+         const rect = root.getBoundingClientRect();
+         if (rect.top < window.innerHeight + 400 && rect.bottom > -400) {
+            raf = requestAnimationFrame(() => {
+               raf = 0;
+               if (!stopped) paint();
+            });
+         } else {
+            later();
+         }
          ro =
             typeof ResizeObserver === "function"
                ? new ResizeObserver(later)
@@ -447,7 +479,9 @@ const SectionArch = ({
       });
       return () => {
          stopped = true;
+         unobserveLights();
          ro?.disconnect();
+         if (raf) cancelAnimationFrame(raf);
          if (handle && typeof cancelIdleCallback === "function")
             cancelIdleCallback(handle);
          else window.clearTimeout(handle);

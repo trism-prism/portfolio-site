@@ -42,7 +42,7 @@ const LABEL_STYLE: React.CSSProperties = {
    fontSize: 15,
    fontWeight: 400,
    cursor: "pointer",
-   border: "none",
+   borderWidth: 0,
    background: "none",
    color: TEXT_INACTIVE,
 };
