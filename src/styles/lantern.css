@@ -3756,11 +3756,29 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    riveted nameplate. */
 .section-header.arch-tablet {
    position: relative;
+   width: 100%;
    padding: 14px 20px 12px;
    border: 8px solid transparent;
    border-image: var(--arch-tablet, none) 8 / 8px round;
    background: var(--lh-bg);
    background-clip: padding-box;
+}
+
+@media (min-width: 768px) {
+   .section-header.arch-tablet {
+      width: fit-content;
+      min-width: min(100%, 440px);
+      max-width: min(100%, var(--page-max));
+      margin-left: max(0px, calc((100% - var(--page-max)) / 2));
+      margin-right: auto;
+      padding: 16px 32px 14px 24px;
+   }
+}
+
+@media (max-width: 767px) {
+   .section-header.arch-tablet .section-header-heading h2 {
+      max-width: none;
+   }
 }
 
 .arch[data-kind="iron"] .section-header.arch-tablet {
