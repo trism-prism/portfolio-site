@@ -6,13 +6,11 @@ import { litRainPool } from "../litRain";
 import { px, set, type Lamp } from "./kit";
 import { baysUrl, installRootArt, once, toUrl } from "./archArt";
 import {
-   benchSeatFor,
-   paintForge,
-   depthFor,
+   BENCH_HOSTS,
    paintBench,
+   paintForge,
    paintPinnacle,
    seatFor,
-   type BenchKind,
 } from "./benches";
 import Mascot from "@components/ui/Mascot";
 import { PLACE_SHEETS, isPerch } from "@components/mascot/places";
@@ -51,10 +49,9 @@ const SEEDS: Record<string, number> = {
 };
 
 /** The bench each zone builds (benches.ts); Contact is the street's. */
-const BENCH: Record<ArchKind, BenchKind> = {
+const BENCH: Partial<Record<ArchKind, "bridge" | "shaft">> = {
    viaduct: "bridge",
    bay: "shaft",
-   iron: "iron",
 };
 /** Hosts that lean on something rather than sit or stand free. */
 const LEANS = new Set<string>(["skills"]);
@@ -81,18 +78,25 @@ const perchOf = (
       (piece
          ? [x - piece.x - 8, x - piece.x + piece.art.w + 8]
          : [at - 60, at + 40]) as [number, number];
-   if (sheet.kind !== "stand") {
-      const bench: BenchKind = id === "contact" ? "street" : BENCH[kind];
-      const seat = seatFor(id);
-      const piece = paintBench(bench, benchSeatFor(id), depthFor(id));
+   if (BENCH_HOSTS.has(id)) {
+      const piece = paintBench(BENCH[kind] ?? "bridge");
       return {
          at,
-         seat,
+         seat: seatFor(id),
          span: span(piece, at),
          forge: null,
          spec: { x: at, piece } as PerchSpec,
       };
    }
+   if (sheet.kind !== "stand")
+      // on the walkway's edge, legs over its face
+      return {
+         at,
+         seat: 1,
+         span: span(null, at),
+         forge: null,
+         spec: { x: at, piece: null } as PerchSpec,
+      };
    if (id === "projects") {
       // the outdoor forge: the city's anvil, a smelter, a rack, a trough
       const piece = paintForge();
