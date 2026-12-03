@@ -68,6 +68,7 @@ const NavBar = ({
                 face, in holographic foil with the sword's colours (round 53,
                 tools/brand/mark.py). Decoration: the button's label names it. */}
             <button
+               type="button"
                onClick={() => onNavigate("hero")}
                className="lh-plate lh-mark"
                aria-label={COPY.top_label}
@@ -103,6 +104,7 @@ const NavBar = ({
                      <Search size={18} aria-hidden="true" />
                   </button>
                   <button
+                     type="button"
                      onClick={() => onNavigate("contact")}
                      className="lh-plate lh-btn"
                      style={{ minHeight: 44, padding: "0 18px", fontSize: 14 }}

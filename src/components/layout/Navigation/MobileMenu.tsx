@@ -170,6 +170,14 @@ const MobileMenu = ({
                       never ends in a void. */}
                   <div className="lh-drawer-foot">
                      <SettingsItems onDone={onClose} />
+                     <button
+                        type="button"
+                        onClick={onClose}
+                        className="sr-only focus-visible:not-sr-only mobile-nav-link"
+                        style={{ marginTop: 4 }}
+                     >
+                        {COPY.menu_close}
+                     </button>
                   </div>
                </motion.div>
             </motion.div>

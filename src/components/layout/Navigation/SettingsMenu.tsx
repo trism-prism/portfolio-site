@@ -155,20 +155,21 @@ const SettingsMenu = () => {
          close();
          triggerRef.current?.focus();
       };
+      const onFocusIn = (e: FocusEvent) => {
+         if (!wrapRef.current?.contains(e.target as Node)) close();
+      };
       document.addEventListener("pointerdown", onPointerDown);
       document.addEventListener("keydown", onKeyDown);
+      document.addEventListener("focusin", onFocusIn);
       return () => {
          document.removeEventListener("pointerdown", onPointerDown);
          document.removeEventListener("keydown", onKeyDown);
+         document.removeEventListener("focusin", onFocusIn);
       };
    }, [open, close]);
 
-   const onBlur = (e: React.FocusEvent<HTMLDivElement>) => {
-      if (!e.currentTarget.contains(e.relatedTarget)) close();
-   };
-
    return (
-      <div ref={wrapRef} style={{ position: "relative" }} onBlur={onBlur}>
+      <div ref={wrapRef} style={{ position: "relative" }}>
          <button
             ref={triggerRef}
             type="button"

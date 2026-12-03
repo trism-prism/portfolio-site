@@ -438,7 +438,6 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                      <button
                         key={id}
                         type="button"
-                        tabIndex={-1}
                         aria-pressed={shownTab === id}
                         className="lh-plate lh-filter palette-chip"
                         onClick={() => {

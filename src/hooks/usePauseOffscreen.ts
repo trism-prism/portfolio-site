@@ -120,9 +120,17 @@ const usePauseOffscreen = (
       // which mid-scroll was a 50-70 ms task per section leaving the screen
       // (round 3): the looks wait for idle time (or 600 ms at most).
       let stopped = false;
-      // (requestIdleCallback is in every browser the site supports)
-      const idle = (fn: () => void) =>
-         requestIdleCallback(fn, { timeout: 600 });
+      let idleId = 0;
+      let idleTimer = 0;
+      const idle = (fn: () => void) => {
+         if (typeof globalThis.requestIdleCallback === "function") {
+            if (idleId) globalThis.cancelIdleCallback(idleId);
+            idleId = globalThis.requestIdleCallback(fn, { timeout: 600 });
+         } else {
+            window.clearTimeout(idleTimer);
+            idleTimer = window.setTimeout(fn, 50);
+         }
+      };
       const sweep = () => {
          if (frame) return;
          frame = 1;
@@ -166,6 +174,9 @@ const usePauseOffscreen = (
          stopWatching();
          mutations.disconnect();
          stopped = true;
+         if (idleId && typeof globalThis.cancelIdleCallback === "function")
+            globalThis.cancelIdleCallback(idleId);
+         window.clearTimeout(idleTimer);
          window.clearTimeout(timer);
          resume();
          el.removeAttribute("data-offscreen");

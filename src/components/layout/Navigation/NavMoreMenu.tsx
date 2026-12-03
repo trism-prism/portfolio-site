@@ -80,11 +80,16 @@ const NavMoreMenu = ({
          close();
          triggerRef.current?.focus();
       };
+      const onFocusIn = (e: FocusEvent) => {
+         if (!wrapRef.current?.contains(e.target as Node)) close();
+      };
       document.addEventListener("pointerdown", onPointerDown);
       document.addEventListener("keydown", onKeyDown);
+      document.addEventListener("focusin", onFocusIn);
       return () => {
          document.removeEventListener("pointerdown", onPointerDown);
          document.removeEventListener("keydown", onKeyDown);
+         document.removeEventListener("focusin", onFocusIn);
       };
    }, [open, close]);
 
@@ -116,9 +121,6 @@ const NavMoreMenu = ({
       }
       setOpen((o) => !o);
    };
-   const onBlur = (e: React.FocusEvent<HTMLDivElement>) => {
-      if (!e.currentTarget.contains(e.relatedTarget)) close();
-   };
 
    const pick = (id: string) => {
       close();
@@ -131,7 +133,6 @@ const NavMoreMenu = ({
          style={{ position: "relative" }}
          onPointerEnter={onPointerEnter}
          onPointerLeave={onPointerLeave}
-         onBlur={onBlur}
       >
          <motion.button
             ref={triggerRef}

@@ -141,8 +141,6 @@ const TimelineEntry = ({
          style={{
             display: "flex",
             flexDirection: stacked ? "column" : "row",
-            // The stone edge is the plate's own 2 px padding.
-            overflow: "hidden",
             marginBottom: isMobile ? 16 : 24,
          }}
       >

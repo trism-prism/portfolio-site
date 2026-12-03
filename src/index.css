@@ -3,16 +3,13 @@
 
 /* ===== Base Theme and Shared Tokens ===== */
 @theme {
-   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+   --font-sans:
+      "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next",
+      system-ui, -apple-system, sans-serif;
    --font-mono:
       "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
-   --font-accent: "Instrument Serif", Georgia, serif;
-   /* Display face for the hero headline + section titles ONLY -- body stays
-      Inter. This heading/body pairing is what keeps the big type from reading
-      as a Tailwind default. */
-   --font-display:
-      "Bricolage Grotesque Variable", "Bricolage Grotesque", "Inter Variable",
-      system-ui, sans-serif;
+   --font-accent: "Young Serif", Georgia, serif;
+   --font-display: "Young Serif", Georgia, serif;
 
    --color-bg-primary: #0b1012;
    --color-bg-card: #0e1417;
@@ -90,12 +87,7 @@ p {
 }
 
 body {
-   font-family: var(--font-sans);
-   /* Inter: cv11 single-storey a, ss03 round quotes and commas. */
-   font-feature-settings: "cv11", "ss03", "calt";
    background-color: transparent;
-   color: var(--color-text-primary);
-   line-height: 1.65;
    /* clip, not hidden: hidden would turn body into a scroll container again
       (overflow-y auto) and re-break wheel scrolling. clip only clips. */
    overflow-x: clip;
@@ -879,6 +871,7 @@ html.intro-active .hero-mascot {
    position: absolute;
    pointer-events: none;
    image-rendering: pixelated;
+   image-rendering: crisp-edges;
 }
 
 .hero-crystal[hidden] {

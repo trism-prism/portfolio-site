@@ -150,10 +150,19 @@ const ContactForm = ({
          >
             {isLoading ? (
                <span
-                  aria-hidden="true"
-                  className="lh-form-spinner"
-                  style={{ animationDuration: `${DURATION.slow}s` }}
-               />
+                  style={{
+                     display: "inline-flex",
+                     alignItems: "center",
+                     gap: 8,
+                  }}
+               >
+                  <span
+                     aria-hidden="true"
+                     className="lh-form-spinner"
+                     style={{ animationDuration: `${DURATION.slow}s` }}
+                  />
+                  <span>{COPY.sending_label}</span>
+               </span>
             ) : (
                <>
                   <Send aria-hidden="true" style={{ width: 16, height: 16 }} />

@@ -83,6 +83,7 @@ const DesktopNav = ({
             return (
                <motion.button
                   key={section.id}
+                  type="button"
                   onClick={() => onNavigate(section.id)}
                   whileTap={{ scale: 0.97 }}
                   whileHover={LABEL_HOVER}

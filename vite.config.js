@@ -72,13 +72,12 @@ function machineView() {
 }
 
 // Preload the two faces first paint needs: Young Serif sets the hero lockup
-// and Bricolage sets the hero headline. Without this the latin files are
-// found only once the CSS has parsed and the text is laid out. The hrefs are
-// the hashed assets the fontsource CSS already points at, so nothing loads
-// twice. Build only: dev serves the fonts unhashed and needs no hint.
+// and headings, and Atkinson Hyperlegible Next sets the reading body. Without
+// this the latin files are found only once the CSS has parsed and the text is
+// laid out. Build only: dev serves the fonts unhashed and needs no hint.
 const PRELOAD_FONTS = [
    "young-serif-latin-400-normal.woff2",
-   "bricolage-grotesque-latin-opsz-normal.woff2",
+   "atkinson-hyperlegible-next-latin-wght-normal.woff2",
 ];
 function preloadFonts() {
    let base = "/";

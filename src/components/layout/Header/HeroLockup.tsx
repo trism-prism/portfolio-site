@@ -132,8 +132,10 @@ const HeroLockup = () => {
             rr.left +
             (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
          const stemTop = baseline - m.actualBoundingBoxAscent;
-         const ceiling =
-            section.getBoundingClientRect().top + NAV_BAR_HEIGHT - rr.top;
+         const navH =
+            document.querySelector(".lh-nav")?.getBoundingClientRect().height ||
+            NAV_BAR_HEIGHT;
+         const ceiling = section.getBoundingClientRect().top + navH - rr.top;
          place = placeLantern(
             stemX,
             stemTop,

@@ -150,9 +150,10 @@ const HeroMascot = ({
          const right = Math.round(at.x + (CAST.idleAt.x + IDLE.w + 8) * at.art);
          platform.place(left, feet, Math.max(40, right - left));
       };
-      // Its dissolve: the teleport's own spell, a beat after the arrival on
-      // desktop; immediately on phones so it does not linger behind the bio.
-      const PLATFORM_AFTER_MS = 2500;
+      // Its dissolve: the teleport's own spell, a beat after arrival on
+      // desktop so the empty ledge doesn't linger; immediately on phones so it
+      // does not linger behind the bio.
+      const PLATFORM_AFTER_MS = 250;
       const PLATFORM_DISSOLVE_MS = 420;
       const platformGoes = () =>
          platform?.dissolve(
@@ -330,8 +331,7 @@ const HeroMascot = ({
             routine += dt;
             const frame = routineAt(routine);
             apply(frame);
-            if (home?.mode === "under" && frame.place === "ledge")
-               platformGoes();
+            if (frame.place === "ledge") platformGoes();
             if (routine >= routineEnd) {
                elapsed = 0;
                platformGoes();
