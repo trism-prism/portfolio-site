@@ -472,6 +472,7 @@ const PLATFORM_COPY = {
       calendar: {
          label: [],
          current: [],
+         active_weeks: [],
          less: [],
          more: [],
          loading: [],

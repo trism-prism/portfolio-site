@@ -187,6 +187,11 @@ function prNews(entry) {
 }
 
 function applyPrState(entry, live, ref) {
+   const nextTitle = cleanTitle(live.title);
+   if (nextTitle && nextTitle !== entry.title) {
+      note(`PR ${ref}: title updated`);
+      entry.title = nextTitle;
+   }
    const status = liveStatus(live);
    const newlyMerged = status === "merged" && entry.status !== "merged";
    if (status !== entry.status) note(`PR ${ref}: ${entry.status} -> ${status}`);
@@ -211,6 +216,76 @@ function applyStars(entries, stars, repo) {
    if (settled) return;
    note(`stars ${repo}: ${entries[0].stars} -> ${stars}`);
    for (const entry of entries) entry.stars = stars;
+}
+
+const MIN_DISCOVERED_REPO_STARS = 5;
+const PR_SEARCH = `query($q:String!,$c:String){ search(type:ISSUE, query:$q, first:50, after:$c){
+  pageInfo { hasNextPage endCursor }
+  nodes { ... on PullRequest { number title url mergedAt
+          repository { nameWithOwner stargazerCount isPrivate } } } } }`;
+
+async function searchMergedPrs(cursor = null, found = []) {
+   const { search } = await ghGraphql(PR_SEARCH, {
+      q: `is:pr is:merged is:public author:${GITHUB_USER} -user:${GITHUB_USER}`,
+      c: cursor,
+   });
+   found.push(...search.nodes.filter((n) => n?.url && n?.repository));
+   return search.pageInfo.hasNextPage
+      ? searchMergedPrs(search.pageInfo.endCursor, found)
+      : found;
+}
+
+async function addNewMergedPullRequests(projectsData) {
+   const existing = projectsData.open_source_contributions ?? [];
+   const known = new Set(
+      existing.map((item) => String(item.url ?? "").toLowerCase()),
+   );
+   let nodes;
+   try {
+      nodes = await searchMergedPrs();
+   } catch (err) {
+      warn("PR search", err);
+      return;
+   }
+   const discovered = [];
+   for (const node of nodes) {
+      const repo = node.repository?.nameWithOwner;
+      const owner = repo?.split("/")[0]?.toLowerCase();
+      if (
+         !repo ||
+         !owner ||
+         owner === ME ||
+         node.repository.isPrivate ||
+         !node.mergedAt ||
+         (node.repository.stargazerCount ?? 0) < MIN_DISCOVERED_REPO_STARS ||
+         known.has(node.url.toLowerCase())
+      ) {
+         continue;
+      }
+      const starsByRepo = new Map(existing.map((e) => [e.repo, e.stars]));
+      const entry = {
+         repo,
+         stars: starsByRepo.get(repo) ?? node.repository.stargazerCount,
+         title: cleanTitle(node.title),
+         url: node.url,
+         status: "merged",
+         merged_at: node.mergedAt.slice(0, 10),
+      };
+      known.add(node.url.toLowerCase());
+      discovered.push(entry);
+      addNews(prNews(entry));
+      note(`PR added: ${repo}#${node.number} (merged)`);
+   }
+   if (discovered.length > 0) {
+      const list = [...existing];
+      const firstUnmerged = list.findIndex((c) => c.status !== "merged");
+      list.splice(
+         firstUnmerged === -1 ? list.length : firstUnmerged,
+         0,
+         ...discovered,
+      );
+      projectsData.open_source_contributions = list;
+   }
 }
 
 async function syncPullRequests(prs) {
@@ -706,6 +781,7 @@ const datasets = [projects, achievements, news, personal];
 const before = JSON.stringify(datasets);
 
 if (!ONLY) {
+   await addNewMergedPullRequests(projects);
    await syncPullRequests(projects.open_source_contributions || []);
    await refreshKnownDiscussions(projects.community_discussions || []);
    await addNewAcceptedDiscussions(projects.community_discussions || []);

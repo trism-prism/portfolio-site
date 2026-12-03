@@ -292,3 +292,86 @@ it("refreshes only the GitHub card with --only=github", async () => {
       process.argv = argv;
    }
 });
+
+it("discovers newly merged external PRs and skips self-owned repos", async () => {
+   vi.stubEnv("LEETCODE_USER", "");
+   vi.resetModules();
+   writeJson.mockClear();
+   appendFileSync.mockClear();
+   const files = {
+      "news.json": [],
+      "projects.json": { open_source_contributions: [] },
+      "achievements.json": { coding_platform_stats: {} },
+      "personal.json": {},
+   };
+   readFileSync.mockImplementation((file) =>
+      JSON.stringify(files[basename(file)]),
+   );
+   vi.stubGlobal("fetch", async (url, init) => {
+      const body = String(init?.body ?? "");
+      if (
+         url === "https://api.github.com/graphql" &&
+         body.includes("PullRequest")
+      ) {
+         return Response.json({
+            data: {
+               search: {
+                  pageInfo: { hasNextPage: false, endCursor: null },
+                  nodes: [
+                     {
+                        number: 42,
+                        title: "fix: auto-discovered upstream fix",
+                        url: "https://github.com/upstream/lib/pull/42",
+                        mergedAt: "2026-12-01T12:00:00Z",
+                        repository: {
+                           nameWithOwner: "upstream/lib",
+                           stargazerCount: 15000,
+                           isPrivate: false,
+                        },
+                     },
+                     {
+                        number: 7,
+                        title: "chore: own repo PR should be ignored",
+                        url: "https://github.com/trism-prism/own/pull/7",
+                        mergedAt: "2026-12-01T12:00:00Z",
+                        repository: {
+                           nameWithOwner: "trism-prism/own",
+                           stargazerCount: 99,
+                           isPrivate: false,
+                        },
+                     },
+                  ],
+               },
+            },
+         });
+      }
+      if (url === "https://api.github.com/graphql") {
+         return Response.json({
+            data: { search: { nodes: [], pageInfo: { hasNextPage: false } } },
+         });
+      }
+      if (url === "https://api.github.com/repos/upstream/lib/pulls/42") {
+         return Response.json({
+            state: "closed",
+            merged_at: "2026-12-01T12:00:00Z",
+            title: "fix: auto-discovered upstream fix",
+            base: { repo: { stargazers_count: 15000 } },
+         });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+   });
+   await import("./sync-live-data.js");
+   const written = Object.fromEntries(
+      writeJson.mock.calls.map(([file, data]) => [basename(file), data]),
+   );
+   expect(written["projects.json"].open_source_contributions).toEqual([
+      {
+         repo: "upstream/lib",
+         stars: 15000,
+         title: "fix: auto-discovered upstream fix",
+         url: "https://github.com/upstream/lib/pull/42",
+         status: "merged",
+         merged_at: "2026-12-01",
+      },
+   ]);
+});

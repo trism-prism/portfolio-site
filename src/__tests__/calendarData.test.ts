@@ -60,7 +60,7 @@ describe("contribution calendar helpers", () => {
    it("handles empty data", () => {
       expect(summarize([])).toEqual({
          currentStreak: 0,
-         longestStreak: 0,
+         activeWeeks: 0,
          activeDays: 0,
          bestDay: null,
          busiestMonth: null,
@@ -94,7 +94,7 @@ describe("contribution calendar helpers", () => {
          "No contributions on Sep 29, 2026",
       );
       const quiet = {
-         longestStreak: 0,
+         activeWeeks: 0,
          activeDays: 0,
          bestDay: null,
          busiestMonth: null,
@@ -107,18 +107,18 @@ describe("contribution calendar helpers", () => {
       );
    });
 
-   it("sums up the year for the phone tiles: active days, best day, busiest month", () => {
-      // Jan 30 to Feb 3: January holds 2 + 9 = 11, February 4 + 4 + 0 = 8.
+   it("sums up the year for the phone tiles: active weeks, active days, best day, busiest month", () => {
+      // Jan 30 to Feb 3: January holds 2 + 9 = 11, February 4 + 4 + 0 = 8 (spans 2 weeks).
       const year = days("2026-01-30", [2, 9, 4, 4, 0]);
       const summary = summarize(year);
+      expect(summary.activeWeeks).toBe(2);
       expect(summary.activeDays).toBe(4);
       expect(summary.bestDay).toEqual({ date: "2026-01-31", count: 9 });
       expect(summary.busiestMonth).toBe("Jan 2026");
       // A quiet last day doesn't end the streak (today isn't over).
       expect(summary.currentStreak).toBe(4);
-      expect(summary.longestStreak).toBe(4);
       expect(formatTiles(summary)).toEqual([
-         { label: "Longest streak", value: "4 days" },
+         { label: "Active weeks", value: "2" },
          { label: "Active days", value: "4" },
          { label: "Best day, Jan 31, 2026", value: "9" },
          { label: "Busiest month", value: "Jan 2026" },

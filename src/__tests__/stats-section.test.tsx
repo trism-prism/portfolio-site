@@ -73,18 +73,47 @@ it("is the GitHub card alone while no band group has sourced numbers", async () 
    } as typeof projects;
    const { container } = await renderStats(achievements, noMergedPrs);
    expect(await screen.findByText("@trism-prism")).toBeTruthy();
-   expect(screen.queryByText("Coding platform profiles")).toBeNull();
+   expect(screen.queryByText("Platform stats")).toBeNull();
    expect(screen.queryByText("LeetCode")).toBeNull();
    expect(container.querySelectorAll(".lh-subhead")).toHaveLength(0);
 }, 20_000);
 
 it("renders the open source band when merged PRs exist without a combined stars tile", async () => {
    await renderStats(achievements, projects);
-   expect(await screen.findByText("Coding platform profiles")).toBeTruthy();
+   expect(await screen.findByText("Platform stats")).toBeTruthy();
    expect(screen.getByText("Open source")).toBeTruthy();
    expect(screen.getByText("PRs merged upstream")).toBeTruthy();
    expect(screen.getByText("Projects contributed to")).toBeTruthy();
    expect(screen.queryByText("Upstream repo stars")).toBeNull();
+}, 20_000);
+
+it("keeps GitHub card header metrics and phone tiles disjoint with no duplicate labels", async () => {
+   const { MEDIA_QUERIES } = await import("@/constants/theme");
+   const originalMatchMedia = globalThis.matchMedia;
+   const media = originalMatchMedia("");
+   globalThis.matchMedia = (query) => ({
+      ...media,
+      media: query,
+      matches: query === MEDIA_QUERIES.mobile || query === MEDIA_QUERIES.tablet,
+   });
+   try {
+      const { container } = await renderStats(achievements, projects);
+      await screen.findByText("@trism-prism");
+      const headerLabels = Array.from(
+         container.querySelectorAll(".lh-metric-label"),
+      ).map((el) => el.textContent?.trim());
+      const tileLabels = Array.from(
+         container.querySelectorAll(".cal-tile .lh-stat-note"),
+      ).map((el) => el.textContent?.trim());
+      expect(headerLabels).toContain("Longest streak");
+      expect(tileLabels.length).toBe(4);
+      expect(new Set(tileLabels).size).toBe(tileLabels.length);
+      for (const label of tileLabels) {
+         expect(headerLabels).not.toContain(label);
+      }
+   } finally {
+      globalThis.matchMedia = originalMatchMedia;
+   }
 }, 20_000);
 
 it("brings a platform's card, band group and heading back once it has data", async () => {
@@ -96,7 +125,7 @@ it("brings a platform's card, band group and heading back once it has data", asy
       },
    };
    await renderStats(withLeetcode as typeof achievements);
-   expect(await screen.findByText("Coding platform profiles")).toBeTruthy();
+   expect(await screen.findByText("Platform stats")).toBeTruthy();
    expect(screen.getByText("Competitive programming")).toBeTruthy();
    expect(screen.getAllByText("LeetCode").length).toBeGreaterThan(0);
 }, 20_000);

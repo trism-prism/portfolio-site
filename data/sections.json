@@ -161,10 +161,10 @@
    "stats": {
       "nav": "Stats",
       "title": "Stats",
-      "subtitle": "My GitHub over the last year",
-      "blurb": "Contributions, pull requests and languages from my public GitHub",
+      "subtitle": "Activity, open source & platform stats",
+      "blurb": "Open source contributions, coding activity, and platform metrics",
       "subsections": {
-         "platforms": "Coding platform profiles"
+         "platforms": "Platform stats"
       }
    },
    "news": {

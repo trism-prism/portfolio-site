@@ -32,7 +32,8 @@ interface MonthLabel {
 
 export interface CalendarSummary {
    currentStreak: number;
-   longestStreak: number;
+   /** Calendar weeks with at least one contribution. */
+   activeWeeks: number;
    /** Days with at least one contribution. */
    activeDays: number;
    /** The day with the most contributions (the latest on a tie). */
@@ -164,22 +165,15 @@ const currentStreak = (days: readonly ContributionDay[]): number => {
    return streak;
 };
 
-/** Longest run of consecutive active calendar days in the year. */
-const longestStreakOf = (days: readonly ContributionDay[]): number => {
-   let best = 0;
-   let streak = 0;
-   let prev = -1;
-   for (const day of days) {
-      if (day.count <= 0) {
-         streak = 0;
-         continue;
-      }
-      const n = dayNumber(day.date);
-      streak = streak > 0 && n === prev + 1 ? streak + 1 : 1;
-      prev = n;
-      if (streak > best) best = streak;
-   }
-   return best;
+/** Calendar weeks in the year with at least one contribution. */
+const activeWeeksOf = (days: readonly ContributionDay[]): number => {
+   if (days.length === 0) return 0;
+   const lead = new Date(toUtc(days[0].date)).getUTCDay();
+   const weeks = new Set<number>();
+   days.forEach((day, index) => {
+      if (day.count > 0) weeks.add(Math.floor((lead + index) / DAYS_PER_WEEK));
+   });
+   return weeks.size;
 };
 
 const bestDayOf = (days: readonly ContributionDay[]): ContributionDay | null =>
@@ -215,7 +209,7 @@ export const summarize = (
    days: readonly ContributionDay[],
 ): CalendarSummary => ({
    currentStreak: currentStreak(days),
-   longestStreak: longestStreakOf(days),
+   activeWeeks: activeWeeksOf(days),
    activeDays: days.filter((day) => day.count > 0).length,
    bestDay: bestDayOf(days),
    busiestMonth: busiestMonthOf(days),
@@ -227,18 +221,14 @@ export interface CalendarTile {
    value?: string;
 }
 
-/** The phone view's four tiles (round 18, B): what the heatmap adds to the
- *  card's headline, as numbers. */
-export const formatTiles = (
-   summary?: CalendarSummary,
-   longestOverride?: number,
-): CalendarTile[] => {
+/** The phone view's four tiles (round 18, B): distinct live metrics that add to
+ *  (never duplicate) the synced headline figures above. */
+export const formatTiles = (summary?: CalendarSummary): CalendarTile[] => {
    const best = summary?.bestDay;
-   const longest = longestOverride ?? summary?.longestStreak;
    return [
       {
-         label: CALENDAR_COPY.longest,
-         value: summary ? formatDays(longest ?? 0) : undefined,
+         label: CALENDAR_COPY.active_weeks,
+         value: summary && formatCount(summary.activeWeeks),
       },
       {
          label: CALENDAR_COPY.active_days,
