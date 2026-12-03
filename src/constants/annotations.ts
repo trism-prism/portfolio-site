@@ -28,7 +28,7 @@ const PINS: PinTarget[] = [
       // The palette button, not its "How it's built" sibling: same class,
       // told apart by the label the nav gives it in data/ui.json. Compared
       // as a string, so a quote in the label cannot break a selector.
-      selector: ".palette-trigger",
+      selector: ".lh-icon",
       match: (el) =>
          el.getAttribute("aria-label") === getUiCopy().nav.palette_label,
    },

@@ -1,12 +1,11 @@
 @import "tailwindcss";
 @import "./styles/lantern.css";
 
-/* ===== Minimal Dark Theme (akobir-style) =====
-   Near-black canvas, flat surfaces, one blue accent, white pill CTAs.
-   No glassmorphism, no gradient text, no glow. */
+/* ===== Base Theme and Shared Tokens ===== */
 @theme {
    --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
-   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+   --font-mono:
+      "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
    --font-accent: "Instrument Serif", Georgia, serif;
    /* Display face for the hero headline + section titles ONLY -- body stays
       Inter. This heading/body pairing is what keeps the big type from reading
@@ -16,13 +15,9 @@
       system-ui, sans-serif;
 
    --color-bg-primary: #0b1012;
-   --color-bg-secondary: #0e1418;
-   --color-bg-tertiary: #10161a;
    --color-bg-card: #0e1417;
-   --color-bg-card-hover: #131a1e;
    --color-border: #1d2529;
    --color-border-hover: #2b353a;
-   --color-border-glow: #2563eb;
 
    --color-text-primary: #f4f6f7;
    --color-text-secondary: #9ca9b0;
@@ -44,21 +39,11 @@
 
 /* RGB channel tokens -- use with rgb(var(--ch-*) / <alpha>) */
 :root {
-   --ch-blue: 37 99 235;
-   --ch-blue-light: 96 165 250;
-   --ch-sky: 56 189 248;
-   --ch-green: 34 197 94;
-   --ch-amber: 245 158 11;
    --ch-red: 239 68 68;
    --ch-white: 255 255 255;
-   --ch-black: 0 0 0;
    --ch-text: 244 246 247;
    --ch-bg: 11 16 18;
-   --ch-bg-sec: 14 20 24;
    --ch-card: 14 20 23;
-   --ch-glass: 16 22 26;
-   --ch-glass-h: 22 30 35;
-   --ch-bg-mid: 13 18 22;
 }
 
 /* ===== Base Reset =====
@@ -853,7 +838,6 @@ html[data-mascot-leaving] [data-mascot-seat] {
 /* Press feedback for touch: hover is gated to fine pointers, so taps need
    their own response. */
 :is(
-   .palette-trigger,
    .annotation-icon-btn,
    .annotations-banner-btn,
    .cv-view-toggle button

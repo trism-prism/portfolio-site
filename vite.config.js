@@ -71,13 +71,13 @@ function machineView() {
    };
 }
 
-// Preload the two faces first paint needs: Yellowtail signs the intro splash
-// name and Bricolage sets the hero headline. Without this the latin files are
+// Preload the two faces first paint needs: Young Serif sets the hero lockup
+// and Bricolage sets the hero headline. Without this the latin files are
 // found only once the CSS has parsed and the text is laid out. The hrefs are
 // the hashed assets the fontsource CSS already points at, so nothing loads
 // twice. Build only: dev serves the fonts unhashed and needs no hint.
 const PRELOAD_FONTS = [
-   "yellowtail-latin-400-normal.woff2",
+   "young-serif-latin-400-normal.woff2",
    "bricolage-grotesque-latin-opsz-normal.woff2",
 ];
 function preloadFonts() {
