@@ -43,7 +43,14 @@
          "description": "C++ engine that computes the region a point light sees among line-segment walls. An Amanatides-Woo grid ray walk replaces testing every ray against every wall, with output bit-identical to brute force at every benchmarked position.",
          "date": "November 2026",
          "status": "complete",
-         "tools_tech": ["C++"],
+         "tools_tech": [
+            "C++",
+            "CMake",
+            "GLFW",
+            "Dear ImGui",
+            "OpenGL",
+            "doctest"
+         ],
          "features": [
             "Visible region of a point light among line-segment walls, including walls that cross",
             "Amanatides-Woo grid ray walk, so each ray only meets the walls in the cells it crosses",
@@ -83,7 +90,9 @@
             "Vite",
             "Dexie",
             "IndexedDB",
-            "Cloudflare Workers"
+            "Cloudflare Workers",
+            "Vitest",
+            "Playwright"
          ],
          "features": [
             "Imports a syllabus, a spreadsheet or an LMS calendar",
@@ -120,11 +129,13 @@
          "tools_tech": [
             "C#",
             "ASP.NET Core",
+            "TypeScript",
             "React",
             "PostgreSQL",
             "GraphQL",
             "xUnit",
-            "GitHub Actions"
+            "GitHub Actions",
+            "Docker"
          ],
          "features": [
             "Ratings for anime and manga, with 1,600+ titles imported from AniList",
@@ -162,8 +173,10 @@
          "tools_tech": [
             "TypeScript",
             "Next.js",
+            "React",
             "PostgreSQL",
             "pgvector",
+            "Anthropic API",
             "Vercel"
          ],
          "features": [
@@ -253,7 +266,9 @@
             "PostgreSQL",
             "Anthropic API",
             "Vercel",
-            "GitHub Actions"
+            "GitHub Actions",
+            "Docker",
+            "pytest"
          ],
          "features": [
             "Weekly run that scores new postings against a resume, 0-100 with reasons",
@@ -279,9 +294,11 @@
          "tools_tech": [
             "Python",
             "pandas",
+            "NumPy",
             "statsmodels",
             "scikit-learn",
-            "Matplotlib"
+            "Matplotlib",
+            "SciPy"
          ],
          "features": [
             "ETL pipeline from the CollegeFootballData API filtering to FBS-vs-FBS matchups (dropping FCS games)",
@@ -302,7 +319,15 @@
          "description": "Situational-awareness dashboard that flags unusual spikes in world news events by country, from the GDELT event feed in PostgreSQL. Counting distinct articles instead of repeated rows cut alerts 41%.",
          "date": "February 2026",
          "status": "complete",
-         "tools_tech": ["Python", "PostgreSQL", "pandas", "Streamlit", "GDELT"],
+         "tools_tech": [
+            "Python",
+            "PostgreSQL",
+            "pandas",
+            "NumPy",
+            "Streamlit",
+            "Docker",
+            "GDELT"
+         ],
          "features": [
             "GDELT event feed loaded into PostgreSQL every 15 minutes",
             "Daily spike score per country against its own 28-day baseline",
@@ -331,7 +356,9 @@
             "XGBoost",
             "Flask",
             "React",
-            "PostgreSQL"
+            "PostgreSQL",
+            "Docker",
+            "pytest"
          ],
          "features": [
             "Heart disease risk from a patient's clinical measurements",

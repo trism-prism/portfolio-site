@@ -16,9 +16,9 @@
    },
    "about": {
       "greeting": "👋 Hi, my name is Tristan Morton.",
-      "aims": "🧭 I grew up in Leesburg, Virginia, and spent part of high school in England. I'm working toward a career in software, especially in AI and machine learning, building things that solve real problems for the people who use them.",
-      "how_i_work": "📐 I like to have a plan before I start, and I learn fastest by building. When something is new to me, I dig in until I understand how it works and when it's worth using.",
-      "craft": "💎 I hold my work to a high standard. Getting something to work is only the first step, and I keep going until it looks and feels finished.",
+      "aims": "🧭 I'm a 4th year university student at James Madison University (JMU) working toward a career in software engineering. I like building software where people can actually see and use what I made.",
+      "how_i_work": "📐 I like to have a clear plan when starting a project, but I've learned to adapt when requirements or constraints change as well. I've found that I learn best by working on and shipping real projects.",
+      "craft": "💎 I put a lot of emphasis on the quality of my work. Making something functional is only the first step, and I don't like to put my name on something unless I'm sure it is the best work I'm capable of.",
       "outside_work": "🎮 Away from work and school, I'm usually building something of my own or playing a single-player RPG."
    },
    "highlights": [],

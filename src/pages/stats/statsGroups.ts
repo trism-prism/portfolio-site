@@ -18,7 +18,6 @@ import { fillTemplate, type TemplateValues } from "@utils/fillTemplate";
 import type { Highlight, StatsTileKey } from "@/types";
 import { isPodium } from "@pages/achievement/achievementConstants";
 import {
-   bars,
    chevrons,
    curve,
    glyphs,
@@ -96,10 +95,6 @@ const highlightFigure = (
 // Certification"); the tiles need one word.
 const shortIssuer = (issuer: string) =>
    /amazon web services|^aws\b/i.test(issuer) ? "AWS" : issuer.split(" ")[0];
-
-/** 234448 -> "234k+", 442 -> "442". AnimatedCounter keeps "k+" as suffix. */
-const formatStars = (n: number): string =>
-   n >= 1000 ? `${Math.floor(n / 1000)}k+` : String(n);
 
 export interface StatsGroup {
    key: string;
@@ -202,10 +197,6 @@ export const statsGroups = (): StatsGroup[] => {
       mergedNote = fillTemplate(prsTile.note_coauthored_many, {
          count: coAuthored,
       });
-   const starsReached = [...repoStars.values()].reduce(
-      (sum, stars) => sum + stars,
-      0,
-   );
    const bigRepos = [...repoStars.values()].filter(
       (s) => s >= BIG_REPO_STARS,
    ).length;
@@ -326,11 +317,6 @@ export const statsGroups = (): StatsGroup[] => {
             ),
             note: mergedNote,
          },
-         tile(
-            "stars",
-            formatStars(starsReached),
-            bars([...repoStars.values()]),
-         ),
          tile(
             "repos",
             String(repoStars.size),

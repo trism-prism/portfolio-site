@@ -78,11 +78,13 @@ it("is the GitHub card alone while no band group has sourced numbers", async () 
    expect(container.querySelectorAll(".lh-subhead")).toHaveLength(0);
 }, 20_000);
 
-it("renders the open source band when merged PRs exist and labels upstream repo stars clearly", async () => {
+it("renders the open source band when merged PRs exist without a combined stars tile", async () => {
    await renderStats(achievements, projects);
    expect(await screen.findByText("Coding platform profiles")).toBeTruthy();
    expect(screen.getByText("Open source")).toBeTruthy();
-   expect(screen.getByText("Upstream repo stars")).toBeTruthy();
+   expect(screen.getByText("PRs merged upstream")).toBeTruthy();
+   expect(screen.getByText("Projects contributed to")).toBeTruthy();
+   expect(screen.queryByText("Upstream repo stars")).toBeNull();
 }, 20_000);
 
 it("brings a platform's card, band group and heading back once it has data", async () => {

@@ -242,66 +242,156 @@ export const paintForge = (): Piece & {
    const H = 112;
    const p = px(W, H);
    const ground = H - 1;
-   // the smelter: a rusticated body, chamfered shoulders, an arched mouth
+   // the smelter: stepped plinth, iron-banded firebox, sloped hood & tapered chimney
    const f0 = L - 164;
    const f1 = L - 112;
-   const top = ground - 56;
-   for (let y = top; y <= ground; y++)
+   const mx = Math.round((f0 + f1) / 2);
+   const top = ground - 52;
+   const hoodTop = ground - 68;
+
+   // stepped stone plinth at the base
+   for (let y = ground - 4; y <= ground; y++)
+      for (let x = f0 - 2; x < f1 + 2; x++) {
+         let c = rustic(s, x, y, 10, 5);
+         if (y === ground - 4) c = s.blockTop;
+         else if (y === ground) c = s.blockUnder;
+         else if (x === f0 - 2) c = s.lit;
+         else if (x === f1 + 1) c = s.shade;
+         set(p, x, y, c);
+      }
+
+   // main rusticated firebox body
+   for (let y = top; y < ground - 4; y++)
       for (let x = f0; x < f1; x++) {
-         const ch = Math.max(0, 6 - (y - top));
-         if (x < f0 + ch || x >= f1 - ch) continue;
          let c = rustic(s, x, y, 12, 7);
-         if (x === f0 + ch) c = s.lit;
-         else if (x === f1 - ch - 1) c = s.shade;
+         if (x === f0) c = s.lit;
+         else if (x === f1 - 1) c = s.shade;
          if (y === top) c = s.blockTop;
          set(p, x, y, c);
       }
-   const mx = Math.round((f0 + f1) / 2);
+
+   // two forged iron reinforcement straps with rivets across the firebox
+   for (const bandY of [top + 2, ground - 38]) {
+      for (let x = f0; x < f1; x++) {
+         set(p, x, bandY, IRON.edge);
+         set(p, x, bandY + 1, IRON.mid);
+         set(p, x, bandY + 2, IRON.dark);
+         if ((x - f0) % 8 === 3) set(p, x, bandY + 1, IRON.plateHi);
+      }
+   }
+
+   // small wrought-iron draft vent left of the arch
+   const vx0 = f0 + 4;
+   const vx1 = f0 + 11;
+   for (let y = ground - 17; y <= ground - 9; y++)
+      for (let x = vx0; x <= vx1; x++) {
+         const border =
+            x === vx0 || x === vx1 || y === ground - 17 || y === ground - 9;
+         if (border) {
+            set(p, x, y, y === ground - 17 ? IRON.edge : IRON.dark);
+         } else if (y % 2 === 0) {
+            set(p, x, y, IRON.mid);
+         } else {
+            set(p, x, y, y > ground - 13 ? [114, 107, 246] : [16, 11, 20]);
+         }
+      }
+
+   // arched mouth + recessed throat + textured ember coals
    const inO = lancetIn(mx, ground - 16, 9, 12, ground - 2);
    const inR = lancetIn(mx, ground - 16, 12, 15, ground - 2);
-   for (let y = ground - 34; y <= ground; y++)
+   for (let y = ground - 34; y <= ground - 2; y++)
       for (let x = mx - 13; x <= mx + 13; x++) {
          if (inO(x, y)) {
-            // the fire's bed: embers in the city's prism light
             const k = (ground - 2 - y) / 22;
+            const coal = ((x * 5 + y * 3) & 7) === 0;
+            const rim = !inO(x, y - 1) || !inO(x - 1, y) || !inO(x + 1, y);
             set(
                p,
                x,
                y,
-               k < 0.25
-                  ? [241, 248, 251]
-                  : k < 0.5
-                    ? [4, 198, 243]
-                    : k < 0.8
-                      ? [114, 107, 246]
-                      : [42, 33, 80],
+               rim
+                  ? IRON.dark
+                  : k < 0.24
+                    ? [241, 248, 251]
+                    : k < 0.52
+                      ? coal
+                         ? [241, 248, 251]
+                         : [4, 198, 243]
+                      : k < 0.8
+                        ? coal
+                           ? [4, 198, 243]
+                           : [114, 107, 246]
+                        : [42, 33, 80],
             );
          } else if (inR(x, y)) set(p, x, y, y % 4 < 2 ? s.ring[1] : s.ring[0]);
       }
-   for (let x = mx - 14; x <= mx + 14; x++) {
-      set(p, x, ground - 1, s.blockTop);
+
+   // projecting hearth sill
+   for (let x = mx - 15; x <= mx + 15; x++) {
+      set(p, x, ground - 2, Math.abs(x - mx) < 8 ? s.lit : s.blockTop);
+      set(p, x, ground - 1, s.block);
       set(p, x, ground, s.blockUnder);
    }
-   // the chimney
+
+   // sloped corbeled hood tapering to the chimney neck
+   for (let y = hoodTop; y < top; y++) {
+      const t = (top - y) / (top - hoodTop);
+      const half = Math.round(25 - t * 14);
+      const x0 = mx - half;
+      const x1 = mx + half;
+      for (let x = x0; x <= x1; x++) {
+         let c = rustic(s, x, y, 10, 4);
+         if (x === x0) c = s.lit;
+         else if (x === x1) c = s.shade;
+         if (y <= hoodTop + 2) {
+            c =
+               y === hoodTop
+                  ? IRON.edge
+                  : y === hoodTop + 1
+                    ? IRON.mid
+                    : IRON.dark;
+            if ((x - x0) % 6 === 2 && y === hoodTop + 1) c = IRON.plateHi;
+         }
+         set(p, x, y, c);
+      }
+   }
+
+   // tiered chimney with iron strapping collars and crenellated cap
    const c0 = mx - 8;
    const c1 = mx + 8;
    const cTop = 4;
-   for (let y = cTop; y < top; y++)
-      for (let x = c0; x < c1; x++)
-         set(
-            p,
-            x,
-            y,
-            x === c0
-               ? s.lit
-               : x === c1 - 1
-                 ? s.shade
-                 : ashlar(s, x, y, 8, 8, 4),
-         );
-   for (let x = c0 - 2; x < c1 + 2; x++) {
-      set(p, x, cTop, s.blockTop);
+   for (let y = cTop; y < hoodTop; y++) {
+      const flare = y >= hoodTop - 6 ? 1 : 0;
+      for (let x = c0 - flare; x < c1 + flare; x++) {
+         const ash = ashlar(s, x, y, 8, 8, 4);
+         let c = ash;
+         if (x === c0 - flare) c = s.lit;
+         else if (x === c1 + flare - 1) c = s.shade;
+         else if (y < cTop + 9) {
+            c = [
+               Math.max(12, Math.round(ash[0] * 0.72)),
+               Math.max(14, Math.round(ash[1] * 0.72)),
+               Math.max(22, Math.round(ash[2] * 0.78)),
+            ];
+         }
+         set(p, x, y, c);
+      }
+      if (y === 18 || y === 30) {
+         for (let x = c0 - 1; x <= c1; x++) {
+            set(p, x, y, IRON.edge);
+            set(p, x, y + 1, IRON.dark);
+         }
+         set(p, mx, y, IRON.plateHi);
+      }
+   }
+   for (let x = c0 - 3; x < c1 + 3; x++) {
+      const ventGap = Math.abs(x - mx) <= 3;
+      set(p, x, cTop, ventGap ? IRON.dark : s.blockTop);
       set(p, x, cTop + 1, s.block);
       set(p, x, cTop + 2, s.blockUnder);
+   }
+   for (let x = c0 - 2; x < c1 + 2; x++) {
+      set(p, x, cTop + 3, IRON.dark);
    }
    // the tool rack: two posts, a bar, tongs and a hammer hung from it
    const r0 = L + 34;

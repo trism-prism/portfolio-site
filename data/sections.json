@@ -42,8 +42,8 @@
    "education": {
       "nav": "Education",
       "title": "Education",
-      "subtitle": "JMU (B.B.A.), NOVA",
-      "blurb": "JMU Computer Information Systems and coursework",
+      "subtitle": "Where I've studied",
+      "blurb": "Undergraduate degree path and university coursework",
       "card": {
          "cgpa": "CGPA",
          "coursework": "Coursework"

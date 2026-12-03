@@ -18,7 +18,7 @@
          "MCP tool servers and REST API integrations",
          "Agent harnesses: CLAUDE.md, skills, hooks, and subagents",
          "Multi-agent spec-driven workflows and guardrails",
-         "Retrieval-augmented generation (RAG) with pgvector",
+         "Retrieval-Augmented Generation (RAG)",
          "Agentic data extraction and analysis"
       ]
    },
