@@ -39,7 +39,7 @@ const SLATE = [
    hx("#1d2639"),
    hx("#0d121c"),
 ] as const;
-const IRON_CREST = hx("#3d342b");
+const IRON_CREST = hx("#2d3047");
 
 /** Slate: courses every 4 rows, the lit side a step lighter, a rim on the
     lit edge. */

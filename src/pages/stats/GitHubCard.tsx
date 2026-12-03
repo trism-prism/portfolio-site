@@ -57,7 +57,10 @@ const GitHubCard = ({ username, stats }: Readonly<GitHubCardProps>) => {
                </span>
             </div>
          )}
-         <ContributionCalendar username={username} />
+         <ContributionCalendar
+            username={username}
+            longestStreak={stats?.longest_streak}
+         />
          {languages.length > 0 && (
             <SplitBar
                heading={COPY.languages}

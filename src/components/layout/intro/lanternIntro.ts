@@ -433,7 +433,7 @@ export const createLanternIntro = (
       ctx.fillRect(0, 0, aw, ah);
       // The towers' silhouettes in the night (round 3): Facet clings to the
       // left one's inner face, so the wall shows before the light comes.
-      const face = Math.floor(towerW(window.innerWidth) / INTRO_ART);
+      const face = Math.round(towerW(window.innerWidth) / INTRO_ART);
       for (let y = 0; y < ah; y++) {
          ctx.fillStyle = TOWER;
          ctx.fillRect(0, y, face, 1);

@@ -239,6 +239,7 @@ interface CompactPlatformCopy extends PlatformCopy {
 interface CalendarCopy {
    label: string;
    current: string;
+   longest: string;
    less: string;
    more: string;
    loading: string;

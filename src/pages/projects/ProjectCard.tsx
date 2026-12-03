@@ -103,7 +103,7 @@ const ProjectCard = ({
    return (
       <motion.div
          ref={composedRef}
-         className={`lh-plate lh-project lh-lift${spotlight ? " project-card--spotlight lh-ticks" : ""}`}
+         className={`lh-plate lh-project lh-lift${spotlight ? " project-card--spotlight" : ""}`}
          data-span={span}
          style={
             {

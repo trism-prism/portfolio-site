@@ -5,9 +5,10 @@ import useFreezeAnimations from "@hooks/useFreezeAnimations";
 import useMotionPreference from "@hooks/useMotionPreference";
 import usePauseOffscreen from "@hooks/usePauseOffscreen";
 import useSceneClock from "@hooks/useSceneClock";
+import HeldScene from "@pages/projects/covers/kit/HeldScene";
 import type { EngagementSceneKey } from "@/types";
 import { BASE_GRADIENT } from "@pages/projects/covers/kit/sceneTokens";
-import { ENGAGEMENT_SCENES } from "./sceneRegistry";
+import { ENGAGEMENT_SCENES, SCENE_STILL } from "./sceneRegistry";
 
 interface EngagementSceneProps {
    scene: EngagementSceneKey;
@@ -47,7 +48,7 @@ const BOTTOM_FADE: CSSProperties = {
    inset: 0,
    pointerEvents: "none",
    background:
-      "linear-gradient(180deg, transparent 72%, rgb(14 20 23 / 0.85) 100%)",
+      "linear-gradient(180deg, transparent 72%, rgb(12 17 27 / 0.85) 100%)",
 };
 
 /**
@@ -71,8 +72,9 @@ const EngagementScene = ({
       root: scrollerRef,
       margin: MOUNT_MARGIN,
    });
-   const { preference } = useMotionPreference();
-   useFreezeAnimations(slotRef);
+   const { preference, reducedMotion } = useMotionPreference();
+   const still = SCENE_STILL[scene];
+   useFreezeAnimations(slotRef, still);
    usePauseOffscreen(slotRef);
    useSceneClock(slotRef);
    const Scene = ENGAGEMENT_SCENES[scene];
@@ -82,6 +84,7 @@ const EngagementScene = ({
          ref={slotRef}
          aria-hidden="true"
          data-engagement-scene={scene}
+         data-scene-held={reducedMotion && still !== undefined ? "" : undefined}
          style={{
             position: "relative",
             overflow: "hidden",
@@ -93,7 +96,9 @@ const EngagementScene = ({
          {nearViewport && (
             <ErrorBoundary fallback={SCENE_FAILED}>
                <Suspense fallback={null}>
-                  <Scene key={preference} tint={tint} />
+                  <HeldScene still={still}>
+                     <Scene key={preference} tint={tint} />
+                  </HeldScene>
                </Suspense>
             </ErrorBoundary>
          )}

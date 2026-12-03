@@ -106,6 +106,7 @@
             "calendar": {
                "label": "Daily GitHub contributions over the last year",
                "current": "Current streak",
+               "longest": "Longest streak",
                "less": "Less",
                "more": "More",
                "loading": "Loading GitHub contributions",

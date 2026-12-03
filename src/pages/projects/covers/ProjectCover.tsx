@@ -90,7 +90,7 @@ const ProjectCover = ({ projectSlug, accent }: ProjectCoverProps) => {
             position: "relative",
             overflow: "hidden",
             borderBottom: "1px solid rgba(255,255,255,0.06)",
-            background: "#0c1216",
+            background: "#0c111b",
          }}
       >
          {media}
@@ -101,7 +101,7 @@ const ProjectCover = ({ projectSlug, accent }: ProjectCoverProps) => {
             style={{
                ...FILL,
                background:
-                  "linear-gradient(180deg, transparent 72%, rgb(14 20 23 / 0.85) 100%)",
+                  "linear-gradient(180deg, transparent 72%, rgb(12 17 27 / 0.85) 100%)",
                pointerEvents: "none",
             }}
          />

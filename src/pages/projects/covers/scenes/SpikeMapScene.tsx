@@ -163,7 +163,7 @@ const Country = ({ box }: { box: Box }) => (
       y={box[1]}
       width={box[2]}
       height={box[3]}
-      rx={8}
+      rx={4}
       fill={W06}
       stroke={W16}
       vectorEffect={NON_SCALING}
@@ -215,7 +215,7 @@ const Stage = ({ tint }: TintProps) => (
             y={SPIKING[1]}
             width={SPIKING[2]}
             height={SPIKING[3]}
-            rx={8}
+            rx={4}
             fill={`${tint}26`}
             stroke={`${tint}b3`}
             vectorEffect={NON_SCALING}

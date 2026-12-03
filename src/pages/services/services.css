@@ -20,7 +20,7 @@
    pointer-events: none;
    background: radial-gradient(
       circle at 50% 50%,
-      rgb(4 198 243 / 0.12),
+      rgb(209 190 251 / 0.12),
       transparent 60%
    );
 }

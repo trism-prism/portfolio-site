@@ -239,7 +239,7 @@ const Flight = ({ tint }: TintProps) => (
          y={HUB[1]}
          width={HUB[2]}
          height={HUB[3]}
-         rx={9}
+         rx={4}
          fill="none"
          stroke={tint}
          {...loopProps(HUB_RING)}
@@ -294,7 +294,7 @@ const Session = ({ tint }: TintProps) => {
                y={57}
                width={SESSION[2]}
                height={SESSION[3] - 23}
-               rx={6}
+               rx={4}
                fill={INK}
                opacity={0.55}
             />
@@ -310,7 +310,7 @@ const Session = ({ tint }: TintProps) => {
                y={42}
                width={40}
                height={12}
-               rx={6}
+               rx={4}
                fill={INK}
                opacity={0.6}
             />

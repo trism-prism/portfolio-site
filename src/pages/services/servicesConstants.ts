@@ -15,6 +15,13 @@ export const SERVICE_ICONS: Record<ServiceKey, LucideIcon> = {
    stone only. The scenes add alpha as a hex suffix, so it stays a literal. */
 export const SCENE_SIGNAL = LANTERN.lilac;
 
+/* Reduced mode holds each focus-area loop on its clearest active state. */
+export const SERVICE_STILL: Record<ServiceKey, number> = {
+   "full-stack": 0.72,
+   "agent-tooling": 0.88,
+   "data-analysis": 0.75,
+};
+
 /* Every animation draws on an 80 px canvas. It scales 2.3x in the 200 px art
    column on desktop and 2x in the phone strip, which is sized to show the
    whole canvas. Labels do not grow with it: ServiceAnimation sets their size

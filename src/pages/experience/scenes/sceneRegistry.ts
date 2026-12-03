@@ -22,3 +22,9 @@ export const ENGAGEMENT_SCENES: Record<EngagementSceneKey, EngagementScene> = {
    "agent-gateway": lazy(() => import("./FormworkScene")),
    "qa-run": lazy(() => import("./FormworkQaScene")),
 };
+
+/* Reduced mode holds each engagement scene on its completed keyframe (spec 4.4). */
+export const SCENE_STILL: Record<EngagementSceneKey, number> = {
+   "agent-gateway": 0.86,
+   "qa-run": 0.86,
+};

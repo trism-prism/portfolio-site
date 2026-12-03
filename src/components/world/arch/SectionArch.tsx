@@ -276,13 +276,19 @@ const forgeArt = () => {
    };
    flame(0, -2);
    flame(18, 2);
-   const s = px(12, 10);
-   for (let y = 0; y < 10; y++)
-      for (let x = 0; x < 12; x++) {
-         const d = Math.hypot((x - 5.5) / 6, (y - 5) / 5);
-         if (d < 1 && (x * 7 + y * 3) % 5 !== 0)
-            set(s, x, y, d < 0.55 ? [74, 78, 104] : [52, 55, 78]);
-      }
+   const s = px(36, 10);
+   const puffFrame = (frame: number, rx: number, ry: number, mod: number) => {
+      const ox = frame * 12;
+      for (let y = 0; y < 10; y++)
+         for (let x = 0; x < 12; x++) {
+            const d = Math.hypot((x - 5.5) / rx, (y - 5) / ry);
+            if (d < 1 && (x * 7 + y * 3 + frame) % mod !== 0)
+               set(s, ox + x, y, d < 0.55 ? [74, 78, 104] : [52, 55, 78]);
+         }
+   };
+   puffFrame(0, 3.2, 2.6, 7);
+   puffFrame(1, 4.6, 3.8, 5);
+   puffFrame(2, 6, 5, 4);
    forgeImages = { fire: toUrl(f), puff: toUrl(s) };
    return forgeImages;
 };
@@ -324,6 +330,7 @@ const SectionArch = ({
       const lights = lightsRef.current;
       if (!root || !top || !bottom || !baysL || !baysR || !lights) return;
       let painted = "";
+      let rootPainted = "";
       let stopped = false;
       let lightUnsubs: (() => void)[] = [];
       const unobserveLights = () => {
@@ -345,20 +352,28 @@ const SectionArch = ({
             : 0;
          const gap = Math.round(pad * 2);
          const footer = document.querySelector("footer");
+         const revealY = root.parentElement
+            ? new DOMMatrixReadOnly(
+                 getComputedStyle(root.parentElement).transform,
+              ).m42
+            : 0;
+         const rootBottom = root.getBoundingClientRect().bottom - revealY;
          const down = footer
             ? Math.max(
                  0,
                  Math.round(
-                    footer.getBoundingClientRect().top -
-                       root.getBoundingClientRect().bottom +
-                       96,
+                    footer.getBoundingClientRect().top - rootBottom + 96,
                  ),
               )
             : 0;
          const key = `${w}:${content}:${phone}:${h}:${gap}:${down}`;
          if (key === painted) return;
          painted = key;
-         installRootArt(w, content);
+         const rootKey = `${w}:${content}`;
+         if (rootKey !== rootPainted) {
+            rootPainted = rootKey;
+            installRootArt(w, content);
+         }
          const {
             top: t,
             bottom: b,
@@ -448,7 +463,8 @@ const SectionArch = ({
       };
       let handle = 0;
       let raf = 0;
-      const later = () => {
+      let debounce = 0;
+      const schedulePaint = () => {
          if (handle || stopped) return;
          const run = () => {
             handle = 0;
@@ -458,6 +474,11 @@ const SectionArch = ({
             typeof requestIdleCallback === "function"
                ? requestIdleCallback(run, { timeout: 1500 })
                : window.setTimeout(run, 120);
+      };
+      const later = () => {
+         if (stopped) return;
+         window.clearTimeout(debounce);
+         debounce = window.setTimeout(schedulePaint, 120);
       };
       let ro: ResizeObserver | null = null;
       void whenIntroSettled().then(() => {
@@ -469,7 +490,7 @@ const SectionArch = ({
                if (!stopped) paint();
             });
          } else {
-            later();
+            schedulePaint();
          }
          ro =
             typeof ResizeObserver === "function"
@@ -481,6 +502,7 @@ const SectionArch = ({
          stopped = true;
          unobserveLights();
          ro?.disconnect();
+         window.clearTimeout(debounce);
          if (raf) cancelAnimationFrame(raf);
          if (handle && typeof cancelIdleCallback === "function")
             cancelIdleCallback(handle);

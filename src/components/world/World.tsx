@@ -21,8 +21,9 @@ import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
    task), once per width. Reduced holds every layer at 0 and the rain off. */
 
 const RATE = { far: 0.08, halls: 0.3 } as const;
-const STRIP_A = 420;
+const STRIP_A = 300;
 const STRIP_B = 560;
+const STOREY = 300;
 const SLICE_MS = 8;
 
 /** Runs a painter in slices of about SLICE_MS, a task each. */
@@ -200,12 +201,21 @@ const World = () => {
             ?.getBoundingClientRect().top;
          const footerTop =
             footer === undefined ? max + vh : footer + window.scrollY;
-         // The first screen is always the towers and the bridge.
-         const aTop = Math.min(
+         const rawATop = Math.min(
             Math.max(vh, ly(aboutEnd) - STRIP_A / 2),
             topH || vh,
          );
-         const bTop = Math.max(aTop + STRIP_A, ly(footerTop) - STRIP_B);
+         const bTop = Math.max(rawATop + STRIP_A, ly(footerTop) - STRIP_B);
+         // Snap aTop to keep both the stripA->hall and hall->stripB joins on
+         // the 300 px storey rhythm whenever there is room above the footer.
+         const span = bTop - STRIP_A;
+         const snapped = span - Math.round((span - rawATop) / STOREY) * STOREY;
+         const aTop =
+            snapped >= vh &&
+            snapped <= (topH || vh) &&
+            bTop >= snapped + STRIP_A
+               ? snapped
+               : rawATop;
          const move = (el: HTMLElement, y: number) => {
             // A transform, not top: moving it never counts as a layout shift.
             el.style.transform = `translateY(${y}px)`;

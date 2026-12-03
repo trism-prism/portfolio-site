@@ -112,7 +112,7 @@ it("shows four number tiles on a phone instead of the heatmap (round 18, B)", as
    const { container } = renderYear("calendar-phone");
    const terms = await screen.findAllByRole("term");
    expect(terms.map((term) => term.textContent)).toEqual([
-      "Current streak",
+      "Longest streak",
       "Active days",
       expect.stringMatching(/^Best day/),
       "Busiest month",

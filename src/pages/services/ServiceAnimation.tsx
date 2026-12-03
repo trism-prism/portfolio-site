@@ -5,6 +5,7 @@ import useFreezeAnimations from "@hooks/useFreezeAnimations";
 import useMotionPreference from "@hooks/useMotionPreference";
 import usePauseOffscreen from "@hooks/usePauseOffscreen";
 import useSceneClock from "@hooks/useSceneClock";
+import HeldScene from "@pages/projects/covers/kit/HeldScene";
 import DataAnalysisAnim from "./animations/DataAnalysisAnim";
 import AgentLoopAnim from "./animations/AgentLoopAnim";
 import FullStackAnim from "./animations/FullStackAnim";
@@ -14,6 +15,7 @@ import {
    ART_LABEL_PX,
    ART_SCALE_COMPACT,
    ART_SCALE_DESKTOP,
+   SERVICE_STILL,
    isWideArt,
 } from "./servicesConstants";
 
@@ -48,9 +50,10 @@ const ServiceAnimation = ({
    const AnimComponent = ANIM_MAP[serviceKey];
    const frameRef = useRef<HTMLDivElement>(null);
    const nearViewport = useInView(frameRef, { margin: ART_MOUNT_MARGIN });
-   const { preference } = useMotionPreference();
+   const { preference, reducedMotion } = useMotionPreference();
+   const still = SERVICE_STILL[serviceKey];
    const [stripWidth, setStripWidth] = useState(0);
-   useFreezeAnimations(frameRef);
+   useFreezeAnimations(frameRef, still);
    usePauseOffscreen(frameRef);
    useSceneClock(frameRef);
 
@@ -76,6 +79,7 @@ const ServiceAnimation = ({
       <div
          ref={frameRef}
          aria-hidden="true"
+         data-scene-held={reducedMotion ? "" : undefined}
          style={
             {
                transform: `scale(${scale})`,
@@ -86,7 +90,9 @@ const ServiceAnimation = ({
          }
       >
          {nearViewport ? (
-            <AnimComponent key={preference} color={color} />
+            <HeldScene still={still}>
+               <AnimComponent key={preference} color={color} />
+            </HeldScene>
          ) : (
             // Same footprint as the canvas, so mounting it shifts nothing.
             <div style={{ width, height: ART_CANVAS }} />

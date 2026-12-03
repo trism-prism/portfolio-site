@@ -27,6 +27,15 @@ const shell: CSSProperties = {
    ...layer,
    overflow: "hidden",
    background: BASE_GRADIENT,
+   containerType: "size",
+};
+const stageBox: CSSProperties = {
+   position: "absolute",
+   left: "50%",
+   top: "50%",
+   width: `min(100cqw, ${(STAGE_W / STAGE_H) * 100}cqh)`,
+   height: `min(100cqh, ${(STAGE_H / STAGE_W) * 100}cqw)`,
+   transform: "translate(-50%, -50%)",
 };
 const svgFill: CSSProperties = { ...layer, width: "100%", height: "100%" };
 
@@ -56,15 +65,12 @@ export const Shell = ({
             background: `radial-gradient(circle at ${focus}, ${tint}1f, transparent 60%)`,
          }}
       />
-      <svg
-         aria-hidden="true"
-         viewBox={VIEWBOX}
-         preserveAspectRatio="none"
-         style={svgFill}
-      >
-         {stage}
-      </svg>
-      {children}
+      <div style={stageBox}>
+         <svg aria-hidden="true" viewBox={VIEWBOX} style={svgFill}>
+            {stage}
+         </svg>
+         {children}
+      </div>
       <div className="kit-frame" />
    </div>
 );

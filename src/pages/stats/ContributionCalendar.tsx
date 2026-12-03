@@ -90,6 +90,7 @@ const factsFor = (summary?: CalendarSummary): Fact[] => [
 
 interface ContributionCalendarProps {
    username: string;
+   longestStreak?: number;
 }
 
 /** A year of GitHub contributions as a 53-week heatmap. Cells fill the width
@@ -116,6 +117,7 @@ const TileValue = ({ value }: { value: string }) => {
 
 const ContributionCalendar = ({
    username,
+   longestStreak,
 }: Readonly<ContributionCalendarProps>) => {
    const { reducedMotion } = useMotionPreference();
    const { isMobile } = useBreakpoint();
@@ -260,7 +262,7 @@ const ContributionCalendar = ({
       return (
          <div ref={rootRef} className="cal" aria-busy={!model}>
             <dl className="cal-tiles">
-               {formatTiles(summary).map((tile) => (
+               {formatTiles(summary, longestStreak).map((tile) => (
                   <div key={tile.label} className="lh-plate lh-stat cal-tile">
                      <dt className="lh-stat-note">{tile.label}</dt>
                      <dd className="lh-stat-value">

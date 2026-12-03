@@ -3776,20 +3776,34 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    width: 12px;
    height: 10px;
    opacity: 0;
-   animation: forge-smoke 3.9s linear infinite;
+   animation:
+      forge-smoke 3.9s linear infinite,
+      forge-smoke-frame 3.9s steps(1, end) infinite;
 }
 
 @keyframes forge-smoke {
    0% {
       opacity: 0;
-      transform: translate(0, 0) scale(0.6);
+      transform: translate(0, 0);
    }
    15% {
       opacity: 0.85;
    }
    100% {
       opacity: 0;
-      transform: translate(10px, -54px) scale(1.6);
+      transform: translate(10px, -54px);
+   }
+}
+
+@keyframes forge-smoke-frame {
+   0% {
+      background-position: 0 0;
+   }
+   34% {
+      background-position: -12px 0;
+   }
+   68% {
+      background-position: -24px 0;
    }
 }
 

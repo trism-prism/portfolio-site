@@ -328,7 +328,8 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       buildingKey = "";
       set = nextSet;
       lit = nextLit;
-      if (!bannerPoses.length) bannerPoses = [0, 1, 2].map(posesFor);
+      if (nextSet.layout.bare.length && !bannerPoses.length)
+         bannerPoses = [0, 1, 2].map(posesFor);
       art.width = w;
       art.height = h;
       frame = artCtx ? artCtx.createImageData(w, h) : null;

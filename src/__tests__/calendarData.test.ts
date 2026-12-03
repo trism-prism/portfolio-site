@@ -60,6 +60,7 @@ describe("contribution calendar helpers", () => {
    it("handles empty data", () => {
       expect(summarize([])).toEqual({
          currentStreak: 0,
+         longestStreak: 0,
          activeDays: 0,
          bestDay: null,
          busiestMonth: null,
@@ -92,7 +93,12 @@ describe("contribution calendar helpers", () => {
       expect(formatDayTip({ date: "2026-09-29", count: 0 })).toBe(
          "No contributions on Sep 29, 2026",
       );
-      const quiet = { activeDays: 0, bestDay: null, busiestMonth: null };
+      const quiet = {
+         longestStreak: 0,
+         activeDays: 0,
+         bestDay: null,
+         busiestMonth: null,
+      };
       expect(describeCalendar({ currentStreak: 1, ...quiet })).toBe(
          "Daily GitHub contributions over the last year. Current streak 1 day.",
       );
@@ -110,8 +116,9 @@ describe("contribution calendar helpers", () => {
       expect(summary.busiestMonth).toBe("Jan 2026");
       // A quiet last day doesn't end the streak (today isn't over).
       expect(summary.currentStreak).toBe(4);
+      expect(summary.longestStreak).toBe(4);
       expect(formatTiles(summary)).toEqual([
-         { label: "Current streak", value: "4 days" },
+         { label: "Longest streak", value: "4 days" },
          { label: "Active days", value: "4" },
          { label: "Best day, Jan 31, 2026", value: "9" },
          { label: "Busiest month", value: "Jan 2026" },

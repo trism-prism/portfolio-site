@@ -205,7 +205,7 @@ const Questions = ({ tint }: TintProps) => (
          y={124}
          width={ASK_W - 10}
          height={12}
-         rx={6}
+         rx={4}
          fill="none"
          stroke={W10}
          vectorEffect={NON_SCALING}
@@ -218,7 +218,7 @@ const Questions = ({ tint }: TintProps) => (
             y={QUESTIONS[0][0] - 11}
             width={ASK_W - 6}
             height={22}
-            rx={6}
+            rx={4}
             fill={`${tint}14`}
             stroke={`${tint}99`}
             vectorEffect={NON_SCALING}

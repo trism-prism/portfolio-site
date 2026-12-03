@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { LANTERN } from "@/constants/lantern";
 import { sceneDriver } from "@utils/sceneClock";
 
 /*
@@ -23,8 +24,8 @@ export interface TintProps {
 }
 
 /* Shared by every scene family, the engagement scenes and the cover slot.
-   Green and amber status colours come from @/constants/theme. */
-export { BG_PRIMARY as INK } from "@/constants/theme";
+   Use Lantern inset (#0c111b) so opaque hubs blend with BASE_GRADIENT. */
+export const INK = LANTERN.inset;
 /* One ground for every diagram (spec 4.1): the inset well and a faint 12 px
    dithered dot grid. The name is upstream's; the look is the spec's. */
 export const BASE_GRADIENT =

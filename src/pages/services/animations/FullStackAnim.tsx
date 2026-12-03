@@ -8,7 +8,6 @@ import {
    CHROME_HAIR,
    CHROME_LINE,
    box,
-   dot,
    flashes,
    looping,
    pop,
@@ -345,9 +344,23 @@ const LegLabels = ({ color }: ColorProps) => (
    then on into the database. The response: out of the database, through the
    API, to the end of the UI's new row. */
 const Packets = ({ color }: ColorProps) => (
-   <>
-      <motion.span
-         style={dot([0, 0], 3, color)}
+   <svg
+      aria-hidden="true"
+      width={WIDTH}
+      height={80}
+      viewBox={`0 0 ${WIDTH} 80`}
+      style={{
+         position: "absolute",
+         inset: 0,
+         overflow: "visible",
+         pointerEvents: "none",
+      }}
+   >
+      <motion.circle
+         cx={0}
+         cy={0}
+         r={1.5}
+         fill={color}
          {...animate(
             trip([
                [0, BUTTON_OUT, 0],
@@ -361,8 +374,11 @@ const Packets = ({ color }: ColorProps) => (
             ]),
          )}
       />
-      <motion.span
-         style={dot([0, 0], 3, color)}
+      <motion.circle
+         cx={0}
+         cy={0}
+         r={1.5}
+         fill={color}
          {...animate(
             trip([
                [0, OUT_DB, 0],
@@ -374,7 +390,7 @@ const Packets = ({ color }: ColorProps) => (
             ]),
          )}
       />
-   </>
+   </svg>
 );
 
 const FullStackAnim = ({ color }: ColorProps) => (

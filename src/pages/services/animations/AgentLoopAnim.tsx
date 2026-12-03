@@ -321,9 +321,23 @@ const Done = ({ color }: ColorProps) => (
 
 /* The calls out to TOOLS, the results back, and the answer down into DONE */
 const Packets = ({ color }: ColorProps) => (
-   <>
-      <motion.span
-         style={dot([0, 0], 3, color)}
+   <svg
+      aria-hidden="true"
+      width={80}
+      height={80}
+      viewBox="0 0 80 80"
+      style={{
+         position: "absolute",
+         inset: 0,
+         overflow: "visible",
+         pointerEvents: "none",
+      }}
+   >
+      <motion.circle
+         cx={0}
+         cy={0}
+         r={1.5}
+         fill={color}
          {...animate(
             trip([
                [0, AGENT_OUT, 0],
@@ -337,8 +351,11 @@ const Packets = ({ color }: ColorProps) => (
             ]),
          )}
       />
-      <motion.span
-         style={dot([0, 0], 3, color)}
+      <motion.circle
+         cx={0}
+         cy={0}
+         r={1.5}
+         fill={color}
          {...animate(
             trip([
                [0, TOOLS_OUT, 0],
@@ -352,8 +369,11 @@ const Packets = ({ color }: ColorProps) => (
             ]),
          )}
       />
-      <motion.span
-         style={dot([0, 0], 3, color)}
+      <motion.circle
+         cx={0}
+         cy={0}
+         r={1.5}
+         fill={color}
          {...animate(
             trip([
                [0, AGENT_FOOT, 0],
@@ -365,7 +385,7 @@ const Packets = ({ color }: ColorProps) => (
             ]),
          )}
       />
-   </>
+   </svg>
 );
 
 const AgentLoopAnim = ({ color }: ColorProps) => (
