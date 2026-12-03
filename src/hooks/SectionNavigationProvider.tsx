@@ -23,6 +23,21 @@ const readHash = () => {
    const id = globalThis.location.hash.slice(1);
    return SECTION_IDS.has(id) ? id : "hero";
 };
+
+let reloadHandled = false;
+const clearHashOnReload = () => {
+   if (reloadHandled || typeof globalThis.window === "undefined") return;
+   reloadHandled = true;
+   const nav = globalThis.performance?.getEntriesByType?.("navigation")?.[0] as
+      PerformanceNavigationTiming | undefined;
+   if (nav?.type === "reload") {
+      const cleanUrl = globalThis.location.pathname || "/";
+      if (globalThis.location.hash || globalThis.location.search) {
+         globalThis.history.replaceState(null, "", cleanUrl);
+      }
+      globalThis.scrollTo(0, 0);
+   }
+};
 // Older address-bar links can name a project from any section. Mount Projects
 // so it can resolve the slug and direct a valid link to its canonical section.
 const loadIndexFor = (id: string) =>
@@ -42,6 +57,7 @@ export const SectionNavigationProvider = ({
 }: {
    children: ReactNode;
 }) => {
+   clearHashOnReload();
    const { reducedMotion } = useMotionPreference();
    const [loadThrough, setLoadThrough] = useState(() =>
       loadIndexFor(readHash()),

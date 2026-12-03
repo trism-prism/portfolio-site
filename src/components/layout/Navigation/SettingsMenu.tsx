@@ -10,7 +10,11 @@ import useMotionPreference from "@hooks/useMotionPreference";
 import useWatchPreference from "@hooks/useWatchPreference";
 import useAmbience from "@hooks/useAmbience";
 import type { WatchMode } from "@hooks/watchPreferenceContext";
-import type { AmbienceMode } from "@utils/cityAmbience";
+import {
+   HAS_CUSTOM_MUSIC,
+   type AmbienceMode,
+   type MusicMode,
+} from "@utils/cityAmbience";
 import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
 import { setLicensesOpen } from "@utils/licensesState";
 import type { MotionPreference } from "@hooks/motionPreferenceContext";
@@ -20,6 +24,7 @@ const COPY = UI.settings;
 const MODES: MotionPreference[] = ["full", "reduced"];
 const WATCHES: WatchMode[] = ["downpour", "twilight"];
 const AMBIENCES: AmbienceMode[] = ["off", "on"];
+const MUSIC_MODES: MusicMode[] = ["off", "on"];
 
 // Build-time files from scripts/machine-view.js, served beside index.html.
 const siteFile = (file: string) => `${import.meta.env.BASE_URL}${file}`;
@@ -43,10 +48,16 @@ const HAS_NEWS = NAV_SECTIONS.some(({ id }) => id === "news");
  * feed (when News is on) and the Licenses window. The gear's dropdown on desks and the drawer's foot
  * on phones both render this list; `onDone` closes whichever holds it.
  */
-export const SettingsItems = ({ onDone }: { onDone?: () => void }) => {
+export const SettingsItems = ({
+   onDone,
+   compact = false,
+}: {
+   onDone?: () => void;
+   compact?: boolean;
+}) => {
    const { preference, setPreference } = useMotionPreference();
    const { watchMode, setWatchMode } = useWatchPreference();
-   const { ambience, setAmbience } = useAmbience();
+   const { ambience, setAmbience, music, setMusic } = useAmbience();
    const annotationsOn = useAnnotationsOn();
    const link = (href: string, item: { label: string; detail: string }) => (
       <li>
@@ -106,7 +117,9 @@ export const SettingsItems = ({ onDone }: { onDone?: () => void }) => {
                      className="lh-plate lh-chip lh-filter"
                      onClick={() => setWatchMode(watch)}
                   >
-                     {COPY.watch_modes[watch]}
+                     {compact
+                        ? COPY.watch_modes_mobile[watch]
+                        : COPY.watch_modes[watch]}
                   </button>
                ))}
             </div>
@@ -134,6 +147,31 @@ export const SettingsItems = ({ onDone }: { onDone?: () => void }) => {
                ))}
             </div>
          </li>
+         {HAS_CUSTOM_MUSIC && (
+            <li className="lh-settings-motion">
+               <span id="settings-music" className="lh-settings-heading">
+                  {COPY.music}
+               </span>
+               <div
+                  role="radiogroup"
+                  aria-labelledby="settings-music"
+                  className="lh-settings-modes"
+               >
+                  {MUSIC_MODES.map((mode) => (
+                     <button
+                        key={mode}
+                        type="button"
+                        role="radio"
+                        aria-checked={music === mode}
+                        className="lh-plate lh-chip lh-filter"
+                        onClick={() => setMusic(mode)}
+                     >
+                        {COPY.music_modes[mode]}
+                     </button>
+                  ))}
+               </div>
+            </li>
+         )}
          {BOOKING && link(BOOKING, COPY.items.booking)}
          {HAS_BUILD_NOTES && (
             <li>

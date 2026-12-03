@@ -409,7 +409,7 @@ const SectionArch = ({
             delete perch.dataset.placed;
          }
          // the margins' bays, storeys fitted to the section's height
-         const { x0, x1, margin } = fieldOf(w, content);
+         const { x1, margin } = fieldOf(w, content);
          const bw = margin - PILASTER;
          if (kind !== "iron" && bw >= BAYS_MIN && h > 0) {
             const seed = SEEDS[id] ?? 0;
@@ -460,31 +460,9 @@ const SectionArch = ({
             }
             lamps.push({ x: forge.fire[0], y: forge.fire[1], r: 70 });
          }
-         const puddleEls: HTMLElement[] = [];
-         if (
-            (id === "services" ||
-               id === "education" ||
-               id === "stats" ||
-               id === "contact") &&
-            h > 64
-         ) {
-            const puddleSpots = phone
-               ? [Math.round(w * 0.28)]
-               : [Math.round(x0 + 48), Math.round(x1 - 56)];
-            puddleSpots.forEach((pxPos, idx) => {
-               const puddle = document.createElement("div");
-               puddle.className =
-                  idx % 2 === 1
-                     ? "arch-puddle arch-puddle--alt"
-                     : "arch-puddle";
-               puddle.style.cssText = `left:${pxPos}px;top:${Math.max(24, h - 18)}px;--puddle-delay:${idx * 1.1}s`;
-               puddleEls.push(puddle);
-            });
-         }
          unobserveLights();
          lights.replaceChildren(
             ...forgeEls,
-            ...puddleEls,
             ...lamps.map((l) => litRainPool(l.x, l.y, LIT_RAIN_R)),
             ...lamps.map((l) => {
                const g = document.createElement("div");

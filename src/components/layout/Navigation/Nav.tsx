@@ -75,13 +75,7 @@ const Nav = () => {
          />
 
          {/* Mobile overlay menu, closed while the desktop layout is up */}
-         <MobileMenu
-            open={mobileMenuOpen && isMobile}
-            sections={NAV_SECTIONS}
-            activeSection={activeSection}
-            onNavigate={scrollToSection}
-            onClose={closeMenu}
-         />
+         <MobileMenu open={mobileMenuOpen && isMobile} onClose={closeMenu} />
       </>
    );
 };

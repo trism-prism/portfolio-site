@@ -28,7 +28,7 @@ const MotionScrollProgress = () => {
             background: "var(--lh-prism-edge)",
             transformOrigin: "0%",
             scaleX,
-            zIndex: 100,
+            zIndex: 51,
             pointerEvents: "none",
          }}
       />

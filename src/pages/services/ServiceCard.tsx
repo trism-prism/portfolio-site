@@ -14,7 +14,6 @@ import {
    ART_COLUMN,
    ART_COLUMN_WIDE,
    ART_STRIP_HEIGHT,
-   FOCUS_CHANNEL,
    FOCUS_PROJECTS,
    SCENE_SIGNAL,
    isWideArt,
@@ -72,9 +71,6 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
             }}
          >
             <div aria-hidden="true" className="service-art-light" />
-            <span aria-hidden="true" className="service-art-channel">
-               {FOCUS_CHANNEL[service.key]}
-            </span>
             <div aria-hidden="true" className="kit-frame" />
             <ServiceAnimation
                serviceKey={service.key}

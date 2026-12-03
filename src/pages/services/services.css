@@ -37,21 +37,6 @@
    gap: 6px;
 }
 
-.service-art-channel {
-   position: absolute;
-   right: 12px;
-   bottom: 10px;
-   z-index: 2;
-   font-family: var(--lh-mono);
-   font-size: 9px;
-   font-weight: 600;
-   letter-spacing: 0.06em;
-   line-height: 1;
-   text-transform: uppercase;
-   color: rgba(255, 255, 255, 0.36);
-   pointer-events: none;
-}
-
 .service-seen-in {
    display: flex;
    flex-wrap: wrap;

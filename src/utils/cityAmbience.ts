@@ -1,74 +1,40 @@
-/* Pure Web Audio atmospheric rain + gothic chamber composition inspired by
-   Hollow Knight's City of Tears rain mood. Runs strictly opt-in on user toggle
-   (Off by default), pauses automatically when hidden, and shares soft tactile
-   chimes only while active. Audio-only so enabling Ambience never forces visual
-   motion back on in Reduced mode. */
+/* City ambience Web Audio engine: stereo atmospheric rainfall noise, #projects
+   hearth ember crackle, and soft UI tactile chimes, plus a future custom track
+   playback slot (`CUSTOM_MUSIC_SRC`). Zero procedural music generation.
+   Synchronized live with `Motion` (`reduced` silences visual-matched rain and
+   hearth loops) and `Watch` (`twilight` softens rainfall volume/filter). */
 
 import type { WatchMode } from "@hooks/watchPreferenceContext";
 
 export type AmbienceMode = "off" | "on";
+export type MusicMode = "off" | "on";
 
-const BPM = 60;
-const STEP_SEC = 60 / BPM / 2; // eighth note ~0.5s
+/** Set a custom audio asset URL here (e.g. "/audio/city-of-tears.mp3") when
+ *  ready to add personal background music; unlocks the hidden Music setting. */
+export const CUSTOM_MUSIC_SRC: string | null = null;
+export const HAS_CUSTOM_MUSIC = Boolean(CUSTOM_MUSIC_SRC);
 
-const MIDI = (note: number) => 440 * 2 ** ((note - 69) / 12);
-
-// Original solemn E-minor chamber progression echoing cold rain & gothic stone halls:
-// Em9 -> Cmaj7 -> Am9 -> Bsus4 -> B7 (sad descending fifth/minor-second motif in high piano/celesta)
-const CHORDS: readonly (readonly [
-   bass: number,
-   pad: readonly number[],
-   arp: readonly number[],
-   bell: (number | null)[],
-])[] = [
-   // Bar 1: Em9
-   [
-      40,
-      [52, 59, 62, 66],
-      [64, 71, 74, 78, 76, 71, 74, 67],
-      [83, null, null, 82, 79, null, 78, null],
-   ],
-   // Bar 2: Cmaj7 (#11 shimmer)
-   [
-      48,
-      [55, 60, 64, 71],
-      [67, 72, 76, 79, 76, 72, 74, 71],
-      [84, null, 83, null, 79, null, 76, null],
-   ],
-   // Bar 3: Am9
-   [
-      45,
-      [52, 57, 60, 64],
-      [64, 69, 72, 76, 74, 72, 69, 64],
-      [81, null, null, 79, 76, null, 74, null],
-   ],
-   // Bar 4: Bsus4 -> B7 leading tone sigh
-   [
-      47,
-      [54, 59, 63, 66],
-      [66, 71, 74, 78, 75, 71, 66, 63],
-      [78, null, 76, null, 75, null, null, 74],
-   ],
-];
+export interface AmbienceEnv {
+   watchMode: WatchMode;
+   reducedMotion: boolean;
+}
 
 interface EngineState {
    ctx: AudioContext;
    master: GainNode;
-   reverbSend: GainNode;
    rainFilter: BiquadFilterNode;
    rainGain: GainNode;
    hearthGain: GainNode;
-   padFilter: BiquadFilterNode;
-   bar: number;
-   step: number;
-   timer: number;
-   watch: WatchMode;
-   forgeMix: number;
    noiseBuf: AudioBuffer;
+   timer: number;
+   env: AmbienceEnv;
+   forgeMix: number;
 }
 
 let engine: EngineState | null = null;
 let enabled = false;
+let musicEnabled = false;
+let musicAudio: HTMLAudioElement | null = null;
 
 const createNoiseBuffer = (ctx: AudioContext, seconds = 4): AudioBuffer => {
    const len = Math.floor(ctx.sampleRate * seconds);
@@ -89,147 +55,39 @@ const createNoiseBuffer = (ctx: AudioContext, seconds = 4): AudioBuffer => {
    return buf;
 };
 
-const createHallImpulse = (ctx: AudioContext): AudioBuffer => {
-   const len = Math.floor(ctx.sampleRate * 2.8);
-   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-   for (let ch = 0; ch < 2; ch++) {
-      const data = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++) {
-         const t = i / len;
-         const decay = (1 - t) ** 2.4;
-         data[i] = (Math.random() * 2 - 1) * decay;
-      }
-   }
-   return buf;
+const targetRainGain = ({ watchMode, reducedMotion }: AmbienceEnv) => {
+   // Reduced motion hides all visual rain, so keep auditory rain silent to match.
+   if (reducedMotion) return 0;
+   return watchMode === "twilight" ? 0.065 : 0.16;
 };
 
-const playNote = (
-   st: EngineState,
-   freq: number,
-   at: number,
-   dur: number,
-   peak: number,
-   type: OscillatorType,
-   wet = 0.65,
-   warmth = 1900,
-) => {
-   const { ctx, master, reverbSend } = st;
-   const osc = ctx.createOscillator();
-   const filter = ctx.createBiquadFilter();
-   const gain = ctx.createGain();
-   osc.type = type;
-   osc.frequency.setValueAtTime(freq, at);
-   filter.type = "lowpass";
-   filter.frequency.setValueAtTime(warmth, at);
-   filter.frequency.exponentialRampToValueAtTime(
-      Math.max(320, warmth * 0.45),
-      at + dur,
-   );
+const targetRainFreq = ({ watchMode }: AmbienceEnv) =>
+   watchMode === "twilight" ? 720 : 1080;
 
-   gain.gain.setValueAtTime(0.0001, at);
-   gain.gain.linearRampToValueAtTime(peak, at + 0.025);
-   gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-
-   osc.connect(filter);
-   filter.connect(gain);
-   gain.connect(master);
-
-   const send = ctx.createGain();
-   send.gain.value = wet;
-   gain.connect(send);
-   send.connect(reverbSend);
-
-   osc.start(at);
-   osc.stop(at + dur + 0.05);
-};
-
-const playStringPad = (
-   st: EngineState,
-   notes: readonly number[],
-   at: number,
-   dur: number,
-) => {
-   const { ctx, padFilter, reverbSend } = st;
-   for (const midi of notes) {
-      for (const detune of [-5, 5]) {
-         const osc = ctx.createOscillator();
-         const gain = ctx.createGain();
-         osc.type = "triangle";
-         osc.frequency.setValueAtTime(MIDI(midi), at);
-         osc.detune.setValueAtTime(detune, at);
-         gain.gain.setValueAtTime(0.0001, at);
-         gain.gain.linearRampToValueAtTime(0.024, at + dur * 0.35);
-         gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-         osc.connect(gain);
-         gain.connect(padFilter);
-         gain.connect(reverbSend);
-         osc.start(at);
-         osc.stop(at + dur + 0.08);
-      }
-   }
-};
-
-const scheduleStep = () => {
-   if (!engine || !enabled || engine.ctx.state !== "running") return;
+const scheduleHearthTick = () => {
    const st = engine;
-   const now = st.ctx.currentTime + 0.04;
-   const [bass, pad, arp, bell] = CHORDS[st.bar % CHORDS.length];
-   const step = st.step;
-
-   if (step === 0) {
-      playStringPad(st, pad, now, STEP_SEC * 7.8);
-      playNote(st, MIDI(bass), now, STEP_SEC * 6.5, 0.075, "sine", 0.55, 420);
-   }
-
-   const arpMidi = arp[step % arp.length];
-   playNote(
-      st,
-      MIDI(arpMidi),
-      now,
-      STEP_SEC * 2.4,
-      step === 0 ? 0.058 : 0.042,
-      "triangle",
-      0.7,
-      st.watch === "twilight" ? 1600 : 1250,
-   );
-
-   const bellMidi = bell[step % bell.length];
-   if (bellMidi !== null) {
-      playNote(
-         st,
-         MIDI(bellMidi),
-         now + 0.02,
-         STEP_SEC * 3.1,
-         0.028,
-         "sine",
-         0.9,
-         2800,
-      );
-   }
-
-   // Occasional gentle thunderous sub-swell or forge spark ember
-   if (st.forgeMix > 0.15 && Math.random() < 0.38) {
+   if (!st || !enabled || st.ctx.state !== "running") return;
+   // Only crackle near #projects when visual forge motion is running.
+   if (!st.env.reducedMotion && st.forgeMix > 0.15 && Math.random() < 0.42) {
+      const now = st.ctx.currentTime + 0.02;
       const pop = st.ctx.createBufferSource();
       pop.buffer = st.noiseBuf;
       const bp = st.ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = 1800 + Math.random() * 2400;
-      bp.Q.value = 6;
+      bp.frequency.value = 1750 + Math.random() * 2300;
+      bp.Q.value = 5.5;
       const g = st.ctx.createGain();
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.045 * st.forgeMix, now + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      g.gain.linearRampToValueAtTime(0.048 * st.forgeMix, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
       pop.connect(bp);
       bp.connect(g);
       g.connect(st.hearthGain);
-      pop.start(now, Math.random() * 3, 0.09);
+      pop.start(now, Math.random() * 3, 0.095);
    }
-
-   st.step = (step + 1) % 8;
-   if (st.step === 0) st.bar = (st.bar + 1) % CHORDS.length;
 };
 
-const createEngine = (watch: WatchMode): EngineState => {
+const createEngine = (env: AmbienceEnv): EngineState => {
    const Ctx =
       globalThis.AudioContext ||
       (globalThis as unknown as { webkitAudioContext: typeof AudioContext })
@@ -239,56 +97,41 @@ const createEngine = (watch: WatchMode): EngineState => {
    master.gain.value = 0.0001;
    master.connect(ctx.destination);
 
-   const convolver = ctx.createConvolver();
-   convolver.buffer = createHallImpulse(ctx);
-   const reverbSend = ctx.createGain();
-   reverbSend.gain.value = 0.55;
-   reverbSend.connect(convolver);
-   convolver.connect(master);
-
    const noiseBuf = createNoiseBuffer(ctx);
-
    const rainSrc = ctx.createBufferSource();
    rainSrc.buffer = noiseBuf;
    rainSrc.loop = true;
+
    const rainFilter = ctx.createBiquadFilter();
    rainFilter.type = "lowpass";
-   rainFilter.frequency.value = watch === "twilight" ? 720 : 1080;
+   rainFilter.frequency.value = targetRainFreq(env);
+
    const rainGain = ctx.createGain();
-   rainGain.gain.value = watch === "twilight" ? 0.09 : 0.15;
+   rainGain.gain.value = targetRainGain(env);
+
    rainSrc.connect(rainFilter);
    rainFilter.connect(rainGain);
    rainGain.connect(master);
    rainSrc.start();
 
    const hearthGain = ctx.createGain();
-   hearthGain.gain.value = 0.5;
+   hearthGain.gain.value = 0.55;
    hearthGain.connect(master);
 
-   const padFilter = ctx.createBiquadFilter();
-   padFilter.type = "lowpass";
-   padFilter.frequency.value = 680;
-   padFilter.connect(master);
-
-   const st: EngineState = {
+   return {
       ctx,
       master,
-      reverbSend,
       rainFilter,
       rainGain,
       hearthGain,
-      padFilter,
-      bar: 0,
-      step: 0,
-      timer: 0,
-      watch,
-      forgeMix: 0,
       noiseBuf,
+      timer: 0,
+      env,
+      forgeMix: 0,
    };
-   return st;
 };
 
-export const startAmbience = (watch: WatchMode) => {
+export const startAmbience = (env: AmbienceEnv) => {
    if (typeof globalThis.window === "undefined") return;
    const Ctx =
       globalThis.AudioContext ||
@@ -296,19 +139,20 @@ export const startAmbience = (watch: WatchMode) => {
          .webkitAudioContext;
    if (!Ctx) return;
    enabled = true;
-   if (!engine) engine = createEngine(watch);
-   engine.watch = watch;
+   if (!engine) engine = createEngine(env);
+   engine.env = env;
    if (engine.ctx.state === "suspended") void engine.ctx.resume();
    const now = engine.ctx.currentTime;
+   engine.rainFilter.frequency.setValueAtTime(targetRainFreq(env), now);
+   engine.rainGain.gain.setValueAtTime(targetRainGain(env), now);
    engine.master.gain.cancelScheduledValues(now);
    engine.master.gain.setValueAtTime(
       Math.max(engine.master.gain.value, 0.001),
       now,
    );
-   engine.master.gain.exponentialRampToValueAtTime(0.75, now + 0.9);
+   engine.master.gain.exponentialRampToValueAtTime(0.75, now + 0.65);
    if (!engine.timer) {
-      scheduleStep();
-      engine.timer = window.setInterval(scheduleStep, STEP_SEC * 1000);
+      engine.timer = window.setInterval(scheduleHearthTick, 450);
    }
 };
 
@@ -323,21 +167,18 @@ export const stopAmbience = () => {
       Math.max(engine.master.gain.value, 0.001),
       now,
    );
-   engine.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+   engine.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
 };
 
-export const syncAmbienceWatch = (watch: WatchMode) => {
+export const syncAmbienceEnvironment = (env: AmbienceEnv) => {
    if (!engine) return;
-   engine.watch = watch;
+   engine.env = env;
    const now = engine.ctx.currentTime;
    engine.rainFilter.frequency.exponentialRampToValueAtTime(
-      watch === "twilight" ? 720 : 1080,
-      now + 0.8,
+      targetRainFreq(env),
+      now + 0.5,
    );
-   engine.rainGain.gain.linearRampToValueAtTime(
-      watch === "twilight" ? 0.09 : 0.15,
-      now + 0.8,
-   );
+   engine.rainGain.gain.linearRampToValueAtTime(targetRainGain(env), now + 0.5);
 };
 
 export const setForgeProximity = (mix: number) => {
@@ -345,36 +186,67 @@ export const setForgeProximity = (mix: number) => {
    engine.forgeMix = Math.max(0, Math.min(1, mix));
 };
 
+export const setMusicPlayback = (mode: MusicMode) => {
+   musicEnabled = mode === "on";
+   if (!CUSTOM_MUSIC_SRC || typeof Audio === "undefined") {
+      musicAudio?.pause();
+      return;
+   }
+   if (!musicAudio) {
+      musicAudio = new Audio(CUSTOM_MUSIC_SRC);
+      musicAudio.loop = true;
+      musicAudio.volume = 0.45;
+   }
+   if (musicEnabled) void musicAudio.play().catch(() => {});
+   else musicAudio.pause();
+};
+
 export const suspendForHiddenTab = (hidden: boolean) => {
-   if (!engine || !enabled) return;
-   if (hidden) void engine.ctx.suspend();
-   else void engine.ctx.resume();
+   if (hidden) {
+      if (engine && enabled) void engine.ctx.suspend();
+      musicAudio?.pause();
+   } else {
+      if (engine && enabled) void engine.ctx.resume();
+      if (musicAudio && musicEnabled) void musicAudio.play().catch(() => {});
+   }
+};
+
+const chimeTone = (
+   st: EngineState,
+   freq: number,
+   at: number,
+   dur: number,
+   peak: number,
+   type: OscillatorType = "sine",
+) => {
+   const osc = st.ctx.createOscillator();
+   const g = st.ctx.createGain();
+   osc.type = type;
+   osc.frequency.setValueAtTime(freq, at);
+   g.gain.setValueAtTime(0.0001, at);
+   g.gain.linearRampToValueAtTime(peak, at + 0.015);
+   g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+   osc.connect(g);
+   g.connect(st.master);
+   osc.start(at);
+   osc.stop(at + dur + 0.04);
 };
 
 export const playUiChime = (kind: "copy" | "send" | "discover" | "switch") => {
    if (!enabled || !engine || engine.ctx.state !== "running") return;
    const now = engine.ctx.currentTime;
    if (kind === "copy") {
-      playNote(engine, MIDI(76), now, 0.35, 0.035, "sine", 0.7, 2400);
-      playNote(engine, MIDI(83), now + 0.06, 0.45, 0.03, "sine", 0.75, 2800);
+      chimeTone(engine, 659.25, now, 0.28, 0.032, "sine");
+      chimeTone(engine, 987.77, now + 0.055, 0.36, 0.028, "sine");
    } else if (kind === "send") {
-      playNote(engine, MIDI(71), now, 0.3, 0.032, "sine", 0.7, 2200);
-      playNote(engine, MIDI(78), now + 0.07, 0.35, 0.032, "sine", 0.75, 2400);
-      playNote(engine, MIDI(83), now + 0.14, 0.55, 0.034, "sine", 0.8, 2600);
+      chimeTone(engine, 493.88, now, 0.25, 0.03, "sine");
+      chimeTone(engine, 739.99, now + 0.065, 0.3, 0.03, "sine");
+      chimeTone(engine, 987.77, now + 0.13, 0.45, 0.032, "sine");
    } else if (kind === "discover") {
-      playNote(engine, MIDI(74), now, 0.4, 0.035, "triangle", 0.85, 2600);
-      playNote(
-         engine,
-         MIDI(79),
-         now + 0.09,
-         0.45,
-         0.035,
-         "triangle",
-         0.85,
-         2600,
-      );
-      playNote(engine, MIDI(86), now + 0.18, 0.75, 0.038, "sine", 0.9, 3000);
+      chimeTone(engine, 587.33, now, 0.34, 0.032, "triangle");
+      chimeTone(engine, 783.99, now + 0.08, 0.4, 0.032, "triangle");
+      chimeTone(engine, 1174.66, now + 0.16, 0.6, 0.034, "sine");
    } else {
-      playNote(engine, MIDI(76), now, 0.18, 0.02, "sine", 0.45, 1900);
+      chimeTone(engine, 659.25, now, 0.16, 0.02, "sine");
    }
 };

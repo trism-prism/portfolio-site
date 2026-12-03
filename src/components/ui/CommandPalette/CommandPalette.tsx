@@ -1,18 +1,16 @@
-import {
-   useEffect,
-   useMemo,
-   useRef,
-   useState,
-   type KeyboardEvent,
-   type ReactNode,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Command } from "cmdk";
-import { Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import useBreakpoint from "@hooks/useBreakpoint";
-import { NAV_SECTIONS } from "@/constants/sections";
+import { NAV_SECTIONS, type ContentSectionId } from "@/constants/sections";
 import { getSectionCopy } from "@data/sections";
-import { getAllProjects } from "@data/projects";
-import { getSkillCategoryLabel, getSkills } from "@data/skills";
+import { getAllProjects, getOpenSourceContributions } from "@data/projects";
+import { getExperience } from "@data/experience";
+import { getEducation } from "@data/education";
+import { getServices } from "@data/services";
+import { getCodingPlatformStats } from "@data/achievements";
+import { getSkillCategoryLabel } from "@data/skills";
+import { getStatsCopy } from "@data/personal";
 import { getUiCopy } from "@data/ui";
 import useScrollLock from "@hooks/useScrollLock";
 import useSectionNavigation from "@hooks/useSectionNavigation";
@@ -20,17 +18,8 @@ import type { SkillCategoryKey } from "@/types";
 import { setPaletteOpen } from "@utils/paletteState";
 import { writeProjectParam } from "@utils/projectLink";
 import { parseProjectDate } from "@utils/projectMetadata";
-import { setProjectTech, usesTech } from "@utils/projectTechState";
 import { fillTemplate } from "@utils/fillTemplate";
 import "./command-palette.css";
-
-/* The site's search, Ctrl/Cmd+K or / (Tristan, 2026-12-01): three tabs,
-   Sections, Projects and Skills, each laid out to fit the window with no
-   scrolling. Typing searches all three; the tabs show how many each matched
-   and the open tab's matches show (the first tab with any, when the open one
-   has none). A section scrolls there, a project opens its details, a skill
-   shows the projects that use it. cmdk keeps the dialog, focus and ↑/↓; the
-   matching is done here. Settings live in the gear beside Contact Me. */
 
 const UI = getUiCopy();
 const COPY = UI.palette;
@@ -39,25 +28,20 @@ const PROJECT_COPY = getSectionCopy("projects");
 
 const close = () => setPaletteOpen(false);
 
-type TabId = "sections" | "projects" | "skills";
-const TABS: TabId[] = ["sections", "projects", "skills"];
-
 interface Entry {
    id: string;
    label: string;
    detail: string;
    summary?: string;
    actionLabel?: string;
-   /** The small right-hand tag: a section's number, a project's group. */
    tag?: string;
    keywords: string[];
    onSelect: () => void;
 }
 
-interface SkillRow {
-   key: SkillCategoryKey;
-   label: string;
-   entries: Entry[];
+interface SectionGroup extends Entry {
+   sectionId: ContentSectionId;
+   items: Entry[];
 }
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean);
@@ -68,9 +52,6 @@ const wordsOf = (text: string) =>
       .split(/[^\p{L}\p{N}+#]+/u)
       .filter(Boolean);
 
-/** How well an entry matches: every typed word must start a word of its
- *  name or keywords (no scattered letters). Starting the name scores
- *  highest, then a word of the name, then a keyword; 0 is no match. */
 const scoreEntry = (entry: Entry, search: string) => {
    const typed = wordsOf(search);
    const name = wordsOf(entry.label);
@@ -85,13 +66,13 @@ const scoreEntry = (entry: Entry, search: string) => {
    return score;
 };
 
-// In the page's order: by group (Featured, Community, Others), newest first.
 const GROUP_ORDER = ["Featured", "Community", "Collab", "Others"];
 const PROJECTS = [...getAllProjects()].sort(
    (a, b) =>
       GROUP_ORDER.indexOf(a.category) - GROUP_ORDER.indexOf(b.category) ||
       parseProjectDate(b.date).getTime() - parseProjectDate(a.date).getTime(),
 );
+
 const SKILL_KEYS: SkillCategoryKey[] = [
    "languages",
    "databases",
@@ -125,22 +106,19 @@ const CommandPalette = ({ open }: { open: boolean }) => {
    useScrollLock(open);
    const inputRef = useRef<HTMLInputElement>(null);
    const [search, setSearch] = useState("");
-   const [tab, setTab] = useState<TabId>("sections");
    const [selected, setSelected] = useState("");
-   // The window stays mounted once loaded: each opening starts on Sections
-   // with an empty field.
+   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
    const [wasOpen, setWasOpen] = useState(open);
+
    if (open !== wasOpen) {
       setWasOpen(open);
       if (open) {
          setSearch("");
-         setTab("sections");
          setSelected("");
+         setExpanded(new Set());
       }
    }
 
-   // Phones: the sheet hangs from the top of the visual viewport and is as
-   // tall as what the on-screen keyboard leaves (--vvh).
    useEffect(() => {
       const vv = globalThis.visualViewport;
       if (!open || !vv) return;
@@ -154,32 +132,13 @@ const CommandPalette = ({ open }: { open: boolean }) => {
       };
    }, [open]);
 
-   const { sections, projects, skills } = useMemo(() => {
+   const groups = useMemo<SectionGroup[]>(() => {
       const go = (id: string) => {
          close();
          navigateToSection(id);
       };
-      const sectionEntries: Entry[] = NAV_SECTIONS.map(
-         ({ id, label }, index) => {
-            const number = String(index + 1).padStart(2, "0");
-            return {
-               id: `section-${id}`,
-               label,
-               detail: fillTemplate(ROWS.section.detail, {
-                  number,
-                  subtitle: getSectionCopy(id).subtitle,
-               }),
-               summary: getSectionCopy(id).subtitle,
-               actionLabel: "Jump to section",
-               tag: number,
-               keywords: words(
-                  fillTemplate(ROWS.section.keywords, { id, label }),
-               ),
-               onSelect: () => go(id),
-            };
-         },
-      );
-      const projectEntries: Entry[] = PROJECTS.map((project) => {
+
+      const projectItems: Entry[] = PROJECTS.map((project) => {
          const category = PROJECT_COPY.filters[project.category];
          return {
             id: `project-${project.slug}`,
@@ -198,8 +157,6 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   tools: project.tools_tech.join(" "),
                }),
             ),
-            // Jumping to Projects mounts it at once (it may still be
-            // waiting for idle time), so its details window opens with it.
             onSelect: () => {
                close();
                navigateToSection("projects");
@@ -207,182 +164,190 @@ const CommandPalette = ({ open }: { open: boolean }) => {
             },
          };
       });
-      const skillRows: SkillRow[] = SKILL_KEYS.map((key) => {
+
+      const experienceItems: Entry[] = getExperience().map((role) => ({
+         id: `exp-${role.id}`,
+         label: `${role.title} · ${role.company}`,
+         detail: role.date,
+         summary: role.summary,
+         actionLabel: "Go to Experience",
+         tag: role.position || "Role",
+         keywords: words(`${role.title} ${role.company} ${role.location}`),
+         onSelect: () => go("experience"),
+      }));
+
+      const educationItems: Entry[] = getEducation().map((edu) => ({
+         id: `edu-${edu.id}`,
+         label: edu.institution,
+         detail: `${edu.title} · ${edu.date}`,
+         summary: edu.title,
+         actionLabel: "Go to Education",
+         tag: edu.location,
+         keywords: words(`${edu.institution} ${edu.title} ${edu.location}`),
+         onSelect: () => go("education"),
+      }));
+
+      const skillCategoryItems: Entry[] = SKILL_KEYS.map((key) => {
          const label = getSkillCategoryLabel(key);
          return {
-            key,
+            id: `skill-cat-${key}`,
             label,
-            entries: getSkills()[key].map((name) => {
-               const count = PROJECTS.filter((p) =>
-                  usesTech(p.tools_tech, name),
-               ).length;
-               let detail = ROWS.skill.detail_none;
-               if (count === 1) detail = ROWS.skill.detail_one;
-               else if (count > 1)
-                  detail = fillTemplate(ROWS.skill.detail_many, { count });
-               return {
-                  id: `skill-${key}-${name}`,
-                  label: name,
-                  detail,
-                  summary: `${label} stack · ${detail}`,
-                  actionLabel: count
-                     ? "Filter matching projects"
-                     : "View Skills section",
-                  tag: count ? String(count) : undefined,
-                  keywords: words(
-                     fillTemplate(ROWS.skill.keywords, { category: label }),
-                  ),
-                  onSelect: () => {
-                     close();
-                     if (count) {
-                        setProjectTech(name);
-                        navigateToSection("projects");
-                     } else navigateToSection("skills");
-                  },
-               };
-            }),
+            detail: "Technical stack group",
+            summary: `Browse ${label.toLowerCase()} under Skills.`,
+            actionLabel: "Go to Skills",
+            tag: "Stack",
+            keywords: words(`skills ${label}`),
+            onSelect: () => go("skills"),
          };
       });
-      return {
-         sections: sectionEntries,
-         projects: projectEntries,
-         skills: skillRows,
+
+      const serviceItems: Entry[] = getServices().map((svc) => ({
+         id: `service-${svc.key}`,
+         label: svc.title,
+         detail: `${svc.list.length} capabilities`,
+         summary: svc.list.slice(0, 2).join(" · "),
+         actionLabel: "Go to Focus areas",
+         tag: "Focus",
+         keywords: words(`${svc.title} ${svc.list.join(" ")}`),
+         onSelect: () => go("services"),
+      }));
+
+      const statsCopy = getStatsCopy();
+      const platform = getCodingPlatformStats();
+      const ossCount = getOpenSourceContributions().length;
+      const statsItems: Entry[] = [
+         {
+            id: "stats-github",
+            label: statsCopy.platforms.github.label,
+            detail: statsCopy.platforms.github.calendar.label,
+            summary: `${statsCopy.platforms.github.contributions} & ${statsCopy.platforms.github.longest_streak}`,
+            actionLabel: "Go to Stats",
+            tag: "GitHub",
+            keywords: words(
+               `github calendar streaks contributions ${statsCopy.platforms.github.label}`,
+            ),
+            onSelect: () => go("stats"),
+         },
+         ...(ossCount > 0
+            ? [
+                 {
+                    id: "stats-open-source",
+                    label: statsCopy.headings.open_source,
+                    detail: `${ossCount} open-source contribution${ossCount === 1 ? "" : "s"}`,
+                    summary: `Open-source PRs and repositories under ${statsCopy.headings.open_source}.`,
+                    actionLabel: "Go to Stats",
+                    tag: "Metrics",
+                    keywords: words(
+                       `open source community prs ${statsCopy.headings.open_source}`,
+                    ),
+                    onSelect: () => go("stats"),
+                 },
+              ]
+            : []),
+         ...(platform.leetcode
+            ? [
+                 {
+                    id: "stats-leetcode",
+                    label: statsCopy.platforms.leetcode.label,
+                    detail: `${platform.leetcode.problems_solved} solved · ${platform.leetcode.best_rating} peak`,
+                    summary: `${statsCopy.platforms.leetcode.problems_solved}: ${platform.leetcode.problems_solved}`,
+                    actionLabel: "Go to Stats",
+                    tag: "Platform",
+                    keywords: words(
+                       `platforms leetcode problems ${statsCopy.platforms.leetcode.label}`,
+                    ),
+                    onSelect: () => go("stats"),
+                 },
+              ]
+            : []),
+      ];
+
+      const SUBITEMS: Partial<Record<ContentSectionId, Entry[]>> = {
+         experience: experienceItems,
+         education: educationItems,
+         skills: skillCategoryItems,
+         projects: projectItems,
+         services: serviceItems,
+         stats: statsItems,
       };
+
+      return NAV_SECTIONS.map(({ id, label }, index) => {
+         const number = String(index + 1).padStart(2, "0");
+         const sectionCopy = getSectionCopy(id);
+         return {
+            sectionId: id,
+            id: `section-${id}`,
+            label,
+            detail: fillTemplate(ROWS.section.detail, {
+               number,
+               subtitle: sectionCopy.subtitle,
+            }),
+            summary: sectionCopy.subtitle,
+            actionLabel: "Jump to section",
+            tag: number,
+            keywords: words(fillTemplate(ROWS.section.keywords, { id, label })),
+            onSelect: () => go(id),
+            items: SUBITEMS[id] ?? [],
+         };
+      });
    }, [navigateToSection]);
 
    const searching = search.trim().length > 0;
-   const match = (entries: Entry[]) =>
-      searching
-         ? entries
-              .map((entry) => ({ entry, score: scoreEntry(entry, search) }))
-              .filter(({ score }) => score > 0)
-              .sort((a, b) => b.score - a.score)
-              .map(({ entry }) => entry)
-         : entries;
+   const visibleGroups = useMemo(
+      () =>
+         groups
+            .map((group) => {
+               const sectionScore = searching ? scoreEntry(group, search) : 1;
+               const matchedItems = searching
+                  ? group.items
+                       .map((item) => ({
+                          item,
+                          score: scoreEntry(item, search),
+                       }))
+                       .filter(({ score }) => score > 0)
+                       .sort((a, b) => b.score - a.score)
+                       .map(({ item }) => item)
+                  : group.items;
+               const matchSection =
+                  !searching || sectionScore > 0 || matchedItems.length > 0;
+               return matchSection
+                  ? { ...group, visibleItems: matchedItems }
+                  : null;
+            })
+            .filter((g): g is NonNullable<typeof g> => Boolean(g)),
+      [groups, search, searching],
+   );
 
-   const shownSections = match(sections);
-   const shownProjects = match(projects);
-   // Skills keep their category rows (and their own order) while typing.
-   const shownSkills = skills
-      .map((row) => ({
-         ...row,
-         entries: searching
-            ? row.entries.filter((entry) => scoreEntry(entry, search) > 0)
-            : row.entries,
-      }))
-      .filter((row) => row.entries.length > 0);
-   const counts: Record<TabId, number> = {
-      sections: shownSections.length,
-      projects: shownProjects.length,
-      skills: shownSkills.reduce((n, row) => n + row.entries.length, 0),
-   };
-   // Typing in a tab with no matches shows the tab with the best match (a
-   // name before a keyword), the earlier tab on a tie.
-   const best = (entries: Entry[]) =>
-      Math.max(0, ...entries.map((entry) => scoreEntry(entry, search)));
-   const bestIn: Record<TabId, number> = {
-      sections: searching ? best(shownSections) : 0,
-      projects: searching ? best(shownProjects) : 0,
-      skills: searching ? best(shownSkills.flatMap((row) => row.entries)) : 0,
-   };
-   const shownTab: TabId =
-      counts[tab] > 0 || !searching
-         ? tab
-         : TABS.reduce((a, b) => (bestIn[b] > bestIn[a] ? b : a));
-   const empty = searching && counts[shownTab] === 0;
+   const visibleEntries = useMemo(() => {
+      const list: Entry[] = [];
+      for (const group of visibleGroups) {
+         list.push(group);
+         const isOpen =
+            expanded.has(group.id) ||
+            (searching && group.visibleItems.length > 0);
+         if (isOpen) list.push(...group.visibleItems);
+      }
+      return list;
+   }, [visibleGroups, expanded, searching]);
 
-   const shownEntries: Entry[] = {
-      sections: shownSections,
-      projects: shownProjects,
-      skills: shownSkills.flatMap((row) => row.entries),
-   }[shownTab];
+   const empty = searching && visibleGroups.length === 0;
    const chosen =
-      shownEntries.find((entry) => entry.id === selected) ?? shownEntries[0];
+      visibleEntries.find((entry) => entry.id === selected) ??
+      visibleEntries[0];
 
-   const pickTab = (next: TabId) => {
-      setTab(next);
-      setSelected("");
-   };
-
-   // ←/→ step through the tabs while the field is empty; typing keeps them
-   // with the caret.
-   const onKeyDown = (event: KeyboardEvent) => {
-      if (searching) return;
-      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-      event.preventDefault();
-      const at = TABS.indexOf(tab);
-      const step = event.key === "ArrowRight" ? 1 : -1;
-      pickTab(TABS[(at + step + TABS.length) % TABS.length]);
+   const toggleGroup = (id: string) => {
+      setExpanded((prev) => {
+         const next = new Set(prev);
+         if (next.has(id)) next.delete(id);
+         else next.add(id);
+         return next;
+      });
    };
 
    const clear = () => {
       setSearch("");
       inputRef.current?.focus();
    };
-
-   let body: ReactNode;
-   if (empty) {
-      body = (
-         <div className="palette-empty">
-            <p>{COPY.empty}</p>
-            <button type="button" className="lh-plate lh-chip" onClick={clear}>
-               {COPY.clear}
-            </button>
-         </div>
-      );
-   } else if (shownTab === "sections") {
-      body = (
-         <Command.Group className="palette-grid palette-grid--sections">
-            {shownSections.map((entry) => (
-               <Item key={entry.id} entry={entry} className="palette-cell">
-                  <span className="lh-window-tag" aria-hidden="true">
-                     {entry.tag}
-                  </span>
-                  <span className="palette-label">{entry.label}</span>
-               </Item>
-            ))}
-         </Command.Group>
-      );
-   } else if (shownTab === "projects") {
-      body = (
-         <Command.Group className="palette-grid palette-grid--projects">
-            {shownProjects.map((entry) => (
-               <Item key={entry.id} entry={entry} className="palette-cell">
-                  <span className="palette-label">{entry.label}</span>
-                  <span className="lh-window-tag" aria-hidden="true">
-                     {entry.tag}
-                  </span>
-               </Item>
-            ))}
-         </Command.Group>
-      );
-   } else {
-      body = (
-         <Command.Group className="palette-skills">
-            {shownSkills.map((row) => (
-               <div key={row.key} className="palette-skill-row">
-                  <span className="palette-skill-category" aria-hidden="true">
-                     {row.label}
-                  </span>
-                  {row.entries.map((entry) => (
-                     <Item
-                        key={entry.id}
-                        entry={entry}
-                        className="palette-skill"
-                     >
-                        <span>{entry.label}</span>
-                        {entry.tag && (
-                           <span className="lh-window-tag" aria-hidden="true">
-                              {entry.tag}
-                           </span>
-                        )}
-                     </Item>
-                  ))}
-               </div>
-            ))}
-         </Command.Group>
-      );
-   }
 
    return (
       <Command.Dialog
@@ -394,7 +359,6 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          value={chosen?.id ?? ""}
          onValueChange={setSelected}
          shouldFilter={false}
-         onKeyDown={onKeyDown}
          loop
       >
          <div className="lh-window">
@@ -405,7 +369,6 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   ref={inputRef}
                   value={search}
                   onValueChange={setSearch}
-                  // The full line on desks; phones' field is too narrow for it.
                   placeholder={isMobile ? COPY.label : COPY.placeholder}
                   className="palette-input"
                   autoCapitalize="none"
@@ -437,33 +400,94 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   <X size={18} aria-hidden="true" />
                </button>
             </div>
-            <div className="palette-tabs">
-               <div className="palette-tab-row" role="group">
-                  {TABS.map((id) => (
-                     <button
-                        key={id}
-                        type="button"
-                        aria-pressed={shownTab === id}
-                        className="lh-plate lh-filter palette-chip"
-                        onClick={() => {
-                           pickTab(id);
-                           inputRef.current?.focus();
-                        }}
-                     >
-                        {COPY.tabs[id]}
-                        {searching && (
-                           <span className="lh-filter-count">{counts[id]}</span>
-                        )}
-                     </button>
-                  ))}
-               </div>
-               <p className="palette-lead">{COPY.leads[shownTab]}</p>
+            <div className="palette-subhead">
+               <p className="palette-lead">{COPY.leads.sections}</p>
             </div>
             <div className="palette-split">
                <Command.List className="palette-list lh-window-entries">
-                  {body}
+                  {empty ? (
+                     <div className="palette-empty">
+                        <p>{COPY.empty}</p>
+                        <button
+                           type="button"
+                           className="lh-plate lh-chip"
+                           onClick={clear}
+                        >
+                           {COPY.clear}
+                        </button>
+                     </div>
+                  ) : (
+                     <Command.Group className="palette-tree">
+                        {visibleGroups.map((group) => {
+                           const hasChildren = group.visibleItems.length > 0;
+                           const isOpen =
+                              expanded.has(group.id) ||
+                              (searching && hasChildren);
+                           return (
+                              <div key={group.id} className="palette-branch">
+                                 <div className="palette-branch-head">
+                                    <Item
+                                       entry={group}
+                                       className="palette-cell palette-section-cell"
+                                    >
+                                       <span
+                                          className="lh-window-tag"
+                                          aria-hidden="true"
+                                       >
+                                          {group.tag}
+                                       </span>
+                                       <span className="palette-label">
+                                          {group.label}
+                                       </span>
+                                    </Item>
+                                    {hasChildren && (
+                                       <button
+                                          type="button"
+                                          className="palette-expand-btn"
+                                          aria-expanded={isOpen}
+                                          aria-label={`Expand ${group.label} (${group.visibleItems.length})`}
+                                          onClick={() => toggleGroup(group.id)}
+                                       >
+                                          <span className="palette-expand-count">
+                                             {group.visibleItems.length}
+                                          </span>
+                                          <ChevronDown
+                                             size={14}
+                                             className={`palette-expand-icon${isOpen ? " is-open" : ""}`}
+                                             aria-hidden="true"
+                                          />
+                                       </button>
+                                    )}
+                                 </div>
+                                 {hasChildren && isOpen && (
+                                    <div className="palette-sublist">
+                                       {group.visibleItems.map((sub) => (
+                                          <Item
+                                             key={sub.id}
+                                             entry={sub}
+                                             className="palette-cell palette-subitem"
+                                          >
+                                             <span className="palette-label">
+                                                {sub.label}
+                                             </span>
+                                             {sub.tag && (
+                                                <span
+                                                   className="lh-window-tag"
+                                                   aria-hidden="true"
+                                                >
+                                                   {sub.tag}
+                                                </span>
+                                             )}
+                                          </Item>
+                                       ))}
+                                    </div>
+                                 )}
+                              </div>
+                           );
+                        })}
+                     </Command.Group>
+                  )}
                </Command.List>
-               {/* Desks: architectural split preview plaque; gone on no match. */}
                {!isMobile && !empty && (
                   <div
                      id="palette-detail"

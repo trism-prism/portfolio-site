@@ -79,7 +79,7 @@
    },
    "palette": {
       "label": "Search the site",
-      "placeholder": "Search sections, projects and skills",
+      "placeholder": "Search sections, projects, experience and stats",
       "empty": "Nothing matches that.",
       "clear": "Clear search",
       "tabs": {
@@ -88,7 +88,7 @@
          "skills": "Skills"
       },
       "leads": {
-         "sections": "Jump to a part of the page.",
+         "sections": "Jump to a section or expand one to open an item directly.",
          "projects": "Open a project's details.",
          "skills": "See the projects that use a skill."
       },
@@ -149,8 +149,17 @@
          "downpour": "Midnight Downpour",
          "twilight": "Twilight"
       },
+      "watch_modes_mobile": {
+         "downpour": "Midnight",
+         "twilight": "Twilight"
+      },
       "ambience": "City ambience",
       "ambience_modes": {
+         "off": "Off",
+         "on": "On"
+      },
+      "music": "Music",
+      "music_modes": {
          "off": "Off",
          "on": "On"
       },

@@ -1382,7 +1382,7 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    left: 0;
    right: 0;
    height: 2px;
-   z-index: 100;
+   z-index: 51;
    pointer-events: none;
    background: var(--lh-prism-edge);
    transform-origin: 0 50%;
@@ -3098,12 +3098,11 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 .lh-mobile-menu {
    border-left: 1px solid var(--lh-line);
    background: var(--lh-bg);
+   overflow-x: hidden;
 }
 
 .lh-drawer-foot {
-   margin-top: auto;
-   padding: 16px 12px max(16px, env(safe-area-inset-bottom));
-   border-top: 1px solid var(--lh-line);
+   padding: 12px 12px max(16px, env(safe-area-inset-bottom));
 }
 
 .lh-mobile-menu .mobile-nav-link {
@@ -3532,10 +3531,22 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 
 .lh-drawer-foot .lh-settings-motion {
    padding-inline: 4px;
+   flex-wrap: wrap;
+   gap: 8px;
+}
+
+.lh-drawer-foot .lh-settings-modes {
+   flex-wrap: wrap;
+}
+
+.lh-drawer-foot .lh-settings-modes .lh-plate.lh-filter {
+   padding: 0 10px;
+   font-size: 12px;
 }
 
 .lh-drawer-foot .nav-more-item {
    padding-inline: 4px;
+   white-space: normal;
 }
 
 /* Projects narrowed to a skill picked in search: a stone chip that clears it. */

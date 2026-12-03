@@ -16,11 +16,20 @@ html[data-watch="twilight"] .world-scrim {
 }
 
 html[data-watch="twilight"] .world-rain {
-   opacity: 0.56;
+   opacity: 0.45;
+}
+
+html[data-watch="twilight"] .world-rain > div {
+   opacity: 0.48;
+}
+
+html[data-watch="twilight"] .lit-rain {
+   display: none !important;
 }
 
 html[data-watch="twilight"] .bridge-glow {
-   filter: brightness(1.16) saturate(1.18);
+   opacity: 0.58;
+   filter: saturate(1.1);
 }
 
 .world-atmosphere {
@@ -253,78 +262,6 @@ html[data-watch="twilight"] .world-wing {
       rgba(74, 96, 134, 0.34) 86%,
       rgba(24, 34, 52, 0) 100%
    );
-}
-
-/* ===== Walkway Stepped Puddle Ripples ===== */
-.arch-puddle {
-   position: absolute;
-   width: 28px;
-   height: 6px;
-   transform: translate(-50%, -50%);
-   background: rgba(132, 178, 224, 0.22);
-   box-shadow:
-      inset 0 1px 0 rgba(196, 224, 248, 0.28),
-      0 1px 0 rgba(8, 12, 20, 0.6);
-   image-rendering: pixelated;
-   pointer-events: none;
-}
-
-.arch-puddle::after {
-   content: "";
-   position: absolute;
-   left: 50%;
-   top: 50%;
-   width: 8px;
-   height: 2px;
-   transform: translate(-50%, -50%);
-   border: 1px solid rgba(190, 222, 250, 0.68);
-   opacity: 0;
-   animation: puddle-ripple 2.8s steps(1, end) infinite;
-   animation-delay: var(--puddle-delay, 0s);
-}
-
-.arch-puddle--alt::after {
-   animation-duration: 3.4s;
-}
-
-@keyframes puddle-ripple {
-   0%,
-   38% {
-      opacity: 0;
-      width: 6px;
-      height: 2px;
-   }
-   42% {
-      opacity: 0.72;
-      width: 6px;
-      height: 2px;
-   }
-   58% {
-      opacity: 0.48;
-      width: 14px;
-      height: 4px;
-   }
-   74% {
-      opacity: 0.24;
-      width: 22px;
-      height: 5px;
-   }
-   88%,
-   100% {
-      opacity: 0;
-      width: 24px;
-      height: 5px;
-   }
-}
-
-.arch[data-offscreen] .arch-puddle::after,
-.arch-puddle[data-offscreen]::after {
-   animation-play-state: paused !important;
-}
-
-html[data-motion="reduced"] .arch-puddle::after {
-   animation: none !important;
-   display: none;
 }
 
 /* ===== Carved Architectural Stone Plaque Headings (no section emblems) ===== */

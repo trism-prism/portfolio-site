@@ -730,8 +730,11 @@ export interface UiCopy {
       motion: string;
       watch: string;
       watch_modes: { downpour: string; twilight: string };
+      watch_modes_mobile: { downpour: string; twilight: string };
       ambience: string;
       ambience_modes: { off: string; on: string };
+      music: string;
+      music_modes: { off: string; on: string };
       items: {
          booking: SettingsItemCopy;
          notes: Omit<SettingsItemCopy, "detail"> & {

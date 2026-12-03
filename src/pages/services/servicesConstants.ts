@@ -33,12 +33,6 @@ export const ART_SCALE_COMPACT = 2;
 export const ART_STRIP_HEIGHT = ART_CANVAS * ART_SCALE_COMPACT + 16;
 export const ART_LABEL_PX = 9;
 
-export const FOCUS_CHANNEL: Record<ServiceKey, string> = {
-   "full-stack": "01 / WEB & API",
-   "agent-tooling": "02 / AGENTS & RAG",
-   "data-analysis": "03 / ETL & STATS",
-};
-
 export const FOCUS_PROJECTS: Record<ServiceKey, readonly string[]> = {
    "full-stack": ["kiln", "gengarate", "syncboard"],
    "agent-tooling": [

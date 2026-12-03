@@ -7,35 +7,45 @@ import {
 } from "react";
 import { AmbienceContext } from "./ambienceContext";
 import useWatchPreference from "./useWatchPreference";
+import useMotionPreference from "./useMotionPreference";
 import {
    playUiChime,
+   setMusicPlayback,
    startAmbience,
    stopAmbience,
    suspendForHiddenTab,
-   syncAmbienceWatch,
+   syncAmbienceEnvironment,
    type AmbienceMode,
+   type MusicMode,
 } from "@utils/cityAmbience";
 
 export const AmbienceProvider = ({ children }: { children: ReactNode }) => {
    const [ambience, setAmbience] = useState<AmbienceMode>("off");
+   const [music, setMusic] = useState<MusicMode>("off");
    const { watchMode } = useWatchPreference();
+   const { reducedMotion } = useMotionPreference();
 
    const updateAmbience = useCallback(
       (next: AmbienceMode) => {
          setAmbience(next);
          if (next === "on") {
-            startAmbience(watchMode);
+            startAmbience({ watchMode, reducedMotion });
             playUiChime("switch");
          } else {
             stopAmbience();
          }
       },
-      [watchMode],
+      [watchMode, reducedMotion],
    );
 
+   const updateMusic = useCallback((next: MusicMode) => {
+      setMusic(next);
+      setMusicPlayback(next);
+   }, []);
+
    useEffect(() => {
-      syncAmbienceWatch(watchMode);
-   }, [watchMode]);
+      syncAmbienceEnvironment({ watchMode, reducedMotion });
+   }, [watchMode, reducedMotion]);
 
    useEffect(() => {
       const onVis = () => suspendForHiddenTab(document.hidden);
@@ -43,12 +53,18 @@ export const AmbienceProvider = ({ children }: { children: ReactNode }) => {
       return () => {
          document.removeEventListener("visibilitychange", onVis);
          stopAmbience();
+         setMusicPlayback("off");
       };
    }, []);
 
    const value = useMemo(
-      () => ({ ambience, setAmbience: updateAmbience }),
-      [ambience, updateAmbience],
+      () => ({
+         ambience,
+         setAmbience: updateAmbience,
+         music,
+         setMusic: updateMusic,
+      }),
+      [ambience, updateAmbience, music, updateMusic],
    );
 
    return <AmbienceContext value={value}>{children}</AmbienceContext>;
