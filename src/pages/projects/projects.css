@@ -245,8 +245,8 @@
    }
 
    .project-card--spotlight .project-card-summary {
-      -webkit-line-clamp: 4;
-      line-clamp: 4;
+      -webkit-line-clamp: unset;
+      line-clamp: unset;
       font-size: 15px;
    }
 }

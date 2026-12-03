@@ -279,11 +279,11 @@ export const paintStoneFrame = (fw = 6, seg = 16): Frame => {
          else if (d < fw - 3)
             c = tl
                ? d === 1
-                  ? s.blockTop
-                  : s.block
+                  ? s.lit
+                  : s.blockTop
                : d === fw - 4
                  ? s.blockUnder
-                 : s.plinth;
+                 : s.block;
          else if (d === fw - 3) c = tl ? s.ring[1] : s.blockUnder;
          else if (d === fw - 2) c = tl ? s.blockUnder : s.ring[0];
          else c = tl ? sc(INSET, 0.6) : sc(s.ring[0], 0.9);
@@ -305,13 +305,19 @@ export const paintIronFrame = (fw = 6, seg = 10): Frame => {
          if (d >= fw) continue;
          const tl = Math.min(x, y) <= Math.min(n - 1 - x, n - 1 - y);
          let c: RGB =
-            d === 0 || d === fw - 1
-               ? IRON.dark
-               : d === 1
-                 ? tl
-                    ? IRON.edge
-                    : IRON.mid
-                 : IRON.mid;
+            d === 0
+               ? IRON.plate
+               : d === fw - 1
+                 ? IRON.dark
+                 : d === 1
+                   ? tl
+                      ? IRON.edge
+                      : IRON.plateHi
+                   : d === 2
+                     ? tl
+                        ? IRON.plateHi
+                        : IRON.mid
+                     : IRON.mid;
          const along = Math.min(x, n - 1 - x) === d ? y : x;
          if (d === 3 && along === fw + Math.floor(seg / 2)) c = IRON.edge;
          if (
