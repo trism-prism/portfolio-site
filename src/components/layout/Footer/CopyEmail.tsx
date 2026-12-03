@@ -44,6 +44,7 @@ const CopyEmail = ({ email, href, mailLabel, events }: CopyEmailProps) => {
             ref={buttonRef}
             type="button"
             className="lh-prism lh-btn footer-copy"
+            data-copy-state={feedback.state}
             style={{ minWidth }}
             onClick={onCopy}
          >

@@ -316,6 +316,11 @@ const World = () => {
          <div className="world-layer world-far">
             <div />
          </div>
+         <div className="world-atmosphere" />
+         <div className="world-wings">
+            <div className="world-wing world-wing--left" />
+            <div className="world-wing world-wing--right" />
+         </div>
          <div className="world-layer world-halls">
             <div className="world-top" />
             <div className="world-strip-a" />

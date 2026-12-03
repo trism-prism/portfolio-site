@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { playUiChime } from "@utils/cityAmbience";
 
 export type CopyResult = "copied" | "failed";
 /** idle --copy--> copied | failed --after resetMs--> idle */
@@ -24,6 +25,7 @@ const useCopyFeedback = (
       let result: CopyResult = "copied";
       try {
          await navigator.clipboard.writeText(text);
+         playUiChime("copy");
       } catch {
          // Permission refused, or no clipboard outside a secure context.
          result = "failed";

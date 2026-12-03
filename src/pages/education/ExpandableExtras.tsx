@@ -10,6 +10,7 @@ const COPY = getSectionCopy("education").extras;
 interface ExpandableExtrasProps {
    item: Education;
    accentColor?: string;
+   defaultOpen?: boolean;
 }
 
 const LAYER_ACCENT = "var(--lh-lilac)";
@@ -19,6 +20,7 @@ const LAYER_ACCENT = "var(--lh-lilac)";
 const ExpandableExtras = ({
    item,
    accentColor = LAYER_ACCENT,
+   defaultOpen = false,
 }: ExpandableExtrasProps) => {
    const achievements = item.achievements ?? [];
    if (achievements.length === 0) return null;
@@ -26,6 +28,7 @@ const ExpandableExtras = ({
    return (
       <Disclosure
          accentColor={accentColor}
+         defaultOpen={defaultOpen}
          label={
             <>
                <Trophy size={14} aria-hidden="true" />

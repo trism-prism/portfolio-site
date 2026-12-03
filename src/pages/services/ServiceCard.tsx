@@ -6,16 +6,22 @@ import useMediaQuery from "@hooks/useMediaQuery";
 import useSectionNavigation from "@hooks/useSectionNavigation";
 import { EASING } from "@/constants/theme";
 import { getSectionCopy } from "@data/sections";
+import { getAllProjects } from "@data/projects";
 import { fillTemplate } from "@utils/fillTemplate";
+import { writeProjectParam } from "@utils/projectLink";
 import {
    SERVICE_ICONS,
    ART_COLUMN,
    ART_COLUMN_WIDE,
    ART_STRIP_HEIGHT,
+   FOCUS_CHANNEL,
+   FOCUS_PROJECTS,
    SCENE_SIGNAL,
    isWideArt,
 } from "./servicesConstants";
 import ServiceAnimation from "./ServiceAnimation";
+
+const PROJECTS_BY_SLUG = new Map(getAllProjects().map((p) => [p.slug, p]));
 
 const COPY = getSectionCopy("services");
 
@@ -66,6 +72,9 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
             }}
          >
             <div aria-hidden="true" className="service-art-light" />
+            <span aria-hidden="true" className="service-art-channel">
+               {FOCUS_CHANNEL[service.key]}
+            </span>
             <div aria-hidden="true" className="kit-frame" />
             <ServiceAnimation
                serviceKey={service.key}
@@ -90,6 +99,26 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
                   </li>
                ))}
             </ul>
+            <div className="service-seen-in" aria-label="Related projects">
+               <span className="service-seen-label">Projects:</span>
+               {FOCUS_PROJECTS[service.key]
+                  .map((slug) => PROJECTS_BY_SLUG.get(slug))
+                  .filter((p): p is NonNullable<typeof p> => Boolean(p))
+                  .map((project) => (
+                     <button
+                        key={project.slug}
+                        type="button"
+                        className="service-seen-chip"
+                        onClick={() => {
+                           navigateToSection("projects");
+                           writeProjectParam(project.slug);
+                        }}
+                     >
+                        <span aria-hidden="true" className="service-seen-pip" />
+                        {project.title}
+                     </button>
+                  ))}
+            </div>
             <button
                type="button"
                className="lh-card-link lh-service-ask"

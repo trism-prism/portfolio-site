@@ -251,6 +251,31 @@
    }
 }
 
+.project-spotlight-outcome {
+   padding: 10px 12px;
+   border: 1px solid var(--lh-line);
+   border-left: 2px solid var(--project-accent, var(--lh-amber));
+   background: rgba(12, 17, 27, 0.72);
+   margin-top: 2px;
+}
+
+.project-spotlight-outcome-label {
+   display: block;
+   font-family: var(--lh-mono);
+   font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--project-accent, var(--lh-amber));
+   margin-bottom: 4px;
+}
+
+.project-spotlight-outcome p {
+   font-size: 13px;
+   line-height: 1.5;
+   color: var(--lh-ink-dim);
+}
+
 @media (max-width: 767px) {
    .project-card-body {
       padding: 20px;

@@ -183,3 +183,77 @@
       font-size: 12px;
    }
 }
+
+.footer-cloister-sigil {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 22px;
+   height: 22px;
+   padding: 0;
+   border: 1px solid rgba(152, 174, 204, 0.24);
+   background: rgba(12, 17, 27, 0.56);
+   cursor: pointer;
+   transition:
+      border-color 0.2s ease,
+      opacity 0.2s ease;
+   opacity: 0.58;
+   vertical-align: middle;
+}
+
+.footer-cloister-sigil:hover,
+.footer-cloister-sigil[aria-expanded="true"] {
+   opacity: 1;
+   border-color: var(--lh-lilac-line);
+}
+
+.footer-cloister-sigil:focus-visible {
+   outline: 2px solid var(--lh-lilac);
+   outline-offset: 2px;
+}
+
+.footer-cloister-glyph {
+   width: 6px;
+   height: 6px;
+   border: 1px solid rgba(209, 190, 251, 0.72);
+   transform: rotate(45deg);
+}
+
+.footer-cloister-card {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 6px;
+   max-width: 460px;
+   padding: 14px 18px;
+   border: 1px solid var(--lh-line-hi);
+   background: rgba(12, 17, 27, 0.88);
+}
+
+.footer-cloister-eyebrow {
+   font-family: var(--lh-mono);
+   font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+   color: var(--lh-lilac);
+}
+
+.footer-cloister-lead {
+   margin: 0;
+   font-size: 14px;
+   font-weight: 600;
+   color: var(--lh-ink);
+}
+
+.footer-cloister-notes {
+   margin: 0;
+   font-size: 12.5px;
+   line-height: 1.5;
+   color: var(--lh-ink-dim);
+}
+
+.footer-cloister-close {
+   margin-top: 4px;
+   font-size: 11px;
+}

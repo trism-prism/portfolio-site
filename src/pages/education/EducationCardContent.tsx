@@ -46,7 +46,11 @@ const EducationCardContent = ({
          }
          footer={
             (item.achievements?.length ?? 0) > 0 ? (
-               <ExpandableExtras item={item} accentColor={accentColor} />
+               <ExpandableExtras
+                  item={item}
+                  accentColor={accentColor}
+                  defaultOpen={item.skills.length === 0}
+               />
             ) : undefined
          }
       >

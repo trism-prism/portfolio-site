@@ -7,6 +7,10 @@ import { EASING } from "@/constants/theme";
 import { getUiCopy } from "@data/copyShell";
 import { getContactOptions } from "@data/contact";
 import useMotionPreference from "@hooks/useMotionPreference";
+import useWatchPreference from "@hooks/useWatchPreference";
+import useAmbience from "@hooks/useAmbience";
+import type { WatchMode } from "@hooks/watchPreferenceContext";
+import type { AmbienceMode } from "@utils/cityAmbience";
 import { toggleAnnotations, useAnnotationsOn } from "@utils/annotationsState";
 import { setLicensesOpen } from "@utils/licensesState";
 import type { MotionPreference } from "@hooks/motionPreferenceContext";
@@ -14,6 +18,8 @@ import type { MotionPreference } from "@hooks/motionPreferenceContext";
 const UI = getUiCopy();
 const COPY = UI.settings;
 const MODES: MotionPreference[] = ["full", "reduced"];
+const WATCHES: WatchMode[] = ["downpour", "twilight"];
+const AMBIENCES: AmbienceMode[] = ["off", "on"];
 
 // Build-time files from scripts/machine-view.js, served beside index.html.
 const siteFile = (file: string) => `${import.meta.env.BASE_URL}${file}`;
@@ -39,6 +45,8 @@ const HAS_NEWS = NAV_SECTIONS.some(({ id }) => id === "news");
  */
 export const SettingsItems = ({ onDone }: { onDone?: () => void }) => {
    const { preference, setPreference } = useMotionPreference();
+   const { watchMode, setWatchMode } = useWatchPreference();
+   const { ambience, setAmbience } = useAmbience();
    const annotationsOn = useAnnotationsOn();
    const link = (href: string, item: { label: string; detail: string }) => (
       <li>
@@ -76,6 +84,52 @@ export const SettingsItems = ({ onDone }: { onDone?: () => void }) => {
                      onClick={() => setPreference(mode)}
                   >
                      {UI.motion.modes[mode]}
+                  </button>
+               ))}
+            </div>
+         </li>
+         <li className="lh-settings-motion">
+            <span id="settings-watch" className="lh-settings-heading">
+               {COPY.watch}
+            </span>
+            <div
+               role="radiogroup"
+               aria-labelledby="settings-watch"
+               className="lh-settings-modes"
+            >
+               {WATCHES.map((watch) => (
+                  <button
+                     key={watch}
+                     type="button"
+                     role="radio"
+                     aria-checked={watchMode === watch}
+                     className="lh-plate lh-chip lh-filter"
+                     onClick={() => setWatchMode(watch)}
+                  >
+                     {COPY.watch_modes[watch]}
+                  </button>
+               ))}
+            </div>
+         </li>
+         <li className="lh-settings-motion">
+            <span id="settings-ambience" className="lh-settings-heading">
+               {COPY.ambience}
+            </span>
+            <div
+               role="radiogroup"
+               aria-labelledby="settings-ambience"
+               className="lh-settings-modes"
+            >
+               {AMBIENCES.map((mode) => (
+                  <button
+                     key={mode}
+                     type="button"
+                     role="radio"
+                     aria-checked={ambience === mode}
+                     className="lh-plate lh-chip lh-filter"
+                     onClick={() => setAmbience(mode)}
+                  >
+                     {COPY.ambience_modes[mode]}
                   </button>
                ))}
             </div>

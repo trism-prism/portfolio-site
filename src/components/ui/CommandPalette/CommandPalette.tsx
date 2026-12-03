@@ -46,6 +46,8 @@ interface Entry {
    id: string;
    label: string;
    detail: string;
+   summary?: string;
+   actionLabel?: string;
    /** The small right-hand tag: a section's number, a project's group. */
    tag?: string;
    keywords: string[];
@@ -167,6 +169,8 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   number,
                   subtitle: getSectionCopy(id).subtitle,
                }),
+               summary: getSectionCopy(id).subtitle,
+               actionLabel: "Jump to section",
                tag: number,
                keywords: words(
                   fillTemplate(ROWS.section.keywords, { id, label }),
@@ -184,6 +188,8 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                category,
                date: project.date,
             }),
+            summary: project.description,
+            actionLabel: "Open case study",
             tag: category,
             keywords: words(
                fillTemplate(ROWS.project.keywords, {
@@ -218,6 +224,10 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   id: `skill-${key}-${name}`,
                   label: name,
                   detail,
+                  summary: `${label} stack · ${detail}`,
+                  actionLabel: count
+                     ? "Filter matching projects"
+                     : "View Skills section",
                   tag: count ? String(count) : undefined,
                   keywords: words(
                      fillTemplate(ROWS.skill.keywords, { category: label }),
@@ -390,17 +400,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          <div className="lh-window">
             {isMobile && <div className="palette-pill" aria-hidden="true" />}
             <div className="palette-field lh-window-field">
-               {isMobile ? (
-                  <Search
-                     size={18}
-                     aria-hidden="true"
-                     className="lh-window-q"
-                  />
-               ) : (
-                  <span className="lh-window-caret" aria-hidden="true">
-                     &gt;
-                  </span>
-               )}
+               <Search size={18} aria-hidden="true" className="lh-window-q" />
                <Command.Input
                   ref={inputRef}
                   value={search}
@@ -413,6 +413,11 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   spellCheck={false}
                   enterKeyHint="go"
                />
+               {!isMobile && (
+                  <span className="palette-index-badge" aria-hidden="true">
+                     Site Index
+                  </span>
+               )}
                {searching && (
                   <button
                      type="button"
@@ -454,34 +459,48 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                </div>
                <p className="palette-lead">{COPY.leads[shownTab]}</p>
             </div>
-            <Command.List className="palette-list lh-window-entries">
-               {body}
-            </Command.List>
-            {/* Desks: the chosen entry's name and line; gone on no match. */}
-            {!isMobile && !empty && (
-               <div
-                  id="palette-detail"
-                  className="palette-detail lh-window-detail"
-               >
-                  {chosen && (
-                     <>
-                        <span className="lh-window-detail-title">
-                           {chosen.label}
-                        </span>
-                        <span>{chosen.detail}</span>
-                     </>
-                  )}
-               </div>
-            )}
-         </div>
-         {!isMobile && (
-            <div className="palette-keys lh-window-keys" aria-hidden="true">
-               <span>{COPY.keys.tabs}</span>
-               <span>{COPY.keys.choose}</span>
-               <span>{COPY.keys.open}</span>
-               <span>{COPY.keys.close}</span>
+            <div className="palette-split">
+               <Command.List className="palette-list lh-window-entries">
+                  {body}
+               </Command.List>
+               {/* Desks: architectural split preview plaque; gone on no match. */}
+               {!isMobile && !empty && (
+                  <div
+                     id="palette-detail"
+                     className="palette-detail lh-window-detail"
+                  >
+                     {chosen && (
+                        <>
+                           {chosen.tag && (
+                              <span className="palette-detail-tag">
+                                 {chosen.tag}
+                              </span>
+                           )}
+                           <span className="lh-window-detail-title">
+                              {chosen.label}
+                           </span>
+                           <p className="palette-detail-summary">
+                              {chosen.summary ?? chosen.detail}
+                           </p>
+                           {chosen.summary &&
+                              chosen.summary !== chosen.detail && (
+                                 <span className="palette-detail-meta">
+                                    {chosen.detail}
+                                 </span>
+                              )}
+                           <button
+                              type="button"
+                              className="lh-plate lh-btn lh-btn-sm palette-detail-go"
+                              onClick={chosen.onSelect}
+                           >
+                              {chosen.actionLabel ?? "Open"}
+                           </button>
+                        </>
+                     )}
+                  </div>
+               )}
             </div>
-         )}
+         </div>
       </Command.Dialog>
    );
 };

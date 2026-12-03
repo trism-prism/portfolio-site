@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { MAX_WIDTH, MEDIA_QUERIES } from "@/constants/theme";
 import { whenIntroSettled } from "@utils/introState";
 import { watchVisibility } from "@hooks/usePauseOffscreen";
+import { setForgeProximity } from "@utils/cityAmbience";
 import { litRainPool } from "../litRain";
 import { px, set, type Lamp } from "./kit";
 import { baysUrl, installRootArt, once, toUrl } from "./archArt";
@@ -243,6 +244,14 @@ const caps = (
                perch.at - perch.forge.x + perch.forge.smoke[0],
                walk - perch.forge.art.h + perch.forge.smoke[1],
             ] as const,
+            anvil: [
+               perch.at - perch.forge.x + perch.forge.anvil[0],
+               walk - perch.forge.art.h + perch.forge.anvil[1],
+            ] as const,
+            trough: [
+               perch.at - perch.forge.x + perch.forge.trough[0],
+               walk - perch.forge.art.h + perch.forge.trough[1],
+            ] as const,
          },
       };
    });
@@ -400,7 +409,7 @@ const SectionArch = ({
             delete perch.dataset.placed;
          }
          // the margins' bays, storeys fitted to the section's height
-         const { x1, margin } = fieldOf(w, content);
+         const { x0, x1, margin } = fieldOf(w, content);
          const bw = margin - PILASTER;
          if (kind !== "iron" && bw >= BAYS_MIN && h > 0) {
             const seed = SEEDS[id] ?? 0;
@@ -437,11 +446,45 @@ const SectionArch = ({
                puff.style.cssText = `left:${forge.smoke[0] - 6}px;top:${forge.smoke[1] - 10}px;background-image:url(${art.puff});animation-delay:${-i * 1.3}s`;
                forgeEls.push(puff);
             }
+            for (const [i, delay] of [0.3, 0.36, 1.2].entries()) {
+               const spark = document.createElement("div");
+               spark.className = `forge-spark forge-spark--${i + 1}`;
+               spark.style.cssText = `left:${forge.anvil[0]}px;top:${forge.anvil[1]}px;animation-delay:${delay}s`;
+               forgeEls.push(spark);
+            }
+            for (const [i, dx] of [4, 24].entries()) {
+               const ripple = document.createElement("div");
+               ripple.className = "forge-quench";
+               ripple.style.cssText = `left:${forge.trough[0] + dx}px;top:${forge.trough[1]}px;animation-delay:${i * 0.9}s`;
+               forgeEls.push(ripple);
+            }
             lamps.push({ x: forge.fire[0], y: forge.fire[1], r: 70 });
+         }
+         const puddleEls: HTMLElement[] = [];
+         if (
+            (id === "services" ||
+               id === "education" ||
+               id === "stats" ||
+               id === "contact") &&
+            h > 64
+         ) {
+            const puddleSpots = phone
+               ? [Math.round(w * 0.28)]
+               : [Math.round(x0 + 48), Math.round(x1 - 56)];
+            puddleSpots.forEach((pxPos, idx) => {
+               const puddle = document.createElement("div");
+               puddle.className =
+                  idx % 2 === 1
+                     ? "arch-puddle arch-puddle--alt"
+                     : "arch-puddle";
+               puddle.style.cssText = `left:${pxPos}px;top:${Math.max(24, h - 18)}px;--puddle-delay:${idx * 1.1}s`;
+               puddleEls.push(puddle);
+            });
          }
          unobserveLights();
          lights.replaceChildren(
             ...forgeEls,
+            ...puddleEls,
             ...lamps.map((l) => litRainPool(l.x, l.y, LIT_RAIN_R)),
             ...lamps.map((l) => {
                const g = document.createElement("div");
@@ -517,11 +560,25 @@ const SectionArch = ({
       return watchVisibility(root, "0px", (visible) => {
          if (visible) delete root.dataset.offscreen;
          else root.dataset.offscreen = "";
+         if (id === "projects") setForgeProximity(visible ? 1 : 0);
       });
-   }, []);
+   }, [id]);
+
+   const biome =
+      id === "about"
+         ? "canopy"
+         : id === "experience" || id === "projects"
+           ? "shelter"
+           : "ground";
 
    return (
-      <div ref={rootRef} className="arch" data-kind={kind}>
+      <div
+         ref={rootRef}
+         className="arch"
+         data-kind={kind}
+         data-section={id}
+         data-biome={biome}
+      >
          <div ref={topRef} className="arch-cap arch-top" aria-hidden="true" />
          <div ref={baysLRef} className="arch-bays" aria-hidden="true" />
          <div ref={baysRRef} className="arch-bays" aria-hidden="true" />

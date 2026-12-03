@@ -1,5 +1,6 @@
 import { useRef, useState, useCallback, useEffect, useReducer } from "react";
 import emailjs from "@emailjs/browser";
+import { playUiChime } from "@utils/cityAmbience";
 import { getEmailConfig } from "@data/contact";
 import { getSectionCopy } from "@data/sections";
 import type { EmailConfig } from "@/types";
@@ -131,6 +132,7 @@ const useContactForm = () => {
                .then(
                   (result) => {
                      if (result.status === 200) {
+                        playUiChime("send");
                         dispatch({ type: "sent", name: senderName });
                         setFormData({ name: "", email: "", message: "" });
                         form.reset();

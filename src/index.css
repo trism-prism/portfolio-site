@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/lantern.css";
+@import "./styles/world-effects.css";
 
 /* ===== Base Theme and Shared Tokens ===== */
 @theme {
@@ -774,22 +775,42 @@ html[data-mascot-leaving] [data-mascot-seat] {
 }
 
 /* ===== Print Resume Mode =====
-   A declaration stays important only where it must beat inline styles, a
-   more specific rule (the card and tag hover and focus fills) or the *
-   color reset. The rest win on order alone. */
+   Recruiter Snapshot: preserves Hero identity, About, Experience, Education,
+   Featured Projects, and Focus Areas on light paper while hiding chrome. */
 @media print {
-   body {
-      background: white;
-      color: black;
-      font-size: 11pt;
+   @page {
+      margin: 14mm;
    }
 
+   html {
+      color-scheme: light;
+   }
+
+   body {
+      background: white !important;
+      color: #111111 !important;
+      font-size: 10.5pt;
+      line-height: 1.45;
+   }
+
+   .world,
+   .arch-cap,
+   .arch-bays,
+   .arch-lights,
+   .arch-perch,
+   .hero-mascot,
+   .hero-crystal,
+   .intro-splash,
+   .intro-front,
+   .filters,
+   .project-cover,
+   .service-art,
+   .project-card-actions,
+   .lh-fold,
+   [data-hide-print],
    nav,
    footer,
    #contact,
-   #projects,
-   #stats,
-   #services,
    #achievements,
    button {
       display: none !important;
@@ -797,17 +818,24 @@ html[data-mascot-leaving] [data-mascot-seat] {
 
    * {
       box-shadow: none !important;
-      text-shadow: none;
-      color: black !important;
+      text-shadow: none !important;
+      color: #111111 !important;
       transition: none !important;
       animation: none !important;
    }
 
+   .lh-plate,
+   .project-spotlight-outcome {
+      background: #ffffff !important;
+      border: 1px solid #cccccc !important;
+      page-break-inside: avoid;
+      break-inside: avoid;
+   }
+
    .section-dark,
    .section-darker {
-      background: none;
-      page-break-inside: avoid;
-      padding: 20px 0;
+      background: none !important;
+      padding: 14px 0 !important;
    }
 
    h1,
@@ -817,12 +845,19 @@ html[data-mascot-leaving] [data-mascot-seat] {
    h5,
    h6 {
       page-break-after: avoid;
-      color: #111 !important;
+      color: #111111 !important;
    }
 
-   .tag {
-      border: 1px solid #ccc !important;
-      color: #333 !important;
+   a[href^="http"]::after {
+      content: " (" attr(href) ")";
+      font-size: 8.5pt;
+      color: #333333 !important;
+   }
+
+   .tag,
+   .lh-tag {
+      border: 1px solid #cccccc !important;
+      color: #333333 !important;
       background: #f9f9f9 !important;
    }
 }

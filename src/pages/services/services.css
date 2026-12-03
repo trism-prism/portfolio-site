@@ -37,6 +37,77 @@
    gap: 6px;
 }
 
+.service-art-channel {
+   position: absolute;
+   right: 12px;
+   bottom: 10px;
+   z-index: 2;
+   font-family: var(--lh-mono);
+   font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   line-height: 1;
+   text-transform: uppercase;
+   color: rgba(255, 255, 255, 0.36);
+   pointer-events: none;
+}
+
+.service-seen-in {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 6px 8px;
+   margin-top: 12px;
+   padding-top: 10px;
+   border-top: 1px solid var(--lh-line);
+}
+
+.service-seen-label {
+   font-family: var(--lh-mono);
+   font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--lh-ink-faint);
+}
+
+.service-seen-chip {
+   display: inline-flex;
+   align-items: center;
+   gap: 5px;
+   padding: 3px 8px;
+   border: 1px solid var(--lh-line);
+   background: rgba(12, 17, 27, 0.72);
+   color: var(--lh-ink-dim);
+   font-family: var(--lh-mono);
+   font-size: 11px;
+   line-height: 1.2;
+   cursor: pointer;
+   transition:
+      border-color 0.15s ease,
+      color 0.15s ease;
+}
+
+@media (hover: hover) {
+   .service-seen-chip:hover {
+      border-color: var(--lh-lilac-line);
+      color: var(--lh-ink);
+   }
+}
+
+.service-seen-chip:focus-visible {
+   outline: 2px solid var(--lh-lilac);
+   outline-offset: 2px;
+}
+
+.service-seen-pip {
+   width: 5px;
+   height: 5px;
+   border-radius: 50%;
+   background: var(--lh-lilac);
+   flex-shrink: 0;
+}
+
 /* The lead card (first in services.json, the wide scene) spans
    the first row at its own height, then three even rows of two that each
    take the tallest card's height. The lead card's list runs in two columns

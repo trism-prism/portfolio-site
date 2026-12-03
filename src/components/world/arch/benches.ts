@@ -236,6 +236,8 @@ export const paintPinnacle = (): Piece => {
 export const paintForge = (): Piece & {
    fire: [number, number];
    smoke: [number, number];
+   anvil: [number, number];
+   trough: [number, number];
 } => {
    const L = 170; // the anchor's x in the art
    const W = L + 118;
@@ -440,5 +442,7 @@ export const paintForge = (): Piece & {
       shade: [f0, t1],
       fire: [mx, ground - 8],
       smoke: [mx, cTop],
+      anvil: [L - 8, ground - 26],
+      trough: [t0 + 4, ground - 13],
    };
 };

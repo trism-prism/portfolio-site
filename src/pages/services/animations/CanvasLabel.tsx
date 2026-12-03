@@ -1,5 +1,4 @@
 import { motion } from "motion/react";
-import { MONO_FONT } from "@/constants/theme";
 import type { loopProps } from "@pages/projects/covers/kit/sceneTokens";
 import { LABEL_SIZE, LABEL_TRACK, box } from "./canvasKit";
 
@@ -61,9 +60,9 @@ const CanvasLabel = ({
          textAnchor="middle"
          fill="currentColor"
          style={{
-            fontFamily: MONO_FONT,
+            fontFamily: "var(--lh-mono)",
             fontSize: LABEL_SIZE,
-            fontWeight: 700,
+            fontWeight: 600,
             letterSpacing: LABEL_TRACK,
          }}
       >

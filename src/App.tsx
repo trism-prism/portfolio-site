@@ -15,6 +15,8 @@ import LicensesHost from "@components/ui/Licenses/LicensesHost";
 import AnnotationsHost from "@components/ui/Annotations/AnnotationsHost";
 import { BreakpointProvider } from "@hooks/BreakpointProvider";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
+import { WatchPreferenceProvider } from "@hooks/WatchPreferenceProvider";
+import { AmbienceProvider } from "@hooks/AmbienceProvider";
 import { SectionNavigationProvider } from "@hooks/SectionNavigationProvider";
 import { CONTENT_SECTIONS } from "@/constants/sections";
 import { getUiCopy } from "@data/copyShell";
@@ -101,7 +103,11 @@ const AppContent = () => {
 const App = () => (
    <BreakpointProvider>
       <MotionPreferenceProvider>
-         <AppContent />
+         <WatchPreferenceProvider>
+            <AmbienceProvider>
+               <AppContent />
+            </AmbienceProvider>
+         </WatchPreferenceProvider>
       </MotionPreferenceProvider>
    </BreakpointProvider>
 );

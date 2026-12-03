@@ -146,8 +146,28 @@
    font-size: 13px;
 }
 
-.palette-list {
+.palette-split {
+   display: flex;
    flex: 1;
+   min-height: 0;
+}
+
+.palette-index-badge {
+   padding: 3px 8px;
+   border: 1px solid var(--lh-line);
+   background: rgba(12, 17, 27, 0.72);
+   font-family: var(--lh-mono);
+   font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--lh-ink-faint);
+   white-space: nowrap;
+}
+
+.palette-list {
+   flex: 1.35;
+   min-width: 0;
    min-height: 0;
    overflow-y: auto;
    overscroll-behavior: contain;
@@ -227,29 +247,46 @@
    text-align: center;
 }
 
-/* Desks: the chosen row's title and line, 56 px. */
+/* Desks: framed architectural preview plaque on the right. */
 .palette-detail {
    display: flex;
+   flex: 0.85;
    flex-direction: column;
-   justify-content: center;
-   gap: 2px;
-   min-height: 56px;
-   padding: 8px 16px;
+   justify-content: flex-start;
+   align-items: flex-start;
+   gap: 8px;
+   min-width: 0;
+   padding: 16px;
+   border-top: 0;
+   border-left: 1px solid var(--lh-line);
+   background: rgba(12, 17, 27, 0.56);
 }
 
-/* Fine pointers on desks only. */
-.palette-keys {
-   display: none;
-   justify-content: center;
-   gap: 18px;
-   padding: 8px 12px 10px;
-   font-size: 12px;
+.palette-detail-tag {
+   font-family: var(--lh-mono);
+   font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--lh-lilac);
 }
 
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-   .palette-keys {
-      display: flex;
-   }
+.palette-detail-summary {
+   margin: 0;
+   font-size: 13px;
+   line-height: 1.5;
+   color: var(--lh-ink-dim);
+}
+
+.palette-detail-meta {
+   font-family: var(--lh-mono);
+   font-size: 11px;
+   color: var(--lh-ink-faint);
+}
+
+.palette-detail-go {
+   margin-top: auto;
+   align-self: flex-start;
 }
 
 /* Phones (answer 10): hung 8 px from the top of the visual viewport, as tall

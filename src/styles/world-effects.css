@@ -1,0 +1,383 @@
+/* Atmospheric Watch modes, vertical altitude biomes, outer silhouettes,
+   walkway puddles, viaduct seams, and carved stone header plaques. */
+
+/* ===== Watch Modes: Midnight Downpour (default) vs Twilight ===== */
+html[data-watch="twilight"] .world {
+   background-color: rgb(16, 21, 40);
+}
+
+html[data-watch="twilight"] .world-scrim {
+   background: linear-gradient(
+      180deg,
+      rgba(20, 24, 48, 0.34) 0%,
+      rgba(16, 20, 38, 0.22) 48%,
+      rgba(12, 16, 28, 0.42) 100%
+   );
+}
+
+html[data-watch="twilight"] .world-rain {
+   opacity: 0.56;
+}
+
+html[data-watch="twilight"] .bridge-glow {
+   filter: brightness(1.16) saturate(1.18);
+}
+
+.world-atmosphere {
+   position: fixed;
+   inset: 0;
+   pointer-events: none;
+   z-index: 0;
+   background:
+      radial-gradient(
+         120% 42% at 50% 0%,
+         rgba(120, 165, 220, 0.08) 0%,
+         rgba(120, 165, 220, 0) 70%
+      ),
+      linear-gradient(
+         180deg,
+         rgba(24, 34, 52, 0.14) 0%,
+         rgba(15, 21, 32, 0) 34%,
+         rgba(38, 26, 20, 0.08) 64%,
+         rgba(10, 14, 24, 0.22) 100%
+      );
+   transition:
+      background 0.45s ease,
+      opacity 0.45s ease;
+}
+
+html[data-watch="twilight"] .world-atmosphere {
+   background:
+      radial-gradient(
+         125% 54% at 50% 8%,
+         rgba(134, 96, 198, 0.28) 0%,
+         rgba(86, 102, 184, 0.16) 44%,
+         rgba(20, 24, 48, 0) 80%
+      ),
+      radial-gradient(
+         95% 42% at 50% 66%,
+         rgba(226, 152, 86, 0.14) 0%,
+         rgba(226, 152, 86, 0) 74%
+      ),
+      linear-gradient(
+         180deg,
+         rgba(62, 54, 128, 0.22) 0%,
+         rgba(36, 42, 82, 0.14) 50%,
+         rgba(20, 24, 46, 0.24) 100%
+      );
+}
+
+/* ===== Outer Viewport Margin Silhouettes (>= 1440px) ===== */
+.world-wings {
+   position: fixed;
+   inset: 0;
+   pointer-events: none;
+   overflow: hidden;
+   display: none;
+}
+
+@media (min-width: 1440px) {
+   .world-wings {
+      display: block;
+   }
+}
+
+.world-wing {
+   position: absolute;
+   top: 0;
+   bottom: 0;
+   width: clamp(28px, calc((100vw - 1220px) * 0.42), 184px);
+   opacity: 0.46;
+   image-rendering: pixelated;
+   overflow: hidden;
+}
+
+.world-wing--left {
+   left: 0;
+   background:
+      repeating-linear-gradient(
+         180deg,
+         rgba(6, 9, 15, 0.94) 0 4px,
+         rgba(12, 17, 27, 0.72) 4px 8px,
+         transparent 8px 64px
+      ),
+      linear-gradient(
+         90deg,
+         rgba(7, 10, 17, 0.92) 0%,
+         rgba(7, 10, 17, 0.78) 44%,
+         rgba(12, 17, 28, 0.42) 68%,
+         transparent 100%
+      ),
+      repeating-linear-gradient(
+         180deg,
+         rgba(18, 25, 40, 0.55) 0 2px,
+         transparent 2px 140px
+      );
+}
+
+.world-wing--right {
+   right: 0;
+   background:
+      repeating-linear-gradient(
+         180deg,
+         rgba(6, 9, 15, 0.94) 0 4px,
+         rgba(12, 17, 27, 0.72) 4px 8px,
+         transparent 8px 64px
+      ),
+      linear-gradient(
+         270deg,
+         rgba(7, 10, 17, 0.92) 0%,
+         rgba(7, 10, 17, 0.78) 44%,
+         rgba(12, 17, 28, 0.42) 68%,
+         transparent 100%
+      ),
+      repeating-linear-gradient(
+         180deg,
+         rgba(18, 25, 40, 0.55) 0 2px,
+         transparent 2px 140px
+      );
+}
+
+.world-wing::before,
+.world-wing::after {
+   content: "";
+   position: absolute;
+   top: 0;
+   bottom: 0;
+   width: 2px;
+}
+
+.world-wing--left::before {
+   right: 26%;
+   background: repeating-linear-gradient(
+      180deg,
+      rgba(56, 72, 102, 0.34) 0 6px,
+      transparent 6px 10px
+   );
+}
+
+.world-wing--right::before {
+   left: 26%;
+   background: repeating-linear-gradient(
+      180deg,
+      rgba(56, 72, 102, 0.34) 0 6px,
+      transparent 6px 10px
+   );
+}
+
+.world-wing--left::after {
+   right: 12%;
+   width: 3px;
+   background: repeating-linear-gradient(
+      180deg,
+      rgba(26, 36, 56, 0.55) 0 22px,
+      rgba(74, 96, 134, 0.25) 22px 24px,
+      transparent 24px 180px
+   );
+}
+
+.world-wing--right::after {
+   left: 12%;
+   width: 3px;
+   background: repeating-linear-gradient(
+      180deg,
+      rgba(26, 36, 56, 0.55) 0 22px,
+      rgba(74, 96, 134, 0.25) 22px 24px,
+      transparent 24px 180px
+   );
+}
+
+html[data-watch="twilight"] .world-wing {
+   opacity: 0.62;
+}
+
+/* ===== Section Biome Progression & Viaduct Conduit Seams ===== */
+.arch[data-biome="canopy"]::before {
+   content: "";
+   position: absolute;
+   inset: 0;
+   pointer-events: none;
+   z-index: 1;
+   background: linear-gradient(
+      180deg,
+      rgba(130, 175, 224, 0.045) 0%,
+      rgba(130, 175, 224, 0) 45%
+   );
+}
+
+.arch[data-biome="shelter"][data-section="projects"]::before {
+   content: "";
+   position: absolute;
+   inset: 0;
+   pointer-events: none;
+   z-index: 1;
+   background: radial-gradient(
+      65% 45% at 78% 14%,
+      rgba(232, 152, 68, 0.055) 0%,
+      rgba(232, 152, 68, 0) 72%
+   );
+}
+
+.arch[data-biome="ground"]::before {
+   content: "";
+   position: absolute;
+   left: 0;
+   right: 0;
+   bottom: 0;
+   height: 96px;
+   pointer-events: none;
+   z-index: 1;
+   background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(72, 108, 146, 0.06) 100%
+   );
+}
+
+/* Viaduct iron drainage ribs bridging consecutive wall tiers */
+.arch + .arch::after {
+   content: "";
+   position: absolute;
+   top: 0;
+   left: 50%;
+   transform: translateX(-50%);
+   width: min(92vw, 1060px);
+   height: 3px;
+   pointer-events: none;
+   z-index: 1;
+   background: linear-gradient(
+      90deg,
+      rgba(24, 34, 52, 0) 0%,
+      rgba(74, 96, 134, 0.34) 14%,
+      rgba(24, 34, 52, 0.65) 50%,
+      rgba(74, 96, 134, 0.34) 86%,
+      rgba(24, 34, 52, 0) 100%
+   );
+}
+
+/* ===== Walkway Stepped Puddle Ripples ===== */
+.arch-puddle {
+   position: absolute;
+   width: 28px;
+   height: 6px;
+   transform: translate(-50%, -50%);
+   background: rgba(132, 178, 224, 0.22);
+   box-shadow:
+      inset 0 1px 0 rgba(196, 224, 248, 0.28),
+      0 1px 0 rgba(8, 12, 20, 0.6);
+   image-rendering: pixelated;
+   pointer-events: none;
+}
+
+.arch-puddle::after {
+   content: "";
+   position: absolute;
+   left: 50%;
+   top: 50%;
+   width: 8px;
+   height: 2px;
+   transform: translate(-50%, -50%);
+   border: 1px solid rgba(190, 222, 250, 0.68);
+   opacity: 0;
+   animation: puddle-ripple 2.8s steps(1, end) infinite;
+   animation-delay: var(--puddle-delay, 0s);
+}
+
+.arch-puddle--alt::after {
+   animation-duration: 3.4s;
+}
+
+@keyframes puddle-ripple {
+   0%,
+   38% {
+      opacity: 0;
+      width: 6px;
+      height: 2px;
+   }
+   42% {
+      opacity: 0.72;
+      width: 6px;
+      height: 2px;
+   }
+   58% {
+      opacity: 0.48;
+      width: 14px;
+      height: 4px;
+   }
+   74% {
+      opacity: 0.24;
+      width: 22px;
+      height: 5px;
+   }
+   88%,
+   100% {
+      opacity: 0;
+      width: 24px;
+      height: 5px;
+   }
+}
+
+.arch[data-offscreen] .arch-puddle::after,
+.arch-puddle[data-offscreen]::after {
+   animation-play-state: paused !important;
+}
+
+html[data-motion="reduced"] .arch-puddle::after {
+   animation: none !important;
+   display: none;
+}
+
+/* ===== Carved Architectural Stone Plaque Headings (no section emblems) ===== */
+.section-header.arch-tablet {
+   box-shadow:
+      inset 0 1px 0 rgba(212, 224, 240, 0.14),
+      inset 0 -1px 0 rgba(6, 8, 14, 0.8),
+      0 8px 22px rgba(5, 8, 14, 0.42);
+}
+
+.section-header.arch-tablet::before,
+.section-header.arch-tablet::after {
+   content: "";
+   position: absolute;
+   width: 10px;
+   height: 10px;
+   pointer-events: none;
+   border-color: rgba(152, 174, 204, 0.42);
+   border-style: solid;
+}
+
+.section-header.arch-tablet::before {
+   top: 6px;
+   left: 6px;
+   border-width: 2px 0 0 2px;
+}
+
+.section-header.arch-tablet::after {
+   right: 6px;
+   bottom: 6px;
+   border-width: 0 2px 2px 0;
+}
+
+.arch[data-kind="iron"] .section-header.arch-tablet::before,
+.arch[data-kind="iron"] .section-header.arch-tablet::after {
+   border-color: rgba(168, 184, 206, 0.34);
+}
+
+/* ===== Copy & Contact Micro-Feedback ===== */
+[data-copy-state="copied"] {
+   border-color: rgba(209, 190, 251, 0.72) !important;
+   animation: copy-chime-pulse 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes copy-chime-pulse {
+   0% {
+      box-shadow: 0 0 0 0 rgba(209, 190, 251, 0.42);
+   }
+   100% {
+      box-shadow: 0 0 0 8px rgba(209, 190, 251, 0);
+   }
+}
+
+html[data-motion="reduced"] [data-copy-state="copied"] {
+   animation: none !important;
+}

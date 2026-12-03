@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { MONO_FONT } from "@/constants/theme";
 import { clock, loopProps } from "@pages/projects/covers/kit/sceneTokens";
 import type { Keys, Pt } from "@pages/projects/covers/kit/sceneTokens";
 
@@ -33,13 +32,13 @@ export const CHROME_GHOST = "rgba(255,255,255,0.32)";
    The canvas is scaled as a whole, so ServiceAnimation sets --art-label to
    8 px divided by that scale; tracking is in em so it follows the size. */
 export const LABEL_SIZE = "var(--art-label, 6px)";
-export const LABEL_TRACK = "0.11em";
+export const LABEL_TRACK = "0.06em";
 
 export const MICRO_LABEL: CSSProperties = {
    position: "absolute",
-   fontFamily: MONO_FONT,
+   fontFamily: "var(--lh-mono)",
    fontSize: LABEL_SIZE,
-   fontWeight: 700,
+   fontWeight: 600,
    letterSpacing: LABEL_TRACK,
    lineHeight: 1,
    textTransform: "uppercase",

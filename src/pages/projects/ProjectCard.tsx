@@ -92,7 +92,8 @@ const ProjectCard = ({
       Boolean(data.description);
    const clickable = hasDetail && Boolean(onOpen);
 
-   const visibleTags = data.tools_tech.slice(0, MAX_VISIBLE_TAGS);
+   const maxTags = spotlight ? 8 : MAX_VISIBLE_TAGS;
+   const visibleTags = data.tools_tech.slice(0, maxTags);
    const hiddenTagCount = data.tools_tech.length - visibleTags.length;
    const entrance = entering ? ENTER : REVEAL;
    const delay = Math.min(
@@ -149,6 +150,15 @@ const ProjectCard = ({
 
             {/* Description (clamped -- full text lives in the modal) */}
             <p className="project-card-summary">{data.description}</p>
+
+            {spotlight && data.case_study?.outcome && (
+               <div className="project-spotlight-outcome">
+                  <span className="project-spotlight-outcome-label">
+                     Outcome
+                  </span>
+                  <p>{data.case_study.outcome}</p>
+               </div>
+            )}
 
             {/* Tech tags */}
             <div className="project-card-tags">

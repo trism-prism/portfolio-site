@@ -7,6 +7,7 @@ import { getName } from "@data/personal";
 import { getUiCopy } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
 import { segments } from "@utils/accentSegments";
+import { playUiChime } from "@utils/cityAmbience";
 import FooterStage from "./FooterStage";
 import FooterSocial from "./FooterSocial";
 import CopyEmail from "./CopyEmail";
@@ -75,6 +76,7 @@ const Footer = () => {
          recent = [...recent, key].slice(-KONAMI.length);
          if (recent.join(" ") === KONAMI_CODE) {
             setEasterEgg(true);
+            playUiChime("discover");
             recent = [];
          }
       };
@@ -139,11 +141,28 @@ const Footer = () => {
 
             {easterEgg && (
                <motion.div
-                  className="lh-plate lh-pill"
+                  className="lh-plate footer-cloister-card"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
+                  role="region"
+                  aria-label="Behind the walls"
                >
-                  {COPY.easter_egg}
+                  <span className="footer-cloister-eyebrow">
+                     Behind the Walls
+                  </span>
+                  <p className="footer-cloister-lead">{COPY.easter_egg}</p>
+                  <p className="footer-cloister-notes">
+                     Custom 2D pixel masonry, animated SVG diagrams, Web Audio
+                     rain resonance, and custom character sheets running on
+                     React 19.
+                  </p>
+                  <button
+                     type="button"
+                     className="lh-card-link footer-cloister-close"
+                     onClick={() => setEasterEgg(false)}
+                  >
+                     Dismiss
+                  </button>
                </motion.div>
             )}
 
@@ -151,6 +170,21 @@ const Footer = () => {
                <p>
                   {fillTemplate(COPY.copyright, { year: CURRENT_YEAR, name })}
                </p>
+               <button
+                  type="button"
+                  className="footer-cloister-sigil"
+                  aria-expanded={easterEgg}
+                  aria-label="Inspect carved cloister stone"
+                  title="Carved cloister stone"
+                  onClick={() => {
+                     setEasterEgg((open) => {
+                        if (!open) playUiChime("discover");
+                        return !open;
+                     });
+                  }}
+               >
+                  <span aria-hidden="true" className="footer-cloister-glyph" />
+               </button>
             </div>
             {/* The utility bar (spec 5.4, 10): the motion switch and Back to
                 top live here, so no corner control covers the page. */}

@@ -31,7 +31,23 @@ export const ART_COLUMN = 200;
 export const ART_SCALE_DESKTOP = 2.3;
 export const ART_SCALE_COMPACT = 2;
 export const ART_STRIP_HEIGHT = ART_CANVAS * ART_SCALE_COMPACT + 16;
-export const ART_LABEL_PX = 8;
+export const ART_LABEL_PX = 9;
+
+export const FOCUS_CHANNEL: Record<ServiceKey, string> = {
+   "full-stack": "01 / WEB & API",
+   "agent-tooling": "02 / AGENTS & RAG",
+   "data-analysis": "03 / ETL & STATS",
+};
+
+export const FOCUS_PROJECTS: Record<ServiceKey, readonly string[]> = {
+   "full-stack": ["kiln", "gengarate", "syncboard"],
+   "agent-tooling": [
+      "docs-qa-copilot",
+      "prism-studio-kit",
+      "internship-scout-agent",
+   ],
+   "data-analysis": ["cfb-upset-study", "tripwire", "heart-disease-prediction"],
+};
 
 /* The lead card's canvas is twice as wide, so its scene reads left to right
    across the full-row card and fills the phone strip. */

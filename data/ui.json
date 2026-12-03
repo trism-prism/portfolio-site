@@ -144,6 +144,16 @@
    "settings": {
       "label": "Settings",
       "motion": "Motion",
+      "watch": "Watch mode",
+      "watch_modes": {
+         "downpour": "Midnight Downpour",
+         "twilight": "Twilight"
+      },
+      "ambience": "City ambience",
+      "ambience_modes": {
+         "off": "Off",
+         "on": "On"
+      },
       "items": {
          "booking": {
             "label": "Schedule a chat",

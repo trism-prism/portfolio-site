@@ -7,6 +7,11 @@
          "fps": 6,
          "feet": 114
       },
+      "idle-wind": {
+         "frames": 5,
+         "fps": 7,
+         "feet": 114
+      },
       "cast": {
          "frames": 8,
          "fps": 16,
@@ -162,18 +167,18 @@
          }
       },
       "host-education": {
-         "frames": 11,
+         "frames": 12,
          "frameWidth": 67,
          "frameHeight": 98,
          "clips": {
             "rest": {
                "start": 0,
-               "frames": 4,
-               "hold": [800, 800, 800, 800],
-               "sequence": [0, 1, 2, 3]
+               "frames": 5,
+               "hold": [2200, 130, 130, 140, 260, 140, 130, 130],
+               "sequence": [0, 1, 2, 3, 4, 3, 2, 1]
             },
             "gesture": {
-               "start": 4,
+               "start": 5,
                "frames": 7,
                "hold": [120, 140, 150, 1500, 150, 140, 120]
             }

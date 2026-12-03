@@ -889,6 +889,10 @@ const UI_COPY = {
    settings: {
       label: [],
       motion: [],
+      watch: [],
+      watch_modes: { downpour: [], twilight: [] },
+      ambience: [],
+      ambience_modes: { off: [], on: [] },
       items: {
          booking: { label: [], detail: [] },
          notes: { label: [], detail_show: [], detail_hide: [] },

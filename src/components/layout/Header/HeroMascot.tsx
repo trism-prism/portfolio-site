@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import idleSrc from "@assets/mascot/idle.png";
+import idleWindSrc from "@assets/mascot/idle-wind.png";
 import castSrc from "@assets/mascot/cast.png";
 import waveSrc from "@assets/mascot/wave.png";
 import seatSrc from "@assets/mascot/seat.png";
@@ -30,6 +31,7 @@ import {
 import {
    CAST,
    IDLE,
+   IDLE_WIND,
    SEAT,
    SEATWAVE,
    SEAT_WAVE_ORDER,
@@ -55,7 +57,10 @@ const STAGE_H = Math.max(...CLIPS.map((c) => c.frameHeight)) + PAD.t + PAD.b;
 /** The contact shadow's ink, on the cream letter: the night's own ink. */
 const SHADOW_INK = [0x1b, 0x20, 0x30];
 
-type Clip = "idle" | "cast" | "wave" | "seat" | "seatwave";
+type Clip = "idle" | "idleWind" | "cast" | "wave" | "seat" | "seatwave";
+const WIND_ORDER = [0, 1, 2, 3, 4, 3, 2, 1] as const;
+const WIND_CYCLE_MS = 9000;
+const WIND_WINDOW_MS = 1600;
 
 interface Sheet {
    lit: Uint8ClampedArray;
@@ -358,11 +363,22 @@ const HeroMascot = ({
                clip: "seat",
                frame: frameAt(elapsed, SEAT.fps, SEAT.frames),
             };
-         else
-            pose = {
-               clip: "idle",
-               frame: frameAt(elapsed, IDLE.fps, IDLE.frames),
-            };
+         else {
+            const phase = elapsed % WIND_CYCLE_MS;
+            if (phase >= WIND_CYCLE_MS - WIND_WINDOW_MS) {
+               const local = phase - (WIND_CYCLE_MS - WIND_WINDOW_MS);
+               const step = Math.min(
+                  WIND_ORDER.length - 1,
+                  Math.floor((local / WIND_WINDOW_MS) * WIND_ORDER.length),
+               );
+               pose = { clip: "idleWind", frame: WIND_ORDER[step] };
+            } else {
+               pose = {
+                  clip: "idle",
+                  frame: frameAt(elapsed, IDLE.fps, IDLE.frames),
+               };
+            }
+         }
          fx = { kind: "none", t: 0 };
          draw();
       };
@@ -528,14 +544,21 @@ const HeroMascot = ({
          };
       };
 
-      const srcs = [idleSrc, castSrc, waveSrc, seatSrc, seatWaveSrc];
+      const srcs = [
+         idleSrc,
+         idleWindSrc,
+         castSrc,
+         waveSrc,
+         seatSrc,
+         seatWaveSrc,
+      ];
       void Promise.all(srcs.map(loadImage)).then((imgs) => {
          if (dead || imgs.some((i) => !i)) return;
-         const [idleImg, castImg, waveImg, seatImg, seatWaveImg] =
+         const [idleImg, windImg, castImg, waveImg, seatImg, seatWaveImg] =
             imgs as HTMLImageElement[];
          const px = imgs.map((i) => pixels(i as HTMLImageElement));
          if (px.some((p) => !p)) return;
-         const [il, cl, wl, sl, swl] = px as Uint8ClampedArray[];
+         const [il, iwl, cl, wl, sl, swl] = px as Uint8ClampedArray[];
          const ix = CAST.idleAt.x;
          const iy = CAST.idleAt.y;
          const onFrame = (
@@ -559,6 +582,15 @@ const HeroMascot = ({
                w: idleImg.width,
                fw: IDLE.w,
                fh: IDLE.h,
+               ox: ix,
+               oy: iy,
+            },
+            idleWind: {
+               lit: iwl,
+               dim: nightCopy(iwl, windImg.width, IDLE_WIND.w, 0, 0),
+               w: windImg.width,
+               fw: IDLE_WIND.w,
+               fh: IDLE_WIND.h,
                ox: ix,
                oy: iy,
             },

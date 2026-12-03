@@ -163,6 +163,15 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    };
    // Advance the figure's clock; returns whether the mug is in the lap.
    const stepFigure = (now: number) => {
+      if (
+         clip === "rest" &&
+         !idleCheered &&
+         !reduced &&
+         now - clipStart > 4500
+      ) {
+         idleCheered = true;
+         play("cheers", now);
+      }
       let at = clipFrame(clip, now - clipStart);
       if (at.done) {
          rest(now);
@@ -382,11 +391,13 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
       if (dim !== shownDim) paintSetLayer(dim);
       paintWeather(now, stepFigure(now));
    };
+   let idleCheered = false;
    const sync = () => {
       const run = visible && !reduced && !dead && set !== null;
       rain.toggleAttribute("data-running", run);
       if (run && !raf) {
          // Every visit starts at rest, the mug in the lap.
+         idleCheered = false;
          rest(performance.now());
          raf = requestAnimationFrame(tick);
       }

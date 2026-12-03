@@ -728,6 +728,10 @@ export interface UiCopy {
    settings: {
       label: string;
       motion: string;
+      watch: string;
+      watch_modes: { downpour: string; twilight: string };
+      ambience: string;
+      ambience_modes: { off: string; on: string };
       items: {
          booking: SettingsItemCopy;
          notes: Omit<SettingsItemCopy, "detail"> & {

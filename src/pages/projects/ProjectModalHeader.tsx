@@ -53,6 +53,7 @@ const CopyLinkButton = ({ slug }: { slug: string }) => {
          type="button"
          onClick={() => void link.copy(projectShareUrl(slug))}
          className="lh-card-link lh-copy-link"
+         data-copy-state={link.state}
          aria-live="polite"
       >
          {coarsePointer && <span aria-hidden="true" style={COPY_HIT_AREA} />}
