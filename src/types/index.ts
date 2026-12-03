@@ -220,6 +220,7 @@ interface StatTileCopy {
 
 /** The merged-PRs tile swaps its note when some merges are credited commits. */
 interface MergedPrsTileCopy extends StatTileCopy {
+   note_one?: string;
    note_coauthored_one: string;
    note_coauthored_many: string;
 }

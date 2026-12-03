@@ -8,7 +8,37 @@
          "company": "Formwork",
          "location": "Remote",
          "scene": "qa-run",
-         "summary": "Running the QA process for a proprietary multi-tenant project management platform used by enterprise clients, alongside occasional software engineering projects and designs."
+         "summary": "Owning the QA workflow for a proprietary multi-tenant project management platform used by enterprise clients, while contributing engineering features and product designs across releases.",
+         "projects": [
+            {
+               "name": "QA Workflow and Release Verification",
+               "date": "Dec 2026 - Present",
+               "description": {
+                  "1": "Write and run role-scoped test cases against release builds, comparing rendered UI behavior against expected results before shipping to enterprise clients.",
+                  "2": "Document failing checks with expected-versus-actual screenshots, verify against open issues, and file reproducible tickets in Linear.",
+                  "3": "Contribute software engineering features and UI designs alongside release verification across the platform's Next.js and Spring Boot stack."
+               },
+               "case_study": {
+                  "problem": "Multi-tenant enterprise releases require role-scoped verification so permission boundaries and UI states hold across shipping cadence.",
+                  "built": "A structured QA pass and ticket triage workflow paired with feature and design contributions across the Next.js and Spring Boot codebase.",
+                  "decisions": [
+                     "Verify test cases in role-specific sessions against release builds before sign-off",
+                     "Record expected vs. actual state and attach screenshots to deduplicated Linear tickets",
+                     "Ship engineering fixes and design improvements alongside QA verification cycles"
+                  ],
+                  "outcome": "Keeps multi-tenant releases verified across roles while catching UI and permission regressions before customer rollout."
+               },
+               "skills": [
+                  "QA testing",
+                  "Linear",
+                  "Next.js",
+                  "React",
+                  "Spring Boot",
+                  "TypeScript",
+                  "GitHub Actions"
+               ]
+            }
+         ]
       },
       {
          "id": 2,
@@ -18,23 +48,23 @@
          "company": "Formwork",
          "location": "Remote",
          "scene": "agent-gateway",
-         "summary": "Built and tested a proprietary multi-tenant project management platform used by enterprise clients, from a custom AI agent over MCP to features across its Next.js and Spring Boot stack.",
+         "summary": "Contributed product features, AI tooling, and release QA for a proprietary multi-tenant project management platform used by enterprise clients, from an MCP-connected AI agent to Next.js and Spring Boot modules.",
          "projects": [
             {
                "name": "AI Agent and Platform Releases",
                "date": "Sep 2026 - Dec 2026",
                "description": {
-                  "1": "Integrated a custom AI agent over MCP into the platform, writing its tool definitions and REST API connections and running accuracy checks before it went live for a general contracting client.",
+                  "1": "Integrated a custom AI agent over MCP into the platform—behind the Spring gateway's JWT verification with interactive user confirmation before database writes—writing tool definitions and REST API connections and running accuracy checks before launch for a general contracting client.",
                   "2": "Ran a 500+ test-case QA pass and wrote 100+ Linear tickets, diagnosing a JWT auth-caching bug in the Next.js frontend that unblocked a Financials release test run of about 490 cases.",
                   "3": "Implemented a search filtering feature across the Next.js/React and Spring Boot/PostgreSQL modules, shipped to production, and helped audit Liquibase migration flows against source code through CI/CD linting.",
                   "4": "Worked with a team of 7 engineers on the platform's GitHub Actions CI/CD, which ships about 3 releases a week."
                },
                "case_study": {
-                  "problem": "A proprietary multi-tenant project management platform needed an AI agent that works through its own APIs, ready for a live enterprise client.",
-                  "built": "A custom AI agent connected over MCP, with its tool definitions and REST API connections, alongside QA and a search filtering feature across the platform's Next.js and Spring Boot modules.",
+                  "problem": "A proprietary multi-tenant project management platform needed an AI agent working safely through its own APIs, with writes gated behind user confirmation.",
+                  "built": "A custom AI agent connected over MCP—with JWT-verified gateway requests, direct tool calls, and confirmation-gated writes—alongside QA and search filtering across Next.js and Spring Boot.",
                   "decisions": [
+                     "Requests pass JWT verification at the Spring gateway before reaching the AI service; MCP reads execute directly while PostgreSQL writes wait for user approval in chat",
                      "Accuracy checks on the agent before it went live",
-                     "Tool definitions and REST API connections written for the agent, over MCP",
                      "A full QA pass before the Financials release test run, which surfaced the auth-caching bug",
                      "Liquibase migrations audited against the source code through CI/CD linting"
                   ],

@@ -191,9 +191,12 @@ export const statsGroups = (): StatsGroup[] => {
       }
    }
    const prsTile = tiles.merged_prs;
-   let mergedNote = fillTemplate(prsTile.note ?? "", {
-      repos: repoStars.size,
-   });
+   let mergedNote =
+      repoStars.size === 1 && prsTile.note_one
+         ? prsTile.note_one
+         : fillTemplate(prsTile.note ?? "", {
+              repos: repoStars.size,
+           });
    if (coAuthored === 1) mergedNote = prsTile.note_coauthored_one;
    else if (coAuthored > 1)
       mergedNote = fillTemplate(prsTile.note_coauthored_many, {

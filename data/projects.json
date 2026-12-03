@@ -134,7 +134,7 @@
             "Tests against a real PostgreSQL database on every pull request"
          ],
          "case_study": {
-            "problem": "A rating site needs real accounts, a large catalogue to rate, and data that stays consistent while both change.",
+            "problem": "A rating site needs real accounts, a large catalog to rate, and data that stays consistent while both change.",
             "built": "A React, ASP.NET Core and PostgreSQL rating site with its own auth and an AniList title import, used by live users.",
             "decisions": [
                "Refresh tokens rotate and are stored hashed; reusing one ends the session",
@@ -156,7 +156,7 @@
          "category": "Featured",
          "source": "public",
          "title": "Q&A Docs RAG",
-         "description": "Retrieval-augmented Q&A app over 296 pages of two public benefits PDFs that streams answers with page-level citations. Built on Next.js and PostgreSQL with pgvector, and evaluated on a frozen 50-question set whose held-out questions ran once, after the code froze.",
+         "description": "Retrieval-augmented Q&A app over 296 pages of two public benefits PDFs that embeds queries locally with bge-small and streams answers with page-level citations. Built on Next.js and PostgreSQL with pgvector, and evaluated on a frozen 50-question set whose held-out questions ran once, after the code froze.",
          "date": "June 2026",
          "status": "complete",
          "tools_tech": [
@@ -167,17 +167,17 @@
             "Vercel"
          ],
          "features": [
-            "Questions answered over two public benefits PDFs, streamed as they're written",
-            "Page-level citations on every answer",
-            "Declines questions the documents don't cover",
+            "Questions embedded locally with bge-small and matched via pgvector over two public benefits PDFs",
+            "Page-level citations on every streamed answer",
+            "Replies \"Not found in these documents.\" when the source pages don't cover a question",
             "Evaluation page with the frozen question set and held-out results",
             "Bring your own key, with rate limits and uploads that expire after 24 hours"
          ],
          "case_study": {
             "problem": "Benefits documents run to hundreds of pages, and an answer is only useful if it shows the page it came from.",
-            "built": "A Next.js and PostgreSQL app with pgvector that answers questions over two public benefits PDFs and streams each answer with page-level citations.",
+            "built": "A Next.js and PostgreSQL app with pgvector and local bge-small embeddings that answers questions over two public benefits PDFs and streams each answer with page-level citations.",
             "decisions": [
-               "Every answer cites its pages, and the app declines when the documents don't cover the question",
+               "Questions are embedded locally with bge-small, matched per page in pgvector, and declined with \"Not found\" when unsupported",
                "The question set was frozen before tuning, and the held-out questions ran once after the code froze",
                "Error analysis traced wrong answers to a PDF extraction bug that split words, fixed from measured gaps",
                "Visitors bring their own key, so the public demo carries no model spend"
@@ -220,7 +220,7 @@
          "category": "Community",
          "source": "public",
          "title": "prism-studio-kit",
-         "description": "Workspace kit for Claude Code and OpenAI Codex on Windows, made because agents sharing the same folders overlapped or failed to work together, which led to duplicated work, bloated instructions, poisoned context and drift. Deterministic scripts, linters and hooks steer the agents instead of ever-longer instruction files.",
+         "description": "Shared hook and workspace kit for CLI coding agents on Windows, routing PreToolUse calls through a single Node script (hooks/run.mjs) and flagging edits to governance files like CLAUDE.md for user confirmation instead of letting agents duplicate work or overwrite shared instructions.",
          "date": "November 2026",
          "status": "complete",
          "tools_tech": [
@@ -231,8 +231,8 @@
             "OpenAI Codex"
          ],
          "features": [
-            "Layered instruction files: one for agent behaviour, one for the workspace's layout",
-            "Node hooks shared by Claude Code and Codex, with no external dependencies",
+            "Layered instruction files: one for agent behavior, one for the workspace's layout",
+            "Shared hooks/run.mjs script across Claude Code and Codex that asks before editing CLAUDE.md or settings",
             "Doctor script that catches instruction drift and draft sprawl",
             "Checker for .docx and .xlsx deliverables"
          ],
@@ -273,7 +273,7 @@
          "category": "Others",
          "source": "private",
          "title": "Predicting College Football Upsets",
-         "description": "Independent statistical study of 3,900 NCAA FBS games, where a betting-spread forecast scored a Brier score of 0.177 against 0.244 for a naive baseline, a 27% Brier skill score.",
+         "description": "Independent statistical study of 3,900 NCAA FBS-vs-FBS games filtered from CollegeFootballData, pairing logistic win probabilities from closing spreads with Monte Carlo upset simulations. The closing-spread forecast scored a Brier score of 0.177 against 0.244 for a naive baseline (a 27% Brier skill score).",
          "date": "November 2026",
          "status": "complete",
          "tools_tech": [
@@ -284,10 +284,10 @@
             "Matplotlib"
          ],
          "features": [
-            "ETL pipeline from the CollegeFootballData API, with an integrity audit",
+            "ETL pipeline from the CollegeFootballData API filtering to FBS-vs-FBS matchups (dropping FCS games)",
             "Prior-season team ratings as pregame inputs, so no forecast sees the future",
             "Five candidate features tested out of sample",
-            "Reliability, upset-rate and Monte Carlo figures for the forecasts"
+            "Reliability curves, upset rates, and Monte Carlo season simulations from spread win chances"
          ],
          "live": "",
          "evidence": {
@@ -373,14 +373,14 @@
          "category": "Others",
          "source": "private",
          "title": "The Last Signal",
-         "description": "Single-player story game in the browser: keep a coast radio station's last watch through one night, take bearings, write the log and decide who you can reach in time. No framework and no runtime dependencies; every picture is drawn in SVG and every sound synthesised with Web Audio.",
+         "description": "Single-player story game in the browser: keep a coast radio station's last watch through one night, take bearings, write the log and decide who you can reach in time. No framework and no runtime dependencies; every picture is drawn in SVG and every sound synthesized with Web Audio.",
          "date": "November 2026",
          "status": "complete",
          "tools_tech": ["TypeScript", "Vite", "Vitest", "Web Audio", "SVG"],
          "features": [
             "One night at a coast radio station, with five endings",
             "Tuning strip, direction finder, chart, log and teleprinter on the desk",
-            "Every sound synthesised in the browser, with something to see for each",
+            "Every sound synthesized in the browser, with something to see for each",
             "Keyboard or mouse, with settings for text size, reduced motion and Morse reading",
             "Progress saved in the browser"
          ],
@@ -407,10 +407,11 @@
    "open_source_contributions": [
       {
          "repo": "morluto/rea",
-         "stars": 478012,
-         "title": "fix(limits): report details.limit for devicetree, NuGet, and pyc budget refusals",
+         "stars": 488336,
+         "title": "fix(limits): report details.limit for pyc budget refusals",
          "url": "https://github.com/morluto/rea/pull/14386",
-         "status": "open"
+         "status": "merged",
+         "merged_at": "2026-11-30"
       },
       {
          "repo": "parkers0405/lucid-blocks-coop",

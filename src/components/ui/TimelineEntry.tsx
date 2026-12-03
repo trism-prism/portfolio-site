@@ -172,7 +172,8 @@ const TimelineEntry = ({
                            gap: 6,
                         }}
                      >
-                        -{active ? <Present /> : <span>{end}</span>}
+                        <span aria-hidden="true">–</span>
+                        {active ? <Present /> : <span>{end}</span>}
                      </span>
                   )}
                   {place && (

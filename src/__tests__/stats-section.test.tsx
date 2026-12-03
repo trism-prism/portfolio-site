@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import achievements from "@content/achievements.json";
+import projects from "@content/projects.json";
 
-/* Stats shows only sourced numbers (round 47): today the GitHub card alone,
-   with no band and no platforms heading. A platform added later (Tristan:
-   "make sure the site can add them") brings its card, its band group and
+/* Stats shows only sourced numbers (round 47): when no band group has
+   sourced numbers, Stats renders the GitHub card alone with no band and no
+   platforms heading. A platform or merged OSS PR brings its band group and
    the heading back with no code change. */
 
 // A test fixture, not site content: a LeetCode record as the weekly sync
@@ -28,13 +29,17 @@ const leetcode = {
    ],
 };
 
-const renderStats = async (data: typeof achievements) => {
+const renderStats = async (
+   data: typeof achievements,
+   projectsData: typeof projects = projects,
+) => {
    vi.resetModules();
    // The heatmap reads the contributions API live; a test never goes out.
    vi.stubGlobal("fetch", async () =>
       Response.json({ contributions: [{ date: "2026-11-26", count: 2 }] }),
    );
    vi.doMock("@content/achievements.json", () => ({ default: data }));
+   vi.doMock("@content/projects.json", () => ({ default: projectsData }));
    const { BreakpointProvider } = await import("@hooks/BreakpointProvider");
    const { MotionPreferenceProvider } =
       await import("@hooks/MotionPreferenceProvider");
@@ -57,15 +62,27 @@ const renderStats = async (data: typeof achievements) => {
 
 afterEach(() => {
    vi.doUnmock("@content/achievements.json");
+   vi.doUnmock("@content/projects.json");
    vi.unstubAllGlobals();
 });
 
 it("is the GitHub card alone while no band group has sourced numbers", async () => {
-   const { container } = await renderStats(achievements);
+   const noMergedPrs = {
+      ...projects,
+      open_source_contributions: [],
+   } as typeof projects;
+   const { container } = await renderStats(achievements, noMergedPrs);
    expect(await screen.findByText("@trism-prism")).toBeTruthy();
-   expect(screen.queryByText("Coding Platform Profiles")).toBeNull();
+   expect(screen.queryByText("Coding platform profiles")).toBeNull();
    expect(screen.queryByText("LeetCode")).toBeNull();
    expect(container.querySelectorAll(".lh-subhead")).toHaveLength(0);
+}, 20_000);
+
+it("renders the open source band when merged PRs exist and labels upstream repo stars clearly", async () => {
+   await renderStats(achievements, projects);
+   expect(await screen.findByText("Coding platform profiles")).toBeTruthy();
+   expect(screen.getByText("Open source")).toBeTruthy();
+   expect(screen.getByText("Upstream repo stars")).toBeTruthy();
 }, 20_000);
 
 it("brings a platform's card, band group and heading back once it has data", async () => {
@@ -77,7 +94,7 @@ it("brings a platform's card, band group and heading back once it has data", asy
       },
    };
    await renderStats(withLeetcode as typeof achievements);
-   expect(await screen.findByText("Coding Platform Profiles")).toBeTruthy();
+   expect(await screen.findByText("Coding platform profiles")).toBeTruthy();
    expect(screen.getByText("Competitive programming")).toBeTruthy();
    expect(screen.getAllByText("LeetCode").length).toBeGreaterThan(0);
 }, 20_000);

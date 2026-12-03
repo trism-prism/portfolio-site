@@ -105,8 +105,8 @@ const ProjectModalHeader = ({
                   flex: 1,
                   minWidth: 0,
                   overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
+                  textOverflow: isMobile ? undefined : "ellipsis",
+                  whiteSpace: isMobile ? "normal" : "nowrap",
                }}
             >
                {project.title}

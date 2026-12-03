@@ -17,7 +17,7 @@
       "title": "Experience",
       "subtitle": "Where I've worked",
       "subsections": {
-         "positions": "Positions of Responsibility"
+         "positions": "Positions of responsibility"
       },
       "links": {
          "source": "Source",
@@ -33,9 +33,9 @@
       },
       "modal": {
          "close": "Close experience details",
-         "contributions": "Samples, Reviews & Talks",
-         "achievements": "Programs & Recognition",
-         "skills": "Key Skills",
+         "contributions": "Reviews & talks",
+         "achievements": "Programs & recognition",
+         "skills": "Key skills",
          "full_details": "Full details"
       }
    },
@@ -61,15 +61,15 @@
    "projects": {
       "nav": "Projects",
       "title": "Things I've *built*",
-      "subtitle": "Projects and samples",
+      "subtitle": "Selected software projects",
       "subsections": {
-         "open_source": "Open Source Contributions"
+         "open_source": "Open source contributions"
       },
       "links": {
          "details": "Details",
          "source": "Source",
-         "live": "Live Demo",
-         "view_source": "View Source",
+         "live": "Live demo",
+         "view_source": "View source",
          "details_label": "View details for {title}",
          "source_label": "View {title} on GitHub",
          "live_label": "View {title} live demo"
@@ -95,10 +95,10 @@
       },
       "open_source": {
          "merged": "Merged",
-         "open": "Under Review",
-         "closed": "Community Impact",
-         "accepted": "Accepted Discussion Answers ({count})",
-         "helpful": "Discussion Contributions ({count})"
+         "open": "Under review",
+         "closed": "Community impact",
+         "accepted": "Accepted discussion answers ({count})",
+         "helpful": "Discussion contributions ({count})"
       },
       "contribution_status": {
          "merged": "Merged",
@@ -112,8 +112,8 @@
       "modal": {
          "close": "Close project details",
          "glance": "At a glance",
-         "tech": "Tech Stack",
-         "features": "Key Features",
+         "tech": "Tech stack",
+         "features": "Key features",
          "contributors": "Contributors",
          "copy_link": "Copy link",
          "link_copied": "Link copied",
@@ -128,9 +128,9 @@
       "subtitle": "Certifications, contests, hackathons",
       "blurb": "Certifications, badges and contest wins",
       "subsections": {
-         "certifications": "Industry Certifications",
-         "badges": "Learning & Training",
-         "competitions": "Competitions & Awards"
+         "certifications": "Industry certifications",
+         "badges": "Learning & training",
+         "competitions": "Competitions & awards"
       },
       "badges": {
          "show_all": "Show all {count}",
@@ -154,7 +154,7 @@
       "nav": "Focus areas",
       "title": "Focus areas",
       "subtitle": "What I work on",
-      "blurb": "My areas of focus, for work and my own projects.",
+      "blurb": "My areas of focus, for work and my own projects",
       "cta": "Ask me about this",
       "cta_label": "Ask about {title}"
    },
@@ -164,7 +164,7 @@
       "subtitle": "My GitHub over the last year",
       "blurb": "Contributions, pull requests and languages from my public GitHub",
       "subsections": {
-         "platforms": "Coding Platform Profiles"
+         "platforms": "Coding platform profiles"
       }
    },
    "news": {
@@ -221,7 +221,7 @@
          "email_placeholder": "Enter your email",
          "message": "Message",
          "message_placeholder": "Enter your message",
-         "send": "Send Message",
+         "send": "Send message",
          "send_label": "Send message",
          "sending_label": "Sending message...",
          "invalid_email": "Please enter a valid email address.",

@@ -5,7 +5,7 @@
       "title": "Full-Stack Projects",
       "list": [
          "React 19 and Next.js 16 frontends",
-         "ASP.NET Core, Spring Boot, FastAPI, and Node.js API with Websockets",
+         "ASP.NET Core, Spring Boot, FastAPI, and Node.js APIs with WebSockets",
          "PostgreSQL, pgvector, and IndexedDB",
          "Sign-in with rotating refresh tokens and OAuth"
       ]
@@ -15,11 +15,11 @@
       "key": "agent-tooling",
       "title": "AI Agents & Developer Tooling",
       "list": [
-         "MCP server configuration over REST APIs",
-         "AI-DLC: CLAUDE.md, skills, hooks, subagents",
-         "Multi-agent autonomous spec-driven workflows",
-         "Integrated RAG-based AI architecture",
-         "Agentic data-extraction and analysis"
+         "MCP tool servers and REST API integrations",
+         "Agent harnesses: CLAUDE.md, skills, hooks, and subagents",
+         "Multi-agent spec-driven workflows and guardrails",
+         "Retrieval-augmented generation (RAG) with pgvector",
+         "Agentic data extraction and analysis"
       ]
    },
    {
