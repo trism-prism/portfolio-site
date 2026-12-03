@@ -468,22 +468,6 @@ html[data-motion="reduced"] .bridge-glow {
    }
 }
 
-.mobile-nav-number {
-   color: var(--color-text-muted);
-   font-family: var(--font-mono);
-   font-size: 11px;
-   font-variant-numeric: tabular-nums;
-}
-
-.mobile-nav-link[aria-current="location"] .mobile-nav-number {
-   color: var(--color-accent-blue-light);
-}
-
-.mobile-nav-link > .action-arrow {
-   margin-left: auto;
-   color: var(--color-accent-blue-light);
-}
-
 /* ===== Project cards ===== */
 /* The cover's transition (ProjectCover); the Lantern cards don't zoom it. */
 .project-cover-img {

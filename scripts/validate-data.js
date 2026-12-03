@@ -869,20 +869,13 @@ const UI_COPY = {
       placeholder: [],
       empty: [],
       clear: [],
-      tabs: { sections: [], projects: [], skills: [] },
-      leads: { sections: [], projects: [], skills: [] },
-      keys: { tabs: [], choose: [], open: [], close: [] },
+      close: [],
+      lead: [],
       rows: {
          section: { keywords: ["id", "label"], detail: ["number", "subtitle"] },
          project: {
             keywords: ["title", "category", "tools"],
             detail: ["category", "date"],
-         },
-         skill: {
-            keywords: ["category"],
-            detail_one: [],
-            detail_many: ["count"],
-            detail_none: [],
          },
       },
    },

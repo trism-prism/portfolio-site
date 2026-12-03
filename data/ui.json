@@ -82,22 +82,8 @@
       "placeholder": "Search sections, projects, experience and stats",
       "empty": "Nothing matches that.",
       "clear": "Clear search",
-      "tabs": {
-         "sections": "Sections",
-         "projects": "Projects",
-         "skills": "Skills"
-      },
-      "leads": {
-         "sections": "Jump to a section or expand one to open an item directly.",
-         "projects": "Open a project's details.",
-         "skills": "See the projects that use a skill."
-      },
-      "keys": {
-         "tabs": "← → tabs",
-         "choose": "↑ ↓ choose",
-         "open": "Enter open",
-         "close": "Esc close"
-      },
+      "close": "Close search",
+      "lead": "Jump to a section or expand one to open an item directly.",
       "rows": {
          "section": {
             "keywords": "{id} {label}",
@@ -106,12 +92,6 @@
          "project": {
             "keywords": "{title} {category} {tools}",
             "detail": "{category} · {date}"
-         },
-         "skill": {
-            "keywords": "{category}",
-            "detail_one": "Used in 1 project.",
-            "detail_many": "Used in {count} projects.",
-            "detail_none": "Listed under Skills."
          }
       }
    },

@@ -3130,22 +3130,6 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    }
 }
 
-.lh-mobile-menu .mobile-nav-number {
-   color: var(--lh-muted);
-   font-family: var(--lh-mono);
-   font-size: 12px;
-}
-
-/* The current section's number is cyan, as the timeline's current node. */
-.lh-mobile-menu .mobile-nav-link[aria-current="location"] .mobile-nav-number {
-   color: var(--lh-cyan);
-}
-
-.lh-mobile-menu .mobile-nav-link > .action-arrow {
-   color: var(--lh-lilac);
-   transform: none;
-}
-
 /* The site's search (spec 0, 5.3): the window shell's plate (cut 14, ticks,
    a prism line along the top) over the blurred dim; a faint halftone strip
    behind the field; the chosen row a cyan wash with a 2 px cyan bar and the
@@ -3212,11 +3196,6 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    font-size: 13px;
 }
 
-.lh-window-caret {
-   color: var(--lh-cyan);
-   font-size: 16px;
-}
-
 .lh-window-field .palette-input {
    color: var(--lh-text);
    font-family: var(--lh-mono);
@@ -3242,14 +3221,7 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    font-size: 15px;
 }
 
-/* A skill is a small stone-edged chip; its count, the projects using it. */
-.lh-window-entry.palette-skill {
-   box-shadow: inset 0 0 0 1px var(--lh-line);
-   font-size: 13px;
-}
-
-.palette-lead,
-.palette-skill-category {
+.palette-lead {
    color: var(--lh-muted);
    font-family: var(--lh-mono);
 }
@@ -3284,12 +3256,6 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    color: var(--lh-text);
    font-family: var(--lh-display);
    font-size: 18px;
-}
-
-.lh-window-keys {
-   border-top: 1px solid var(--lh-line);
-   color: var(--lh-muted);
-   font-family: var(--lh-mono);
 }
 
 /* ===== The CV viewer (round 20): the details window's plate and header;

@@ -710,18 +710,11 @@ export interface UiCopy {
       placeholder: string;
       empty: string;
       clear: string;
-      tabs: { sections: string; projects: string; skills: string };
-      leads: { sections: string; projects: string; skills: string };
-      keys: { tabs: string; choose: string; open: string; close: string };
+      close: string;
+      lead: string;
       rows: {
          section: PaletteRowCopy;
          project: PaletteRowCopy;
-         skill: {
-            keywords: string;
-            detail_one: string;
-            detail_many: string;
-            detail_none: string;
-         };
       };
    };
    /** The gear menu beside Contact Me (and the drawer's foot on phones). */

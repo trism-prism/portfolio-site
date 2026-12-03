@@ -335,11 +335,15 @@ const CommandPalette = ({ open }: { open: boolean }) => {
       visibleEntries.find((entry) => entry.id === selected) ??
       visibleEntries[0];
 
-   const toggleGroup = (id: string) => {
+   const toggleGroup = (group: SectionGroup) => {
       setExpanded((prev) => {
          const next = new Set(prev);
-         if (next.has(id)) next.delete(id);
-         else next.add(id);
+         if (next.has(group.id)) {
+            next.delete(group.id);
+         } else {
+            next.add(group.id);
+            setSelected(group.items[0]?.id ?? group.id);
+         }
          return next;
       });
    };
@@ -395,13 +399,13 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   type="button"
                   className="lh-plate lh-icon palette-close"
                   onClick={close}
-                  aria-label={COPY.keys.close}
+                  aria-label={COPY.close}
                >
                   <X size={18} aria-hidden="true" />
                </button>
             </div>
             <div className="palette-subhead">
-               <p className="palette-lead">{COPY.leads.sections}</p>
+               <p className="palette-lead">{COPY.lead}</p>
             </div>
             <div className="palette-split">
                <Command.List className="palette-list lh-window-entries">
@@ -446,7 +450,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                                           className="palette-expand-btn"
                                           aria-expanded={isOpen}
                                           aria-label={`Expand ${group.label} (${group.visibleItems.length})`}
-                                          onClick={() => toggleGroup(group.id)}
+                                          onClick={() => toggleGroup(group)}
                                        >
                                           <span className="palette-expand-count">
                                              {group.visibleItems.length}

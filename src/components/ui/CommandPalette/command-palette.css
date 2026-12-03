@@ -259,41 +259,6 @@
    white-space: nowrap;
 }
 
-/* Skills: one row per category, its name in a fixed column, then the
-   skills as small stone chips, wrapping. */
-.palette-skills [cmdk-group-items] {
-   display: flex;
-   flex-direction: column;
-   gap: 8px;
-}
-
-.palette-skill-row {
-   display: flex;
-   flex-wrap: wrap;
-   align-items: center;
-   gap: 6px;
-   padding-left: 136px;
-   position: relative;
-}
-
-.palette-skill-category {
-   position: absolute;
-   top: 7px;
-   left: 4px;
-   width: 124px;
-   font-size: 12px;
-}
-
-.palette-skill {
-   display: inline-flex;
-   align-items: center;
-   gap: 6px;
-   min-height: 30px;
-   padding: 0 10px;
-   font-size: 13px;
-   cursor: pointer;
-}
-
 .palette-empty {
    display: flex;
    flex-direction: column;
@@ -398,18 +363,8 @@
    height: 44px;
 }
 
-.palette.is-phone .palette-tabs {
+.palette.is-phone .palette-subhead {
    padding: 6px 14px 4px;
-}
-
-.palette.is-phone .lh-plate.lh-filter.palette-chip {
-   min-height: 32px;
-}
-
-/* Phones: two across for sections and projects, names on up to two lines;
-   skills with their category inline, so all of them fit a 640 px screen. */
-.palette.is-phone .palette-grid [cmdk-group-items] {
-   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .palette.is-phone .palette-cell {
@@ -418,9 +373,13 @@
    font-size: 14px;
 }
 
-/* Phones: the project names take the cell; the group is on the page. */
-.palette.is-phone .palette-grid--projects .lh-window-tag {
-   display: none;
+.palette.is-phone .palette-expand-btn {
+   min-height: 44px;
+}
+
+.palette.is-phone .palette-subitem {
+   min-height: 40px;
+   font-size: 13.5px;
 }
 
 .palette.is-phone .palette-label {
@@ -428,29 +387,8 @@
    white-space: normal;
    -webkit-box-orient: vertical;
    -webkit-line-clamp: 2;
+   line-clamp: 2;
    line-height: 1.25;
-}
-
-.palette.is-phone .palette-skills [cmdk-group-items] {
-   gap: 6px;
-}
-
-.palette.is-phone .palette-skill-row {
-   gap: 5px;
-   padding-left: 0;
-}
-
-.palette.is-phone .palette-skill-category {
-   position: static;
-   width: auto;
-   margin-right: 2px;
-   font-size: 11px;
-}
-
-.palette.is-phone .palette-skill {
-   min-height: 28px;
-   padding: 0 8px;
-   font-size: 12.5px;
 }
 
 html[data-motion="reduced"] :is(.palette, .palette.is-phone, .palette-overlay) {
