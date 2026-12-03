@@ -137,18 +137,18 @@
          }
       },
       "host-experience": {
-         "frames": 9,
+         "frames": 11,
          "frameWidth": 68,
          "frameHeight": 98,
          "clips": {
             "rest": {
                "start": 0,
-               "frames": 4,
-               "hold": [200, 170, 200, 170],
-               "sequence": [0, 1, 2, 3]
+               "frames": 6,
+               "hold": [170, 110, 110, 160, 100, 100],
+               "sequence": [0, 1, 2, 3, 4, 5]
             },
             "gesture": {
-               "start": 4,
+               "start": 6,
                "frames": 5,
                "hold": [140, 160, 1600, 160, 140]
             }
@@ -161,8 +161,8 @@
       },
       "host-education": {
          "frames": 11,
-         "frameWidth": 78,
-         "frameHeight": 99,
+         "frameWidth": 67,
+         "frameHeight": 98,
          "clips": {
             "rest": {
                "start": 0,
@@ -173,12 +173,12 @@
             "gesture": {
                "start": 4,
                "frames": 7,
-               "hold": [120, 130, 140, 1400, 140, 130, 120]
+               "hold": [120, 140, 150, 1500, 150, 140, 120]
             }
          },
          "kind": "seat",
          "anchor": {
-            "x": 54,
+            "x": 47,
             "y": 65
          }
       },
@@ -206,9 +206,9 @@
          }
       },
       "host-focus": {
-         "frames": 16,
-         "frameWidth": 87,
-         "frameHeight": 103,
+         "frames": 12,
+         "frameWidth": 67,
+         "frameHeight": 99,
          "clips": {
             "rest": {
                "start": 0,
@@ -218,16 +218,14 @@
             },
             "gesture": {
                "start": 4,
-               "frames": 12,
-               "hold": [
-                  130, 130, 150, 150, 160, 160, 170, 170, 180, 170, 130, 130
-               ]
+               "frames": 8,
+               "hold": [150, 150, 160, 160, 170, 170, 180, 170]
             }
          },
          "kind": "seat",
          "anchor": {
-            "x": 43,
-            "y": 55
+            "x": 47,
+            "y": 66
          }
       },
       "host-stats": {

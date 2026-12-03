@@ -49,9 +49,10 @@ const SEEDS: Record<string, number> = {
 };
 
 /** The bench each zone builds (benches.ts); Contact is the street's. */
-const BENCH: Partial<Record<ArchKind, "bridge" | "shaft">> = {
+const BENCH: Record<ArchKind, "bridge" | "shaft" | "iron"> = {
    viaduct: "bridge",
    bay: "shaft",
+   iron: "iron",
 };
 /** Hosts that lean on something rather than sit or stand free. */
 const LEANS = new Set<string>(["skills"]);

@@ -22,7 +22,7 @@ import {
 import { hex } from "../stone";
 import { ANVIL, ANVIL_COLOURS } from "./anvilArt";
 
-export type BenchKind = "bridge" | "shaft";
+export type BenchKind = "bridge" | "shaft" | "iron";
 
 /* Round 7 (Tristan, 2026-12-02): every bench is a variant of the footer's
    bench, at its height, and the character stays one size: the hosts that
@@ -30,7 +30,12 @@ export type BenchKind = "bridge" | "shaft";
    bench as it should. Contact, Stats and Focus areas sit on the walkway's
    edge instead, legs over its face, as they were drawn to sit the heading's
    ledge. */
-export const BENCH_HOSTS = new Set(["about", "experience", "education"]);
+export const BENCH_HOSTS = new Set([
+   "about",
+   "experience",
+   "education",
+   "services",
+]);
 /** The footer bench's seat row, from its top (benchArt.ts: the seat's top
     face), and the rows below it to the walkway. */
 const SEAT_ROW = 33;
@@ -120,6 +125,25 @@ export const paintBench = (kind: BenchKind): Piece => {
          }
       }
       for (let x = 13; x < W - 13; x++) set(p, x, BACK1 - 3, pal[4]);
+   } else if (kind === "iron") {
+      // on the girders: a riveted lattice, like the trusses round it
+      for (let x = 13; x < W - 13; x++) {
+         const m = (x - 13) % 22;
+         const d = m < 11 ? m : 22 - m;
+         const y1 = BACK0 + 2 + Math.round(d * ((BACK1 - BACK0 - 5) / 11));
+         const y2 = BACK1 - 3 - Math.round(d * ((BACK1 - BACK0 - 5) / 11));
+         set(p, x, y1, pal[4]);
+         set(p, x, y2, pal[3]);
+      }
+      for (let i = 0; i <= 4; i++) {
+         const x = Math.round(13 + ((W - 26) / 4) * i);
+         for (let y = BACK0; y < BACK1; y++)
+            set(p, x, y, y % 4 === 1 ? pal[6] : pal[4]);
+      }
+      for (let x = 13; x < W - 13; x++) {
+         set(p, x, BACK1 - 1, pal[4]);
+         if (x % 6 === 3) set(p, x, BACK1 - 1, pal[6]);
+      }
    } else {
       // four pointed arches, as in the viaduct's balustrade, on a rail
       const n = 4;
