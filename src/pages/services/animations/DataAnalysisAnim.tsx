@@ -1,7 +1,14 @@
 import { motion } from "motion/react";
 import { AMBER, GREEN } from "@/constants/theme";
 import type { Pt } from "@pages/projects/covers/kit/sceneTokens";
-import { CANVAS, CHROME_GHOST, CHROME_HAIR, looping } from "./canvasKit";
+import {
+   CANVAS,
+   CHROME_FILL,
+   CHROME_GHOST,
+   CHROME_HAIR,
+   CHROME_LINE,
+   looping,
+} from "./canvasKit";
 import StepStrip from "./StepStrip";
 
 interface DataAnalysisAnimProps {
@@ -112,6 +119,39 @@ const Chart = () => (
       viewBox="0 0 80 80"
       style={{ position: "absolute", inset: 0 }}
    >
+      {[29, 44, 59].map((y) => (
+         <line
+            key={y}
+            x1={AXIS_X}
+            y1={y}
+            x2={AXIS_RIGHT}
+            y2={y}
+            stroke={CHROME_FILL}
+            strokeWidth={0.8}
+         />
+      ))}
+      <line
+         x1={FIT_FROM}
+         y1={trend(FIT_FROM)}
+         x2={FORECAST_TO}
+         y2={trend(FORECAST_TO)}
+         stroke={CHROME_LINE}
+         strokeOpacity={0.35}
+         strokeWidth={0.8}
+         strokeDasharray="1.5 2"
+      />
+      {POINTS.map(([cx, cy]) => (
+         <circle
+            key={`base-${cx}-${cy}`}
+            cx={cx}
+            cy={cy}
+            r={1.1}
+            fill="none"
+            stroke={CHROME_LINE}
+            strokeOpacity={0.55}
+            strokeWidth={0.65}
+         />
+      ))}
       <path
          d={`M${AXIS_X} ${AXIS_TOP} V${AXIS_Y} H${AXIS_RIGHT}`}
          stroke={CHROME_HAIR}

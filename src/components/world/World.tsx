@@ -1,16 +1,7 @@
 import { useEffect, useRef } from "react";
 import useMotionPreference from "@hooks/useMotionPreference";
-import {
-   FLANK_LAMP_OUT,
-   FLANK_LAMPS,
-   FLANK_OVERHANG,
-   FLANK_TILE,
-   HALL_TILE,
-   type Canvas,
-   type Painting,
-} from "./paintWorld";
+import { HALL_TILE, type Canvas, type Painting } from "./paintWorld";
 import { RAIN, rainTile } from "./rain";
-import { litRainColumn } from "./litRain";
 import { whenIntroSettled } from "@utils/introState";
 import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
 
@@ -22,27 +13,17 @@ import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
      arcade that the footer continues; placed from the sections' real
      positions, so the vault falls at About's foot and the arcade meets the
      footer;
-   - rain (rain.ts): three sheets sliding on the compositor, heavier as
-     the page descends;
-   - flanks (0.55x, from 768 px): near pillars with lanterns;
-   - the light (.world-light, above the page): each flank lantern's glow,
-     a faint wash of its colour, so its light lands on the cards beside it
-     too, flickering; two strips only as wide as the lanterns' reach.
+   - rain (rain.ts): far and mid sheets sliding on the compositor, heavier as
+     the page descends.
    The layers move by scroll-driven CSS animations on the compositor (a
    scroll handler writing --sy where those are missing); only transforms
    move. Each layer is painted in slices across frames (no long
-   task), once per width. Reduced holds every layer at 0, the rain off and
-   the lanterns steady. */
+   task), once per width. Reduced holds every layer at 0 and the rain off. */
 
-const RATE = { far: 0.08, halls: 0.3, flanks: 0.55 } as const;
+const RATE = { far: 0.08, halls: 0.3 } as const;
 const STRIP_A = 420;
 const STRIP_B = 560;
-const COLUMN = 1040;
 const SLICE_MS = 8;
-/** How far a flank lantern's light reaches past its glass (.world-glow). */
-const GLOW_REACH = 260;
-/** The radius of the rain a flank lantern lights (litRain.ts). */
-const LIT_RAIN_R = 70;
 
 /** Runs a painter in slices of about SLICE_MS, a task each. */
 const run = (painting: Painting, alive: () => boolean) =>
@@ -167,21 +148,13 @@ const docTop = (id: string) => {
    return el ? el.getBoundingClientRect().top + window.scrollY : null;
 };
 
-/* No flanks since the architecture (round 5): the sections are built full
-   width, so near pillars would only show in the gaps. */
-const flankWidth = (vw: number) => (vw < 0 ? COLUMN : 0);
-
 const World = () => {
    const rootRef = useRef<HTMLDivElement>(null);
-   const lightLRef = useRef<HTMLDivElement>(null);
-   const lightRRef = useRef<HTMLDivElement>(null);
    const { reducedMotion } = useMotionPreference();
 
    useEffect(() => {
       const root = rootRef.current;
-      const lightL = lightLRef.current;
-      const lightR = lightRRef.current;
-      if (!root || !lightL || !lightR) return;
+      if (!root) return;
       const q = <T extends Element>(sel: string, from: Element = root) =>
          from.querySelector<T>(sel);
       const far = q<HTMLElement>(".world-far > div");
@@ -190,15 +163,7 @@ const World = () => {
       const hall = q<HTMLElement>(".world-hall");
       const stripB = q<HTMLElement>(".world-strip-b");
       const halls = q<HTMLElement>(".world-halls");
-      const flankL = q<HTMLElement>(".world-flank-l");
-      const flankR = q<HTMLElement>(".world-flank-r");
-      const flanks = q<HTMLElement>(".world-flanks");
-      const flankRain = q<HTMLElement>(".world-flank-rain");
-      const glowsL = q<HTMLElement>(".world-light-track", lightL);
-      const glowsR = q<HTMLElement>(".world-light-track", lightR);
       if (!far || !top || !stripA || !hall || !stripB || !halls) return;
-      if (!flankL || !flankR || !flanks || !glowsL || !glowsR || !flankRain)
-         return;
 
       let dead = false;
       const alive = () => !dead;
@@ -206,14 +171,11 @@ const World = () => {
       let paintedW = 0;
       let hallReady = false;
       let topH = 0;
-      let fw = 0;
       let layoutTimer = 0;
       // The rain's sheets: drawn once; CSS slides them (rain.ts).
       for (const [cls, sheet, seed] of [
          [".world-rain-far", RAIN.far, 7],
          [".world-rain-mid", RAIN.mid, 19],
-         [".world-rain-near-l", RAIN.near, 31],
-         [".world-rain-near-r", RAIN.near, 43],
       ] as const) {
          const el = q<HTMLElement>(cls);
          if (!el) continue;
@@ -224,8 +186,6 @@ const World = () => {
             `${(sheet.h / sheet.speed).toFixed(3)}s`,
          );
       }
-      const nearL = q<HTMLElement>(".world-rain-near-l");
-      const nearR = q<HTMLElement>(".world-rain-near-r");
 
       const place = () => {
          layoutTimer = 0;
@@ -258,70 +218,9 @@ const World = () => {
          hall.style.width = `${vw}px`;
          hall.style.height = `${hallH}px`;
          halls.style.height = `${bTop + STRIP_B + vh}px`;
-         // The flanks and their light run the page's length at their rate.
-         const flankH = vh + RATE.flanks * max + vh;
-         flanks.style.height = `${flankH}px`;
-         // each side's light is a strip as wide as its lanterns' reach, so
-         // the layer over the page stays small
-         for (const el of [lightL, lightR])
-            el.style.width = fw ? `${fw + FLANK_LAMP_OUT + GLOW_REACH}px` : "0";
-         glowsL.style.height = `${flankH}px`;
-         glowsR.style.height = `${flankH}px`;
-         for (const el of [nearL, nearR]) if (el) el.style.width = `${fw}px`;
          // The scroll-driven layers (lantern.css) move by their rate times
          // the page's scroll range.
-         for (const el of [root, lightL, lightR])
-            el.style.setProperty("--max", String(max));
-         const lamps: number[] = [];
-         for (let t = 0; t < flankH; t += FLANK_TILE)
-            for (const y of FLANK_LAMPS) lamps.push(t + y);
-         for (const [el, side] of [
-            [glowsL, "left"],
-            [glowsR, "right"],
-         ] as const) {
-            if (!fw) {
-               el.replaceChildren();
-               continue;
-            }
-            if (el.childElementCount !== lamps.length) {
-               el.replaceChildren(
-                  ...lamps.map(() => {
-                     const g = document.createElement("div");
-                     g.className = "world-glow";
-                     return g;
-                  }),
-               );
-            }
-            [...el.children].forEach((g, i) => {
-               const s = (g as HTMLElement).style;
-               s.top = `${lamps[i]}px`;
-               s[side] = `${fw + FLANK_LAMP_OUT}px`;
-            });
-         }
-         // the rain each flank lantern lights, in the flanks' own layer
-         // (behind the page, like all the rain), so it moves with them: one
-         // column a side, lit round every lantern down it
-         if (!fw) flankRain.replaceChildren();
-         else {
-            if (flankRain.childElementCount !== 2)
-               flankRain.replaceChildren(
-                  document.createElement("div"),
-                  document.createElement("div"),
-               );
-            const [l, r] = [...flankRain.children] as HTMLElement[];
-            for (const [el, x] of [
-               [l, fw + FLANK_LAMP_OUT],
-               [r, vw - fw - FLANK_LAMP_OUT],
-            ] as const)
-               litRainColumn(
-                  el,
-                  x,
-                  LIT_RAIN_R,
-                  flankH,
-                  FLANK_LAMPS,
-                  FLANK_TILE,
-               );
-         }
+         root.style.setProperty("--max", String(max));
          onScroll();
       };
       const queuePlace = () => {
@@ -335,16 +234,7 @@ const World = () => {
          paintedW = vw;
          const vh = window.innerHeight;
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
-         fw = flankWidth(vw);
          topH = Math.round(Math.max(vh * 1.4, 1100));
-         // the flanks first: the tile is small and the light depends on it
-         const tile = await painter.layer({ kind: "flank", args: [fw] }, alive);
-         if (!tile || dead) return;
-         const { url } = tile;
-         for (const el of [flankL, flankR]) {
-            el.style.width = fw ? `${fw + FLANK_OVERHANG}px` : "0";
-            el.style.backgroundImage = url ? `url(${url})` : "";
-         }
          place();
          const farH = Math.round(vh + RATE.far * max + 200);
          const jobs: [HTMLElement, PaintJob][] = [
@@ -384,8 +274,6 @@ const World = () => {
             frame = 0;
             const y = reducedMotion ? 0 : window.scrollY;
             root!.style.setProperty("--sy", String(y));
-            lightL!.style.setProperty("--sy", String(y));
-            lightR!.style.setProperty("--sy", String(y));
          });
       }
       if (!scrollDriven)
@@ -414,45 +302,22 @@ const World = () => {
    }, [reducedMotion]);
 
    return (
-      <>
-         <div ref={rootRef} className="world" aria-hidden="true">
-            <div className="world-layer world-far">
-               <div />
-            </div>
-            <div className="world-layer world-halls">
-               <div className="world-top" />
-               <div className="world-strip-a" />
-               <div className="world-hall" />
-               <div className="world-strip-b" />
-            </div>
-            <div className="world-rain">
-               <div className="world-rain-far" />
-               <div className="world-rain-mid" />
-               <div className="world-rain-near world-rain-near-l" />
-               <div className="world-rain-near world-rain-near-r" />
-            </div>
-            <div className="world-scrim" />
-            <div className="world-layer world-flanks">
-               <div className="world-flank-l" />
-               <div className="world-flank-r" />
-               <div className="world-flank-rain" />
-            </div>
+      <div ref={rootRef} className="world" aria-hidden="true">
+         <div className="world-layer world-far">
+            <div />
          </div>
-         <div
-            ref={lightLRef}
-            className="world-light world-light-l"
-            aria-hidden="true"
-         >
-            <div className="world-light-track" />
+         <div className="world-layer world-halls">
+            <div className="world-top" />
+            <div className="world-strip-a" />
+            <div className="world-hall" />
+            <div className="world-strip-b" />
          </div>
-         <div
-            ref={lightRRef}
-            className="world-light world-light-r"
-            aria-hidden="true"
-         >
-            <div className="world-light-track" />
+         <div className="world-rain">
+            <div className="world-rain-far" />
+            <div className="world-rain-mid" />
          </div>
-      </>
+         <div className="world-scrim" />
+      </div>
    );
 };
 

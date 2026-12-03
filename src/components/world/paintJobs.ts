@@ -1,11 +1,10 @@
 /* The world's layers as jobs (the architecture, round 5: arch/world.ts) (paint.worker.ts runs them off the main
    thread; World.tsx falls back to painting them in slices). Pure. */
 
-import { HALL_TILE, type Painting, paintFlankTile } from "./paintWorld";
+import { HALL_TILE, type Painting } from "./paintWorld";
 import { paintCity, paintCrowns, paintFeet, paintStoreys } from "./arch/world";
 
 export type PaintJob =
-   | { kind: "flank"; args: [number] }
    | { kind: "far"; args: [number, number, number] }
    | { kind: "top"; args: [number, number] }
    | { kind: "stripA"; args: [number, number] }
@@ -20,8 +19,6 @@ export type PaintReply =
 
 export const painterFor = (job: PaintJob): Painting => {
    switch (job.kind) {
-      case "flank":
-         return paintFlankTile(...job.args);
       case "far":
          return paintCity(...job.args);
       case "top":

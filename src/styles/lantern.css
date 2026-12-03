@@ -471,10 +471,6 @@ body {
    transform: translate3d(0, calc(var(--sy) * -0.3px), 0);
 }
 
-.world-flanks {
-   transform: translate3d(0, calc(var(--sy) * -0.55px), 0);
-}
-
 .world-far > div,
 .world-halls > div {
    position: absolute;
@@ -488,69 +484,8 @@ body {
    background-repeat: repeat-y;
 }
 
-/* The banners, stirred by a breeze: blown a little to one side from the
-   rod, and let fall back; each out of step. Still in Reduced. */
-.world-halls > .world-banners {
-   inset: 0;
-}
-
-.world-banner {
-   position: absolute;
-   background-repeat: no-repeat;
-   image-rendering: pixelated;
-   transform-origin: 50% 0;
-   animation: world-breeze 9s ease-in-out infinite;
-}
-
-@keyframes world-breeze {
-   0%,
-   100% {
-      transform: skewX(0deg);
-   }
-   28% {
-      transform: skewX(-2.6deg);
-   }
-   46% {
-      transform: skewX(-1.8deg);
-   }
-   62% {
-      transform: skewX(-0.4deg);
-   }
-   74% {
-      transform: skewX(0deg);
-   }
-}
-
-html[data-motion="reduced"] .world-banner {
-   animation: none;
-}
-
-.world-flanks > div {
-   position: absolute;
-   top: 0;
-   bottom: 0;
-   background-repeat: repeat-y;
-   image-rendering: pixelated;
-}
-
-.world-flank-l {
-   left: 0;
-}
-
-/* The flank lanterns' lit rain (World.tsx, litRain.ts). */
-.world-flanks > .world-flank-rain {
-   left: 0;
-   right: 0;
-}
-
-/* The right flank is the left one mirrored. */
-.world-flank-r {
-   right: 0;
-   transform: scaleX(-1);
-}
-
 /* The rain (rain.ts): sheets of streaks sliding down one tile at a time on
-   the compositor. Near rain only in the flanks. */
+   the compositor. */
 .world-rain {
    position: absolute;
    inset: 0;
@@ -568,16 +503,6 @@ html[data-motion="reduced"] .world-banner {
    image-rendering: pixelated;
    will-change: transform;
    animation: world-rain-fall var(--fall, 1.2s) linear infinite;
-}
-
-.world-rain > .world-rain-near {
-   right: auto;
-   width: 0;
-}
-
-.world-rain > .world-rain-near-r {
-   left: auto;
-   right: 0;
 }
 
 @keyframes world-rain-fall {
@@ -598,7 +523,7 @@ html[data-motion="reduced"] .world-rain {
    pointer-events: none;
 }
 
-.lit-rain:not(.lit-rain-column) {
+.lit-rain {
    mask-image: radial-gradient(
       circle,
       #000 0,
@@ -652,8 +577,6 @@ html[data-motion="reduced"] .lit-rain {
 @supports (animation-timeline: scroll()) {
    .world-far,
    .world-halls,
-   .world-flanks,
-   .world-light-track,
    .world-rain {
       animation-duration: auto;
       animation-timing-function: linear;
@@ -669,17 +592,11 @@ html[data-motion="reduced"] .lit-rain {
       animation-name: world-par-halls;
    }
 
-   .world-flanks,
-   .world-light-track {
-      animation-name: world-par-flanks;
-   }
-
    .world-rain {
       animation-name: world-rain-depth;
    }
 
-   html[data-motion="reduced"]
-      :is(.world-far, .world-halls, .world-flanks, .world-light-track) {
+   html[data-motion="reduced"] :is(.world-far, .world-halls) {
       animation: none;
       transform: none;
    }
@@ -703,15 +620,6 @@ html[data-motion="reduced"] .lit-rain {
    }
 }
 
-@keyframes world-par-flanks {
-   from {
-      transform: translate3d(0, 0, 0);
-   }
-   to {
-      transform: translate3d(0, calc(var(--max, 0) * -0.55px), 0);
-   }
-}
-
 @keyframes world-rain-depth {
    from {
       opacity: 0.5;
@@ -721,64 +629,7 @@ html[data-motion="reduced"] .lit-rain {
    }
 }
 
-/* The flank lanterns' light, over the page: a faint wash of each glow's
-   colour, so it lands on the cards beside each lantern as on the stone,
-   flickering (the two sides out of step). Plain alpha, no blend mode, and
-   two strips only as wide as the light reaches: a blended full-screen
-   layer cost every scroll frame. Reduced holds it steady. */
-.world-light {
-   --sy: 0;
-   position: fixed;
-   top: 0;
-   bottom: 0;
-   width: 0;
-   z-index: 2;
-   overflow: hidden;
-   pointer-events: none;
-   animation: world-flicker 5.3s steps(1, end) infinite;
-}
-
-.world-light-l {
-   left: 0;
-}
-
-.world-light-r {
-   right: 0;
-   animation-duration: 6.1s;
-   animation-delay: -2.4s;
-}
-
-.world-light-track {
-   position: absolute;
-   top: 0;
-   left: 0;
-   width: 100%;
-   transform: translate3d(0, calc(var(--sy) * -0.55px), 0);
-   will-change: transform;
-}
-
-.world-glow {
-   position: absolute;
-   width: 520px;
-   height: 520px;
-   background: radial-gradient(
-      circle,
-      rgb(4 198 243 / 0.07) 0,
-      rgb(172 103 244 / 0.04) 30%,
-      rgb(172 103 244 / 0.014) 52%,
-      transparent 70%
-   );
-}
-
-.world-light-l .world-glow {
-   transform: translate(-50%, -50%);
-}
-
-.world-light-r .world-glow {
-   transform: translate(50%, -50%);
-}
-
-/* A lantern's draught: mostly steady, a few quick dips. */
+/* A lantern's draught: mostly steady, a few quick dips (SectionArch .bridge-glow). */
 @keyframes world-flicker {
    0%,
    100% {
@@ -802,10 +653,6 @@ html[data-motion="reduced"] .lit-rain {
    88% {
       opacity: 0.9;
    }
-}
-
-html[data-motion="reduced"] .world-light {
-   animation: none;
 }
 
 /* Behind the hero's unboxed bio only, the scrim thickens to 65 %. */
@@ -1486,14 +1333,15 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 }
 
 /* The progress rail (ScrollProgress, where supported): 2 px of the prism
-   along the very top, following the page's scroll exactly. */
+   along the fixed header's bottom divider, following the page's scroll. */
 .lh-progress {
    position: fixed;
-   top: 0;
+   top: calc(var(--header-h) - 2px);
    left: 0;
    right: 0;
    height: 2px;
    z-index: 100;
+   pointer-events: none;
    background: var(--lh-prism-edge);
    transform-origin: 0 50%;
    animation-name: lh-progress;
