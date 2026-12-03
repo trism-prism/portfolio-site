@@ -137,20 +137,22 @@
          }
       },
       "host-experience": {
-         "frames": 11,
-         "frameWidth": 68,
-         "frameHeight": 98,
+         "frames": 19,
+         "frameWidth": 69,
+         "frameHeight": 99,
          "clips": {
             "rest": {
                "start": 0,
                "frames": 6,
-               "hold": [170, 110, 110, 160, 100, 100],
+               "hold": [230, 150, 150, 200, 135, 135],
                "sequence": [0, 1, 2, 3, 4, 5]
             },
             "gesture": {
                "start": 6,
-               "frames": 5,
-               "hold": [140, 160, 1600, 160, 140]
+               "frames": 13,
+               "hold": [
+                  90, 90, 100, 100, 110, 120, 1400, 110, 100, 90, 90, 80, 80
+               ]
             }
          },
          "kind": "seat",
@@ -206,8 +208,8 @@
          }
       },
       "host-focus": {
-         "frames": 12,
-         "frameWidth": 67,
+         "frames": 18,
+         "frameWidth": 72,
          "frameHeight": 99,
          "clips": {
             "rest": {
@@ -218,14 +220,17 @@
             },
             "gesture": {
                "start": 4,
-               "frames": 8,
-               "hold": [150, 150, 160, 160, 170, 170, 180, 170]
+               "frames": 14,
+               "hold": [
+                  130, 130, 130, 130, 140, 220, 220, 220, 220, 220, 130, 120,
+                  120, 120
+               ]
             }
          },
          "kind": "seat",
          "anchor": {
-            "x": 47,
-            "y": 66
+            "x": 48,
+            "y": 65
          }
       },
       "host-stats": {
