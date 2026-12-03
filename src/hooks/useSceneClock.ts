@@ -23,6 +23,54 @@ const SWEEP_TICKS = 30;
 const useSceneClock = (ref: RefObject<HTMLElement | null>) => {
    const { reducedMotion } = useMotionPreference();
 
+   // Align infinite loop animations mounted in the same slot (WAAPI opacity,
+   // transform % keyframes, SVG strokes) so layout-dependent transforms do
+   // not start 1-4 frames behind opacity or pathLength tracks.
+   useEffect(() => {
+      const el = ref.current;
+      if (reducedMotion || !el || typeof el.getAnimations !== "function")
+         return;
+
+      const syncStarts = () => {
+         const loops = el.getAnimations({ subtree: true }).filter((a) => {
+            if (a instanceof CSSAnimation || a instanceof CSSTransition)
+               return false;
+            return (
+               a.playState === "running" &&
+               a.effect?.getTiming().iterations === Infinity &&
+               typeof a.startTime === "number"
+            );
+         });
+         if (loops.length < 2) return;
+         const anchor = Math.min(...loops.map((a) => Number(a.startTime)));
+         for (const a of loops) {
+            const st = Number(a.startTime);
+            if (Math.abs(st - anchor) > 1 && Math.abs(st - anchor) < 500) {
+               a.startTime = anchor;
+            }
+         }
+      };
+
+      let t1 = 0;
+      let t2 = 0;
+      const sweep = () => {
+         syncStarts();
+         window.clearTimeout(t1);
+         window.clearTimeout(t2);
+         t1 = window.setTimeout(syncStarts, 100);
+         t2 = window.setTimeout(syncStarts, 350);
+      };
+      const mutations = new MutationObserver(sweep);
+      mutations.observe(el, { childList: true, subtree: true });
+      const raf = requestAnimationFrame(sweep);
+      return () => {
+         mutations.disconnect();
+         cancelAnimationFrame(raf);
+         window.clearTimeout(t1);
+         window.clearTimeout(t2);
+      };
+   }, [ref, reducedMotion]);
+
    useEffect(() => {
       const el = ref.current;
       if (reducedMotion || !el || isSceneClockOff()) return;

@@ -5,7 +5,6 @@ import {
    time,
    type ValueAnimationOptions,
 } from "motion/react";
-import { isScrolling } from "./scrollQuiet";
 
 /*
  * One shared 60 Hz clock for the scene loops (project covers, experience
@@ -86,12 +85,6 @@ const run = () => {
    if (due < now) due = now + STEP_MS;
    timer = window.setTimeout(run, due - now);
    tickTime = now;
-   // While the page scrolls, the loops hold still (scrollQuiet.ts); the
-   // first tick after carries them on from the time that passed.
-   if (isScrolling()) {
-      tickTime = undefined;
-      return;
-   }
    for (const [update, keepAlive] of subscribers) {
       if (!keepAlive) subscribers.delete(update);
       update(now);
@@ -128,10 +121,7 @@ if (typeof document !== "undefined") {
 
 /* Motion's default driver, for screens that keep the frame loop. */
 const frameDriver: Driver = (update) => {
-   // held while the page scrolls, as the clock's ticks are
-   const pass = ({ timestamp }: { timestamp: number }) => {
-      if (!isScrolling()) update(timestamp);
-   };
+   const pass = ({ timestamp }: { timestamp: number }) => update(timestamp);
    return {
       start: (keepAlive = true) => frame.update(pass, keepAlive),
       stop: () => cancelFrame(pass),
