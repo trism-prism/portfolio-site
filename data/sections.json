@@ -156,7 +156,9 @@
       "subtitle": "What I work on",
       "blurb": "My areas of focus, for work and my own projects",
       "cta": "Ask me about this",
-      "cta_label": "Ask about {title}"
+      "cta_label": "Ask about {title}",
+      "projects_label": "Projects:",
+      "projects_group": "Related projects"
    },
    "stats": {
       "nav": "Stats",

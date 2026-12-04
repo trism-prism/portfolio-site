@@ -675,7 +675,12 @@ const SECTION_EXTRAS = {
 };
 // Single fields beyond the heading: section -> field -> placeholders.
 const SECTION_FIELDS = {
-   services: { cta: [], cta_label: ["title"] },
+   services: {
+      cta: [],
+      cta_label: ["title"],
+      projects_label: [],
+      projects_group: [],
+   },
    contact: { card_label: ["title", "value"] },
 };
 const SECTIONS_SOURCE = "src/constants/sections.ts";

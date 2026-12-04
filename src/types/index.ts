@@ -569,7 +569,12 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
          place: string;
       };
    };
-   services: SectionCopy & { cta: string; cta_label: string };
+   services: SectionCopy & {
+      cta: string;
+      cta_label: string;
+      projects_label: string;
+      projects_group: string;
+   };
    stats: SectionCopy & { subsections: { platforms: string } };
    news: SectionCopy & {
       filters: {

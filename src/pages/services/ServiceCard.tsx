@@ -57,6 +57,9 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
    // prelaunch review). The lead card spans the row and keeps its side art.
    const halfRow = useMediaQuery("(min-width: 1024px)") && !lead;
    const stacked = isMobile || halfRow;
+   const related = FOCUS_PROJECTS[service.key]
+      .map((slug) => PROJECTS_BY_SLUG.get(slug))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
    return (
       <motion.article
@@ -95,12 +98,16 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
                   </li>
                ))}
             </ul>
-            <div className="service-seen-in" aria-label="Related projects">
-               <span className="service-seen-label">Projects:</span>
-               {FOCUS_PROJECTS[service.key]
-                  .map((slug) => PROJECTS_BY_SLUG.get(slug))
-                  .filter((p): p is NonNullable<typeof p> => Boolean(p))
-                  .map((project) => (
+            {related.length > 0 && (
+               <div
+                  className="service-seen-in"
+                  role="group"
+                  aria-label={COPY.projects_group}
+               >
+                  <span className="service-seen-label">
+                     {COPY.projects_label}
+                  </span>
+                  {related.map((project) => (
                      <button
                         key={project.slug}
                         type="button"
@@ -114,7 +121,8 @@ const ServiceCard = ({ service }: ServiceCardProps) => {
                         {project.title}
                      </button>
                   ))}
-            </div>
+               </div>
+            )}
             <button
                type="button"
                className="lh-card-link lh-service-ask"

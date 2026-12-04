@@ -9,6 +9,8 @@ import {
 import { getProjectCover } from "@pages/projects/covers/coverRegistry";
 import { getHeroStack, getSkills } from "@data/skills";
 import { getSkillIcon } from "@utils/skillIcons";
+import { FOCUS_PROJECTS } from "@pages/services/servicesConstants";
+import { getServices } from "@data/services";
 import projectsData from "../../data/projects.json";
 
 const allProjects = getAllProjects();
@@ -31,6 +33,17 @@ describe("portfolio data invariants", () => {
       );
       for (const project of allProjects) {
          expect(getProjectCover(project.slug)).toBeDefined();
+      }
+   });
+
+   // A Focus Area names its projects by slug in code (servicesConstants), so
+   // a renamed or removed project would drop its chip without a word.
+   it("names only real projects under each Focus Area", () => {
+      const slugs = new Set(allProjects.map((project) => project.slug));
+      for (const service of getServices()) {
+         const picks = FOCUS_PROJECTS[service.key];
+         expect(picks.length).toBeGreaterThan(0);
+         for (const slug of picks) expect(slugs).toContain(slug);
       }
    });
 
