@@ -20,6 +20,9 @@ const IDLE_TIMEOUT_MS = 2000;
 const waiting = new Map<number, () => void>();
 let state: "idle" | "waiting" | "running" = "idle";
 let timer = 0;
+// Bumped each time the queue starts waiting, so a wait that was cancelled
+// and re-queued before the intro settled can't start a second chain.
+let generation = 0;
 
 const whenIdle = (run: () => void) => {
    if (typeof window.requestIdleCallback === "function") {
@@ -49,8 +52,9 @@ export const queueIdleMount = (index: number, mount: () => void) => {
    waiting.set(index, mount);
    if (state === "idle") {
       state = "waiting";
+      const mine = ++generation;
       void whenIntroSettled().then(() => {
-         if (state !== "waiting") return;
+         if (state !== "waiting" || mine !== generation) return;
          timer = window.setTimeout(() => {
             state = "running";
             whenIdle(step);

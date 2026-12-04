@@ -324,7 +324,13 @@ export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
    const build = async (cssW: number, cssH: number) => {
       const w = Math.ceil(cssW / ART);
       const h = Math.ceil(cssH / ART);
-      if (set && set.layout.w === w && set.layout.h === h) return;
+      if (set && set.layout.w === w && set.layout.h === h) {
+         // Back at the size on show (A to B to A): a build for B still in
+         // flight must not replace it.
+         building++;
+         buildingKey = "";
+         return;
+      }
       const key = `${w}x${h}`;
       if (key === buildingKey) return;
       buildingKey = key;

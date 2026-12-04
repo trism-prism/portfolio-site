@@ -673,11 +673,29 @@ export const createLanternIntro = (
    const narrow = mascot.narrow();
    const heroAt = narrow ? INTRO.heroAtUnder : INTRO.heroAt;
    const endAt = narrow ? INTRO.endUnder : INTRO.end;
+   // Watchdog: a frame that throws ends the intro at once (hero shown,
+   // page released) rather than leaving the splash over the page.
+   const bail = (error: unknown) => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (import.meta.env.DEV) console.error("intro frame failed", error);
+      if (!revealed) {
+         revealed = true;
+         onRevealHero();
+      }
+      onEnd();
+   };
    const tick = (now: number) => {
       if (start < 0) start = now;
       const ms = now - start;
       last = ms;
-      const f = draw(ms);
+      let f: ReturnType<typeof draw>;
+      try {
+         f = draw(ms);
+      } catch (error) {
+         bail(error);
+         return;
+      }
       if (!revealed && ms >= heroAt) {
          revealed = true;
          onRevealHero();
@@ -689,8 +707,12 @@ export const createLanternIntro = (
       }
       raf = requestAnimationFrame(tick);
    };
-   draw(0);
-   raf = requestAnimationFrame(tick);
+   try {
+      draw(0);
+      raf = requestAnimationFrame(tick);
+   } catch (error) {
+      bail(error);
+   }
    window.addEventListener("resize", size);
    // Dev only, for headless review captures: the intro's own clock, and a
    // seek that stops the clock and draws the frame at `ms` exactly.

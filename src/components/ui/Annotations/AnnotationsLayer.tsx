@@ -31,6 +31,18 @@ interface Pin {
 }
 
 const PIN_SIZE = 26;
+
+/** The observers re-measure on every DOM change; unchanged pins keep the
+ *  old array, so nothing re-renders. */
+const samePins = (a: Pin[], b: Pin[]) =>
+   a.length === b.length &&
+   a.every(
+      (p, i) =>
+         p.note === b[i].note &&
+         p.top === b[i].top &&
+         p.left === b[i].left &&
+         p.fixed === b[i].fixed,
+   );
 const CARD_WIDTH = 300;
 const EDGE = 12;
 // The nav is z-index 50 and the page layer 45, so page pins slide under the
@@ -104,7 +116,12 @@ const AnnotationsLayer = () => {
       let frame = 0;
       const schedule = () => {
          cancelAnimationFrame(frame);
-         frame = requestAnimationFrame(() => setPins(measurePins()));
+         frame = requestAnimationFrame(() =>
+            setPins((prev) => {
+               const next = measurePins();
+               return samePins(prev, next) ? prev : next;
+            }),
+         );
       };
       schedule();
       const resizeObserver = new ResizeObserver(schedule);

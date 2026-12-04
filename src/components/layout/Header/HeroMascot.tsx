@@ -260,6 +260,7 @@ const HeroMascot = ({
       let lamp: { x: number; y: number } | null = null;
       let lockupGlass: (() => { x: number; y: number }) | null = null;
       void whenLockup(4000).then((h) => {
+         if (dead) return;
          lockupGlass = h ? () => h.glass() : null;
          shown = "";
          position();
