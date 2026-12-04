@@ -58,7 +58,7 @@ for (const file of tracked.filter(
 
 /* 3. No upstream identity outside the licence and the credit (AGENTS.md). */
 const IDENTITY =
-   /sagar|nitw|kalchar|kinfolk|gitscope|selfhub|placemento|latex-resume|credly\.com/i;
+   /sagar|gupta|warangal|telangana|nitw|kalchar|kinfolk|gitscope|selfhub|placemento|latex-resume|credly\.com/i;
 const CREDIT = new Set([
    "LICENSE",
    "NOTICE.md",

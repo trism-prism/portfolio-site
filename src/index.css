@@ -115,9 +115,10 @@ body {
 }
 
 /* Selection */
+/* The lantern's lilac, as the light catches a selection. */
 ::selection {
-   background-color: #1d4ed8;
-   color: #fff;
+   background-color: color-mix(in srgb, var(--lh-lilac) 38%, transparent);
+   color: var(--lh-text);
 }
 
 /* Navigation focuses landmarks for orientation, without framing the whole page. */
