@@ -2944,8 +2944,9 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    cursor: not-allowed;
 }
 
-/* Sending: a small square turning in place (still in Reduced), in the
-   night's ink on the prism Send (round 39). */
+/* Sending: a small square turning in place, in the night's ink on the
+   prism Send (round 39). In Reduced it holds still, like every loop
+   (index.css); the button's Sending label carries the state. */
 .lh-form-spinner {
    width: 14px;
    height: 14px;

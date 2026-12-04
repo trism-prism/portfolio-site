@@ -25,9 +25,15 @@
    );
 }
 
-.service-card:has(:focus-visible) .service-art,
-.service-card:hover .service-art {
+.service-card:has(:focus-visible) .service-art {
    filter: brightness(1.15);
+}
+
+/* A tap is not a hover: touch keeps the scene as it was. */
+@media (hover: hover) and (pointer: fine) {
+   .service-card:hover .service-art {
+      filter: brightness(1.15);
+   }
 }
 
 .service-list {

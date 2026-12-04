@@ -201,6 +201,15 @@ img {
    animation-play-state: paused !important;
 }
 
+/* Except the scroll-driven ones: they cost nothing off screen and must
+   follow the scroll, or a jump (End, a deep link) lands with them stale. */
+:is(.project-cover, .lh-rail-fill-scroll):is(
+   [data-offscreen],
+   [data-offscreen] *
+) {
+   animation-play-state: running !important;
+}
+
 /* The three timing overrides stay important: they must beat inline styles
    (the contact spinner animation, NavBar, Toast and Projects transitions)
    and more specific component rules. Nothing sets a smooth scroll-behavior,

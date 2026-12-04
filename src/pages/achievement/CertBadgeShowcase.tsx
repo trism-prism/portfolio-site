@@ -20,6 +20,8 @@ const CertBadgeShowcase = ({ certifications }: CertBadgeShowcaseProps) => {
    // heading count only covers the active ones.
    const ordered = sortActiveFirst(certifications);
    const activeCount = certifications.filter((c) => isCertActive(c)).length;
+   // Dormant until there is a certification to show.
+   if (certifications.length === 0) return null;
 
    return (
       <div>

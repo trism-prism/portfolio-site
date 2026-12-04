@@ -9,6 +9,7 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import { DURATION, EASING } from "@/constants/theme";
 import { getSectionCopy } from "@data/sections";
+import { getUiCopy } from "@data/ui";
 import { VIEWPORT_MARGIN } from "@utils/animations";
 import { fillTemplate } from "@utils/fillTemplate";
 import { hasProjectUrl } from "@utils/projectMetadata";
@@ -38,6 +39,8 @@ interface ProjectCardProps {
 
 const MAX_VISIBLE_TAGS = 5;
 const LINK_LABELS = getSectionCopy("projects").links;
+// The spotlight's outcome label, shared with the case-study brief.
+const BRIEF = getUiCopy().case_study;
 
 // Survivors glide to their new grid slot. Position only: the card is never
 // scaled, so the 16:10 cover and the text keep their boxes mid-flight. On the
@@ -154,7 +157,7 @@ const ProjectCard = ({
             {spotlight && data.case_study?.outcome && (
                <div className="project-spotlight-outcome">
                   <span className="project-spotlight-outcome-label">
-                     Outcome
+                     {BRIEF.outcome}
                   </span>
                   <p>{data.case_study.outcome}</p>
                </div>
