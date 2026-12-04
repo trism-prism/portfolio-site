@@ -786,18 +786,100 @@ html[data-mascot-leaving] [data-mascot-seat] {
    .hero-crystal,
    .intro-splash,
    .intro-front,
-   .filters,
+   .skip-link,
+   .lh-progress,
+   .annotations-layer,
+   .annotations-banner,
+   .news-filters,
+   .project-toolbar,
    .project-cover,
    .service-art,
    .project-card-actions,
-   .lh-fold,
-   [data-hide-print],
+   .hero-lockup-lines,
+   .lh-counter-shown,
+   .lh-pool,
+   .lit-rain,
+   .lh-rail,
+   .lh-card-art,
+   .lh-entry-side:has(> [aria-hidden="true"]:only-child),
+   .service-seen-in,
+   canvas,
    nav,
    footer,
    #contact,
    #achievements,
    button {
       display: none !important;
+   }
+
+   /* The hero is a screen tall for the intro; on paper it is a header. */
+   #hero {
+      min-height: 0 !important;
+      height: auto !important;
+   }
+
+   /* Scroll reveals that never ran (sections the reader never scrolled to)
+      still hold Motion's hidden inline styles: print them revealed. */
+   main [style*="opacity"],
+   main [style*="transform"],
+   main [style*="filter"] {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+   }
+
+   /* The name and the counters print as plain text: the lettering is drawn
+      for the screen, and a counter that never came into view reads 0. */
+   .hero-lockup .sr-only,
+   .lh-counter-real {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      overflow: visible !important;
+      clip: auto !important;
+      clip-path: none !important;
+      white-space: normal !important;
+   }
+
+   /* Closed disclosures print open. */
+   details:not([open])::details-content {
+      content-visibility: visible;
+      display: block;
+   }
+
+   /* Plain paper, also with Background graphics on. */
+   html,
+   body {
+      background: #ffffff !important;
+      print-color-adjust: economy;
+      -webkit-print-color-adjust: economy;
+   }
+
+   main *:not(.cal-cell, .cal-swatch),
+   main *::before,
+   main *::after {
+      background-color: transparent !important;
+      background-image: none !important;
+      border-image: none !important;
+   }
+
+   /* The heatmap is its colours. */
+   .cal-cell,
+   .cal-swatch {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+   }
+
+   /* The gaps between the structures are for the city; paper needs less. */
+   .lh-page-section {
+      padding: 12px 0 !important;
+   }
+
+   .section-header {
+      margin-bottom: 16px !important;
+      break-after: avoid;
+      page-break-after: avoid;
    }
 
    * {
@@ -832,7 +914,7 @@ html[data-mascot-leaving] [data-mascot-seat] {
       color: #111111 !important;
    }
 
-   a[href^="http"]::after {
+   a:not(.lh-plate)[href^="http"]::after {
       content: " (" attr(href) ")";
       font-size: 8.5pt;
       color: #333333 !important;

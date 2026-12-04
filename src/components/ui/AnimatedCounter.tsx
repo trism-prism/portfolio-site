@@ -102,19 +102,24 @@ const AnimatedCounter = ({
          className={inline ? "lh-tabular" : "lh-counter lh-tabular"}
          data-compact={compact || undefined}
       >
-         {prefix && <span>{prefix}</span>}
-         <span>{text}</span>
-         {suffix && (
-            <span
-               style={
-                  suffixIsAnnotation
-                     ? { fontSize: "0.5em", fontWeight: 600 }
-                     : undefined
-               }
-            >
-               {suffix}
-            </span>
-         )}
+         {/* The real value for screen readers and print; the count-up is
+             for the eye. */}
+         <span className="sr-only lh-counter-real">{String(value)}</span>
+         <span className="lh-counter-shown" aria-hidden="true">
+            {prefix && <span>{prefix}</span>}
+            <span>{text}</span>
+            {suffix && (
+               <span
+                  style={
+                     suffixIsAnnotation
+                        ? { fontSize: "0.5em", fontWeight: 600 }
+                        : undefined
+                  }
+               >
+                  {suffix}
+               </span>
+            )}
+         </span>
       </span>
    );
 };

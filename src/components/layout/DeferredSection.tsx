@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import {
    Suspense,
    startTransition,
@@ -97,6 +98,15 @@ const DeferredSection = ({
       if (shouldRender) return;
       return queueIdleMount(index, mount);
    }, [shouldRender, index, mount]);
+
+   // Printing builds every section still waiting, at once (final review H1).
+   useEffect(() => {
+      if (shouldRender) return;
+      // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- the browser takes the print snapshot right after beforeprint, so a deferred update would print the placeholder
+      const onPrint = () => flushSync(() => setNearViewport(true));
+      window.addEventListener("beforeprint", onPrint);
+      return () => window.removeEventListener("beforeprint", onPrint);
+   }, [shouldRender]);
 
    const placeholder = <SectionLoader label={label} loading={shouldRender} />;
 
