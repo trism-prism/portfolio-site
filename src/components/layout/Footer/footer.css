@@ -1,0 +1,232 @@
+/* ===== Footer: scene stage, end line, email, legal =====
+   Layout only: the colours and faces are lantern.css's (.lh-footer).
+   Imported by Footer.tsx, so it ships in the lazy footer chunk. The lantern
+   is the only scene (round 21). Measured: 525 px at 768 px and wider, 612 px
+   at 375 px (the placeholder in index.css holds them before the chunk
+   arrives). */
+.footer {
+   position: relative;
+   /* clear over the scene (300 px), where it rises out of Contact's wall
+      (the architecture, round 6: the ground floor's wall runs on down into
+      the arcade); the night below it */
+   background: linear-gradient(transparent 300px, var(--lh-abyss) 300px);
+}
+
+/* The scene fills this box. pan-y leaves vertical scrolling to the page;
+   pinch-zoom keeps zoom working over the picture. */
+/* The seamless join (spec 6.10, answer 5): the scene rises out of the
+   world over its top 96 px, so no horizontal line divides Contact from the
+   arches. */
+.footer-stage {
+   position: relative;
+   height: 300px;
+   overflow: hidden;
+   touch-action: pan-y pinch-zoom;
+   -webkit-mask-image: linear-gradient(transparent, black 96px);
+   mask-image: linear-gradient(transparent, black 96px);
+}
+
+.footer-scene {
+   position: absolute;
+   inset: 0;
+}
+
+/* Held hidden until the scene is ready (also inert): no hits. */
+.footer-scene[aria-hidden="true"] {
+   pointer-events: none;
+}
+
+.footer-body {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 12px;
+   max-width: 1152px;
+   margin: 0 auto;
+   padding: 6px 16px 16px;
+   text-align: center;
+}
+
+.footer-end-line {
+   font-size: 21px;
+   line-height: 1.12;
+   text-wrap: balance;
+}
+
+.footer-actions {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: center;
+   gap: 12px;
+   width: 100%;
+}
+
+.footer-email {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: center;
+   gap: 12px;
+}
+
+.footer-social {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+}
+
+/* Centred between the two fixed corner buttons (44 px squares 20 px from
+   the edges on phones, so 64 px each side, plus 3 px of air: from 360 px up
+   the copyright still fits on one line); on desktop the motion pill on the
+   left is wider. */
+.footer-legal {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 2px;
+   /* (was min(232px, 100vw - 134px): room for the corner controls, gone
+      below the flanks width since A6) */
+   max-width: 232px;
+   font-size: 11px;
+   line-height: 1.4;
+}
+
+.footer-legal p:first-child {
+   font-size: 11.5px;
+}
+
+/* The email action: the copy plate, then the mail plate beside the social
+   plates. On the narrowest phones the label steps down a size to fit. */
+@media (max-width: 399px) {
+   .lh-prism.lh-btn.footer-copy {
+      padding: 0 12px;
+      font-size: 13px;
+   }
+}
+
+/* The utility bar under the legal lines (spec 5.4): motion and Back to top. */
+.footer-utility {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+   margin-top: 8px;
+}
+
+@media (min-width: 768px) {
+   .footer-stage {
+      height: 360px;
+   }
+
+   .footer-body {
+      padding: 8px 24px 20px;
+   }
+
+   .footer-end-line {
+      font-size: clamp(21px, 2.6vw, 26px);
+   }
+
+   .footer-legal {
+      flex-flow: row wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0 14px;
+      max-width: none;
+      font-size: 12px;
+   }
+
+   .footer-legal p:first-child {
+      font-size: 12px;
+   }
+}
+
+.footer-cloister-sigil {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 22px;
+   height: 22px;
+   padding: 0;
+   border: 1px solid rgba(152, 174, 204, 0.24);
+   background: rgba(12, 17, 27, 0.56);
+   cursor: pointer;
+   transition:
+      border-color 0.2s ease,
+      opacity 0.2s ease;
+   opacity: 0.58;
+   vertical-align: middle;
+}
+
+/* A 24 px target (WCAG 2.5.8) around the 22 px stone, without moving it. */
+.footer-cloister-sigil::before {
+   content: "";
+   position: absolute;
+   inset: -2px;
+}
+
+.footer-cloister-sigil[aria-expanded="true"] {
+   opacity: 1;
+   border-color: color-mix(in srgb, var(--lh-lilac) 45%, transparent);
+}
+
+@media (hover: hover) {
+   .footer-cloister-sigil:hover {
+      opacity: 1;
+      border-color: color-mix(in srgb, var(--lh-lilac) 45%, transparent);
+   }
+}
+
+.footer-cloister-sigil:focus-visible {
+   outline: 2px solid var(--lh-lilac);
+   outline-offset: 2px;
+}
+
+.footer-cloister-glyph {
+   width: 6px;
+   height: 6px;
+   border: 1px solid rgba(209, 190, 251, 0.72);
+   transform: rotate(45deg);
+}
+
+.footer-cloister-card {
+   outline: none;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 6px;
+   max-width: 460px;
+   padding: 14px 18px;
+   border: 1px solid var(--lh-line-hi);
+   background: rgba(12, 17, 27, 0.88);
+}
+
+.footer-cloister-eyebrow {
+   font-family: var(--lh-mono);
+   font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+   color: var(--lh-lilac);
+}
+
+.footer-cloister-lead {
+   margin: 0;
+   font-size: 14px;
+   font-weight: 600;
+   color: var(--lh-ink);
+}
+
+.footer-cloister-notes {
+   margin: 0;
+   font-size: 12.5px;
+   line-height: 1.5;
+   color: var(--lh-muted);
+}
+
+.footer-cloister-close {
+   margin-top: 4px;
+   font-size: 11px;
+}

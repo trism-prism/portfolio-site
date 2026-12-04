@@ -1,0 +1,134 @@
+.service-grid {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 20px;
+}
+
+/* One ground for every diagram (spec 4.1): the inset well, the 12 px dot
+   grid, and one calm wash of the area's light behind its hub, stationary
+   (answer 9). Hover lifts the scene by about 15 %. */
+.service-art {
+   background:
+      radial-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1.4px) 0 0 / 12px
+         12px,
+      var(--lh-inset);
+}
+
+.service-art-light {
+   position: absolute;
+   inset: 0;
+   pointer-events: none;
+   background: radial-gradient(
+      circle at 50% 50%,
+      rgb(209 190 251 / 0.12),
+      transparent 60%
+   );
+}
+
+.service-card:has(:focus-visible) .service-art {
+   filter: brightness(1.15);
+}
+
+/* A tap is not a hover: touch keeps the scene as it was. */
+@media (hover: hover) and (pointer: fine) {
+   .service-card:hover .service-art {
+      filter: brightness(1.15);
+   }
+}
+
+.service-list {
+   display: flex;
+   flex-direction: column;
+   flex: 1;
+   gap: 6px;
+}
+
+.service-seen-in {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 6px 8px;
+   margin-top: 12px;
+   padding-top: 10px;
+   border-top: 1px solid var(--lh-line);
+}
+
+.service-seen-label {
+   font-family: var(--lh-mono);
+   font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--lh-muted);
+}
+
+.service-seen-chip {
+   display: inline-flex;
+   align-items: center;
+   gap: 5px;
+   padding: 3px 8px;
+   border: 1px solid var(--lh-line);
+   background: rgba(12, 17, 27, 0.72);
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 11px;
+   line-height: 1.2;
+   cursor: pointer;
+   transition:
+      border-color 0.15s ease,
+      color 0.15s ease;
+}
+
+@media (hover: hover) {
+   .service-seen-chip:hover {
+      border-color: color-mix(in srgb, var(--lh-lilac) 45%, transparent);
+      color: var(--lh-ink);
+   }
+}
+
+.service-seen-chip:focus-visible {
+   outline: 2px solid var(--lh-lilac);
+   outline-offset: 2px;
+}
+
+.service-seen-pip {
+   width: 5px;
+   height: 5px;
+   border-radius: 50%;
+   background: var(--lh-lilac);
+   flex-shrink: 0;
+}
+
+/* The lead card (first in services.json, the wide scene) spans
+   the first row at its own height, then three even rows of two that each
+   take the tallest card's height. The lead card's list runs in two columns
+   so it does not stretch across the row. */
+@media (min-width: 1024px) {
+   .service-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto;
+      grid-auto-rows: 1fr;
+   }
+
+   .service-grid > .service-card--lead {
+      grid-column: 1 / -1;
+   }
+
+   /* A card that would sit alone on its row spans it (PLAN-growth §3.3):
+      after the lead card the pairs start at the second card, so a lone
+      last card is an even one; with no lead card, an odd one. */
+   .service-grid
+      > .service-card--lead
+      ~ .service-card:last-child:nth-child(even),
+   .service-grid:not(:has(> .service-card--lead))
+      > .service-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+   }
+
+   .service-grid > .service-card--lead .service-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      column-gap: 32px;
+   }
+}

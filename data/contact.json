@@ -1,0 +1,34 @@
+{
+   "contact_options": [
+      {
+         "id": 1,
+         "icon": "MdOutlineEmail",
+         "title": "Email",
+         "value": "tristanjmorton@gmail.com",
+         "link": "mailto:tristanjmorton@gmail.com",
+         "message": "Email"
+      },
+      {
+         "id": 2,
+         "icon": "BsLinkedin",
+         "title": "LinkedIn",
+         "value": "tristan-morton",
+         "link": "https://www.linkedin.com/in/tristan-morton",
+         "message": "Connect"
+      },
+      {
+         "id": 3,
+         "icon": "FiGithub",
+         "title": "GitHub",
+         "value": "trism-prism",
+         "link": "https://github.com/trism-prism",
+         "message": "Follow"
+      }
+   ],
+   "email_config": {
+      "public_key": "5nWbuVxITPAR6c7b9",
+      "service_id": "service_r104fne",
+      "template_id": "template_1igytvg",
+      "validation_pattern": "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])$"
+   }
+}

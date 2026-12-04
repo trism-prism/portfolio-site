@@ -1,0 +1,37 @@
+[
+   {
+      "id": 1,
+      "key": "full-stack",
+      "title": "Full-Stack Projects",
+      "list": [
+         "React 19 and Next.js 16 frontends",
+         "ASP.NET Core, Spring Boot, FastAPI, and Node.js APIs with WebSockets",
+         "PostgreSQL, pgvector, and IndexedDB",
+         "Sign-in with rotating refresh tokens and OAuth"
+      ]
+   },
+   {
+      "id": 2,
+      "key": "agent-tooling",
+      "title": "AI Agents & Developer Tooling",
+      "list": [
+         "MCP tool servers and REST API integrations",
+         "Agent harnesses: CLAUDE.md, skills, hooks, and subagents",
+         "Multi-agent spec-driven workflows and guardrails",
+         "Retrieval-Augmented Generation (RAG)",
+         "Agentic data extraction and analysis"
+      ]
+   },
+   {
+      "id": 3,
+      "key": "data-analysis",
+      "title": "Data Analysis & Statistics",
+      "list": [
+         "ETL pipelines from public APIs and event feeds",
+         "Statistical modeling with pandas and statsmodels",
+         "Out-of-sample forecasting and calibration",
+         "Machine learning with scikit-learn and XGBoost",
+         "Anomaly detection with Streamlit dashboards"
+      ]
+   }
+]

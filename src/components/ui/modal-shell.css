@@ -1,0 +1,25 @@
+/* ===== The window shell's grab handle =====
+   Imported by ModalShell.tsx, so it ships in the lazy modal chunks. The
+   element is the 20 px touch strip; the 36 x 4 pill is drawn by ::before.
+   touch-action: none lets the pointer start a drag instead of a page scroll. */
+.sheet-handle {
+   position: relative;
+   flex-shrink: 0;
+   height: 20px;
+   cursor: grab;
+   touch-action: none;
+}
+
+.sheet-handle:active {
+   cursor: grabbing;
+}
+
+.sheet-handle::before {
+   content: "";
+   position: absolute;
+   top: 8px;
+   left: 50%;
+   width: 36px;
+   height: 4px;
+   margin-left: -18px;
+}

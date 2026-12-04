@@ -1,0 +1,84 @@
+{
+   "languages": [
+      "JavaScript",
+      "TypeScript",
+      "Python",
+      "C",
+      "C++",
+      "x86 Assembly",
+      "Bash",
+      "C#",
+      "Java",
+      "GDScript",
+      "HTML/CSS"
+   ],
+   "databases": ["SQL", "PostgreSQL", "SQLite", "IndexedDB"],
+   "frameworks": [
+      "React",
+      "Next.js",
+      "Node.js",
+      "ASP.NET Core",
+      "Spring Boot",
+      "FastAPI",
+      "Tailwind CSS"
+   ],
+   "libraries": [
+      "pandas",
+      "NumPy",
+      "scikit-learn",
+      "Matplotlib",
+      "statsmodels",
+      "XGBoost"
+   ],
+   "developer_tools": [
+      "Linux",
+      "KVM",
+      "QEMU",
+      "GCC",
+      "Make",
+      "Git",
+      "GitHub Actions",
+      "Docker",
+      "REST",
+      "GraphQL",
+      "OAuth 2.0",
+      "JWT",
+      "MCP",
+      "Cloudflare Workers",
+      "Jira",
+      "Power BI"
+   ],
+   "hero_stack": [
+      "TypeScript",
+      "Python",
+      "React",
+      "Next.js",
+      "PostgreSQL",
+      "Node.js",
+      "C",
+      "GitHub Actions",
+      "Docker",
+      "Linux",
+      "FastAPI",
+      "Spring Boot",
+      "scikit-learn",
+      "MCP"
+   ],
+   "categories": {
+      "languages": {
+         "label": "Languages"
+      },
+      "databases": {
+         "label": "Databases"
+      },
+      "frameworks": {
+         "label": "Frameworks"
+      },
+      "libraries": {
+         "label": "Libraries"
+      },
+      "developer_tools": {
+         "label": "Developer Tools"
+      }
+   }
+}

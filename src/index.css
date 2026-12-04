@@ -1,0 +1,1020 @@
+@import "tailwindcss";
+@import "./styles/lantern.css";
+@import "./styles/world-effects.css";
+
+/* ===== Base Theme and Shared Tokens ===== */
+@theme {
+   --font-sans:
+      "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next",
+      system-ui, -apple-system, sans-serif;
+   --font-mono:
+      "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+   --font-accent: "Young Serif", Georgia, serif;
+   --font-display: "Young Serif", Georgia, serif;
+
+   --color-bg-primary: #0b1012;
+   --color-bg-card: #0e1417;
+   --color-border: #1d2529;
+   --color-border-hover: #2b353a;
+
+   --color-text-primary: #f4f6f7;
+   --color-text-secondary: #9ca9b0;
+   /* Same grey as TEXT_MUTED in theme.ts: 6.4:1 on bg-primary (WCAG 4.5:1). */
+   --color-text-muted: #8a97a0;
+
+   --color-accent-blue: #2563eb;
+   --color-accent-blue-light: #60a5fa;
+   --color-accent-sky: #38bdf8;
+
+   /* Easing curves; cinematic and standard match EASING in theme.ts. Named
+      so they sit beside Tailwind ease-in, ease-out and ease-in-out instead of
+      replacing them. */
+   --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+   /* Symmetric in-out for the intro signature stroke */
+   --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* RGB channel tokens -- use with rgb(var(--ch-*) / <alpha>) */
+:root {
+   --ch-red: 239 68 68;
+   --ch-white: 255 255 255;
+   --ch-text: 244 246 247;
+   --ch-bg: 11 16 18;
+   --ch-card: 14 20 23;
+}
+
+/* ===== Base Reset =====
+   Must stay inside the base layer. Unlayered CSS beats every cascade layer, so
+   an unlayered universal padding reset silently nullified all Tailwind padding
+   and margin utilities, which sit in the utilities layer. Tailwind preflight
+   does the same reset inside the base layer; this mirrors it. (The old
+   rule against apostrophes, backticks and braces in comments here no longer
+   holds: Tailwind 4.3 and the Vite 8 build take them, checked 2026-12-03.) */
+@layer base {
+   *,
+   *::before,
+   *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+   }
+}
+
+html {
+   color-scheme: dark;
+   /* Lenis owns smooth scrolling; CSS smooth here would double-drive programmatic
+      scrolls (scrollIntoView) and fight it. Keep auto. */
+   scroll-behavior: auto;
+   /* Below-fold reveal variants park elements at translateX(+-120px) until they
+      animate in; clip so that never widens the page on phones. */
+   overflow-x: clip;
+   /* Stop iOS rubber-band and Android scroll chaining at the page extremes.
+      This must live on the root, which owns the viewport scroller. On body it
+      made body a scroll container that can never scroll, and with chaining
+      forbidden every wheel and touch delta died there; Lenis hid that by
+      driving the wheel itself, so Reduced mode (native scrolling) could not
+      scroll at all. */
+   overscroll-behavior-y: none;
+   -webkit-font-smoothing: antialiased;
+   -moz-osx-font-smoothing: grayscale;
+   /* Keeps the page still when useScrollLock hides the root scrollbar. */
+   scrollbar-gutter: stable;
+   font-optical-sizing: auto;
+}
+
+p {
+   text-wrap: pretty;
+}
+
+body {
+   background-color: transparent;
+   /* clip, not hidden: hidden would turn body into a scroll container again
+      (overflow-y auto) and re-break wheel scrolling. clip only clips. */
+   overflow-x: clip;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+   width: 6px;
+}
+
+::-webkit-scrollbar-track {
+   background: rgb(var(--ch-bg) / 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+   background: rgb(var(--ch-white) / 0.15);
+   border-radius: 3px;
+}
+
+@media (hover: hover) {
+   ::-webkit-scrollbar-thumb:hover {
+      background: rgb(var(--ch-white) / 0.3);
+   }
+}
+
+/* Selection */
+/* The lantern's lilac, as the light catches a selection. */
+::selection {
+   background-color: color-mix(in srgb, var(--lh-lilac) 38%, transparent);
+   color: var(--lh-text);
+}
+
+/* Navigation focuses landmarks for orientation, without framing the whole page. */
+:is(section, main)[tabindex="-1"]:focus {
+   outline: none;
+}
+
+/* Skip to content -- visible only when focused (WCAG 2.4.1 Bypass Blocks) */
+.skip-link {
+   position: fixed;
+   top: 8px;
+   left: 8px;
+   z-index: 1000;
+   padding: 10px 18px;
+   border-radius: 8px;
+   background: var(--color-bg-card);
+   color: var(--color-text-primary);
+   border: 1px solid rgb(var(--ch-white) / 0.12);
+   font-size: 0.875rem;
+   font-weight: 600;
+   transform: translateY(-150%);
+   transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+   transform: translateY(0);
+}
+
+/* Links */
+a {
+   color: inherit;
+   text-decoration: none;
+}
+
+/* Images */
+img {
+   max-width: 100%;
+   height: auto;
+   display: block;
+}
+
+/* ===== Keyframes ===== */
+/* Skeleton shimmer: slides the .skeleton band layer four boxes left. */
+@keyframes shimmer {
+   to {
+      transform: translateX(-80%);
+   }
+}
+
+@keyframes scroll-hint {
+   0% {
+      opacity: 0;
+      transform: translateY(0);
+   }
+   30% {
+      opacity: 1;
+   }
+   100% {
+      opacity: 0;
+      transform: translateY(12px);
+   }
+}
+
+@keyframes spin {
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+/* ===== Animation Utilities ===== */
+.animate-scroll-hint {
+   animation: scroll-hint 1.8s ease-in-out infinite;
+}
+
+/* usePauseOffscreen marks a host that left the viewport. Its CSS loops hold
+   their frame until it returns; important so it beats inline animations. */
+[data-offscreen],
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+   animation-play-state: paused !important;
+}
+
+/* Except the scroll-driven ones: they cost nothing off screen and must
+   follow the scroll, or a jump (End, a deep link) lands with them stale. */
+:is(.project-cover, .lh-rail-fill-scroll):is(
+   [data-offscreen],
+   [data-offscreen] *
+) {
+   animation-play-state: running !important;
+}
+
+/* The three timing overrides stay important: they must beat inline styles
+   (the contact spinner animation, NavBar, Toast and Projects transitions)
+   and more specific component rules. Nothing sets a smooth scroll-behavior,
+   so that one needs no force. */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+   scroll-behavior: auto;
+   animation-duration: 0.01ms !important;
+   animation-iteration-count: 1 !important;
+   transition-duration: 0.01ms !important;
+}
+
+html[data-motion="reduced"] :is(a, button) .action-arrow {
+   transform: none;
+}
+
+/* ===== Display Headings (Young Serif) ===== */
+.display-heading {
+   font-family: var(--font-display);
+   font-weight: 720;
+   letter-spacing: -0.035em;
+   text-wrap: balance;
+}
+
+/* One italic serif word per headline, in the accent blue. Marked in data with
+   *asterisks* and rendered by AccentText. */
+.accent-serif {
+   font-family: var(--font-accent);
+   font-style: italic;
+   font-weight: 400;
+   font-size: 1.08em;
+   letter-spacing: -0.01em;
+   color: var(--color-accent-blue-light);
+   padding-inline-end: 0.04em;
+}
+
+/* ===== Hero name lockup (style spec D-20) =====
+   The name in Young Serif, stacked: the first line left, the second 0.82em
+   to its right, with the lantern as the dot of the first i. It never moves.
+   During the intro it sits above the night (z 101 over the splash at 100),
+   which needs the hero column to drop its own stacking context while the
+   intro runs. */
+.hero-lockup {
+   position: relative;
+   display: block;
+   font-family: "Young Serif", Georgia, serif;
+   font-weight: 400;
+   font-size: clamp(3.5rem, 1.6rem + 6vw, 8rem);
+   line-height: 0.98;
+   letter-spacing: 0;
+   color: #ebe4d6;
+   white-space: nowrap;
+}
+
+/* Phones: the name takes the width it has (about 330px of 352 at 400px). */
+@media (max-width: 639px) {
+   .hero-lockup {
+      font-size: min(18vw, 5rem);
+   }
+}
+
+.hero-lockup-lines {
+   display: grid;
+   justify-items: start;
+   text-align: left;
+}
+
+/* The padding keeps every glyph inside its own box, so the lighting
+   gradient (background-clip text) never trims an overshoot; the negative
+   margin gives the space back. */
+.hero-lockup-line {
+   display: block;
+   padding: 0.12em 0.04em;
+   margin: -0.12em -0.04em;
+}
+
+.hero-lockup-last {
+   padding-left: calc(0.82em + 0.04em);
+}
+
+.hero-lockup-line.is-lighting {
+   color: transparent;
+   -webkit-background-clip: text;
+   background-clip: text;
+   background-repeat: no-repeat;
+}
+
+.hero-lockup-i {
+   position: relative;
+}
+
+.hero-lockup-mark {
+   display: inline-block;
+   width: 0;
+   height: 0;
+   vertical-align: baseline;
+}
+
+.hero-lockup-lantern {
+   position: absolute;
+   left: 0;
+   top: 0;
+   pointer-events: none;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+/* Unlit until the lantern catches: half seen on the night. */
+
+/* The mascot on the hero (intro rounds 3 and 4, HeroMascot.tsx): placed and
+   sized by script on the ground or on the T, raised above the night while the
+   intro runs. */
+.hero-mascot {
+   position: absolute;
+   left: 0;
+   top: 0;
+   z-index: 10;
+   pointer-events: none;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   visibility: hidden;
+}
+
+.hero-mascot[data-ready] {
+   visibility: visible;
+}
+
+/* ===== Section headings (spec 2.2, 3.2; answer 7) ===== */
+/* --ledge-w: the rule's ledge, whose middle the mascot's perch hangs from. */
+.section-header {
+   --ledge-w: 112px;
+   margin: 0 auto clamp(32px, 4vw, 48px);
+   text-align: left;
+}
+
+.section-header-eyebrow {
+   display: flex;
+   align-items: baseline;
+   gap: 10px;
+   margin-bottom: 12px;
+   font-family: var(--lh-mono);
+   font-size: 13px;
+   letter-spacing: 0.02em;
+   line-height: 1.4;
+   font-variant-numeric: tabular-nums;
+}
+
+.section-header-number {
+   flex: none;
+   white-space: nowrap;
+}
+
+/* Above the balcony (its art reaches up behind the heading row), so the
+   companion is never covered by it (round 3). */
+.section-header-heading {
+   position: relative;
+   z-index: 2;
+   display: flex;
+   align-items: flex-end;
+   gap: 16px;
+}
+
+.section-header-heading h2 {
+   min-width: 0;
+   /* clip (not hidden) keeps the title slide-up mask; the span carries 0.1em
+      of bottom padding so descenders stay inside it. */
+   overflow: clip;
+   font-size: var(--fs-h2);
+   line-height: 1.08;
+   letter-spacing: -0.015em;
+   text-wrap: balance;
+}
+
+/* A structure's lights (SectionArch): under each lantern a glow falling
+   on what is below it, flickering. */
+.bridge-glow {
+   position: absolute;
+   width: 360px;
+   height: 300px;
+   transform: translate(-50%, -30%);
+   background: radial-gradient(
+      ellipse at 50% 30%,
+      rgb(4 198 243 / 0.075) 0,
+      rgb(172 103 244 / 0.04) 32%,
+      rgb(172 103 244 / 0.014) 55%,
+      transparent 72%
+   );
+   animation: world-flicker 5.7s steps(1, end) infinite;
+}
+
+html[data-motion="reduced"] .bridge-glow {
+   animation: none;
+}
+
+@media (max-width: 767px) {
+   .section-header {
+      --ledge-w: 88px;
+   }
+
+   /* The title wraps left of the companion (answer 7). */
+   .section-header-heading h2 {
+      max-width: calc(100% - 96px);
+   }
+}
+
+.hero-role {
+   max-width: 100%;
+   text-wrap: balance;
+}
+
+.mobile-nav-link {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   min-height: 48px;
+   padding: 12px 16px;
+   border: 0;
+   border-radius: 10px;
+   background: transparent;
+   color: var(--color-text-secondary);
+   font-size: 14px;
+   font-weight: 500;
+   text-align: left;
+   cursor: pointer;
+   transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+}
+
+.mobile-nav-link:focus-visible,
+.mobile-nav-link[aria-current="location"] {
+   background: rgb(var(--ch-white) / 0.08);
+   color: var(--color-text-primary);
+}
+
+@media (hover: hover) {
+   .mobile-nav-link:hover {
+      background: rgb(var(--ch-white) / 0.08);
+      color: var(--color-text-primary);
+   }
+}
+
+/* ===== Project cards ===== */
+/* The cover's transition (ProjectCover); the Lantern cards don't zoom it. */
+.project-cover-img {
+   transition: transform 0.6s var(--ease-cinematic);
+}
+
+/* Timeline spine list: the rail lives in a 0px first column that spans all rows
+   but the last, so every card must be pinned to the second column (inline
+   grid-column on the spine item wins over this rule). */
+.timeline-spine-list > * {
+   grid-column: 2;
+   min-width: 0;
+}
+
+/* ===== The travelling mascot's heading places (Mascot.tsx) ===== */
+/* An anchor at the right end of the rule's top edge; the frame's box and the
+   canvas (with room for the spell) hang from it, sized and offset by script. */
+.mascot-perch {
+   position: absolute;
+   top: 0;
+   right: calc(var(--ledge-w) / 2);
+   width: 0;
+   height: 0;
+   pointer-events: none;
+}
+
+.mascot-frame,
+.mascot-canvas {
+   position: absolute;
+   max-width: none;
+}
+
+.mascot-canvas {
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   visibility: hidden;
+}
+
+.mascot-canvas[data-shown] {
+   visibility: visible;
+}
+
+/* The footer's figure while the travelling one is still vanishing: never two. */
+html[data-mascot-leaving] [data-mascot-seat] {
+   visibility: hidden;
+}
+
+/* ===== Section Alternating Backgrounds (flattened -- one canvas) ===== */
+.section-dark,
+.section-darker {
+   background: transparent;
+}
+
+/* ===== Text actions and disclosures ===== */
+.text-action {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+   min-height: 44px;
+   padding: 8px 0;
+   border: 0;
+   border-radius: 6px;
+   background: transparent;
+   color: var(--action-accent, var(--color-accent-blue-light));
+   font-size: 13px;
+   font-weight: 600;
+   line-height: 1.5;
+   text-decoration: none;
+   text-underline-offset: 5px;
+   cursor: pointer;
+}
+
+.text-action:focus-visible {
+   text-decoration: underline;
+}
+
+@media (hover: hover) {
+   .text-action:hover {
+      text-decoration: underline;
+   }
+}
+
+.action-arrow {
+   flex-shrink: 0;
+   transition: transform 0.2s var(--ease-cinematic);
+}
+
+:is(a, button):focus-visible .action-arrow {
+   transform: translateX(3px);
+}
+
+:is(a, button):focus-visible .action-arrow--external {
+   transform: translate(2px, -2px);
+}
+
+@media (hover: hover) {
+   :is(a, button):hover .action-arrow {
+      transform: translateX(3px);
+   }
+
+   :is(a, button):hover .action-arrow--external {
+      transform: translate(2px, -2px);
+   }
+}
+
+.disclosure > summary {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   min-height: 44px;
+   padding: 10px 12px;
+   border: 1px solid var(--color-border);
+   border-radius: 10px;
+   background: rgb(var(--ch-white) / 0.02);
+   color: var(--color-text-secondary);
+   font-size: 13px;
+   font-weight: 600;
+   line-height: 1.5;
+   list-style: none;
+   cursor: pointer;
+   transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+}
+
+.disclosure > summary::-webkit-details-marker {
+   display: none;
+}
+
+.disclosure-label {
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+}
+
+.disclosure-label > svg,
+.disclosure-chevron {
+   flex-shrink: 0;
+   color: var(--disclosure-accent);
+}
+
+.disclosure > summary:focus-visible,
+.disclosure[open] > summary {
+   border-color: color-mix(in srgb, var(--disclosure-accent) 35%, transparent);
+   background: color-mix(in srgb, var(--disclosure-accent) 6%, transparent);
+   color: var(--color-text-primary);
+}
+
+@media (hover: hover) {
+   .disclosure > summary:hover {
+      border-color: color-mix(
+         in srgb,
+         var(--disclosure-accent) 35%,
+         transparent
+      );
+      background: color-mix(in srgb, var(--disclosure-accent) 6%, transparent);
+      color: var(--color-text-primary);
+   }
+}
+
+.disclosure-chevron {
+   transition: transform 0.2s var(--ease-cinematic);
+}
+
+.disclosure[open] > summary .disclosure-chevron {
+   transform: rotate(180deg);
+}
+
+.disclosure-content {
+   padding: 12px 2px 0;
+}
+
+.disclosure[open] > .disclosure-content {
+   animation: disclosure-enter 0.24s var(--ease-cinematic);
+}
+
+@keyframes disclosure-enter {
+   from {
+      opacity: 0;
+      transform: translateY(-6px);
+   }
+   to {
+      opacity: 1;
+      transform: translateY(0);
+   }
+}
+
+/* ===== Tag / Badge ===== */
+.tag {
+   display: inline-flex;
+   align-items: center;
+   gap: 4px;
+   font-family: var(--font-mono);
+   font-size: 0.75rem;
+   padding: 4px 10px;
+   border-radius: 6px;
+   transition:
+      background 0.25s ease,
+      border-color 0.25s ease;
+}
+
+/* ===== Nav "More" menu (NavMoreMenu.tsx) ===== */
+.nav-more-item {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+   width: 100%;
+   padding: 10px 12px;
+   border: none;
+   border-radius: 10px;
+   background: transparent;
+   text-align: left;
+   cursor: pointer;
+   transition:
+      background-color 0.15s ease,
+      transform 0.12s ease;
+}
+
+.nav-more-item__label {
+   font-size: 14px;
+   font-weight: 600;
+}
+
+.nav-more-item__blurb {
+   font-size: 12px;
+   line-height: 1.4;
+}
+
+.nav-more-item.is-active {
+   background: rgb(var(--ch-white) / 0.06);
+}
+
+.nav-more-item:active {
+   transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .nav-more-item:hover {
+      background: rgb(var(--ch-white) / 0.05);
+   }
+}
+
+/* ===== Skeleton Loading =====
+   The band rides a layer moved by transform alone, so the loop stays on the
+   compositor instead of repainting the background every frame. The layer is
+   five boxes wide with the gradient tiled every two boxes; sliding it four
+   boxes left per cycle (keyframes shimmer) draws the same sweep the old
+   background-position loop did. Reduced freezes it with every animation. */
+.skeleton {
+   position: relative;
+   overflow: hidden;
+   border-radius: 8px;
+}
+
+.skeleton::after {
+   content: "";
+   position: absolute;
+   top: 0;
+   bottom: 0;
+   left: 0;
+   width: 500%;
+   background: linear-gradient(
+      90deg,
+      rgb(var(--ch-white) / 0.03) 25%,
+      rgb(var(--ch-white) / 0.06) 50%,
+      rgb(var(--ch-white) / 0.03) 75%
+   );
+   background-size: 40% 100%;
+   animation: shimmer 1.5s ease-in-out infinite;
+   pointer-events: none;
+}
+
+/* ===== Footer placeholder =====
+   Holds the footer height (Footer/footer.css, measured at 375 and 1024 px)
+   until its lazy chunk arrives, so a deep link to the last section lands
+   where it will stay. */
+/* The footer's resting height, measured 2026-12-03 with the cloister sigil
+   (final review M12): 624 px under 340 px wide, 568 to 559, 512 from 560,
+   565 from 768. Re-measure when the footer changes. */
+.footer-placeholder {
+   min-height: 568px;
+}
+
+@media (max-width: 339px) {
+   .footer-placeholder {
+      min-height: 624px;
+   }
+}
+
+@media (min-width: 560px) {
+   .footer-placeholder {
+      min-height: 512px;
+   }
+}
+
+@media (min-width: 768px) {
+   .footer-placeholder {
+      min-height: 565px;
+   }
+}
+
+/* ===== Print Resume Mode =====
+   Recruiter Snapshot: preserves Hero identity, About, Experience, Education,
+   Featured Projects, and Focus Areas on light paper while hiding chrome. */
+@media print {
+   @page {
+      margin: 14mm;
+   }
+
+   html {
+      color-scheme: light;
+   }
+
+   body {
+      background: white !important;
+      color: #111111 !important;
+      font-size: 10.5pt;
+      line-height: 1.45;
+   }
+
+   .world,
+   .arch-cap,
+   .arch-bays,
+   .arch-lights,
+   .arch-perch,
+   .hero-mascot,
+   .hero-crystal,
+   .intro-splash,
+   .intro-front,
+   .skip-link,
+   .lh-progress,
+   .annotations-layer,
+   .annotations-banner,
+   .news-filters,
+   .project-toolbar,
+   .project-cover,
+   .service-art,
+   .project-card-actions,
+   .hero-lockup-lines,
+   .lh-counter-shown,
+   .lh-pool,
+   .lit-rain,
+   .lh-rail,
+   .lh-card-art,
+   .lh-entry-side:has(> [aria-hidden="true"]:only-child),
+   .service-seen-in,
+   canvas,
+   nav,
+   footer,
+   #contact,
+   #achievements,
+   button {
+      display: none !important;
+   }
+
+   /* The hero is a screen tall for the intro; on paper it is a header. */
+   #hero {
+      min-height: 0 !important;
+      height: auto !important;
+   }
+
+   /* Scroll reveals that never ran (sections the reader never scrolled to)
+      still hold Motion's hidden inline styles: print them revealed. */
+   main [style*="opacity"],
+   main [style*="transform"],
+   main [style*="filter"] {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+   }
+
+   /* The name and the counters print as plain text: the lettering is drawn
+      for the screen, and a counter that never came into view reads 0. */
+   .hero-lockup .sr-only,
+   .lh-counter-real {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      overflow: visible !important;
+      clip: auto !important;
+      clip-path: none !important;
+      white-space: normal !important;
+   }
+
+   /* Closed disclosures print open. */
+   details:not([open])::details-content {
+      content-visibility: visible;
+      display: block;
+   }
+
+   /* Plain paper, also with Background graphics on. */
+   html,
+   body {
+      background: #ffffff !important;
+      print-color-adjust: economy;
+      -webkit-print-color-adjust: economy;
+   }
+
+   main *:not(.cal-cell, .cal-swatch),
+   main *::before,
+   main *::after {
+      background-color: transparent !important;
+      background-image: none !important;
+      border-image: none !important;
+   }
+
+   /* The heatmap is its colours. */
+   .cal-cell,
+   .cal-swatch {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+   }
+
+   /* The gaps between the structures are for the city; paper needs less. */
+   .lh-page-section {
+      padding: 12px 0 !important;
+   }
+
+   .section-header {
+      margin-bottom: 16px !important;
+      break-after: avoid;
+      page-break-after: avoid;
+   }
+
+   * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+      color: #111111 !important;
+      transition: none !important;
+      animation: none !important;
+   }
+
+   .lh-plate,
+   .project-spotlight-outcome {
+      background: #ffffff !important;
+      border: 1px solid #cccccc !important;
+      page-break-inside: avoid;
+      break-inside: avoid;
+   }
+
+   .section-dark,
+   .section-darker {
+      background: none !important;
+      padding: 14px 0 !important;
+   }
+
+   h1,
+   h2,
+   h3,
+   h4,
+   h5,
+   h6 {
+      page-break-after: avoid;
+      color: #111111 !important;
+   }
+
+   a:not(.lh-plate)[href^="http"]::after {
+      content: " (" attr(href) ")";
+      font-size: 8.5pt;
+      color: #333333 !important;
+   }
+
+   .tag,
+   .lh-tag {
+      border: 1px solid #cccccc !important;
+      color: #333333 !important;
+      background: #f9f9f9 !important;
+   }
+}
+
+/* Press feedback for touch: hover is gated to fine pointers, so taps need
+   their own response. */
+:is(
+   .annotation-icon-btn,
+   .annotations-banner-btn,
+   .cv-view-toggle button
+):active {
+   transform: scale(0.97);
+   transition-duration: 0.1s;
+}
+
+/* ===== The intro (Lantern Hours, style spec D-17; back by Tristan's
+   request, 2026-12-01) =====
+   One full-viewport canvas on the site's pixel grid (lanternIntro.ts). It
+   is short, so nothing skips it. The canvas paints its own night; the
+   revealed pool shows the page beneath. The name and the companion are
+   raised above the night while it runs. */
+html.intro-active .hero-content {
+   z-index: auto;
+}
+
+html.intro-active .hero-lockup {
+   z-index: 101;
+}
+
+html.intro-active .hero-lockup:not([data-ready]) {
+   visibility: hidden;
+}
+
+/* Unlit until the lantern catches: half seen on the night. */
+html.intro-active .hero-lockup-line:not(.is-lighting) {
+   color: #1b2030;
+}
+
+html.intro-active .hero-mascot {
+   z-index: 101;
+}
+
+/* The ledge Facet stands on at its home (HeroMascot.tsx): above the night
+   while the intro runs, but unlit until the light reaches it. */
+.hero-crystal {
+   position: absolute;
+   pointer-events: none;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+.hero-crystal[hidden] {
+   display: none;
+}
+
+/* In the night the crystal keeps some of its own glow: it is Facet's
+   magic, not stone waiting for the lantern. */
+html.intro-active .hero-crystal {
+   z-index: 101;
+   filter: brightness(0.72) saturate(0.85);
+}
+
+.intro-splash {
+   position: fixed;
+   inset: 0;
+   z-index: 100;
+   /* Night while the name face loads; the canvas takes over once it draws. */
+   background: #0a0f1a;
+}
+
+.intro-splash.is-drawing {
+   background: transparent;
+}
+
+.intro-canvas {
+   position: absolute;
+   inset: 0;
+   display: block;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+/* The spell in flight: over the name (101) and the companion, so it passes
+   in front of the letters on its way to the lantern. */
+.intro-front {
+   position: fixed;
+   left: 0;
+   top: 0;
+   z-index: 102;
+   display: block;
+   pointer-events: none;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}

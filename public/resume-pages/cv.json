@@ -1,0 +1,279 @@
+{
+   "version": "59f78ff",
+   "updated": "2026-12-03",
+   "header": {
+      "name": "Tristan Morton",
+      "tagline": ["Leesburg, VA (willing to relocate)"],
+      "links": [
+         [
+            {
+               "t": "a",
+               "href": "mailto:tristanjmorton@gmail.com",
+               "c": ["tristanjmorton@gmail.com"]
+            }
+         ],
+         [
+            {
+               "t": "a",
+               "href": "https://tristanmorton.com",
+               "c": ["tristanmorton.com"]
+            }
+         ],
+         [
+            {
+               "t": "a",
+               "href": "https://linkedin.com/in/tristan-morton",
+               "c": ["linkedin.com/in/tristan-morton"]
+            }
+         ],
+         [
+            {
+               "t": "a",
+               "href": "https://github.com/trism-prism",
+               "c": ["github.com/trism-prism"]
+            }
+         ]
+      ]
+   },
+   "sections": [
+      {
+         "title": "Education",
+         "blocks": [
+            {
+               "t": "entry",
+               "title": ["James Madison University"],
+               "subtitle": ["B.B.A. in Computer Information Systems"],
+               "date": ["Expected Dec 2027"],
+               "meta": [],
+               "items": []
+            },
+            {
+               "t": "entry",
+               "title": ["Northern Virginia Community College"],
+               "subtitle": ["Dean's List, Scholar Honoree"],
+               "date": ["Aug 2023 – May 2024"],
+               "meta": [],
+               "items": []
+            }
+         ]
+      },
+      {
+         "title": "Experience",
+         "blocks": [
+            {
+               "t": "entry",
+               "title": ["QA & Product Associate"],
+               "subtitle": ["Formwork – Remote"],
+               "date": ["Dec 2026 – Present"],
+               "meta": [],
+               "items": [
+                  {
+                     "text": [
+                        "Own QA for the V1 release of a proprietary multi-tenant project management platform, testing changes across roles and tenant data isolation and escalating Urgent bugs where one role could see another's data"
+                     ],
+                     "sub": []
+                  },
+                  {
+                     "text": [
+                        "Built a Playwright and Claude-driven QA workspace with persona sign-in, a case queue and a bug ledger to work through a 2,100-case regression suite across roles and browsers"
+                     ],
+                     "sub": []
+                  }
+               ]
+            },
+            {
+               "t": "entry",
+               "title": ["Software Engineering & AI Systems Intern"],
+               "subtitle": ["Formwork – Remote"],
+               "date": ["Sep 2026 – Dec 2026"],
+               "meta": [],
+               "items": [
+                  {
+                     "text": [
+                        "Integrated a custom AI agent over MCP into the platform, writing tool definitions and REST connections and testing accuracy pre-launch for a general contracting client"
+                     ],
+                     "sub": []
+                  },
+                  {
+                     "text": [
+                        "Executed a 500+ test-case QA pass and authored 100+ Linear tickets, diagnosing a JWT auth-caching bug in the Next.js frontend where persisted tokens overwrote active sessions, unblocking a ~490-case Financials test run"
+                     ],
+                     "sub": []
+                  },
+                  {
+                     "text": [
+                        "Implemented search filtering across Next.js/React and Spring Boot/PostgreSQL modules, shipped to production, and helped audit Liquibase migrations through CI/CD linting on a GitHub Actions pipeline shared with 7 engineers that releases about 3 times a week"
+                     ],
+                     "sub": []
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "title": "Projects",
+         "blocks": [
+            {
+               "t": "entry",
+               "title": ["2D Visibility & Lighting Engine"],
+               "subtitle": [],
+               "date": [
+                  {
+                     "t": "a",
+                     "href": "https://github.com/trism-prism/2d-visibility-engine",
+                     "c": ["github.com/trism-prism/2d-visibility-engine"]
+                  }
+               ],
+               "meta": [],
+               "items": [
+                  {
+                     "text": [
+                        "Built a C++ point-light visibility engine with an Amanatides-Woo grid ray walk that speeds queries 1.5x on 250-wall clustered scenes to 127x on 4,000-wall mazes, bit-identical to brute force, validated by 60 test cases"
+                     ],
+                     "sub": []
+                  },
+                  {
+                     "text": [
+                        "Diagnosed a shadow bug where rounded side tests dropped a wall corner, shrinking the lit area from 0.765 to 0.465, and replaced them with one exact-fallback orientation predicate"
+                     ],
+                     "sub": []
+                  }
+               ]
+            },
+            {
+               "t": "entry",
+               "title": ["Kiln"],
+               "subtitle": [],
+               "date": [
+                  {
+                     "t": "a",
+                     "href": "https://github.com/trism-prism/kiln",
+                     "c": ["github.com/trism-prism/kiln"]
+                  }
+               ],
+               "meta": [],
+               "items": [
+                  {
+                     "text": [
+                        "Built and deployed an offline-first study-planner PWA with React, Vite and Dexie, used by live users, with a deterministic scheduler that places tasks within per-weekday time budgets and dependencies and binary-searches how many lower-priority tasks to defer to meet a deadline"
+                     ],
+                     "sub": []
+                  },
+                  {
+                     "text": [
+                        "Implemented end-to-end encrypted, account-free sync on Cloudflare Workers with per-record AES-GCM and last-write-wins merge, so the server stores only ciphertext, behind an origin allowlist, size caps and per-IP rate limits"
+                     ],
+                     "sub": []
+                  }
+               ]
+            },
+            {
+               "t": "entry",
+               "title": ["GengaRate"],
+               "subtitle": [],
+               "date": [
+                  {
+                     "t": "a",
+                     "href": "https://github.com/trism-prism/anime-rating-platform",
+                     "c": ["github.com/trism-prism/anime-rating-platform"]
+                  }
+               ],
+               "meta": [],
+               "items": [
+                  {
+                     "text": [
+                        "Deployed an anime and manga rating site on React, ASP.NET Core and PostgreSQL with live users, importing 1,600+ titles from the AniList GraphQL API with Retry-After backoff, upserts and a Postgres advisory lock"
+                     ],
+                     "sub": []
+                  },
+                  {
+                     "text": [
+                        "Implemented auth with ASP.NET Core Identity, JWT and Google OAuth, with rotating hashed refresh tokens that end sessions on reuse, email verification, lockout and breached-password checks"
+                     ],
+                     "sub": []
+                  },
+                  {
+                     "text": [
+                        "Implemented 322 xUnit tests that run on every pull request in GitHub Actions against a PostgreSQL service, including suites for partial indexes, constraints and advisory locks"
+                     ],
+                     "sub": []
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "title": "Research & Independent Work",
+         "blocks": [
+            {
+               "t": "entry",
+               "title": [
+                  "Predicting College Football Upsets: A Statistical Study"
+               ],
+               "subtitle": [],
+               "date": [],
+               "meta": [],
+               "items": [
+                  {
+                     "text": [
+                        "Built an ETL pipeline for the CollegeFootballData API whose integrity audit caught a filter bug leaking FBS-vs-FCS games into 13.1% of records, inflating the measured Brier skill score from 27% to 32%"
+                     ],
+                     "sub": []
+                  },
+                  {
+                     "text": [
+                        "Prevented a look-ahead leak by using prior-season team ratings as pregame inputs, and quantified it with a controlled rerun showing a false 38% Brier skill score versus an honest 27%"
+                     ],
+                     "sub": []
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "title": "Skills",
+         "blocks": [
+            {
+               "t": "rows",
+               "rows": [
+                  [
+                     {
+                        "t": "b",
+                        "c": ["Languages:"]
+                     },
+                     " JavaScript/TypeScript, Python, C/C++, C#, Java, HTML/CSS"
+                  ],
+                  [
+                     {
+                        "t": "b",
+                        "c": ["Databases:"]
+                     },
+                     " SQL, PostgreSQL, SQLite, IndexedDB"
+                  ],
+                  [
+                     {
+                        "t": "b",
+                        "c": ["Frameworks:"]
+                     },
+                     " React, Next.js, Node.js, ASP.NET Core, Spring Boot, FastAPI, Tailwind CSS"
+                  ],
+                  [
+                     {
+                        "t": "b",
+                        "c": ["Libraries:"]
+                     },
+                     " pandas, NumPy, scikit-learn, Matplotlib, statsmodels"
+                  ],
+                  [
+                     {
+                        "t": "b",
+                        "c": ["Developer Tools:"]
+                     },
+                     " Git, GitHub Actions, Docker, REST, GraphQL, OAuth 2.0, JWT, MCP, Cloudflare Workers, Jira, Power BI"
+                  ]
+               ]
+            }
+         ]
+      }
+   ]
+}

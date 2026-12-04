@@ -1,0 +1,47 @@
+{
+   "certifications": [],
+   "learning_badges": [],
+   "achievements": [],
+   "coding_platform_stats": {
+      "github": {
+         "username": "trism-prism",
+         "url": "https://github.com/trism-prism",
+         "contributions": 1079,
+         "pull_requests": 144,
+         "longest_streak": 11,
+         "languages": [
+            {
+               "name": "TypeScript",
+               "percent": 50.4,
+               "color": "#3178c6"
+            },
+            {
+               "name": "C#",
+               "percent": 19.8,
+               "color": "#7355dd"
+            },
+            {
+               "name": "Python",
+               "percent": 9.1,
+               "color": "#3572A5"
+            },
+            {
+               "name": "C++",
+               "percent": 8.5,
+               "color": "#f34b7d"
+            },
+            {
+               "name": "Jupyter Notebook",
+               "percent": 5.7,
+               "color": "#DA5B0B"
+            },
+            {
+               "name": "CSS",
+               "percent": 2.4,
+               "color": "#663399"
+            }
+         ],
+         "fetched": "2026-11-27"
+      }
+   }
+}

@@ -1,0 +1,181 @@
+{
+   "new_tab": "{label} (opens in a new tab)",
+   "profile_label": "Visit {name} profile",
+   "skip_link": "Skip to content",
+   "error": {
+      "title": "Something went wrong",
+      "body": "Sorry for the inconvenience. Try refreshing the page to continue.",
+      "refresh": "Refresh page",
+      "refresh_label": "Refresh the page"
+   },
+   "section": {
+      "loading": "Loading {label}",
+      "unavailable": "{label} is temporarily unavailable",
+      "unavailable_body": "Refresh the page to try loading this section again.",
+      "refresh": "Refresh page"
+   },
+   "nav": {
+      "label": "Primary",
+      "top_label": "Scroll to top",
+      "navigate_label": "Navigate to {label}",
+      "palette_label": "Search the site",
+      "contact": "Contact me",
+      "more": "More",
+      "menu_open": "Open menu",
+      "menu_close": "Close menu",
+      "menu_label": "Navigation menu",
+      "settings_label": "Settings"
+   },
+   "hero": {
+      "projects_cta": "See projects",
+      "cv_cta": "Read resume",
+      "scroll": "Scroll",
+      "scroll_label": "Scroll to About section"
+   },
+   "footer": {
+      "copyright": "© {year} {name}. All rights reserved.",
+      "easter_egg": "You found the secret! Thanks for exploring.",
+      "colophon": {
+         "title": "Behind the Walls",
+         "notes": "Custom 2D pixel masonry, animated SVG diagrams, Web Audio rain resonance, and custom character sheets running on React 19.",
+         "dismiss": "Dismiss",
+         "sigil": "Inspect carved cloister stone",
+         "sigil_title": "Carved cloister stone"
+      },
+      "end_line": "You've reached the bottom.",
+      "copy_email": "Copy {email}",
+      "copied": "Copied. Talk soon.",
+      "back_to_top": "Back to top ↑",
+      "scene_label": "A hooded spellblade sits on an iron bench under a lantern, a mug in its hands and its sword leaning beside it"
+   },
+   "motion": {
+      "modes": {
+         "full": "Full",
+         "reduced": "Reduced"
+      },
+      "label": "Motion mode: {mode}. Switch to {next}",
+      "title": "Motion: {mode} (click for {next})",
+      "chip": "Motion: {mode}"
+   },
+   "back_to_top": "Back to top",
+   "toast_dismiss": "Dismiss",
+   "case_study": {
+      "problem": "Problem",
+      "built": "What I built",
+      "decisions": "Key decisions",
+      "outcome": "Outcome",
+      "inspect": "Inspect"
+   },
+   "notes": {
+      "pin_label": "Note {index}: {title}",
+      "close": "Close note",
+      "previous": "Previous note",
+      "next": "Next note",
+      "count_one": "{count} build note",
+      "count_many": "{count} build notes",
+      "start": "Start",
+      "turn_off": "Turn off"
+   },
+   "palette": {
+      "label": "Search the site",
+      "placeholder": "Search sections, projects, experience and stats",
+      "empty": "Nothing matches that.",
+      "clear": "Clear search",
+      "close": "Close search",
+      "lead": "Jump to a section or expand one to open an item directly.",
+      "badge": "Site Index",
+      "branch": "{label} entries ({count})",
+      "go_section": "Jump to section",
+      "go_item": "Open",
+      "rows": {
+         "section": {
+            "keywords": "{id} {label}",
+            "detail": "Section {number} · {subtitle}"
+         },
+         "project": {
+            "keywords": "{title} {category} {tools}",
+            "detail": "{category} · {date}"
+         }
+      }
+   },
+   "cv": {
+      "title": "Resume",
+      "close": "Close resume viewer",
+      "unavailable": "The inline viewer could not load the resume.",
+      "download_instead": "Download resume instead",
+      "view_label": "Resume view",
+      "view_web": "Web",
+      "view_pages": "PDF",
+      "pages_one": "{count} page",
+      "pages_many": "{count} pages",
+      "loading": "Loading...",
+      "zoom_out": "Zoom out",
+      "zoom_in": "Zoom in",
+      "open_pdf": "Open the PDF in a new tab",
+      "download": "Download PDF",
+      "page_alt": "Resume page {page} of {pages}",
+      "sheet_label": "{name} resume",
+      "load_failed": "The resume could not load.",
+      "updated": "Updated {date}"
+   },
+   "common": {
+      "reload": "Reload page"
+   },
+   "demo": {
+      "unavailable": "This demo could not load."
+   },
+   "settings": {
+      "label": "Settings",
+      "motion": "Motion",
+      "watch": "Watch mode",
+      "watch_modes": {
+         "downpour": "Midnight Downpour",
+         "twilight": "Twilight"
+      },
+      "watch_modes_mobile": {
+         "downpour": "Midnight",
+         "twilight": "Twilight"
+      },
+      "ambience": "City ambience",
+      "ambience_modes": {
+         "off": "Off",
+         "on": "On"
+      },
+      "music": "Music",
+      "music_modes": {
+         "off": "Off",
+         "on": "On"
+      },
+      "items": {
+         "booking": {
+            "label": "Schedule a chat",
+            "detail": "Book a time to talk."
+         },
+         "notes": {
+            "label": "How it's built",
+            "detail_show": "Pin notes on the page about how it's built.",
+            "detail_hide": "The notes are on; this hides them."
+         },
+         "llms": {
+            "label": "llms.txt",
+            "detail": "A plain index of this site for AI agents."
+         },
+         "rss": {
+            "label": "RSS feed",
+            "detail": "The news as an RSS feed."
+         },
+         "licenses": {
+            "label": "Licenses",
+            "detail": "The GPL-3.0 license and the notice for the code this site builds on."
+         }
+      }
+   },
+   "licenses": {
+      "title": "Licenses",
+      "close": "Close licenses",
+      "tabs": {
+         "license": "License",
+         "notice": "Notice"
+      }
+   }
+}

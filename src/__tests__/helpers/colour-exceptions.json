@@ -1,0 +1,84 @@
+{
+   "about": "Colours allowed outside the Lantern tokens, per file, with the reason. colour-lint.test.ts fails on any other colour; a new entry needs a reason and a review round (STYLE-SPEC §12).",
+   "files": {
+      "src/components/layout/Header/HeroLockup.tsx": {
+         "reason": "the unlit name before the lantern catches (D-21)",
+         "colours": ["1b2030"]
+      },
+      "src/components/ui/CvViewerModal/cv-viewer.css": {
+         "reason": "the CV stays paper (round 20)",
+         "colours": ["111111", "1d4ed8", "444444", "ffffff"]
+      },
+      "src/constants/theme.ts": {
+         "reason": "upstream palette kept for the covers and scene art (cleanup, 2026-11-24)",
+         "colours": ["0b1012", "22c55e", "2563eb", "60a5fa", "f59e0b"]
+      },
+      "src/index.css": {
+         "reason": "base rules under the Lantern scopes (cleanup: left on purpose)",
+         "colours": [
+            "0a0f1a",
+            "0b1012",
+            "0e1417",
+            "111111",
+            "1b2030",
+            "1d2529",
+            "2563eb",
+            "2b353a",
+            "333333",
+            "38bdf8",
+            "60a5fa",
+            "8a97a0",
+            "9ca9b0",
+            "cccccc",
+            "f4f6f7",
+            "f9f9f9",
+            "ffffff"
+         ]
+      },
+      "src/pages/projects/projectConstants.ts": {
+         "reason": "the category colours (C-5, D-15)",
+         "colours": ["7fa3d4", "93b06c", "c87d5c", "f0a43a"]
+      },
+      "src/styles/lantern.css": {
+         "reason": "mask colours in the lantern pool, never painted",
+         "colours": ["000000"]
+      },
+      "src/utils/skillIcons.ts": {
+         "reason": "brand colours on the stack glyphs (T1, D-28)",
+         "colours": [
+            "009688",
+            "2088ff",
+            "2496ed",
+            "2684ff",
+            "3178c6",
+            "3776ab",
+            "38bdf8",
+            "478cbf",
+            "4dabcf",
+            "4eaa25",
+            "5fa04e",
+            "61dafb",
+            "649ad2",
+            "699eca",
+            "6bb3de",
+            "6db33f",
+            "8b72e9",
+            "9780e5",
+            "9a8fdb",
+            "a8b9cc",
+            "bf6d6b",
+            "e10098",
+            "e34f26",
+            "ed8b00",
+            "f05032",
+            "f38020",
+            "f7931e",
+            "f7df1e",
+            "fb015b",
+            "fcc624",
+            "ff6600",
+            "ffffff"
+         ]
+      }
+   }
+}

@@ -1,0 +1,65 @@
+/* gloss tooltips: imported by Gloss.tsx, so it ships in the lazy chunks that
+   render GlossText. */
+/* Jargon trigger: reads as body text with a dotted underline, inherits the
+   surrounding type, and brightens the underline while its card is open. */
+/* On the Lantern layer (D-29, small pieces): the underline in stone, the
+   term lilac while its card is open or under a pointer; the card a stone
+   plate with no radius or shadow, the term in Young Serif over the
+   definition in muted body text. */
+.gloss-term {
+   appearance: none;
+   margin: 0;
+   padding: 0;
+   border: 0;
+   border-radius: 0;
+   background: none;
+   color: inherit;
+   font: inherit;
+   letter-spacing: inherit;
+   text-align: inherit;
+   cursor: help;
+   text-decoration-line: underline;
+   text-decoration-style: dotted;
+   text-decoration-color: var(--lh-line-hi);
+   text-decoration-thickness: 1px;
+   text-underline-offset: 3px;
+   transition:
+      text-decoration-color 0.15s ease,
+      color 0.15s ease;
+}
+
+.gloss-term[aria-expanded="true"] {
+   color: var(--lh-lilac);
+   text-decoration-color: currentColor;
+}
+
+@media (hover: hover) {
+   .gloss-term:hover {
+      color: var(--lh-lilac);
+      text-decoration-color: currentColor;
+   }
+}
+
+.gloss-card {
+   padding: 10px 12px;
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel);
+}
+
+.gloss-card-term {
+   display: block;
+   margin-bottom: 4px;
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 15px;
+   line-height: 1.25;
+}
+
+.gloss-card-body {
+   display: block;
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 13px;
+   line-height: 1.5;
+}

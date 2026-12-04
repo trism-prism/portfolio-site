@@ -1,0 +1,73 @@
+/* The contact form's lifecycle as one value, so the screen can only ever be in
+   one state: the form, the form sending, the form with an error, or the
+   confirmation. Every change goes through sendReducer.
+
+   idle --submit--> sending --sent--> sent --reset--> idle
+                       |
+                       +--fail--> error --edit / clear--> idle
+
+   `sent` and `fail` are accepted from any state: a send cannot be aborted, so
+   a send the timeout already gave up on can still land, and its real outcome
+   replaces whatever is on screen (a late success ends on the confirmation and
+   takes the timeout's toast with it). Only an error without a field toasts;
+   a field's error shows under its field alone. A toast is dismissed first
+   (`toast: false`) and its message cleared 300 ms later, after it slides
+   out. */
+
+/** A field an error can sit under. */
+export type FormField = "name" | "email" | "message";
+
+type SendState =
+   | { status: "idle" }
+   | { status: "sending" }
+   | {
+        status: "error";
+        message: string;
+        /** The field the message is about, shown inline under it. */
+        field?: FormField;
+        toast: boolean;
+     }
+   | { status: "sent"; name: string };
+
+type SendEvent =
+   | { type: "submit" }
+   | { type: "sent"; name: string }
+   | { type: "fail"; message: string; field?: FormField }
+   /** The send's wait is over; ends a `sending` that no outcome replaced. */
+   | { type: "settle" }
+   | { type: "edit" }
+   | { type: "dismiss" }
+   | { type: "clear" }
+   | { type: "reset" };
+
+export const IDLE: SendState = { status: "idle" };
+
+export const sendReducer = (state: SendState, event: SendEvent): SendState => {
+   switch (event.type) {
+      case "submit":
+         return { status: "sending" };
+      case "sent":
+         return { status: "sent", name: event.name };
+      case "fail":
+         return {
+            status: "error",
+            message: event.message,
+            field: event.field,
+            // A field's error sits under the field, so only an error with no
+            // field (a failed or timed-out send) toasts (round 12 verdict).
+            toast: !event.field,
+         };
+      case "settle":
+         return state.status === "sending" ? IDLE : state;
+      case "edit":
+         return state.status === "error" ? IDLE : state;
+      case "dismiss":
+         return state.status === "error" && state.toast
+            ? { ...state, toast: false }
+            : state;
+      case "clear":
+         return state.status === "error" && !state.toast ? IDLE : state;
+      case "reset":
+         return state.status === "sent" ? IDLE : state;
+   }
+};

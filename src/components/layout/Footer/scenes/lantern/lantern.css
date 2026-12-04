@@ -1,0 +1,97 @@
+/* Footer scene "lantern" (index.ts). The set is one pixelated canvas
+   (paint.ts); the mascot's own canvas sits on it at whole art-pixel offsets,
+   so both share one grid. The scene fades into the page above, into the
+   footer below, and into the dark at the sides of wide screens. */
+.ln-scene {
+   position: absolute;
+   inset: 0;
+   overflow: hidden;
+   background: #0a0f1a;
+   mask-image:
+      linear-gradient(
+         180deg,
+         transparent 0%,
+         #000 16%,
+         #000 95%,
+         transparent 100%
+      ),
+      linear-gradient(
+         90deg,
+         transparent 0%,
+         #000 6%,
+         #000 94%,
+         transparent 100%
+      );
+   mask-composite: intersect;
+}
+
+.ln-set {
+   position: absolute;
+   pointer-events: none;
+   left: 0;
+   top: 0;
+   display: block;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+/* The page's rain carried into the arches (index.ts): the same sheets and
+   fall as .world-rain at the page's foot (its 0.75, fully thickened), shown
+   only through the openings by a mask, still unless the scene runs. */
+.ln-rain {
+   position: absolute;
+   inset: 0;
+   overflow: hidden;
+   pointer-events: none;
+   opacity: 0.75;
+   mask-repeat: no-repeat;
+   mask-position: 0 0;
+}
+
+.ln-rain > div:not(.lit-rain) {
+   position: absolute;
+   top: calc(var(--tile, 256px) * -1);
+   bottom: 0;
+   left: 0;
+   right: 0;
+   background-repeat: repeat;
+   image-rendering: pixelated;
+   will-change: transform;
+   animation: world-rain-fall var(--fall, 1.2s) linear infinite;
+   animation-play-state: paused;
+}
+
+.ln-rain[data-running] > div:not(.lit-rain) {
+   animation-play-state: running;
+}
+
+.ln-rain:not([data-running]) .lit-rain > div {
+   animation-play-state: paused;
+}
+
+html[data-motion="reduced"] .ln-rain {
+   display: none;
+}
+
+.ln-figure {
+   position: absolute;
+   line-height: 0;
+}
+
+.ln-figure .sprite-player {
+   display: block;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+@media (max-width: 640px) {
+   .ln-scene {
+      mask-image: linear-gradient(
+         180deg,
+         transparent 0%,
+         #000 16%,
+         #000 95%,
+         transparent 100%
+      );
+   }
+}

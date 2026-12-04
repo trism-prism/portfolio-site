@@ -1,0 +1,237 @@
+/* ===== Stats: GitHub contribution heatmap (ContributionCalendar.tsx) =====
+   Lives inside the GitHub card. Cells size to fill the card and never drop
+   below a tappable minimum; where a year doesn't fit, the component draws
+   only the newest weeks that do (fitWeeks), since nothing on the site scrolls
+   sideways (S-6). */
+
+.cal {
+   position: relative;
+   display: flex;
+   flex-direction: column;
+   gap: 12px;
+   min-width: 0;
+}
+
+/* --- Grid: day labels on the left, months over the cells --- */
+.cal-body {
+   --gap: 3px;
+   --labels-w: 30px;
+   --month-h: 14px;
+   --month-gap: 6px;
+   container-type: inline-size;
+   display: flex;
+   min-width: 0;
+}
+
+/* Fill the card width, but never below 11px a cell; the 1px spare keeps
+   sub-pixel rounding from tipping a full-width grid into a scroll. */
+.cal-days,
+.cal-months,
+.cal-grid {
+   --cell: max(
+      11px,
+      calc(
+         (100cqi - var(--labels-w) - (var(--weeks) - 1) * var(--gap) - 1px) /
+            var(--weeks)
+      )
+   );
+}
+
+.cal-days,
+.cal-months,
+.cal-foot {
+   color: var(--color-text-secondary);
+   font-family: var(--font-mono);
+   font-size: 11px;
+   line-height: 1;
+}
+
+.cal-days {
+   display: grid;
+   flex: none;
+   grid-template-rows: repeat(7, var(--cell));
+   row-gap: var(--gap);
+   width: var(--labels-w);
+   padding-top: calc(var(--month-h) + var(--month-gap));
+}
+
+.cal-days span {
+   align-self: center;
+}
+
+.cal-weeks {
+   flex: 1;
+   min-width: 0;
+   overflow-x: clip;
+}
+
+.cal-months {
+   display: grid;
+   grid-template-columns: repeat(var(--weeks), var(--cell));
+   column-gap: var(--gap);
+   width: max-content;
+   height: var(--month-h);
+   margin-bottom: var(--month-gap);
+   line-height: var(--month-h);
+}
+
+.cal-months span {
+   grid-row: 1;
+   grid-column-end: span 3;
+   white-space: nowrap;
+}
+
+.cal-grid {
+   display: grid;
+   grid-auto-flow: column;
+   grid-template-rows: repeat(7, var(--cell));
+   grid-auto-columns: var(--cell);
+   gap: var(--gap);
+   width: max-content;
+}
+
+.cal-cell,
+.cal-swatch {
+   border-radius: 3px;
+   background: rgb(var(--ch-white) / 0.05);
+}
+
+/* The levels' colours, the today and active outlines' colour and the tip's
+   plate are the Lantern layer's (lantern.css, under .lh-stats). */
+
+.cal-cell[data-today] {
+   outline: 1px solid rgb(var(--ch-white) / 0.55);
+   outline-offset: -1px;
+}
+
+.cal-cell[data-active] {
+   outline: 1px solid rgb(var(--ch-white) / 0.9);
+   outline-offset: -1px;
+}
+
+/* The reveal sweeps from the oldest week to today in about a second: one
+   animation on the grid (a widening mask), not one per day (round 3: 365
+   animations starting at once stalled the scroll). Reduced gets the static
+   mode, so the grid renders with no sweep at all. */
+.cal-grid[data-reveal="pending"] {
+   opacity: 0;
+}
+
+.cal-grid[data-reveal="wave"] {
+   -webkit-mask-image: linear-gradient(90deg, black 45%, transparent 55%);
+   mask-image: linear-gradient(90deg, black 45%, transparent 55%);
+   -webkit-mask-size: 220% 100%;
+   mask-size: 220% 100%;
+   animation: cal-sweep 1s var(--ease-cinematic) both;
+}
+
+@keyframes cal-sweep {
+   from {
+      -webkit-mask-position: 100% 0;
+      mask-position: 100% 0;
+   }
+   to {
+      -webkit-mask-position: 0 0;
+      mask-position: 0 0;
+   }
+}
+
+/* --- Facts line, legend and tooltip --- */
+.cal-foot {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 10px 20px;
+}
+
+.cal-facts {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 6px 20px;
+   font-size: 11px;
+}
+
+.cal-facts > div {
+   display: flex;
+   align-items: baseline;
+   gap: 6px;
+}
+
+.cal-facts dd {
+   color: var(--color-text-primary);
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+}
+
+.cal-fact-skeleton {
+   display: inline-block;
+   width: 72px;
+   height: 11px;
+   border-radius: 4px;
+   vertical-align: top;
+}
+
+.cal-legend {
+   display: flex;
+   align-items: center;
+   gap: 4px;
+   margin-left: auto;
+}
+
+.cal-legend > span:first-child {
+   margin-right: 4px;
+}
+
+.cal-legend > span:last-child {
+   margin-left: 4px;
+}
+
+.cal-swatch {
+   width: 11px;
+   height: 11px;
+}
+
+.cal-tip {
+   position: absolute;
+   top: 0;
+   left: 0;
+   z-index: 2;
+   padding: 6px 10px;
+   font-size: 12px;
+   line-height: 1.3;
+   white-space: nowrap;
+   pointer-events: none;
+   animation: cal-tip-in 0.16s ease-out both;
+}
+
+@keyframes cal-tip-in {
+   from {
+      opacity: 0;
+   }
+}
+
+/* --- Phones: the year as four number tiles, no chart (round 18, B) --- */
+.cal-tiles {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: 8px;
+   margin: 0;
+}
+
+/* The value reads first, over its label (dt stays first for screen readers). */
+.lh-plate.lh-stat.cal-tile {
+   flex-direction: column-reverse;
+   justify-content: flex-end;
+   gap: 4px;
+   padding: 12px;
+}
+
+.cal-tile :is(dt, dd) {
+   margin: 0;
+}
+
+.cal-tile .lh-stat-value {
+   font-size: 24px;
+   line-height: 1.15;
+}

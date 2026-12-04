@@ -1,0 +1,178 @@
+{
+   "name": "Tristan Morton",
+   "title": "Software Engineering & QA at Formwork",
+   "role": "Software Engineering & QA",
+   "employer": "Formwork",
+   "location": "Leesburg, VA",
+   "timezone": "America/New_York",
+   "intro": "CIS student at JMU, working across the stack to build polished software and integrate AI that solves business and engineering problems.",
+   "role_label": "Software Engineering & QA @ Formwork",
+   "role_label_short": "SWE & QA @ Formwork",
+   "hero_taglines": [],
+   "headline": "I build *working* software, end to end.",
+   "hero_greeting": "Hi, I'm",
+   "contact": {
+      "github": "trism-prism"
+   },
+   "about": {
+      "greeting": "👋 Hi, my name is Tristan Morton.",
+      "aims": "🧭 I'm a 4th year university student at James Madison University (JMU) working toward a career in software engineering. I like building software where people can actually see and use what I made.",
+      "how_i_work": "📐 I like to have a clear plan when starting a project, but I've learned to adapt when requirements or constraints change as well. I've found that I learn best by working on and shipping real projects.",
+      "craft": "💎 I put a lot of emphasis on the quality of my work. Making something functional is only the first step, and I don't like to put my name on something unless I'm sure it is the best work I'm capable of.",
+      "outside_work": "🎮 Away from work and school, I'm usually building something of my own or playing a single-player RPG."
+   },
+   "highlights": [],
+   "stats": {
+      "headings": {
+         "highlights": "Highlights",
+         "impact": "Customer work",
+         "delivery": "Delivery & credentials",
+         "open_source": "Open source",
+         "competitive": "Competitive programming"
+      },
+      "tiles": {
+         "clients_served": {
+            "label": "Customer engagements"
+         },
+         "years_in_role": {
+            "label": "Years in role"
+         },
+         "speaker_certs": {
+            "label": "Speaker certifications"
+         },
+         "talks": {
+            "label": "Talks & samples"
+         },
+         "projects": {
+            "label": "Projects shipped",
+            "note": "{featured} featured"
+         },
+         "certifications": {
+            "label": "Active certifications"
+         },
+         "badges": {
+            "label": "Learning badges"
+         },
+         "podium": {
+            "label": "Podium finishes",
+            "note": "{first} first, {second} second, {third} third"
+         },
+         "merged_prs": {
+            "label": "PRs merged upstream",
+            "note_one": "Across 1 project",
+            "note": "Across {repos} projects",
+            "note_coauthored_one": "Plus 1 co-authored fix",
+            "note_coauthored_many": "Plus {count} co-authored fixes"
+         },
+         "repos": {
+            "label": "Projects contributed to",
+            "note": "{big} with 10k+ stars"
+         },
+         "answers": {
+            "label": "Community answers",
+            "note": "{accepted} accepted, {helpful} marked helpful"
+         },
+         "leetcode_rating": {
+            "label": "LeetCode rating",
+            "note": "{badge} badge, top {top} of contestants"
+         },
+         "problems_solved": {
+            "label": "Problems solved",
+            "note": "{leetcode} LeetCode, {gfg} GeeksforGeeks"
+         },
+         "contests": {
+            "label": "Contests played",
+            "note": "Best finish: rank {rank}"
+         },
+         "hard_solved": {
+            "label": "Hard problems solved",
+            "note": "The hardest LeetCode tier"
+         }
+      },
+      "platforms": {
+         "link_label": "View",
+         "github": {
+            "label": "GitHub",
+            "contributions": "Contributions",
+            "pull_requests": "Pull requests",
+            "longest_streak": "Longest streak",
+            "streak_value": "{days} days",
+            "updated": "In the last year | updated {date}",
+            "languages": "Top languages by code size",
+            "profile_label": "GitHub profile @{username}",
+            "calendar": {
+               "label": "Daily GitHub contributions over the last year",
+               "current": "Current streak",
+               "active_weeks": "Active weeks",
+               "less": "Less",
+               "more": "More",
+               "loading": "Loading GitHub contributions",
+               "summary": "{label}. {current} {days}.",
+               "days_one": "{count} day",
+               "days_many": "{count} days",
+               "tip": "{what} on {when}",
+               "contributions_none": "No contributions",
+               "contributions_one": "{count} contribution",
+               "contributions_many": "{count} contributions",
+               "active_days": "Active days",
+               "best_day": "Best day",
+               "best_day_on": "Best day, {date}",
+               "busiest_month": "Busiest month"
+            }
+         },
+         "leetcode": {
+            "label": "LeetCode",
+            "profile_label": "LeetCode profile {username}",
+            "top": "top {top}",
+            "best_rating": "Peak rating",
+            "problems_solved": "Solved",
+            "contests": "Contests",
+            "rating_peak": "Peak {rating}",
+            "rating_contests": "{count} contests",
+            "rating_summary": "Contest rating from {first} in {first_year} to {last} in {last_year} over {count} contests, peak {peak}.",
+            "difficulty": "Solved by difficulty",
+            "easy": "Easy",
+            "medium": "Medium",
+            "hard": "Hard"
+         },
+         "geeksforgeeks": {
+            "label": "GeeksforGeeks",
+            "caption": "Problems Solved"
+         },
+         "hackerrank": {
+            "label": "HackerRank",
+            "caption": "Problem Solving | {cpp} C++"
+         }
+      }
+   },
+   "languages": [
+      {
+         "name": "English",
+         "level": "Native"
+      }
+   ],
+   "social_profiles": [
+      {
+         "id": 1,
+         "name": "LinkedIn",
+         "link": "https://www.linkedin.com/in/tristan-morton",
+         "icon": "BsLinkedin"
+      },
+      {
+         "id": 2,
+         "name": "GitHub",
+         "link": "https://github.com/trism-prism",
+         "icon": "FaGithub"
+      },
+      {
+         "id": 3,
+         "name": "Instagram",
+         "link": "https://www.instagram.com/tristnn.m/",
+         "icon": "FiInstagram"
+      }
+   ],
+   "site": {
+      "tech_stack": ["React 19", "Vite 8", "Tailwind v4", "Motion", "Lenis"],
+      "resume_url": "/resume.pdf"
+   }
+}

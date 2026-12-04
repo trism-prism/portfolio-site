@@ -1,0 +1,23 @@
+{
+   "id": "/",
+   "name": "Tristan Morton Portfolio",
+   "short_name": "Tristan Morton",
+   "description": "CIS student at JMU handling software engineering and QA at Formwork, building across the stack and integrating AI to solve engineering problems.",
+   "start_url": "/",
+   "scope": "/",
+   "display": "standalone",
+   "background_color": "#0b1012",
+   "theme_color": "#0b1012",
+   "icons": [
+      {
+         "src": "android-chrome-192x192.png",
+         "sizes": "192x192",
+         "type": "image/png"
+      },
+      {
+         "src": "android-chrome-512x512.png",
+         "sizes": "512x512",
+         "type": "image/png"
+      }
+   ]
+}

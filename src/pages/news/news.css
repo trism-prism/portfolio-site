@@ -1,0 +1,361 @@
+/* ===== News: type chips over a compact commit graph, one line per item ===== */
+
+/* --- Filter chips (the Lantern chips, lantern.css; they wrap on every width) --- */
+.news-filters {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: center;
+   gap: 8px;
+}
+
+/* --- Rows --- */
+.news-list {
+   position: relative;
+}
+
+/* Padding, not margin: a year popped out of flow during a filter swap keeps its box. */
+.news-year {
+   padding-top: 20px;
+}
+
+.news-graph {
+   --row-h: 38px;
+   --rail-x: 16px; /* row border 1 + padding 10 + half the 12px node - half the rail */
+   position: relative;
+   display: flex;
+   flex-direction: column;
+}
+
+/* The rail is drawn per item, node centre to node centre, so a two-line row
+   (taller than --row-h) never leaves a tail below the last node. A row that
+   is animating out (AnimatePresence popLayout tags it data-motion-pop-id and
+   keeps it in the DOM) draws no rail and is not counted as the first or last
+   row, so a filter swap never leaves a stub under the new last node. */
+.news-graph > li {
+   position: relative;
+}
+
+.news-graph > li::before {
+   content: "";
+   position: absolute;
+   top: 0;
+   bottom: 0;
+   left: var(--rail-x);
+   width: 2px;
+   background: color-mix(in srgb, var(--color-accent-blue) 45%, transparent);
+}
+
+.news-graph > li:nth-child(1 of :not([data-motion-pop-id]))::before {
+   top: calc(var(--row-h) / 2);
+}
+
+.news-graph > li:nth-last-child(1 of :not([data-motion-pop-id]))::before {
+   bottom: auto;
+   height: calc(var(--row-h) / 2);
+}
+
+.news-graph
+   > li:nth-child(1 of :not([data-motion-pop-id])):nth-last-child(
+      1 of :not([data-motion-pop-id])
+   )::before,
+.news-graph > li[data-motion-pop-id]::before {
+   display: none;
+}
+
+.news-row {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   min-height: var(--row-h);
+   padding: 0 10px;
+   border: 1px solid transparent;
+   border-radius: 8px;
+   color: inherit;
+   text-decoration: none;
+   transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+}
+
+a.news-row:focus-visible {
+   background: var(--color-bg-card);
+   border-color: rgb(var(--ch-white) / 0.06);
+   transform: translateX(2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   a.news-row:hover {
+      background: var(--color-bg-card);
+      border-color: rgb(var(--ch-white) / 0.06);
+      transform: translateX(2px);
+   }
+
+   a.news-row:hover .news-row-arrow {
+      transform: translate(2px, -2px);
+   }
+}
+
+a.news-row:focus-visible .news-row-arrow {
+   transform: translate(2px, -2px);
+}
+
+/* Commit node: filled by default, larger for major items, hollow for minor ones.
+   The background-coloured ring cuts the rail around each node. */
+.news-node {
+   position: relative;
+   z-index: 1;
+   display: grid;
+   flex: none;
+   place-items: center;
+   width: 12px;
+   height: 12px;
+}
+
+/* The node is the row's tone lifted toward white, with a 1px ring of the tone
+   at low alpha just outside the cut. Hover and focus lift it. */
+.news-row {
+   --node-fill: color-mix(in srgb, var(--news-tone) 78%, rgb(var(--ch-white)));
+   --node-ring: color-mix(in srgb, var(--news-tone) 28%, transparent);
+}
+
+.news-node::before {
+   content: "";
+   width: 8px;
+   height: 8px;
+   border-radius: 50%;
+   background: var(--node-fill);
+   box-shadow:
+      0 0 0 3px var(--color-bg-primary),
+      0 0 0 4px var(--node-ring);
+   transition:
+      transform 0.2s ease,
+      background-color 0.2s ease;
+}
+
+.news-row--major .news-node::before {
+   width: 12px;
+   height: 12px;
+}
+
+.news-row--minor .news-node::before {
+   background: var(--color-bg-primary);
+   box-shadow:
+      inset 0 0 0 1.5px var(--node-fill),
+      0 0 0 3px var(--color-bg-primary),
+      0 0 0 4px var(--node-ring);
+}
+
+a.news-row:focus-visible {
+   --node-fill: color-mix(in srgb, var(--news-tone) 55%, rgb(var(--ch-white)));
+   --node-ring: color-mix(in srgb, var(--news-tone) 55%, transparent);
+}
+
+a.news-row:focus-visible .news-node::before {
+   transform: scale(1.3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .news-row:hover {
+      --node-fill: color-mix(
+         in srgb,
+         var(--news-tone) 55%,
+         rgb(var(--ch-white))
+      );
+      --node-ring: color-mix(in srgb, var(--news-tone) 55%, transparent);
+   }
+
+   .news-row:hover .news-node::before {
+      transform: scale(1.3);
+   }
+}
+
+.news-date {
+   flex: none;
+   width: 52px;
+   color: var(--color-text-muted);
+   font-family: var(--font-mono);
+   font-size: 12px;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+}
+
+.news-icon {
+   flex: none;
+   color: var(--news-tone);
+}
+
+.news-text {
+   flex: 0 1 auto;
+   min-width: 0;
+   overflow: hidden;
+   color: color-mix(
+      in srgb,
+      var(--color-text-primary) 72%,
+      var(--color-text-secondary)
+   );
+   font-size: 14.5px;
+   line-height: 1.4;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.news-row--major .news-text {
+   color: var(--color-text-primary);
+   font-weight: 500;
+}
+
+.news-row--minor .news-text {
+   color: var(--color-text-secondary);
+}
+
+.news-row-arrow {
+   flex: none;
+   margin-left: -6px;
+   color: var(--color-accent-blue-light);
+   transition: transform 0.2s ease;
+}
+
+/* The hash closes the line in low-contrast mono, like `git log --oneline`. */
+.news-hash {
+   flex: none;
+   margin-left: auto;
+   padding-left: 4px;
+   color: var(--color-text-muted);
+   font-family: var(--font-mono);
+   font-size: 11px;
+   letter-spacing: 0.02em;
+   opacity: 0.6;
+}
+
+.news-more {
+   display: flex;
+   justify-content: center;
+   margin-top: 28px;
+}
+
+/* Desktop (a pointer that hovers, 768px and up): a title wraps to at most two
+   lines; the rest stays in the title attribute on hover. Rows align to the
+   first line (20px) and are padded so a one-line row is still --row-h tall
+   and its node sits where the rail expects it. */
+@media (hover: hover) and (min-width: 768px) {
+   .news-row {
+      align-items: flex-start;
+      padding-block: 9px;
+   }
+
+   .news-node {
+      margin-top: 4px;
+   }
+
+   .news-date,
+   .news-text,
+   .news-hash {
+      line-height: 20px;
+   }
+
+   .news-icon {
+      margin-top: 3px;
+   }
+
+   .news-row-arrow {
+      margin-top: 3.5px;
+   }
+
+   .news-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow-wrap: break-word;
+      text-overflow: clip;
+      white-space: normal;
+   }
+
+   /* A linked row reveals the whole line on hover or focus; an unlinked row
+      (a div) has no hover target, so it is never clamped. */
+   div.news-row .news-text,
+   a.news-row:hover .news-text,
+   a.news-row:focus-visible .news-text {
+      display: block;
+      -webkit-line-clamp: unset;
+      line-clamp: unset;
+   }
+}
+
+/* Wrapped rows, on touch screens at any width (there is no hover to reveal
+   the rest of a cut line, and tablets are wider than the phone breakpoint
+   below) and in narrow windows: the full text wraps, since one line fits only
+   ~24 characters on a phone and unlinked items have no hover to reveal the
+   rest (a 4-line clamp still cut 3 of 59 items). Rows align to their first
+   line (19px), padded so a one-line row is still 44px and its node sits where
+   the rail expects it. */
+@media (hover: none), (max-width: 767px) {
+   .news-graph {
+      --row-h: 44px;
+   }
+
+   .news-row {
+      align-items: flex-start;
+      padding-block: 12.5px;
+   }
+
+   .news-node {
+      margin-top: 3.5px;
+   }
+
+   .news-date,
+   .news-text,
+   .news-hash {
+      line-height: 19px;
+   }
+
+   .news-icon {
+      margin-top: 2.5px;
+   }
+
+   .news-text {
+      overflow: visible;
+      overflow-wrap: anywhere;
+      white-space: normal;
+   }
+
+   .news-row-arrow {
+      margin-top: 3px;
+   }
+}
+
+@media (max-width: 767px) {
+   /* The chips wrap onto more rows; nothing on the site scrolls sideways (S-6). */
+   .news-filters {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+   }
+
+   .news-graph {
+      --rail-x: 12px; /* border 1 + padding 6 + 6 - 1 */
+   }
+
+   /* The hash gives its width to the text. */
+   .news-row {
+      gap: 8px;
+      padding-inline: 6px;
+   }
+
+   .news-date {
+      width: 44px;
+      font-size: 11.5px;
+   }
+
+   .news-text {
+      font-size: 13.5px;
+   }
+
+   .news-row-arrow {
+      margin-left: -4px;
+   }
+
+   .news-hash {
+      display: none;
+   }
+}

@@ -1,7 +1,52 @@
-node_modules
-out
-.next
-.vercel
-.env*
-next-env.d.ts
-*.tsbuildinfo
+# dependencies
+node_modules/
+.pnpm-debug.log*
+
+# testing
+/coverage
+
+# production (Vite outputs to /build, see vite.config.js)
+/build
+
+# env files
+.env
+.env.*
+!.env.example
+
+# editor directories and files
+.vscode/
+.idea
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+
+# AI tools
+.claude
+CLAUDE.md
+.playwright-mcp
+
+# Vite
+vite.config.js.timestamp-*
+
+# Claude session memory (local only)
+.remember/
+
+# graphify knowledge graph artifacts
+graphify-out/
+
+# Reference images and recordings of other people's work: local only, never committed
+docs/redesign/references/
+
+# Count fixtures for the dev server (tools/review/fixtures/make.mjs .fixture <n>)
+.fixture/
+
+# Working material (the design record, content guides and art tools): local
+# only, as upstream keeps its own working files out of the repository. The
+# site builds and passes its checks without it.
+/docs/
+/tools/

@@ -1,0 +1,454 @@
+{
+   "spotlight": "minivmm",
+   "projects": [
+      {
+         "slug": "minivmm",
+         "category": "Featured",
+         "source": "public",
+         "title": "minivmm",
+         "description": "Minimal KVM virtual machine monitor in C that boots 16-bit guest programs and services their port I/O, MMIO, halt and shutdown exits from its own KVM_RUN loop. Guest output is checked against QEMU/KVM, and the cost of a VM exit is measured with alternating A/B runs.",
+         "date": "November 2026",
+         "status": "complete",
+         "tools_tech": ["C", "KVM", "Linux", "QEMU", "GCC", "Make"],
+         "features": [
+            "KVM_RUN loop for port I/O, MMIO, halt and shutdown exits",
+            "Guest RAM in two KVM slots around the VGA hole, so stray accesses reach a device handler",
+            "Register dump on a triple fault, and the guest's status code as the exit code",
+            "Tests diffed against QEMU/KVM, also run under AddressSanitizer and UBSan",
+            "Exit-cost benchmark with alternating A/B runs and an optional ioeventfd path"
+         ],
+         "case_study": {
+            "problem": "QEMU hides what a hypervisor does on every VM exit; handling those exits directly is the way to see it.",
+            "built": "A KVM monitor in C that runs 16-bit guest programs from its own KVM_RUN loop and reports their status, with tests against QEMU/KVM and an exit-cost benchmark.",
+            "decisions": [
+               "Two memory slots around the VGA hole, so a stray access becomes an MMIO exit instead of a silent write",
+               "Output diffed against QEMU/KVM on the same guests, and the tests rerun under AddressSanitizer and UBSan",
+               "Timings taken as 21 alternating A/B pairs, so nested-KVM noise falls on both sides",
+               "Port writes moved onto an ioeventfd and measured against the plain exit path"
+            ],
+            "outcome": "An ioeventfd cut port-write time by a median 21% and output buffering sped runs 3%, under nested KVM where a VM exit costs about 5.3 µs against 0.1 µs for a syscall."
+         },
+         "github": "https://github.com/trism-prism/minivmm",
+         "live": "",
+         "evidence": {
+            "16 (16-bit guests)": "CV line 46 (Morton_Tristan_CV_2026_SWE.tex)",
+            "5.3, 0.1, 21, 21%, 3%": "CV line 49 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "2d-visibility-engine",
+         "category": "Featured",
+         "source": "public",
+         "title": "2D Visibility & Lighting Engine",
+         "description": "C++ engine that computes the region a point light sees among line-segment walls. An Amanatides-Woo grid ray walk replaces testing every ray against every wall, with output bit-identical to brute force at every benchmarked position.",
+         "date": "November 2026",
+         "status": "complete",
+         "tools_tech": [
+            "C++",
+            "CMake",
+            "GLFW",
+            "Dear ImGui",
+            "OpenGL",
+            "doctest"
+         ],
+         "features": [
+            "Visible region of a point light among line-segment walls, including walls that cross",
+            "Amanatides-Woo grid ray walk, so each ray only meets the walls in the cells it crosses",
+            "One orientation predicate with an exact fallback for side tests",
+            "One ray per wall end and crossing, with one-sided hit limits",
+            "Benchmark that only counts a result matching brute force bit for bit"
+         ],
+         "case_study": {
+            "problem": "Testing every ray against every wall slows down as scenes grow, and offset rays leak light through corners where walls meet.",
+            "built": "A C++ engine that computes a point light's visible region among line-segment walls, with a grid-accelerated ray walk and a benchmark against brute force.",
+            "decisions": [
+               "A uniform grid walked with Amanatides-Woo, so each ray only meets the walls in the cells it crosses",
+               "One orientation predicate with an exact fallback in place of an angle sort and rounded side tests",
+               "Rays aimed at wall ends and crossings with one-sided hit limits, instead of epsilon-offset rays",
+               "A benchmark result counts only when its output matches brute force bit for bit"
+            ],
+            "outcome": "Queries run 1.5x faster on 250-wall clustered scenes and 127x on 4,000-wall mazes, and a shadow bug that shrank a unit-square scene's lit area from 0.765 to 0.465 is gone."
+         },
+         "github": "https://github.com/trism-prism/2d-visibility-engine",
+         "live": "",
+         "evidence": {
+            "1.5, 250, 127, 4,000": "CV line 54 (Morton_Tristan_CV_2026_SWE.tex)",
+            "0.765, 0.465": "CV line 55 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "kiln",
+         "category": "Featured",
+         "source": "public",
+         "title": "Kiln",
+         "description": "Offline-first study-planner PWA that turns a syllabus, spreadsheet or LMS calendar into a daily to-do list with reminders. A deterministic scheduler places the work within per-weekday time budgets, and sync between devices is end-to-end encrypted with no account.",
+         "date": "September 2026",
+         "status": "complete",
+         "tools_tech": [
+            "TypeScript",
+            "React",
+            "Vite",
+            "Dexie",
+            "IndexedDB",
+            "Cloudflare Workers",
+            "Vitest",
+            "Playwright"
+         ],
+         "features": [
+            "Imports a syllabus, a spreadsheet or an LMS calendar",
+            "Daily to-do list with reminders, planned within per-weekday time budgets",
+            "Deterministic scheduler that defers lower-priority work, optional first, to meet a deadline",
+            "Works offline as an installable PWA",
+            "Encrypted, account-free sync between devices paired with a short code"
+         ],
+         "case_study": {
+            "problem": "Students get deadlines from syllabi, spreadsheets and LMS calendars, and still have to work out what to do each day.",
+            "built": "An offline-first PWA on React, Vite and Dexie that imports those sources and schedules a daily to-do list with reminders, used by live users.",
+            "decisions": [
+               "A deterministic scheduler, so the same inputs always give the same plan",
+               "Lower-priority work deferred by binary search, optional tasks first, until the plan meets its deadline",
+               "End-to-end encrypted sync with no accounts, behind an origin allowlist, size caps and per-IP rate limits",
+               "Pairing through a password-authenticated key exchange, so a short code can't be brute-forced offline"
+            ],
+            "outcome": "It runs offline as an installable app with live users, and two devices pair with a 6-digit code to sync plans the server can't read."
+         },
+         "github": "https://github.com/trism-prism/kiln",
+         "live": "https://kilnstudy.com",
+         "evidence": {
+            "6 (6-digit code)": "CV line 72 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "gengarate",
+         "category": "Featured",
+         "source": "public",
+         "title": "GengaRate",
+         "description": "Anime and manga rating site with live users, on React, ASP.NET Core and PostgreSQL. Its auth rotates hashed refresh tokens and ends a session on reuse, and 1,600+ titles are imported from the AniList GraphQL API.",
+         "date": "August 2026",
+         "status": "complete",
+         "tools_tech": [
+            "C#",
+            "ASP.NET Core",
+            "TypeScript",
+            "React",
+            "PostgreSQL",
+            "GraphQL",
+            "xUnit",
+            "GitHub Actions",
+            "Docker"
+         ],
+         "features": [
+            "Ratings for anime and manga, with 1,600+ titles imported from AniList",
+            "Email or Google sign-in, with verification, lockout and breached-password checks",
+            "Refresh tokens that rotate and end the session if one is reused",
+            "Sessions that stay in step across open tabs",
+            "Tests against a real PostgreSQL database on every pull request"
+         ],
+         "case_study": {
+            "problem": "A rating site needs real accounts, a large catalog to rate, and data that stays consistent while both change.",
+            "built": "A React, ASP.NET Core and PostgreSQL rating site with its own auth and an AniList title import, used by live users.",
+            "decisions": [
+               "Refresh tokens rotate and are stored hashed; reusing one ends the session",
+               "Token refresh is serialized across browser tabs with Web Locks, so open tabs don't trip the reuse check",
+               "Imports take a Postgres advisory lock, so only one runs at a time",
+               "Tests run against a real PostgreSQL service, since an in-memory database can't check partial indexes, constraints or advisory locks"
+            ],
+            "outcome": "The site is live with 1,600+ titles, and 322 xUnit tests run on every pull request in GitHub Actions."
+         },
+         "github": "https://github.com/trism-prism/anime-rating-platform",
+         "live": "https://www.gengarate.com",
+         "evidence": {
+            "322": "CV line 80 (Morton_Tristan_CV_2026_SWE.tex)",
+            "1,600": "CV line 79 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "docs-qa-copilot",
+         "category": "Featured",
+         "source": "public",
+         "title": "Q&A Docs RAG",
+         "description": "Retrieval-augmented Q&A app over 296 pages of two public benefits PDFs that embeds queries locally with bge-small and streams answers with page-level citations. Built on Next.js and PostgreSQL with pgvector, and evaluated on a frozen 50-question set whose held-out questions ran once, after the code froze.",
+         "date": "June 2026",
+         "status": "complete",
+         "tools_tech": [
+            "TypeScript",
+            "Next.js",
+            "React",
+            "PostgreSQL",
+            "pgvector",
+            "Anthropic API",
+            "Vercel"
+         ],
+         "features": [
+            "Questions embedded locally with bge-small and matched via pgvector over two public benefits PDFs",
+            "Page-level citations on every streamed answer",
+            "Replies \"Not found in these documents.\" when the source pages don't cover a question",
+            "Evaluation page with the frozen question set and held-out results",
+            "Bring your own key, with rate limits and uploads that expire after 24 hours"
+         ],
+         "case_study": {
+            "problem": "Benefits documents run to hundreds of pages, and an answer is only useful if it shows the page it came from.",
+            "built": "A Next.js and PostgreSQL app with pgvector and local bge-small embeddings that answers questions over two public benefits PDFs and streams each answer with page-level citations.",
+            "decisions": [
+               "Questions are embedded locally with bge-small, matched per page in pgvector, and declined with \"Not found\" when unsupported",
+               "The question set was frozen before tuning, and the held-out questions ran once after the code froze",
+               "Error analysis traced wrong answers to a PDF extraction bug that split words, fixed from measured gaps",
+               "Visitors bring their own key, so the public demo carries no model spend"
+            ],
+            "outcome": "On the frozen set, 46 of 50 answers (92%) and 40 of 42 citations (95%) were correct, 28 of 30 held-out questions were answered correctly, and all 8 unanswerable questions were declined."
+         },
+         "github": "https://github.com/trism-prism/docs-qa-copilot",
+         "live": "https://docs-qa-copilot.vercel.app",
+         "evidence": {
+            "24": "CV line 93 (Morton_Tristan_CV_2026_SWE.tex)",
+            "296, 8": "CV line 90 (Morton_Tristan_CV_2026_SWE.tex)",
+            "50, 20, 30, 46, 92%, 40, 42, 95%, 28": "CV line 91 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "lucid-blocks-coop",
+         "category": "Community",
+         "source": "public",
+         "title": "Lucid Blocks Co-op Mod",
+         "description": "Co-op multiplayer mod for the Steam game Lucid Blocks, revived from a dormant open-source project in a public fork. It restores 5.2 build compatibility, adds 7 modules and hands ownership between players in under 600 ms at the 95th percentile on a simulated lossy link, and is submitted back to the original project for review.",
+         "date": "November 2026",
+         "status": "complete",
+         "tools_tech": ["GDScript", "Godot"],
+         "features": [
+            "Co-op multiplayer for the game's current build",
+            "Ownership handoff between players, with no action lock",
+            "Block changes synced by diff instead of a full rescan",
+            "UDP relay that injects delay, jitter, loss, reordering and cuts for testing",
+            "Bot-driven tests that run two game processes side by side"
+         ],
+         "github": "https://github.com/trism-prism/lucid-blocks-coop-updated",
+         "live": "",
+         "evidence": {
+            "600": "CV line 62 (Morton_Tristan_CV_2026_SWE.tex)",
+            "5.2, 7": "CV line 61 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "prism-studio-kit",
+         "category": "Community",
+         "source": "public",
+         "title": "prism-studio-kit",
+         "description": "Shared hook and workspace kit for CLI coding agents on Windows, routing PreToolUse calls through a single Node script (hooks/run.mjs) and flagging edits to governance files like CLAUDE.md for user confirmation instead of letting agents duplicate work or overwrite shared instructions.",
+         "date": "November 2026",
+         "status": "complete",
+         "tools_tech": [
+            "PowerShell",
+            "Node.js",
+            "Python",
+            "Claude Code",
+            "OpenAI Codex"
+         ],
+         "features": [
+            "Layered instruction files: one for agent behavior, one for the workspace's layout",
+            "Shared hooks/run.mjs script across Claude Code and Codex that asks before editing CLAUDE.md or settings",
+            "Doctor script that catches instruction drift and draft sprawl",
+            "Checker for .docx and .xlsx deliverables"
+         ],
+         "github": "https://github.com/trism-prism/prism-studio-kit",
+         "live": ""
+      },
+      {
+         "slug": "internship-scout-agent",
+         "category": "Others",
+         "source": "public",
+         "title": "Internship Scout Agent",
+         "description": "Weekly agent that scores new internship postings against a resume and emails a ranked digest, on FastAPI, PostgreSQL, Vercel and GitHub Actions. A tool-calling loop on the Anthropic Messages API fetches a full posting only when it needs one, and has scored 1,074 postings across 3 runs.",
+         "date": "May 2026",
+         "status": "complete",
+         "tools_tech": [
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+            "Anthropic API",
+            "Vercel",
+            "GitHub Actions",
+            "Docker",
+            "pytest"
+         ],
+         "features": [
+            "Weekly run that scores new postings against a resume, 0-100 with reasons",
+            "Ranked digest by email",
+            "Fetches a full posting only when the model asks for it",
+            "Posting text treated as untrusted: ID-only references, guarded fetches, escaped output"
+         ],
+         "github": "https://github.com/trism-prism/internship-scout-agent",
+         "live": "https://internship-scout-agent.vercel.app/demo",
+         "evidence": {
+            "1,074, 3": "CV line 84 (Morton_Tristan_CV_2026_SWE.tex)",
+            "0-100": "CV line 85 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "cfb-upset-study",
+         "category": "Others",
+         "source": "private",
+         "title": "Predicting College Football Upsets",
+         "description": "Independent statistical study of 3,900 NCAA FBS-vs-FBS games filtered from CollegeFootballData, pairing logistic win probabilities from closing spreads with Monte Carlo upset simulations. The closing-spread forecast scored a Brier score of 0.177 against 0.244 for a naive baseline (a 27% Brier skill score).",
+         "date": "November 2026",
+         "status": "complete",
+         "tools_tech": [
+            "Python",
+            "pandas",
+            "NumPy",
+            "statsmodels",
+            "scikit-learn",
+            "Matplotlib",
+            "SciPy"
+         ],
+         "features": [
+            "ETL pipeline from the CollegeFootballData API filtering to FBS-vs-FBS matchups (dropping FCS games)",
+            "Prior-season team ratings as pregame inputs, so no forecast sees the future",
+            "Five candidate features tested out of sample",
+            "Reliability curves, upset rates, and Monte Carlo season simulations from spread win chances"
+         ],
+         "live": "",
+         "evidence": {
+            "3,900, 0.177, 0.244, 27%": "CV line 98 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "tripwire",
+         "category": "Others",
+         "source": "public",
+         "title": "Tripwire",
+         "description": "Situational-awareness dashboard that flags unusual spikes in world news events by country, from the GDELT event feed in PostgreSQL. Counting distinct articles instead of repeated rows cut alerts 41%.",
+         "date": "February 2026",
+         "status": "complete",
+         "tools_tech": [
+            "Python",
+            "PostgreSQL",
+            "pandas",
+            "NumPy",
+            "Streamlit",
+            "Docker",
+            "GDELT"
+         ],
+         "features": [
+            "GDELT event feed loaded into PostgreSQL every 15 minutes",
+            "Daily spike score per country against its own 28-day baseline",
+            "Pipeline that logs a bad file and keeps going",
+            "Alerts hand-audited against their source articles",
+            "Streamlit dashboard of the current alerts"
+         ],
+         "github": "https://github.com/trism-prism/tripwire-awareness-dashboard",
+         "live": "",
+         "evidence": {
+            "15": "CV line 104 (Morton_Tristan_CV_2026_SWE.tex)",
+            "28, 41%": "CV line 105 (Morton_Tristan_CV_2026_SWE.tex)"
+         }
+      },
+      {
+         "slug": "heart-disease-prediction",
+         "category": "Others",
+         "source": "public",
+         "title": "Heart Disease Prediction",
+         "description": "Educational machine-learning pipeline that predicts heart disease from the UCI Cleveland data, served through a Flask API and a React app. Logistic regression, random forest and XGBoost are compared with a recall-first threshold, and the chosen model is checked on patients from the other UCI sites.",
+         "date": "January 2026",
+         "status": "complete",
+         "tools_tech": [
+            "Python",
+            "scikit-learn",
+            "XGBoost",
+            "Flask",
+            "React",
+            "PostgreSQL",
+            "Docker",
+            "pytest"
+         ],
+         "features": [
+            "Heart disease risk from a patient's clinical measurements",
+            "Three models compared, with the decision threshold chosen for recall",
+            "Model card with the limits and the results on patients from other sites",
+            "Flask API and React app with input validation on the server",
+            "CI that keeps the deployed model identical to the evaluated one"
+         ],
+         "github": "https://github.com/trism-prism/heart-disease-prediction",
+         "live": "https://heart-disease-prediction-alpha.vercel.app"
+      },
+      {
+         "slug": "syncboard",
+         "category": "Others",
+         "source": "private",
+         "title": "syncboard",
+         "description": "Multiplayer whiteboard where a second tab sees every shape, edit and cursor move as it happens. Next.js on a small Node WebSocket server that speaks the Yjs sync and awareness protocols, with one shared document per room, snapshotted to disk.",
+         "date": "October 2026",
+         "status": "complete",
+         "tools_tech": [
+            "TypeScript",
+            "Next.js",
+            "Yjs",
+            "Zustand",
+            "Tailwind CSS",
+            "Playwright"
+         ],
+         "features": [
+            "Shapes, edits and cursors shared live with everyone in the room",
+            "Rectangles, ellipses, lines, arrows, pen, text and sticky notes",
+            "Undo and redo of your own edits only",
+            "Rooms joined by link, with no accounts",
+            "Server-side limits and validation on every element"
+         ],
+         "live": ""
+      },
+      {
+         "slug": "the-last-signal",
+         "category": "Others",
+         "source": "private",
+         "title": "The Last Signal",
+         "description": "Single-player story game in the browser: keep a coast radio station's last watch through one night, take bearings, write the log and decide who you can reach in time. No framework and no runtime dependencies; every picture is drawn in SVG and every sound synthesized with Web Audio.",
+         "date": "November 2026",
+         "status": "complete",
+         "tools_tech": ["TypeScript", "Vite", "Vitest", "Web Audio", "SVG"],
+         "features": [
+            "One night at a coast radio station, with five endings",
+            "Tuning strip, direction finder, chart, log and teleprinter on the desk",
+            "Every sound synthesized in the browser, with something to see for each",
+            "Keyboard or mouse, with settings for text size, reduced motion and Morse reading",
+            "Progress saved in the browser"
+         ],
+         "live": ""
+      },
+      {
+         "slug": "crumble-rumble",
+         "category": "Others",
+         "source": "private",
+         "title": "Crumble Rumble",
+         "description": "Roblox survival game played in rounds on a floor of hexagonal tiles that fall away underfoot, with sparks to collect, upgrades and round modifiers. Written in Luau as a Rojo project and published as a live experience.",
+         "date": "October 2026",
+         "status": "complete",
+         "tools_tech": ["Luau", "Roblox", "Rojo", "Blender"],
+         "features": [
+            "Rounds on hexagonal tiles that fall away underfoot",
+            "Sparks to collect, upgrades (dash, magnet, feather) and round modifiers",
+            "Sets of rounds with a champion on a lobby podium",
+            "Saved progress, a pet, cosmetic trails and game passes"
+         ],
+         "live": "https://www.roblox.com/games/5300876186/Crumble-Rumble"
+      }
+   ],
+   "open_source_contributions": [
+      {
+         "repo": "morluto/rea",
+         "stars": 488336,
+         "title": "fix(limits): report details.limit for pyc budget refusals",
+         "url": "https://github.com/morluto/rea/pull/14386",
+         "status": "merged",
+         "merged_at": "2026-11-30"
+      },
+      {
+         "repo": "parkers0405/lucid-blocks-coop",
+         "stars": 25,
+         "title": "Fix mod compatibility with the current game version, plus co-op features and smoother gameplay",
+         "url": "https://github.com/parkers0405/lucid-blocks-coop/pull/16",
+         "status": "open"
+      }
+   ],
+   "ignored_prs": [],
+   "community_discussions": [],
+   "demos": {}
+}

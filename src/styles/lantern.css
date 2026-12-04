@@ -1,0 +1,3958 @@
+/* ===== The Lantern Hours chrome layer, rebuilt to the Nocturnal Atelier spec
+   (Gemini, 2026-11-30: gemini-spec.md, with gemini-answers.md winning).
+   One structural grammar: every control and surface is a 45-degree chamfered
+   plate (spec 2.3), its face and its 1 px edge drawn in two pseudo-elements so
+   the host stays unclipped and the one focus ring (a 9-slice border image,
+   outset past the edge) follows the chamfer. Colours are the site's real
+   tokens, with the derived tones of answer 8 on hue 219.
+
+   Anti-drift: every colour here is one of the tokens below, and no control has
+   a border-radius: lantern-layer.test.ts fails otherwise. New chrome uses
+   these classes, never its own border, radius or colour. */
+
+@property --focus-ring {
+   syntax: "*";
+   inherits: false;
+}
+
+:root {
+   /* Chrome colours (D-14), kept (answer 8). */
+   --lh-bg: #0d121c;
+   --lh-panel: #141b28;
+   --lh-panel-hi: #1a2333;
+   --lh-line: #263045;
+   --lh-line-hi: #3a4864;
+   --lh-text: #ebe4d6;
+   --lh-muted: #8f98aa;
+   /* Derived along the panel's hue, 219 (answer 8). */
+   --lh-abyss: #080b12;
+   --lh-inset: #0c111b;
+   --lh-ink: #b7c0d4;
+   /* The light (D-28): the spark's own glass colours, from lanternArt.ts. */
+   --lh-cyan: #04c6f3;
+   --lh-violet: #ac67f4;
+   --lh-lilac: #d1befb;
+   --lh-peach: #fcb28e;
+   --lh-white: #f1f8fb;
+   /* The prism edge and the teleport's motes (answers 8.1 and 11). */
+   --lh-rim: #c4a1ff;
+   --lh-rose: #f4b6c2;
+   /* Stats (answers 8.2 and 8.3): the heatmap's cyan steps (the fifth is
+      the cyan itself) and the language swatches (the third is the cyan). */
+   --lh-heat-0: #182132;
+   --lh-heat-1: #0e3b50;
+   --lh-heat-2: #0b627e;
+   --lh-heat-3: #0792b8;
+   --lh-lang-1: #4da3ff;
+   --lh-lang-2: #b388ff;
+   --lh-lang-4: #f06e8b;
+   --lh-lang-5: #e8a84c;
+   --lh-lang-6: #7bc88f;
+
+   /* The prism, for edges and glints only (spec 2.1, answer 8.1). */
+   --lh-prism-edge: linear-gradient(
+      125deg,
+      var(--lh-cyan) 0%,
+      var(--lh-rim) 38%,
+      var(--lh-rose) 70%,
+      var(--lh-cyan) 100%
+   );
+
+   /* The old 2x grid step, kept for the parts still drawn on it. */
+   --lh-step: 4px;
+   --lh-edge: 2px;
+   /* Chamfer scale (spec 2.3). */
+   --cut-xs: 4px;
+   --cut-sm: 6px;
+   --cut-md: 10px;
+   --cut-lg: 14px;
+
+   /* Type (D-18; the spec's scale, 2.2). */
+   --lh-display: "Young Serif", Georgia, serif;
+   --lh-body:
+      "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next",
+      system-ui, sans-serif;
+   --lh-mono:
+      "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+   --fs-hero: clamp(3.25rem, 7vw, 5.75rem);
+   --fs-h2: clamp(2rem, 3.6vw, 3rem);
+   --fs-h3: clamp(1.25rem, 1.8vw, 1.5rem);
+   --fs-stat: clamp(1.75rem, 2.8vw, 2.25rem);
+
+   /* Layout (spec 2.4, answers 4 and 7). */
+   --page-max: 1040px;
+   --gutter: 16px;
+   --header-h: 60px;
+   --anchor-gap: 72px;
+   --section-pad: 64px;
+
+   /* Motion (spec 7). */
+   --dur-micro: 120ms;
+   --dur-ui: 160ms;
+   --dur-sheet: 200ms;
+   --dur-teleport: 400ms;
+   --dur-counter: 450ms;
+   --ease-out-ui: cubic-bezier(0.16, 1, 0.3, 1);
+
+   /* The focus ring per chamfer size: a 2 px cyan ring and a 3 px halo at
+      28 %, 9-sliced so the corners keep their cut at any size, outset 5 px.
+      Generated (rings in the report); the colour is the cyan token. */
+   --ring-xs: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpolygon points='7.55,1.5 18.45,1.5 24.5,7.55 24.5,18.45 18.45,24.5 7.55,24.5 1.5,18.45 1.5,7.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='8.586,4 17.414,4 22,8.586 22,17.414 17.414,22 8.586,22 4,17.414 4,8.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      12 / 12px / 5px stretch;
+   --ring-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpolygon points='9.55,1.5 20.45,1.5 28.5,9.55 28.5,20.45 20.45,28.5 9.55,28.5 1.5,20.45 1.5,9.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='10.586,4 19.414,4 26,10.586 26,19.414 19.414,26 10.586,26 4,19.414 4,10.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      14 / 14px / 5px stretch;
+   --ring-md: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='38' viewBox='0 0 38 38'%3E%3Cpolygon points='13.55,1.5 24.45,1.5 36.5,13.55 36.5,24.45 24.45,36.5 13.55,36.5 1.5,24.45 1.5,13.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='14.586,4 23.414,4 34,14.586 34,23.414 23.414,34 14.586,34 4,23.414 4,14.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      18 / 18px / 5px stretch;
+   --ring-lg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Cpolygon points='17.55,1.5 28.45,1.5 44.5,17.55 44.5,28.45 28.45,44.5 17.55,44.5 1.5,28.45 1.5,17.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='18.586,4 27.414,4 42,18.586 42,27.414 27.414,42 18.586,42 4,27.414 4,18.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      22 / 22px / 5px stretch;
+   --ring-none: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cpolygon points='3.55,1.5 14.45,1.5 16.5,3.55 16.5,14.45 14.45,16.5 3.55,16.5 1.5,14.45 1.5,3.55' fill='none' stroke='%2304c6f3' stroke-opacity='0.28' stroke-width='3' stroke-linejoin='miter'/%3E%3Cpolygon points='4.586,4 13.414,4 14,4.586 14,13.414 13.414,14 4.586,14 4,13.414 4,4.586' fill='none' stroke='%2304c6f3' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")
+      8 / 8px / 5px stretch;
+}
+
+@media (min-width: 400px) {
+   :root {
+      --gutter: 20px;
+   }
+}
+
+@media (min-width: 768px) {
+   :root {
+      --gutter: 32px;
+      --header-h: 64px;
+      --anchor-gap: 80px;
+      --section-pad: 96px;
+   }
+}
+
+@media (min-width: 1280px) {
+   :root {
+      --gutter: 48px;
+   }
+}
+
+@media (min-width: 1536px) {
+   :root {
+      --gutter: 64px;
+   }
+}
+
+/* --- The one focus indicator (spec 2.3): every focusable thing shows the
+   chamfer ring of its own cut. Plates set --focus-ring; anything else takes
+   the smallest. Programmatic focus targets (tabindex -1) show nothing. --- */
+:focus-visible {
+   outline: none;
+   border-image: var(--focus-ring, var(--ring-xs));
+   border-style: solid;
+}
+
+[tabindex="-1"]:focus-visible {
+   border-image-source: none;
+}
+
+/* --- The plate: a chamfered face and a 1 px edge, the host unclipped --- */
+.lh-plate,
+.lh-prism {
+   --cut: var(--cut-sm);
+   --bw: 1px;
+   --face: var(--lh-panel);
+   --edge: var(--lh-line);
+   --focus-ring: var(--ring-sm);
+   position: relative;
+   isolation: isolate;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+   border-width: 0;
+   border-radius: 0;
+   background: none;
+   font-family: var(--lh-body);
+   text-decoration: none;
+   cursor: pointer;
+   transition:
+      color var(--dur-micro) ease-out,
+      transform var(--dur-micro) ease-out;
+}
+
+/* The face: the whole chamfered shape. */
+.lh-plate::before,
+.lh-prism::before {
+   content: "";
+   position: absolute;
+   inset: 0;
+   z-index: -1;
+   background: var(--face);
+   clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut)
+   );
+   transition: background-color var(--dur-micro) ease-out;
+   pointer-events: none;
+}
+
+/* The edge: a band --bw wide along the same contour, equal on the diagonals. */
+.lh-plate::after,
+.lh-prism::after {
+   --k: calc(var(--cut) + var(--bw) * 0.4142);
+   content: "";
+   position: absolute;
+   inset: 0;
+   z-index: -1;
+   background: var(--edge);
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) calc(100% - var(--k)),
+      calc(100% - var(--k)) calc(100% - var(--bw)),
+      var(--k) calc(100% - var(--bw)),
+      var(--bw) calc(100% - var(--k)),
+      var(--bw) var(--k)
+   );
+   pointer-events: none;
+}
+
+/* Clickable stone lifts its edge and face (spec 5.1, tertiary). */
+@media (hover: hover) and (pointer: fine) {
+   .lh-plate:is(a, button):hover {
+      --face: var(--lh-panel-hi);
+      --edge: var(--lh-line-hi);
+      color: var(--lh-text);
+   }
+}
+
+.lh-plate:is(a, button):active {
+   --edge: var(--lh-cyan);
+}
+
+/* Corner ticks (spec 2.3): three stepped pixels inside each chamfer, in the
+   hover edge's slate. Major containers only: modals, the spotlight card, the
+   stats card. */
+.lh-ticks::before {
+   --t: var(--lh-line-hi);
+   --o: calc(var(--cut) * 0.5 + 3px);
+   background:
+      linear-gradient(var(--t), var(--t)) var(--o) 3px / 2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) calc(var(--o) - 2px) 5px / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) 3px var(--o) / 2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) right var(--o) top 3px / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) right calc(var(--o) - 2px) top 5px /
+         2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) right 3px top var(--o) / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) left var(--o) bottom 3px / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) left calc(var(--o) - 2px) bottom 5px /
+         2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) left 3px bottom var(--o) / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) right var(--o) bottom 3px / 2px 2px
+         no-repeat,
+      linear-gradient(var(--t), var(--t)) right calc(var(--o) - 2px) bottom
+         5px / 2px 2px no-repeat,
+      linear-gradient(var(--t), var(--t)) right 3px bottom var(--o) / 2px 2px
+         no-repeat,
+      var(--face);
+}
+
+/* --- Primary CTA (spec 5.1, answer 8.1): solid cream, the abyss's ink, a
+   1.5 px prism edge. Hover: white, a 350 ms sweep of light along the edge,
+   a soft cyan glow; the arrow nudges. Pressed: 0.98. --- */
+.lh-prism {
+   --face: var(--lh-text);
+   --edge: var(--lh-prism-edge);
+   --bw: 1.5px;
+   color: var(--lh-abyss);
+   font-weight: 700;
+}
+
+.lh-prism::after {
+   background-size: 200% 100%;
+   background-position: 0 0;
+   transition: background-position 350ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-prism:hover {
+      --face: var(--lh-white);
+      filter: drop-shadow(0 0 8px rgb(4 198 243 / 0.22));
+   }
+
+   .lh-prism:hover::after {
+      background-position: 100% 0;
+   }
+
+   :is(.lh-prism, .lh-plate):hover .lh-nudge {
+      transform: translateX(3px);
+   }
+}
+
+.lh-nudge {
+   transition: transform var(--dur-micro) ease-out;
+}
+
+.lh-prism:active,
+.lh-plate.lh-btn:active {
+   transform: scale(0.98);
+}
+
+/* --- Secondary CTA (spec 5.1): the panel, a 1.5 px lavender edge. --- */
+.lh-plate.lh-btn {
+   --edge: var(--lh-lilac);
+   --bw: 1.5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-plate.lh-btn:is(a, button):hover {
+      --face: var(--lh-panel-hi);
+      --edge: var(--lh-white);
+      filter: drop-shadow(0 0 8px rgb(209 190 251 / 0.18));
+   }
+}
+
+html[data-motion="reduced"] .lh-prism::after {
+   transition: none;
+}
+
+/* --- Surfaces (spec 2.3, 5.5; answer 4): cards cut 10 on a 93 % panel
+   with a 4 px blur, so the world behind stays dark under dense copy. --- */
+.lh-plate:is(
+   .lh-panel,
+   .lh-entry,
+   .lh-card,
+   .lh-project,
+   .lh-box,
+   .lh-contrib,
+   .lh-service,
+   .lh-stat,
+   .lh-profile,
+   .lh-profile-link,
+   .lh-contact,
+   .lh-form,
+   .lh-toast,
+   .lh-menu
+) {
+   --cut: var(--cut-md);
+   --focus-ring: var(--ring-md);
+   --face: rgb(20 27 40 / 0.93);
+}
+
+/* Answer 4 asks for a 4 px blur behind cards too. At 93 % it changes
+   almost nothing you can see, and recomputing it under the moving world
+   cost frames on every scroll, so it is left out (see the report). */
+
+/* A clickable card (spec 5.5): the edge lifts to the hover slate (a project
+   card's to its category at 45 %, answer 9), the face rises, the card lifts
+   2 px and its arrow nudges, over 160 ms. */
+/* translate, not transform: Motion writes transform inline on these cards. */
+.lh-lift {
+   transition:
+      translate var(--dur-ui) ease-out,
+      color var(--dur-micro) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-plate.lh-lift:hover,
+   .lh-plate.lh-lift:focus-within {
+      --face: var(--lh-panel-hi);
+      --edge: var(--hover-edge, var(--lh-line-hi));
+      translate: 0 -2px;
+   }
+
+   .lh-lift:hover .lh-nudge {
+      transform: translateX(3px);
+   }
+}
+
+html[data-motion="reduced"] .lh-plate.lh-lift:is(:hover, :focus-within) {
+   translate: none;
+}
+
+/* A monochrome icon tile (answer 8.4): the inset well, cut 4, the glyph in
+   body ink (bone on cards), tinting only under the pointer. */
+.lh-icon-tile {
+   --face: var(--lh-inset);
+   display: inline-flex;
+   flex-shrink: 0;
+   align-items: center;
+   justify-content: center;
+   color: var(--lh-ink);
+   cursor: inherit;
+}
+
+/* --- The page (spec 2.2, 2.4) --- */
+html {
+   background: var(--lh-abyss);
+}
+
+/* body stays transparent: a background here would paint over the world. */
+body {
+   background: transparent;
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   line-height: 1.6;
+}
+
+.lh-page-section {
+   /* the gaps between the structures show the city (architecture, round 5):
+      half again the section rhythm */
+   padding: calc(var(--section-pad) * 1.5) var(--gutter);
+}
+
+/* Figures that line up: dates, counts, timestamps (spec 2.2). */
+.lh-tabular {
+   font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* --- The world (Tristan, 2026-12-01): World.tsx paints it, each depth at
+   its own rate (World.tsx RATE), moved by transform from --sy. --- */
+.world {
+   --sy: 0;
+   position: fixed;
+   inset: 0;
+   z-index: -1;
+   overflow: hidden;
+   pointer-events: none;
+   background: var(--lh-abyss);
+}
+
+.world-layer {
+   position: absolute;
+   top: 0;
+   left: 0;
+   width: 100%;
+   will-change: transform;
+}
+
+.world-far {
+   transform: translate3d(0, calc(var(--sy) * -0.08px), 0);
+}
+
+.world-halls {
+   transform: translate3d(0, calc(var(--sy) * -0.3px), 0);
+}
+
+.world-far > div,
+.world-halls > div {
+   position: absolute;
+   top: 0;
+   left: 0;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+}
+
+.world-halls > .world-hall {
+   background-repeat: repeat-y;
+}
+
+/* The clock tower (World.tsx, arch/clockTower.ts): behind the framing
+   towers in the same layer; its storeys repeat down the shaft. Shown with
+   the first screen's towers once About has mounted and placed it, faded
+   in, as it can arrive while the first screen is in view. */
+.world-clock > div {
+   position: absolute;
+   left: 0;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+}
+
+.world-clock > .world-clock-shaft {
+   background-repeat: repeat-y;
+}
+
+.world-clock-dial {
+   position: absolute;
+   display: block;
+   image-rendering: pixelated;
+}
+
+.world-clock {
+   transition: opacity 0.8s ease;
+}
+
+.world:not([data-top]) .world-clock,
+.world-clock:not([data-placed]) {
+   opacity: 0;
+}
+
+html[data-motion="reduced"] .world-clock {
+   transition: none;
+}
+
+/* The rain (rain.ts): sheets of streaks sliding down one tile at a time on
+   the compositor. */
+.world-rain {
+   position: absolute;
+   inset: 0;
+   overflow: hidden;
+   opacity: 0.75;
+}
+
+.world-rain > div {
+   position: absolute;
+   top: calc(var(--tile, 256px) * -1);
+   bottom: 0;
+   left: 0;
+   right: 0;
+   background-repeat: repeat;
+   image-rendering: pixelated;
+   will-change: transform;
+   animation: world-rain-fall var(--fall, 1.2s) linear infinite;
+}
+
+@keyframes world-rain-fall {
+   to {
+      transform: translate3d(0, var(--tile, 256px), 0);
+   }
+}
+
+html[data-motion="reduced"] .world-rain {
+   display: none;
+}
+
+/* Rain lit by a lantern (litRain.ts): a soft disc round the glass where
+   the drops catch its light, falling on the compositor. */
+.lit-rain {
+   position: absolute;
+   overflow: hidden;
+   pointer-events: none;
+   mask-image: radial-gradient(
+      circle,
+      #000 0,
+      rgb(0 0 0 / 0.75) 38%,
+      rgb(0 0 0 / 0.3) 58%,
+      transparent 72%
+   );
+}
+
+.lit-rain > div {
+   position: absolute;
+   top: calc(var(--tile, 192px) * -1);
+   bottom: 0;
+   left: 0;
+   right: 0;
+   background-repeat: repeat;
+   image-rendering: pixelated;
+   will-change: transform;
+   animation: world-rain-fall var(--fall, 0.6s) linear infinite;
+}
+
+html[data-motion="reduced"] .lit-rain {
+   display: none;
+}
+
+/* The scrim behind the reading column, feathered at both sides, so the
+   copy keeps its contrast over the world; lighter since the sections are
+   built of stone (architecture, round 5) and only the hero and the iron
+   sections read over the city. */
+.world-scrim {
+   position: absolute;
+   inset: 0;
+   background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(8 11 18 / 0.2) calc(50% - 560px),
+      rgb(8 11 18 / 0.2) calc(50% + 560px),
+      transparent
+   );
+}
+
+@media (max-width: 1199px) {
+   .world-scrim {
+      background: rgb(8 11 18 / 0.2);
+   }
+}
+
+/* Where scroll-driven animations run, the layers move on the compositor:
+   each by its rate times the page's scroll range (--max, World.tsx); the
+   rain thickens from about half to all of it down the page. */
+@supports (animation-timeline: scroll()) {
+   .world-far,
+   .world-halls,
+   .world-rain {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+   }
+
+   .world-far {
+      animation-name: world-par-far;
+   }
+
+   .world-halls {
+      animation-name: world-par-halls;
+   }
+
+   .world-rain {
+      animation-name: world-rain-depth;
+   }
+
+   html[data-motion="reduced"] :is(.world-far, .world-halls) {
+      animation: none;
+      transform: none;
+   }
+}
+
+@keyframes world-par-far {
+   from {
+      transform: translate3d(0, 0, 0);
+   }
+   to {
+      transform: translate3d(0, calc(var(--max, 0) * -0.08px), 0);
+   }
+}
+
+@keyframes world-par-halls {
+   from {
+      transform: translate3d(0, 0, 0);
+   }
+   to {
+      transform: translate3d(0, calc(var(--max, 0) * -0.3px), 0);
+   }
+}
+
+/* Both keyframes multiply by --watch-dim (Twilight sets it, world-effects.css):
+   a running animation's value beats a plain opacity, so the mode dims
+   through the keyframes themselves (final review M6). */
+@keyframes world-rain-depth {
+   from {
+      opacity: calc(0.5 * var(--watch-dim, 1));
+   }
+   to {
+      opacity: var(--watch-dim, 1);
+   }
+}
+
+/* A lantern's draught: mostly steady, a few quick dips (SectionArch .bridge-glow). */
+@keyframes world-flicker {
+   0%,
+   100% {
+      opacity: calc(1 * var(--watch-dim, 1));
+   }
+   37% {
+      opacity: calc(0.86 * var(--watch-dim, 1));
+   }
+   39% {
+      opacity: calc(1 * var(--watch-dim, 1));
+   }
+   61% {
+      opacity: calc(0.72 * var(--watch-dim, 1));
+   }
+   62% {
+      opacity: calc(0.94 * var(--watch-dim, 1));
+   }
+   64% {
+      opacity: calc(1 * var(--watch-dim, 1));
+   }
+   88% {
+      opacity: calc(0.9 * var(--watch-dim, 1));
+   }
+}
+
+/* Behind the hero's unboxed bio only, the scrim thickens to 65 %. */
+.hero-content > .lh-intro {
+   position: relative;
+}
+
+.hero-content > .lh-intro::before {
+   content: "";
+   position: absolute;
+   inset: -24px -40px;
+   z-index: -1;
+   background: radial-gradient(
+      closest-side,
+      rgb(8 11 18 / 0.65),
+      rgb(8 11 18 / 0.65) 70%,
+      transparent
+   );
+   pointer-events: none;
+}
+
+/* --- The diagrams' plate (spec 4.2): a 1 px slate frame inset in the
+   viewport with 4 px registration ticks in its corners, over every cover,
+   Experience scene and Focus Areas scene. --- */
+.kit-frame {
+   position: absolute;
+   inset: 6px;
+   border: 1px solid var(--lh-line);
+   pointer-events: none;
+   background:
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) 2px 2px / 4px 1px
+         no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) 2px 2px / 1px 4px
+         no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) right 2px top 2px /
+         4px 1px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) right 2px top 2px /
+         1px 4px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) left 2px bottom
+         2px / 4px 1px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) left 2px bottom
+         2px / 1px 4px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) right 2px bottom
+         2px / 4px 1px no-repeat,
+      linear-gradient(var(--lh-line-hi), var(--lh-line-hi)) right 2px bottom
+         2px / 1px 4px no-repeat;
+   transition: border-color var(--dur-micro) ease-out;
+}
+
+/* A card's hover lights its diagram (spec 4.4): the frame brightens and the
+   paths lift about 15 %, without restarting the loop. */
+@media (hover: hover) and (pointer: fine) {
+   .lh-plate:is(.lh-project, .lh-entry, .lh-service):hover .kit-frame {
+      border-color: var(--lh-line-hi);
+   }
+
+   .lh-plate:is(.lh-project, .lh-entry):hover .project-cover,
+   .lh-plate.lh-entry:hover .lh-entry-side {
+      filter: brightness(1.15);
+   }
+}
+
+/* Larger diagrams take 10 px labels; cards keep 9 (spec 4.3). */
+.project-card--spotlight,
+.lh-dialog,
+.lh-service:not(.is-stacked) {
+   --kit-label: 10px;
+}
+
+/* --- Sizes --- */
+.lh-btn {
+   min-height: 46px;
+   padding: 0 20px;
+   font-size: 15px;
+   font-weight: 650;
+   letter-spacing: 0.01em;
+   line-height: 1;
+   white-space: nowrap;
+}
+
+/* Phones (spec 6, Hero): See projects across the row at 48 px; Read resume
+   and Download PDF share the row below, half each. */
+@media (max-width: 639px) {
+   .hero-actions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+
+   .hero-actions > * {
+      width: 100%;
+   }
+
+   .hero-actions > .lh-prism.lh-btn {
+      min-height: 48px;
+   }
+}
+
+/* Short desk screens (1280 x 720): a tighter rhythm, so Scroll still shows
+   above the fold. */
+@media (min-width: 768px) and (max-height: 760px) {
+   .hero-content {
+      gap: 8px !important;
+      padding-top: 172px !important;
+   }
+}
+
+/* An action's icon keeps its size (spec 5.1: 16 x 16, never shrunk): in a narrow column, flex would shrink the
+   svg to a speck before the nowrap label gives way (A2, prelaunch review). */
+:is(.lh-btn, .lh-chip) > svg {
+   flex-shrink: 0;
+   width: 16px;
+   height: 16px;
+}
+
+.lh-chip {
+   min-height: 36px;
+   padding: 0 12px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 400;
+   white-space: nowrap;
+}
+
+.lh-chip kbd {
+   font: inherit;
+}
+
+@media (pointer: coarse) {
+   .lh-chip {
+      min-height: 44px;
+   }
+}
+
+.lh-icon {
+   width: 44px;
+   height: 44px;
+   padding: 0;
+   color: var(--lh-muted);
+}
+
+.lh-plate.lh-chip:is(a, button):hover,
+.lh-plate.lh-icon:is(a, button):hover {
+   color: var(--lh-text);
+}
+
+/* The role: a plaque, not a control. */
+.lh-pill {
+   min-height: 34px;
+   padding: 0 14px;
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+   font-size: 13px;
+   cursor: default;
+}
+
+/* A small steady lamp: status without a pulse (M-4). */
+.lh-lamp {
+   width: 6px;
+   height: 6px;
+   flex-shrink: 0;
+   background: var(--lh-cyan);
+}
+
+/* --- Hero text --- */
+.lh-tagline {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 18px;
+   font-weight: 700;
+}
+
+.lh-intro {
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 16px;
+   line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+   .lh-tagline {
+      font-size: 20px;
+   }
+   .lh-intro {
+      font-size: 17px;
+   }
+}
+
+.lh-scroll {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+/* --- The nav (spec 5.4): 60 px on phones, 64 from 768; the night at 96 %
+   and a slate rule, at every scroll position. No backdrop blur (2026-12-02):
+   the rain moves under it, so the blur was redone every frame, and at this
+   opacity it barely showed. --- */
+.lh-nav {
+   background: rgb(13 18 28 / 0.96);
+   border-bottom: 1px solid var(--lh-line);
+   font-family: var(--lh-body);
+}
+
+.lh-nav::after {
+   content: "";
+   position: absolute;
+   left: 0;
+   right: 0;
+   bottom: -1px;
+   height: 1px;
+   background: linear-gradient(
+      90deg,
+      transparent 8%,
+      var(--lh-cyan) 38%,
+      var(--lh-lilac) 50%,
+      var(--lh-cyan) 62%,
+      transparent 92%
+   );
+   transform-origin: center;
+   transform: scaleX(0);
+   opacity: 0;
+   pointer-events: none;
+   animation: nav-lantern-draw 1.5s 0.7s var(--ease-out-ui) 1 forwards;
+}
+
+@keyframes nav-lantern-draw {
+   0% {
+      opacity: 0;
+      transform: scaleX(0);
+   }
+   35% {
+      opacity: 0.75;
+      transform: scaleX(0.92);
+   }
+   100% {
+      opacity: 0;
+      transform: scaleX(1);
+   }
+}
+
+html[data-motion="reduced"] .lh-nav::after {
+   display: none;
+}
+
+.lh-burger {
+   position: relative;
+   width: 44px;
+   height: 44px;
+   border-width: 0;
+   background: none;
+   color: var(--lh-muted);
+   cursor: pointer;
+   transition: color var(--dur-micro) ease-out;
+}
+
+.lh-burger > span {
+   position: absolute;
+   top: 50%;
+   left: 13px;
+   width: 18px;
+   height: 1.5px;
+   margin-top: -0.75px;
+   background: currentColor;
+   transition:
+      transform 180ms ease,
+      opacity 180ms ease;
+}
+
+.lh-burger > span:nth-child(1) {
+   transform: translateY(-6px);
+}
+
+.lh-burger > span:nth-child(3) {
+   transform: translateY(6px);
+}
+
+.lh-burger[data-open] > span:nth-child(1) {
+   transform: rotate(45deg);
+}
+
+.lh-burger[data-open] > span:nth-child(2) {
+   opacity: 0;
+}
+
+.lh-burger[data-open] > span:nth-child(3) {
+   transform: rotate(-45deg);
+}
+
+html[data-motion="reduced"] .lh-burger > span {
+   transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-burger:hover {
+      color: var(--lh-text);
+   }
+}
+
+.lh-mark {
+   display: inline-grid;
+   place-items: center;
+   width: 44px;
+   height: 44px;
+   padding: 0;
+}
+
+.lh-mark img {
+   display: block;
+}
+
+/* --- The lamplight on the hero's ground (D-27, D-28): the lantern's own
+   light in 4 px dots on the night, round the glass. Prism light: cyan at the
+   glass, violet further out, the spark's peach at the rim, blended through
+   the dots. Not a glow: dots that thin out with distance (C-2, P-3). --- */
+.lh-pool {
+   --pool-r: 420px;
+   --pool-at: circle at var(--lamp-x, 50%) var(--lamp-y, 20%);
+   position: absolute;
+   inset: 0;
+   z-index: 0;
+   pointer-events: none;
+   opacity: 0.55;
+   animation: lh-bloom 450ms ease-out both;
+   background: radial-gradient(
+      var(--pool-at),
+      var(--lh-cyan) 0,
+      var(--lh-cyan) calc(var(--pool-r) * 0.14),
+      var(--lh-violet) calc(var(--pool-r) * 0.4),
+      var(--lh-peach) calc(var(--pool-r) * 0.75)
+   );
+   -webkit-mask-image:
+      radial-gradient(circle, #000 1px, transparent 1.3px),
+      radial-gradient(
+         var(--pool-at),
+         #000 0,
+         rgb(0 0 0 / 0.45) calc(var(--pool-r) * 0.29),
+         rgb(0 0 0 / 0.12) calc(var(--pool-r) * 0.62),
+         transparent var(--pool-r)
+      );
+   mask-image:
+      radial-gradient(circle, #000 1px, transparent 1.3px),
+      radial-gradient(
+         var(--pool-at),
+         #000 0,
+         rgb(0 0 0 / 0.45) calc(var(--pool-r) * 0.29),
+         rgb(0 0 0 / 0.12) calc(var(--pool-r) * 0.62),
+         transparent var(--pool-r)
+      );
+   -webkit-mask-size:
+      4px 4px,
+      100% 100%;
+   mask-size:
+      4px 4px,
+      100% 100%;
+   -webkit-mask-repeat: repeat, no-repeat;
+   mask-repeat: repeat, no-repeat;
+   -webkit-mask-composite: source-in;
+   mask-composite: intersect;
+}
+
+/* The ambient entrance (spec 6, Hero): the lantern's light blooms in 450 ms
+   (.lh-pool's animation) behind the already readable name. Reduced: lit at
+   once. */
+@keyframes lh-bloom {
+   from {
+      opacity: 0;
+   }
+}
+
+html[data-motion="reduced"] .lh-pool {
+   animation: none;
+}
+
+/* On phones the lantern is smaller and closer to the text: a smaller pool. */
+@media (max-width: 767px) {
+   .lh-pool {
+      --pool-r: 260px;
+   }
+}
+
+/* ===== Sections on the layer (one at a time; About first) ===== */
+
+/* --- The section header, opted in per section (PageSection `lantern`) ---
+   When the eyebrow wraps (phones), the lamp and number stay on its first
+   line. */
+.section-header.lh-head .section-header-eyebrow {
+   align-items: flex-start;
+   gap: 10px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   line-height: 20px;
+   letter-spacing: 0;
+}
+
+.section-header.lh-head .section-header-number {
+   color: var(--lh-text);
+}
+
+.section-header.lh-head h2 {
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+   color: var(--lh-text);
+}
+
+/* Upstream's italic serif accent word reads as plain ink on the layer. */
+.section-header.lh-head .accent-serif {
+   font-family: inherit;
+   font-style: normal;
+   font-weight: inherit;
+   font-size: inherit;
+   letter-spacing: inherit;
+   color: inherit;
+}
+
+.section-header.lh-head .section-header-eyebrow .lh-lamp {
+   margin-top: 7px;
+}
+
+/* --- A panel: the plate primitive as a surface for content, not a control --- */
+.lh-plate.lh-panel {
+   display: flex;
+   align-items: flex-start;
+   justify-content: flex-start;
+   gap: 14px;
+   padding: 14px 16px;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-panel-icon {
+   width: 32px;
+   height: 32px;
+   flex-shrink: 0;
+   color: var(--lh-muted);
+   cursor: default;
+}
+
+.lh-panel-text {
+   margin: 0;
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   line-height: 1.65;
+}
+
+/* --- About --- */
+.lh-greeting {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+   line-height: 1.2;
+}
+
+.lh-fact-icon {
+   color: var(--lh-muted);
+}
+
+/* Sentence case, no small capitals (T-1). */
+.lh-fact-label {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-fact-value {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-weight: 600;
+   line-height: 1.4;
+}
+
+/* About (round 6, 2026-12-04): no portrait (the clock tower on the
+   walkway stands in for it); the greeting and the bio run across the
+   field. */
+.lh-about {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+}
+
+/* The greeting and each quick fact cut into a tablet like the heading's
+   (round 3, 2026-12-04: no text laid loose over the stone). */
+.lh-greeting.arch-tablet,
+.lh-fact.arch-tablet {
+   position: relative;
+   border: 8px solid transparent;
+   border-image: var(--arch-tablet, none) 8 / 8px round;
+   background: var(--lh-bg);
+   background-clip: padding-box;
+}
+
+.lh-greeting.arch-tablet {
+   width: fit-content;
+   max-width: 100%;
+   margin: 0 0 20px;
+   padding: 12px 18px;
+}
+
+.lh-fact.arch-tablet {
+   padding: 16px 10px;
+}
+
+@media (min-width: 768px) {
+   .lh-greeting.arch-tablet {
+      padding: 14px 30px 14px 24px;
+   }
+
+   .lh-fact.arch-tablet {
+      padding: 18px 14px;
+   }
+}
+
+/* The bio card: one panel, four rows split by hairlines. */
+.lh-plate.lh-panel.lh-bio {
+   display: flex;
+   flex-direction: column;
+   gap: 0;
+   padding: 4px 18px;
+}
+
+.lh-bio-row {
+   display: flex;
+   align-items: flex-start;
+   gap: 14px;
+   padding: 14px 0;
+}
+
+.lh-bio-row + .lh-bio-row {
+   border-top: 1px solid var(--lh-line);
+}
+
+/* From 768 px the four lines sit two by two, split by hairlines. */
+@media (min-width: 768px) {
+   .lh-plate.lh-panel.lh-bio {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: stretch;
+      padding: 4px 0;
+   }
+
+   .lh-bio-row {
+      padding: 16px 22px;
+   }
+
+   .lh-bio-row + .lh-bio-row {
+      border-top: 0;
+   }
+
+   .lh-bio-row:nth-child(n + 3) {
+      border-top: 1px solid var(--lh-line);
+   }
+
+   .lh-bio-row:nth-child(2n) {
+      border-left: 1px solid var(--lh-line);
+   }
+}
+
+.lh-plate.lh-icon-tile.lh-bio-icon {
+   width: 32px;
+   height: 32px;
+}
+
+/* --- A section's own text defaults to the layer's body face --- */
+.lh-section {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+}
+
+/* A subsection heading inside a section: the display face, then a stone rule. */
+.lh-subhead {
+   display: flex;
+   align-items: center;
+   gap: 16px;
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 22px;
+   font-weight: 400;
+   text-align: left;
+}
+
+.lh-subhead::after {
+   content: "";
+   flex: 1;
+   height: var(--lh-edge);
+   background: var(--lh-line);
+}
+
+/* ===== Timelines (Experience first; Education shares them when it moves) ===== */
+
+/* The card: a stone panel that lays out its body and its art or list column. */
+.lh-plate.lh-entry {
+   padding: var(--lh-edge);
+   display: flex;
+   align-items: stretch;
+   justify-content: flex-start;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-entry-side {
+   background: var(--lh-panel-hi);
+}
+
+.lh-entry-side.is-column {
+   border-left: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-entry-side.is-strip {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-entry-start {
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+}
+
+.lh-entry-end,
+.lh-entry-place {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
+.lh-entry-now {
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+}
+
+/* The node on the rail: a small stone plate holding a lamp (cyan while
+   current, stone once past). Steady: no pulse, no ring (M-4). */
+.lh-node {
+   --cut: 3px;
+   width: 16px;
+   height: 16px;
+   padding: 0;
+   cursor: default;
+}
+
+.lh-node-lamp {
+   width: 6px;
+   height: 6px;
+   background: var(--lh-line-hi);
+}
+
+.lh-node-lamp.is-now {
+   background: var(--lh-cyan);
+}
+
+.lh-rail {
+   background: var(--lh-line);
+}
+
+.timeline-spine-list.is-single .lh-rail {
+   bottom: auto !important;
+   height: 56px;
+   background: linear-gradient(var(--lh-line-hi), transparent);
+}
+
+.timeline-spine-list.is-single .lh-rail-fill {
+   display: none;
+}
+
+.lh-rail-fill {
+   background: var(--lh-line-hi);
+}
+
+/* The fill on a view timeline (TimelineSpine, where supported): empty
+   while the list's top is below 80 % of the screen, full once its foot is
+   above 60 %, as motion's offsets were. */
+.lh-spine-scroll {
+   view-timeline: --spine block;
+}
+
+.lh-rail-fill-scroll {
+   position: absolute;
+   inset: 0;
+   transform-origin: top;
+   animation-name: lh-spine-fill;
+   animation-duration: auto;
+   animation-timing-function: linear;
+   animation-fill-mode: both;
+   animation-timeline: --spine;
+   animation-range: cover 20vh cover calc(100% - 60vh);
+}
+
+@keyframes lh-spine-fill {
+   from {
+      transform: scaleY(0);
+   }
+   to {
+      transform: scaleY(1);
+   }
+}
+
+html[data-motion="reduced"] .lh-rail-fill-scroll {
+   animation: none;
+   transform: none;
+}
+
+/* The progress rail (ScrollProgress, where supported): 2 px of the prism
+   along the fixed header's bottom divider, following the page's scroll. */
+.lh-progress {
+   position: fixed;
+   top: calc(var(--header-h) - 2px);
+   left: 0;
+   right: 0;
+   height: 2px;
+   z-index: 51;
+   pointer-events: none;
+   background: var(--lh-prism-edge);
+   transform-origin: 0 50%;
+   animation-name: lh-progress;
+   animation-duration: auto;
+   animation-timing-function: linear;
+   animation-fill-mode: both;
+   animation-timeline: scroll(root block);
+}
+
+@keyframes lh-progress {
+   from {
+      transform: scaleX(0);
+   }
+   to {
+      transform: scaleX(1);
+   }
+}
+
+/* The head: org in the display face, role in bone, lines muted. */
+.lh-org-tile {
+   cursor: default;
+   color: var(--lh-muted);
+}
+
+.lh-org {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+}
+
+.lh-role {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-weight: 600;
+}
+
+.lh-entry-text {
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+}
+
+/* Small stone tags: skills, coursework, an employment type. */
+.lh-plate.lh-tag {
+   --cut: var(--cut-xs);
+   --focus-ring: var(--ring-xs);
+   min-height: 24px;
+   padding: 0 8px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 11px;
+   white-space: nowrap;
+   cursor: default;
+}
+
+.lh-tags {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 6px;
+}
+
+.lh-tags-label {
+   margin-bottom: 10px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-bullets li {
+   display: flex;
+   align-items: flex-start;
+   gap: 10px;
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   line-height: 1.6;
+}
+
+.lh-bullets li::before {
+   content: "";
+   width: 4px;
+   height: 4px;
+   margin-top: 9px;
+   flex-shrink: 0;
+   background: var(--lh-line-hi);
+}
+
+/* The disclosure toggle (spec 5.1, tertiary): a slate-edged plate that reads
+   weaker than the secondary actions, brightening on hover and while open. It
+   draws the plate's face and edge itself (a summary can't take the class). */
+.disclosure.lh-disclosure > summary {
+   --cut: var(--cut-sm);
+   --bw: 1px;
+   --face: var(--lh-panel);
+   --edge: var(--lh-line);
+   --focus-ring: var(--ring-sm);
+   position: relative;
+   isolation: isolate;
+   border: 0;
+   border-radius: 0;
+   background: none;
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-weight: 600;
+   letter-spacing: 0.01em;
+}
+
+.disclosure.lh-disclosure > summary::before,
+.disclosure.lh-disclosure > summary::after {
+   --k: calc(var(--cut) + var(--bw) * 0.4142);
+   content: "";
+   position: absolute;
+   inset: 0;
+   z-index: -1;
+   pointer-events: none;
+}
+
+.disclosure.lh-disclosure > summary::before {
+   background: var(--face);
+   clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut)
+   );
+   transition: background-color var(--dur-micro) ease-out;
+}
+
+.disclosure.lh-disclosure > summary::after {
+   background: var(--edge);
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) calc(100% - var(--k)),
+      calc(100% - var(--k)) calc(100% - var(--bw)),
+      var(--k) calc(100% - var(--bw)),
+      var(--bw) calc(100% - var(--k)),
+      var(--bw) var(--k)
+   );
+}
+
+.disclosure.lh-disclosure .disclosure-label > svg,
+.disclosure.lh-disclosure .disclosure-chevron {
+   color: var(--lh-muted);
+}
+
+.disclosure.lh-disclosure[open] > summary {
+   --face: var(--lh-panel-hi);
+   --edge: var(--lh-line-hi);
+   color: var(--lh-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .disclosure.lh-disclosure > summary:hover {
+      --face: var(--lh-panel-hi);
+      --edge: var(--lh-line-hi);
+      color: var(--lh-text);
+   }
+}
+
+/* A text action (View details): words in the light, no plate. */
+.text-action.lh-text-action {
+   color: var(--lh-lilac);
+   font-family: var(--lh-body);
+   font-weight: 650;
+}
+
+/* ===== The details window (ModalShell; Experience first, Projects and the
+   CV viewer keep upstream's until their sections move) ===== */
+
+/* The dim behind every window (spec 5.2): the abyss at 78 % with a 6 px blur. */
+.lh-scrim {
+   background: rgb(8 11 18 / 0.78);
+   backdrop-filter: blur(6px);
+}
+
+/* The window (spec 5.2): one large plate, cut 14, the hover edge's slate, a
+   1 px prism line along its top inside the edge, and a deep shadow. Its face
+   is the plate's own, so the content scrolls inside (.lh-dialog-scroll) and
+   the chamfered edge stays put. */
+.lh-plate.lh-dialog {
+   --cut: var(--cut-lg);
+   --edge: var(--lh-line-hi);
+   --face: var(--lh-prism-edge) 0 1px / 100% 1px no-repeat, var(--lh-panel);
+   display: flex;
+   flex-direction: column;
+   align-items: stretch;
+   justify-content: flex-start;
+   padding: 1px;
+   overflow: hidden;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+   color: var(--lh-text);
+   box-shadow: 0 24px 64px rgb(0 0 0 / 0.72);
+}
+
+/* Phones: a bottom sheet, chamfered at its top corners only. */
+.lh-plate.lh-dialog.lh-sheet::before {
+   clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut)
+   );
+}
+
+.lh-plate.lh-dialog.lh-sheet::after {
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) 100%,
+      var(--bw) 100%,
+      var(--bw) var(--k)
+   );
+}
+
+.lh-plate.lh-dialog.lh-sheet {
+   padding-bottom: env(safe-area-inset-bottom);
+   box-shadow: 0 -16px 48px rgb(0 0 0 / 0.6);
+}
+
+.lh-dialog-scroll {
+   flex: 1;
+   min-height: 0;
+   overflow-y: auto;
+   overscroll-behavior: contain;
+   scrollbar-width: thin;
+   scrollbar-color: var(--lh-line) transparent;
+}
+
+.lh-dialog-scroll::-webkit-scrollbar {
+   width: 4px;
+}
+
+.lh-dialog-scroll::-webkit-scrollbar-thumb {
+   background: var(--lh-line);
+   border-radius: 0;
+}
+
+/* More below: the body fades out over its last 32 px (spec 5.2). */
+.lh-dialog-scroll[data-more] {
+   -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+   mask-image: linear-gradient(#000 calc(100% - 32px), transparent);
+}
+
+/* The grab handle on phones: a 36 x 4 slate pill. */
+.lh-dialog .sheet-handle::before {
+   border-radius: 0;
+   background: var(--lh-line-hi);
+}
+
+/* The sticky header: the panel's own fill and a stone rule under it. */
+.lh-dialog-head {
+   background: var(--lh-panel);
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-dialog-title {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+   line-height: 1.25;
+}
+
+.lh-dialog-meta {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+   column-gap: 12px;
+   row-gap: 2px;
+}
+
+.lh-dialog-date {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+/* An engagement: a stone card. The art bleeds to the edge inside it. */
+.lh-plate.lh-card {
+   display: block;
+   padding: var(--lh-edge);
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-card-art {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-card-name {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 16px;
+   font-weight: 650;
+   line-height: 1.4;
+}
+
+.lh-card-icon {
+   color: var(--lh-muted);
+}
+
+/* The four answers: rows split by stone rules, labels in sentence case (T-1). */
+.case-brief.lh-brief {
+   border: 0;
+   border-top: var(--lh-edge) solid var(--lh-line);
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: transparent;
+   /* The outcome row reaches past the rules (below), so nothing is clipped. */
+   overflow: visible;
+}
+
+.case-brief.lh-brief .case-brief-row {
+   padding: 12px 0;
+   border-top: 1px solid var(--lh-line);
+}
+
+.case-brief.lh-brief .case-brief-row:first-child {
+   border-top: 0;
+}
+
+.case-brief.lh-brief dt {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   letter-spacing: 0;
+   text-transform: none;
+}
+
+.case-brief.lh-brief dt span {
+   color: var(--lh-muted);
+}
+
+.case-brief.lh-brief dd {
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 14px;
+}
+
+.case-brief.lh-brief dd ul {
+   list-style: square;
+}
+
+.case-brief.lh-brief dd li::marker {
+   color: var(--lh-line-hi);
+}
+
+/* The outcome reads in bone on the raised panel, with a stone bar. */
+.case-brief.lh-brief .case-brief-row.is-outcome {
+   margin: 0 -12px;
+   padding-right: 12px;
+   padding-left: 10px;
+   background: var(--lh-panel-hi);
+   box-shadow: none;
+   border-left: var(--lh-edge) solid var(--lh-line-hi);
+}
+
+.case-brief.lh-brief .case-brief-row.is-outcome dd {
+   color: var(--lh-text);
+}
+
+/* A source link: a text action in the light, like View details. */
+.lh-source {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   min-height: 36px;
+   color: var(--lh-lilac);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   font-weight: 650;
+   text-decoration: none;
+   text-underline-offset: 5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-source:hover {
+      text-decoration: underline;
+   }
+}
+
+/* A group inside the window (contributions, skills): a stone rule, then a
+   sentence-case label. */
+.lh-group {
+   border-top: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-plate.lh-panel.lh-item {
+   align-items: center;
+   gap: 12px;
+   padding: 10px 14px;
+}
+
+.lh-item-icon {
+   width: 30px;
+   height: 30px;
+   flex-shrink: 0;
+   color: var(--lh-muted);
+   cursor: default;
+}
+
+.lh-item-text {
+   flex: 1;
+   min-width: 0;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   line-height: 1.5;
+}
+
+.lh-item-year {
+   flex-shrink: 0;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+/* ===== Skills (spec 6.04) ===== */
+.lh-skills-grid {
+   display: grid;
+   gap: 32px;
+}
+
+@media (min-width: 768px) {
+   .lh-skills-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px 48px;
+   }
+
+   .lh-skill-group.is-wide {
+      grid-column: 1 / -1;
+   }
+}
+
+/* A group's head: its glyph and name, then a hairline to the right edge. */
+.lh-rule-head {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   font-weight: 600;
+   line-height: 1.35;
+}
+
+.lh-rule-head > svg {
+   flex-shrink: 0;
+   color: var(--lh-muted);
+}
+
+.lh-rule-head::after {
+   content: "";
+   flex: 1;
+   height: 1px;
+   background: var(--lh-line);
+}
+
+.lh-skill-chips {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+}
+
+.lh-plate.lh-skill {
+   --cut: var(--cut-xs);
+   min-height: 34px;
+   padding: 3px 12px 3px 3px;
+   gap: 10px;
+   color: var(--lh-text);
+   font-size: 13px;
+   font-weight: 600;
+   white-space: nowrap;
+   cursor: default;
+}
+
+.lh-plate.lh-icon-tile.lh-skill-tile {
+   width: 28px;
+   height: 28px;
+   color: var(--lh-ink);
+   transition: color var(--dur-micro) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-plate.lh-skill:hover {
+      --edge: var(--lh-line-hi);
+   }
+
+   .lh-plate.lh-skill:hover .lh-skill-tile {
+      color: var(--brand, var(--lh-ink));
+   }
+}
+
+/* ===== Projects (projects.css loads later, so overrides of its one-class
+   rules are scoped under .lh-projects) ===== */
+
+/* A smaller stone action, for a card's main action. */
+:is(.lh-plate, .lh-prism).lh-btn.lh-btn-sm {
+   min-height: 40px;
+   padding: 0 14px;
+   font-size: 14px;
+}
+
+@media (pointer: coarse) {
+   :is(.lh-plate, .lh-prism).lh-btn.lh-btn-sm {
+      min-height: 44px;
+   }
+}
+
+/* A text action in the light: a card's source and live links, copy link. */
+.lh-card-link {
+   position: relative;
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   min-height: 40px;
+   padding: 0 6px;
+   border: 0;
+   background: transparent;
+   color: var(--lh-lilac);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   font-weight: 650;
+   text-decoration: none;
+   text-underline-offset: 5px;
+   cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-card-link:hover {
+      text-decoration: underline;
+   }
+}
+
+.lh-card-link.lh-copy-link {
+   min-height: 24px;
+   padding: 0;
+   font-size: 13px;
+}
+
+/* Filter chips: stone, the chosen one lit in lilac with a raised face. */
+.lh-plate.lh-filter {
+   min-height: 44px;
+   gap: 8px;
+   font-family: var(--lh-body);
+   font-size: 14px;
+   font-weight: 600;
+   color: var(--lh-muted);
+}
+
+.lh-plate.lh-filter:is(
+      [aria-pressed="true"],
+      [aria-checked="true"],
+      [aria-selected="true"]
+   ) {
+   --edge: var(--lh-lilac);
+   --face:
+      linear-gradient(var(--lh-cyan), var(--lh-cyan)) 50% 100% /
+         calc(100% - 2 * var(--cut)) 2px no-repeat,
+      var(--lh-panel-hi);
+   color: var(--lh-text);
+}
+
+.lh-filter-count {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-variant-numeric: tabular-nums;
+}
+
+/* The search field: a stone plate, its edge lit in lilac while typing. */
+.lh-plate.lh-field {
+   display: flex;
+   justify-content: flex-start;
+   gap: 12px;
+   flex: 1 1 260px;
+   max-width: 320px;
+   min-width: 0;
+   min-height: 48px;
+   padding: 0 6px 0 14px;
+   color: var(--lh-muted);
+   cursor: text;
+}
+
+.lh-plate.lh-field:focus-within {
+   --edge: var(--lh-cyan);
+}
+
+.lh-plate.lh-field:has(input:focus-visible) {
+   border-image: var(--focus-ring);
+}
+
+.lh-plate.lh-field input:focus-visible {
+   border-image-source: none;
+}
+
+.lh-plate.lh-field > svg {
+   flex-shrink: 0;
+}
+
+.lh-plate.lh-field input {
+   width: 100%;
+   min-width: 0;
+   min-height: 44px;
+   border: 0;
+   outline: none;
+   background: transparent;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 16px;
+}
+
+.lh-plate.lh-field input::placeholder {
+   color: var(--lh-muted);
+}
+
+.lh-field-clear {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 40px;
+   height: 40px;
+   flex-shrink: 0;
+   border: 0;
+   background: transparent;
+   color: var(--lh-muted);
+   cursor: pointer;
+}
+
+@media (max-width: 767px) {
+   .lh-plate.lh-field {
+      flex-basis: 100%;
+      max-width: none;
+   }
+}
+
+/* A project card: a stone plate, its cover behind a stone rule. */
+.lh-plate.lh-project {
+   display: flex;
+   flex-direction: column;
+   align-items: stretch;
+   justify-content: flex-start;
+   height: 100%;
+   min-width: 0;
+   padding: var(--lh-edge);
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-project .project-cover {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+@media (min-width: 1024px) {
+   .lh-plate.lh-project.project-card--spotlight {
+      display: grid;
+   }
+
+   .lh-plate.lh-project.project-card--spotlight .project-cover {
+      border-bottom: 0;
+      border-right: var(--lh-edge) solid var(--lh-line);
+   }
+}
+
+.lh-projects .project-card-meta {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+/* The category in its own colour (C-5), in sentence case (T-1). */
+.lh-projects .project-card-category {
+   color: var(--project-accent);
+   letter-spacing: 0;
+   text-transform: none;
+}
+
+.lh-projects .project-card-title {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 22px;
+   font-weight: 400;
+   letter-spacing: -0.01em;
+}
+
+.lh-projects .project-card-team {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
+.lh-projects .project-card-summary {
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 15px;
+}
+
+.lh-projects .project-card-actions {
+   align-items: center;
+   border-top: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-projects .project-empty {
+   border-top: var(--lh-edge) solid var(--lh-line);
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-projects .project-empty h3 {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+}
+
+.lh-projects .project-empty p {
+   color: var(--lh-muted);
+}
+
+/* The window's header: the project icon and category tag in its colour. */
+.lh-project-icon {
+   color: var(--project-accent);
+}
+
+.lh-plate.lh-tag.lh-category-tag {
+   color: var(--project-accent);
+}
+
+.lh-inline-icon {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+}
+
+.lh-features {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+}
+
+.lh-features li {
+   display: flex;
+   align-items: flex-start;
+   gap: 10px;
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   line-height: 1.6;
+}
+
+.lh-features li > svg {
+   flex-shrink: 0;
+   margin-top: 3px;
+   color: var(--lh-line-hi);
+}
+
+/* Open source: one stone box, groups split by stone rules, rows as plates. */
+.lh-plate.lh-box {
+   display: block;
+   padding: 18px;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-rule {
+   height: var(--lh-edge);
+   background: var(--lh-line);
+}
+
+.lh-subhead .lh-tag {
+   flex-shrink: 0;
+   font-size: 12px;
+}
+
+.lh-contrib-label {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   margin-bottom: 12px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-plate.lh-contrib {
+   display: grid;
+   grid-template-columns: 14px minmax(0, 1fr) 14px;
+   align-items: start;
+   justify-content: stretch;
+   gap: 10px;
+   height: 100%;
+   min-height: 44px;
+   padding: 12px 14px;
+   text-align: left;
+   white-space: normal;
+}
+
+.lh-contrib-icon {
+   margin-top: 3px;
+   color: var(--lh-muted);
+}
+
+.lh-contrib-arrow {
+   margin-top: 3px;
+   color: var(--lh-lilac);
+}
+
+.lh-projects .contribution-meta {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-projects .contribution-repo {
+   color: var(--lh-text);
+   font-size: 12px;
+}
+
+.lh-projects .contribution-status {
+   padding: 1px 6px;
+   border: 0;
+   border-radius: 0;
+   background: var(--lh-panel-hi);
+   color: var(--lh-muted);
+   font-size: 12px;
+   font-weight: 500;
+   letter-spacing: 0;
+   text-transform: none;
+}
+
+.lh-projects .contribution-title {
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 14px;
+}
+
+/* ===== Achievements (achievements.css loads later, so overrides of its
+   one-class rules are scoped under .lh-achievements) ===== */
+
+/* A credential badge: still (no float or spring, M-4); its name brightens
+   on hover and focus. */
+.lh-badge {
+   color: var(--lh-muted);
+}
+
+.lh-achievements .badge-name__text {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+   transition: color 0.15s ease;
+}
+
+.lh-badge:focus-visible .badge-name__text {
+   color: var(--lh-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-badge:hover .badge-name__text {
+      color: var(--lh-text);
+   }
+}
+
+/* The full-name tip: a flat stone label. */
+.lh-achievements .badge-name__tip {
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel);
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+}
+
+.lh-badge-expiry {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-badge-expiry.is-urgent {
+   color: var(--lh-text);
+}
+
+/* Competitions: stone rules, the placing in Young Serif, sentence case. */
+.lh-achievements .competition-group-title {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+}
+
+.lh-achievements .competition-group-title span {
+   color: var(--lh-muted);
+   font-size: 12px;
+}
+
+.lh-achievements .competition-results {
+   border-top: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-achievements .competition-result {
+   border-bottom: 1px solid var(--lh-line);
+}
+
+.lh-achievements .competition-placement {
+   color: var(--lh-text);
+}
+
+.lh-achievements .competition-placement-label {
+   color: var(--lh-muted);
+   font-size: 12px;
+   letter-spacing: 0;
+   text-transform: none;
+}
+
+.lh-achievements .competition-placement-value {
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+}
+
+/* ===== Services (services.css loads later, so overrides of its one-class
+   rules are scoped under .lh-services) ===== */
+
+/* A focus area: a stone plate, its scene behind a stone rule (beside the copy
+   on wider screens, above it on phones). It tilts, lifts and lights its scene
+   under the pointer, as upstream's cards do (Tristan, round 61). */
+.lh-plate.lh-service {
+   display: flex;
+   align-items: stretch;
+   justify-content: flex-start;
+   gap: 0;
+   height: 100%;
+   min-width: 0;
+   padding: var(--lh-edge);
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-plate.lh-service.is-stacked {
+   flex-direction: column;
+}
+
+.lh-service-art {
+   position: relative;
+   display: flex;
+   flex-shrink: 0;
+   align-items: center;
+   justify-content: center;
+   overflow: hidden;
+   border-right: var(--lh-edge) solid var(--lh-line);
+   background: var(--lh-bg);
+}
+
+.lh-service.is-stacked .lh-service-art {
+   border-right: 0;
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+}
+
+.lh-service-body {
+   display: flex;
+   flex: 1;
+   flex-direction: column;
+   min-width: 0;
+   padding: 20px 22px;
+}
+
+.lh-service-title {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   margin-bottom: 14px;
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 20px;
+   font-weight: 400;
+   line-height: 1.3;
+   letter-spacing: -0.01em;
+}
+
+.lh-services .lh-service-list {
+   gap: 8px;
+}
+
+.lh-service-list li {
+   display: flex;
+   align-items: flex-start;
+   gap: 10px;
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   line-height: 1.55;
+}
+
+/* A square stone marker, as the layer's other lists. */
+.lh-service-marker {
+   width: 4px;
+   height: 4px;
+   flex-shrink: 0;
+   margin-top: 10px;
+   background: var(--lh-muted);
+}
+
+.lh-card-link.lh-service-ask {
+   align-self: flex-start;
+   margin-top: 14px;
+   margin-left: -6px;
+}
+
+/* ===== Stats (calendar.css loads later, so overrides of its one-class rules
+   are scoped under .lh-stats) ===== */
+
+/* A number tile: a stone plate, its figure, number, caption and note. */
+.lh-plate.lh-stat {
+   flex-direction: column;
+   align-items: flex-start;
+   justify-content: flex-start;
+   gap: 6px;
+   min-width: 0;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+/* A counter in Young Serif and bone (AnimatedCounter brings its own size). */
+.lh-stats .lh-stat-value > span {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+   /* Lining figures in the metrics: Young Serif's old-style ones hung below
+      the line beside the mono labels (D7, prelaunch review). */
+   font-variant-numeric: lining-nums tabular-nums;
+}
+
+.lh-stats .lh-stat-value span span {
+   color: inherit;
+}
+
+.lh-stat-note {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 13px;
+   line-height: 1.45;
+}
+
+/* A platform card: a stone plate; only its View link is a control. */
+.lh-plate.lh-profile {
+   flex-direction: column;
+   align-items: stretch;
+   justify-content: flex-start;
+   gap: 18px;
+   min-width: 0;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-profile-head {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   min-width: 0;
+}
+
+.lh-profile-label {
+   flex-shrink: 0;
+   margin: 0;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   font-weight: 650;
+}
+
+.lh-profile-meta {
+   min-width: 0;
+   overflow: hidden;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.lh-card-link.lh-profile-view {
+   flex-shrink: 0;
+   margin-left: auto;
+   font-size: 13px;
+}
+
+/* A compact platform card is one link: the plate's own edge brightens under
+   the pointer and turns bone on focus, with no lift. */
+.lh-plate.lh-profile-link {
+   flex-direction: column;
+   gap: 8px;
+   min-width: 0;
+   min-height: 140px;
+   padding: 20px 16px;
+   overflow: hidden;
+   text-align: center;
+   white-space: normal;
+}
+
+.lh-profile-figure {
+   max-width: 100%;
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   line-height: 1;
+   overflow-wrap: anywhere;
+}
+
+/* A compact card's caption wraps (a phone card is about 150 px wide). */
+.lh-profile-caption {
+   max-width: 100%;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   line-height: 1.4;
+   overflow-wrap: anywhere;
+}
+
+.lh-profile-go {
+   display: inline-flex;
+   align-items: center;
+   gap: 4px;
+   margin-top: 4px;
+   color: var(--lh-lilac);
+   font-family: var(--lh-body);
+   font-size: 13px;
+   font-weight: 650;
+}
+
+/* Three captions across a phone (spec 6.07): 11 px at 375 and under, so
+   Contributions, Pull requests and Longest streak keep 8 px between them. */
+@media (max-width: 375px) {
+   .lh-stats .lh-metric-label {
+      font-size: 11px !important;
+   }
+}
+
+/* A count-up figure (spec 2.2, 6.07): the display face, lining tabular
+   figures, the stat size. */
+.lh-counter {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: var(--fs-stat);
+   line-height: 1;
+}
+
+.lh-counter[data-compact] {
+   font-size: 1.5rem;
+}
+
+/* The contribution calendar (answer 8.2): square cells in the lantern's
+   cyan, stepped from the stone; today a faint cyan outline, not a white one
+   that looks clickable. */
+.lh-stats :is(.cal-cell, .cal-swatch) {
+   border-radius: 0;
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="0"] {
+   background: var(--lh-heat-0);
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="1"] {
+   background: var(--lh-heat-1);
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="2"] {
+   background: var(--lh-heat-2);
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="3"] {
+   background: var(--lh-heat-3);
+}
+
+.lh-stats :is(.cal-cell, .cal-swatch)[data-level="4"] {
+   background: var(--lh-cyan);
+}
+
+.lh-stats .cal-cell:is([data-today], [data-active]) {
+   outline-color: var(--lh-heat-3);
+}
+
+.lh-stats :is(.cal-days, .cal-months, .cal-foot) {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
+.lh-stats .cal-facts dd {
+   color: var(--lh-text);
+}
+
+.lh-stats .cal-fact-skeleton {
+   border-radius: 0;
+}
+
+.lh-stats .cal-tip {
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel);
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+}
+
+/* ===== News (news.css loads later, so overrides of its one-class rules are
+   scoped under .lh-news) ===== */
+
+.lh-news .news-filters {
+   margin-bottom: 8px;
+}
+
+/* Eight chips: a little tighter than Projects' so they hold one row at the
+   section's narrow width instead of leaving one chip alone on a second. */
+.lh-news .lh-plate.lh-filter {
+   gap: 6px;
+   padding: 0 10px;
+   font-size: 13px;
+}
+
+.lh-news .news-icon {
+   color: var(--lh-muted);
+}
+
+.lh-plate.lh-filter[aria-pressed="true"] .news-icon {
+   color: var(--lh-text);
+}
+
+/* The commit rail: a stone line, square stone nodes with no ring, scale or
+   spring (M-4); a major item's node is larger and bone, a minor one hollow. */
+.lh-news .news-graph > li::before {
+   background: var(--lh-line-hi);
+}
+
+.lh-news .news-node::before {
+   width: 8px;
+   height: 8px;
+   border-radius: 0;
+   background: var(--lh-muted);
+   box-shadow: none;
+   transform: none;
+}
+
+.lh-news .news-row--major .news-node::before {
+   width: 10px;
+   height: 10px;
+   background: var(--lh-text);
+}
+
+.lh-news .news-row--minor .news-node::before {
+   background: var(--lh-bg);
+   box-shadow: inset 0 0 0 2px var(--lh-muted);
+}
+
+/* A linked row lights its face in stone under the pointer; it doesn't slide. */
+.lh-news .news-row {
+   border-width: 0;
+   border-radius: 0;
+   transition: background-color 0.15s ease;
+}
+
+.lh-news a.news-row:focus-visible {
+   background: var(--lh-panel);
+   transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-news a.news-row:hover {
+      background: var(--lh-panel);
+      transform: none;
+   }
+
+   .lh-news a.news-row:hover .news-node::before {
+      transform: none;
+   }
+
+   .lh-news a.news-row:hover .news-row-arrow {
+      transform: none;
+   }
+}
+
+.lh-news a.news-row:focus-visible .news-node::before,
+.lh-news a.news-row:focus-visible .news-row-arrow {
+   transform: none;
+}
+
+.lh-news .news-date,
+.lh-news .news-hash {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
+.lh-news .news-text {
+   color: color-mix(in srgb, var(--lh-text) 78%, var(--lh-muted));
+   font-family: var(--lh-body);
+}
+
+.lh-news .news-row--major .news-text {
+   color: var(--lh-text);
+   font-weight: 650;
+}
+
+.lh-news .news-row--minor .news-text {
+   color: var(--lh-muted);
+}
+
+.lh-news .news-row-arrow {
+   color: var(--lh-lilac);
+   transition: none;
+}
+
+/* ===== Contact (contact-form.css loads later, so overrides of its
+   one-class rules are scoped under .lh-contact-section) ===== */
+
+/* A contact card: one stone link, its icon on a small stone tile. */
+.lh-plate.lh-contact {
+   display: flex;
+   justify-content: flex-start;
+   gap: 14px;
+   min-width: 0;
+   text-align: left;
+   white-space: normal;
+}
+
+.lh-plate.lh-icon-tile.lh-contact-icon {
+   width: 40px;
+   height: 40px;
+   color: var(--lh-text);
+   transition: color var(--dur-micro) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-contact:hover .lh-contact-icon {
+      color: var(--lh-cyan);
+   }
+}
+
+.lh-contact-links {
+   display: flex;
+   flex-direction: column;
+   gap: 12px;
+}
+
+@media (min-width: 1024px) {
+   .lh-contact-links > .lh-contact {
+      flex: 1;
+   }
+}
+
+.lh-contact-body {
+   display: flex;
+   flex: 1;
+   flex-direction: column;
+   gap: 2px;
+   min-width: 0;
+}
+
+.lh-contact-title {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+}
+
+.lh-contact-value {
+   overflow: hidden;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   font-weight: 600;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.lh-contact-cue {
+   display: inline-flex;
+   flex-shrink: 0;
+   align-items: center;
+   gap: 4px;
+   color: var(--lh-lilac);
+   font-family: var(--lh-body);
+   font-size: 13px;
+   font-weight: 650;
+   white-space: nowrap;
+}
+
+/* The form and the sent state: one stone plate, laid out by its own style. */
+.lh-plate.lh-form {
+   align-items: stretch;
+   justify-content: flex-start;
+   white-space: normal;
+   cursor: default;
+}
+
+.lh-form-label {
+   display: block;
+   margin-bottom: 8px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-weight: 500;
+}
+
+/* A field (spec 5.5): the inset well, a 1 px slate edge cut 4, 44 px tall,
+   drawn on its wrapper so the focus ring can sit outside it. 15 px text on
+   desks; 16 on touch screens, where less makes iOS zoom the page. Error: a
+   1.5 px edge in the error tone (the light's peach) and a 13 px line. */
+.lh-contact-section .form-field {
+   --cut: var(--cut-xs);
+   --bw: 1px;
+   --face: var(--lh-inset);
+   --edge: var(--lh-line);
+   --focus-ring: var(--ring-xs);
+   position: relative;
+   isolation: isolate;
+}
+
+.lh-contact-section .form-field::before,
+.lh-contact-section .form-field::after {
+   --k: calc(var(--cut) + var(--bw) * 0.4142);
+   content: "";
+   position: absolute;
+   inset: 0;
+   left: 0;
+   right: 0;
+   height: auto;
+   z-index: -1;
+   border-radius: 0;
+   transform: none;
+   pointer-events: none;
+}
+
+.lh-contact-section .form-field::before {
+   background: var(--face);
+   clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut)
+   );
+}
+
+.lh-contact-section .form-field::after {
+   background: var(--edge);
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut)),
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) calc(100% - var(--k)),
+      calc(100% - var(--k)) calc(100% - var(--bw)),
+      var(--k) calc(100% - var(--bw)),
+      var(--bw) calc(100% - var(--k)),
+      var(--bw) var(--k)
+   );
+}
+
+.lh-contact-section .form-field:focus-within {
+   --edge: var(--lh-cyan);
+}
+
+.lh-contact-section .form-field:has(.form-input:focus-visible) {
+   border-image: var(--focus-ring);
+}
+
+.lh-contact-section .form-field:has(.form-input--error) {
+   --edge: var(--lh-peach);
+   --bw: 1.5px;
+}
+
+.lh-contact-section .form-input {
+   min-height: 44px;
+   padding: 11px 14px;
+   border: 0;
+   border-radius: 0;
+   background: transparent;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+}
+
+@media (pointer: coarse) {
+   .lh-contact-section .form-input {
+      font-size: 16px;
+   }
+}
+
+.lh-contact-section .form-input:focus-visible {
+   border-image-source: none;
+}
+
+.lh-contact-section .form-input::placeholder {
+   color: var(--lh-muted);
+}
+
+.lh-form-error {
+   margin: 6px 2px 0;
+   font-size: 13px;
+   color: var(--lh-peach);
+   font-family: var(--lh-body);
+   font-size: 13px;
+}
+
+:is(.lh-plate, .lh-prism).lh-btn.lh-form-send {
+   width: 100%;
+   margin-top: 4px;
+}
+
+:is(.lh-plate, .lh-prism).lh-btn.lh-form-send:disabled {
+   cursor: not-allowed;
+}
+
+/* Sending: a small square turning in place, in the night's ink on the
+   prism Send (round 39). In Reduced it holds still, like every loop
+   (index.css); the button's Sending label carries the state. */
+.lh-form-spinner {
+   width: 14px;
+   height: 14px;
+   border: var(--lh-edge) solid rgb(13 18 28 / 0.3);
+   border-top-color: var(--lh-bg);
+   animation: spin linear infinite;
+}
+
+.lh-sent-mark {
+   color: var(--lh-cyan);
+}
+
+.lh-sent-title {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 24px;
+   font-weight: 400;
+}
+
+.lh-sent-thanks {
+   color: var(--lh-ink);
+   font-family: var(--lh-body);
+   font-size: 15px;
+}
+
+/* The sent state (spec 6.08): everything in the form card's one frame. */
+.lh-sent-detail {
+   display: grid;
+   justify-items: start;
+   gap: 10px;
+   text-align: left;
+}
+
+.lh-sent-status {
+   display: flex;
+   gap: 10px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-sent-key {
+   color: var(--lh-cyan);
+}
+
+/* Send another: the primary action, under the message. */
+.lh-prism.lh-sent-again {
+   align-self: flex-start;
+}
+
+/* A toast (spec 5.5): the raised face, a 1 px edge in its meaning's tone
+   (cyan, or the error's peach), a 3 px bar down its left and a heavy shadow,
+   so it lifts clear of the cards behind it. */
+.lh-plate.lh-toast {
+   --face:
+      linear-gradient(var(--tone, var(--lh-cyan)), var(--tone, var(--lh-cyan)))
+         0 0 / 3px 100% no-repeat,
+      var(--lh-panel-hi);
+   --edge: var(--tone, var(--lh-cyan));
+   display: flex;
+   justify-content: flex-start;
+   gap: 12px;
+   max-width: 360px;
+   padding: 12px 18px;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+   filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.75));
+}
+
+.lh-plate.lh-toast.is-error {
+   --tone: var(--lh-peach);
+}
+
+.lh-toast-text {
+   flex: 1;
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   font-weight: 500;
+}
+
+.lh-toast-close {
+   position: relative;
+   display: flex;
+   flex-shrink: 0;
+   align-items: center;
+   justify-content: center;
+   width: 24px;
+   height: 24px;
+   border: 0;
+   border-radius: 0;
+   background: var(--lh-panel-hi);
+   color: var(--lh-muted);
+   cursor: pointer;
+   transition: color 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-toast-close:hover {
+      color: var(--lh-text);
+   }
+}
+
+/* ===== Shared chrome: the More menu, the mobile menu, the command palette
+   (index.css and command-palette.css own their one-class rules, so the
+   overrides here add a layer class) ===== */
+
+/* The More panel: a stone plate holding a plain list. */
+.lh-plate.lh-menu {
+   display: block;
+   padding: 6px;
+   text-align: left;
+   white-space: normal;
+   list-style: none;
+   cursor: default;
+}
+
+.lh-menu .nav-more-item {
+   border-radius: 0;
+   transition: background-color 0.15s ease;
+}
+
+.lh-menu .nav-more-item:active {
+   transform: none;
+}
+
+.lh-menu .nav-more-item.is-active {
+   background: var(--lh-panel-hi);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-menu .nav-more-item:hover {
+      background: var(--lh-panel-hi);
+   }
+}
+
+.lh-menu .nav-more-item__label {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+   font-weight: 650;
+}
+
+.lh-menu .nav-more-item__blurb {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 13px;
+}
+
+/* The drawer (spec 5.4): the night behind a slate edge, its foot holding
+   the motion switch. */
+.lh-mobile-menu {
+   border-left: 1px solid var(--lh-line);
+   background: var(--lh-bg);
+   overflow-x: hidden;
+}
+
+.lh-drawer-foot {
+   padding: 12px 12px max(16px, env(safe-area-inset-bottom));
+}
+
+.lh-mobile-menu .mobile-nav-link {
+   border-radius: 0;
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 16px;
+   font-weight: 600;
+}
+
+.lh-mobile-menu .mobile-nav-link:focus-visible {
+   background: var(--lh-panel);
+   color: var(--lh-text);
+}
+
+.lh-mobile-menu .mobile-nav-link[aria-current="location"] {
+   background: var(--lh-panel);
+   color: var(--lh-text);
+}
+
+@media (hover: hover) {
+   .lh-mobile-menu .mobile-nav-link:hover {
+      background: var(--lh-panel);
+      color: var(--lh-text);
+   }
+}
+
+/* The site's search (spec 0, 5.3): the window shell's plate (cut 14, ticks,
+   a prism line along the top) over the blurred dim; a faint halftone strip
+   behind the field; the chosen row a cyan wash with a 2 px cyan bar and the
+   stepped cyan pointer. */
+.lh-plate.lh-palette {
+   --cut: var(--cut-lg);
+   --edge: var(--lh-line-hi);
+   --face: var(--lh-prism-edge) 0 1px / 100% 1px no-repeat, var(--lh-panel);
+   position: fixed;
+   display: flex;
+   padding: 1px;
+   border: 0;
+   border-radius: 0;
+   text-align: left;
+   white-space: normal;
+   cursor: default;
+   box-shadow: 0 24px 64px rgb(0 0 0 / 0.72);
+}
+
+/* Phones: top corners only, like every sheet. */
+.lh-plate.lh-palette.is-phone::before {
+   clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut)
+   );
+}
+
+.lh-plate.lh-palette.is-phone::after {
+   clip-path: polygon(
+      evenodd,
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut),
+      var(--k) var(--bw),
+      calc(100% - var(--k)) var(--bw),
+      calc(100% - var(--bw)) var(--k),
+      calc(100% - var(--bw)) calc(100% - var(--bw)),
+      var(--bw) calc(100% - var(--bw)),
+      var(--bw) var(--k)
+   );
+}
+
+.palette-pill {
+   background: var(--lh-line-hi);
+}
+
+.lh-window-field {
+   border-bottom: 1px solid var(--lh-line);
+   background-image: radial-gradient(
+      circle,
+      rgb(143 152 170 / 0.1) 0.8px,
+      transparent 1.2px
+   );
+   background-size: 6px 6px;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 13px;
+}
+
+.lh-window-field .palette-input {
+   color: var(--lh-text);
+   font-family: var(--lh-mono);
+}
+
+.lh-window-field .palette-input::placeholder {
+   color: var(--lh-muted);
+}
+
+.lh-window-clear {
+   color: var(--lh-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .lh-window-clear:hover {
+      color: var(--lh-text);
+   }
+}
+
+.lh-window-entry {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+}
+
+.palette-lead {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+}
+
+.lh-window-entry[data-selected="true"] {
+   background:
+      linear-gradient(var(--lh-cyan), var(--lh-cyan)) 0 0 / 2px 100% no-repeat,
+      rgb(4 198 243 / 0.08);
+}
+
+.lh-window-tag {
+   flex-shrink: 0;
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   font-variant-numeric: tabular-nums;
+}
+
+.lh-window-entries .palette-empty {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+}
+
+.lh-window-detail {
+   border-top: 1px solid var(--lh-line);
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 14px;
+}
+
+.lh-window-detail-title {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-size: 18px;
+}
+
+/* ===== The CV viewer (round 20): the details window's plate and header;
+   the toolbar's view toggle as stone chips, its tools as stone icon buttons,
+   Download the violet-edged stone action. The CV is paper (the web sheet
+   and the PDF pages), squared on a stone edge, as the document it is. ===== */
+.lh-cv-toolbar {
+   border-bottom: var(--lh-edge) solid var(--lh-line);
+   /* sticky under the title (B5): the panel, so the sheet passes beneath */
+   background: var(--lh-panel);
+}
+
+.lh-cv-status,
+.lh-cv-zoom {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-cv-zoom {
+   min-width: 40px;
+   text-align: center;
+}
+
+.lh-cv-zoom[data-compact] {
+   min-width: 34px;
+}
+
+/* Phones: Download as a square stone action, the arrow alone. */
+:is(.lh-plate, .lh-prism).lh-btn.lh-cv-download-icon {
+   width: 44px;
+   padding: 0;
+}
+
+.lh-plate.lh-icon.lh-cv-tool:disabled {
+   color: var(--lh-line-hi);
+   cursor: default;
+}
+
+.lh-dialog .cv-sheet,
+.lh-cv-page {
+   border: var(--lh-edge) solid var(--lh-line-hi);
+}
+
+.lh-cv-unavailable {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 16px;
+   padding: 48px 24px;
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+   font-size: 14px;
+   text-align: center;
+}
+
+/* ===== The footer (spec 10): the cloister scene, the end line, one copy
+   action, the legal lines and the utility bar. footer.css owns the layout. ===== */
+.lh-footer .footer-end-line {
+   color: var(--lh-text);
+   font-family: var(--lh-display);
+   font-weight: 400;
+   letter-spacing: -0.01em;
+}
+
+/* No prism text (guardrail 2: iridescence is an edge, never a fill). */
+.lh-footer .footer-accent {
+   font-family: inherit;
+   font-style: normal;
+   font-weight: inherit;
+   color: inherit;
+}
+
+.lh-footer .footer-legal {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+}
+
+.lh-footer .footer-legal p:first-child {
+   color: var(--lh-text);
+}
+
+/* ===== The loading and error fallbacks (small pieces) ===== */
+
+/* A section still loading: its name in sentence-case mono over square stone
+   bars, held still (no pulse, M-4). */
+.lh-loader-label {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-loader-title {
+   background: var(--lh-panel-hi);
+}
+
+.lh-loader-line {
+   background: var(--lh-panel);
+}
+
+/* A section, or the app, that couldn't load: the title in Young Serif, the
+   message muted, the stone action to reload. */
+.lh-fallback {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 10px;
+   color: var(--lh-text);
+   text-align: center;
+}
+
+.lh-fallback h2 {
+   font-family: var(--lh-display);
+   font-size: 23px;
+   font-weight: 400;
+   line-height: 1.25;
+}
+
+.lh-fallback p,
+.lh-fallback details {
+   color: var(--lh-muted);
+   font-family: var(--lh-body);
+}
+
+.lh-fallback .lh-btn {
+   margin-top: 6px;
+}
+
+.lh-fallback-panel {
+   border: var(--lh-edge) solid var(--lh-line);
+   border-radius: 0;
+   background: var(--lh-panel);
+}
+
+/* "Show all" under the learning grid on phones. */
+.lh-badges-more {
+   display: flex;
+   justify-content: center;
+   margin-top: 16px;
+}
+
+/* A result with no placing: a small square in place of a rank. */
+.lh-result-marker {
+   display: block;
+   width: 6px;
+   height: 6px;
+   background: var(--lh-muted);
+}
+
+.lh-achievements .competition-event-title {
+   color: var(--lh-text);
+   font-family: var(--lh-body);
+   font-size: 15px;
+}
+
+.lh-achievements .competition-event-meta {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+}
+
+.lh-achievements .competition-event-meta > span + span::before {
+   border-radius: 0;
+   background: var(--lh-line-hi);
+}
+
+.lh-achievements .competition-event-type {
+   color: var(--lh-muted);
+}
+
+/* ===== Settings (Tristan, 2026-12-01): the gear's panel beside Contact Me
+   on desks, and the drawer's foot on phones. The motion switch is a pair of
+   stone chips; the links are the More menu's rows. ===== */
+.lh-plate.lh-icon.lh-settings-trigger[aria-expanded="true"] {
+   --edge: var(--lh-line-hi);
+   color: var(--lh-text);
+}
+
+.lh-plate.lh-menu.lh-settings-panel {
+   position: absolute;
+   top: calc(100% + 8px);
+   right: 0;
+   z-index: 1;
+   width: max-content;
+   min-width: 296px;
+   max-width: calc(100vw - 24px);
+   margin: 0;
+}
+
+.lh-settings {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.lh-settings .nav-more-item {
+   color: inherit;
+   text-decoration: none;
+}
+
+.lh-settings-motion {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   padding: 8px 12px 10px;
+   border-bottom: 1px solid var(--lh-line);
+   margin-bottom: 4px;
+}
+
+.lh-settings-heading {
+   color: var(--lh-muted);
+   font-family: var(--lh-mono);
+   font-size: 12px;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   white-space: nowrap;
+}
+
+.lh-settings-modes {
+   display: flex;
+   gap: 6px;
+}
+
+.lh-settings-modes .lh-plate.lh-filter {
+   min-height: 32px;
+   padding: 0 12px;
+   font-size: 13px;
+   white-space: nowrap;
+}
+
+.lh-drawer-foot .lh-settings-motion {
+   padding-inline: 4px;
+   flex-wrap: wrap;
+   gap: 8px;
+}
+
+.lh-drawer-foot .lh-settings-modes {
+   flex-wrap: wrap;
+}
+
+.lh-drawer-foot .lh-settings-modes .lh-plate.lh-filter {
+   padding: 0 10px;
+   font-size: 12px;
+}
+
+.lh-drawer-foot .nav-more-item {
+   padding-inline: 4px;
+   white-space: normal;
+}
+
+/* Projects narrowed to a skill picked in search: a stone chip that clears it. */
+.lh-plate.lh-chip.project-tech {
+   gap: 8px;
+   color: var(--lh-text);
+}
+
+/* The hero's role plaque: the full wording, or its short form on phones
+   under 400 px, where the full one would wrap (Tristan, 2026-12-01). */
+.hero-role-short {
+   display: none;
+}
+
+@media (max-width: 399px) {
+   .hero-role-full {
+      display: none;
+   }
+
+   .hero-role-short {
+      display: inline;
+   }
+}
+
+/* The Licenses window (Settings): two tabs and the text as it is written. */
+.lh-licenses {
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+   padding: 16px 24px 28px;
+}
+
+.lh-licenses-tabs {
+   display: flex;
+   gap: 8px;
+}
+
+.lh-licenses-text {
+   margin: 0;
+   color: var(--lh-ink);
+   font-family: var(--lh-mono);
+   font-size: 12.5px;
+   line-height: 1.6;
+   white-space: pre-wrap;
+   overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+   .lh-licenses {
+      padding: 12px 16px 24px;
+   }
+}
+
+/* ===== Sections built into the city (architecture spec, round 5;
+   world/arch/): each section is a structure full width past the gutters.
+   The wall is a band tile on the root (--arch-wall), the caps above and
+   below and the margins' bays are painted per section (SectionArch.tsx);
+   the heading is cut into a tablet and the cards sit in frames. The art
+   arrives after the intro; until then the wall's own colour stands in. */
+.arch {
+   --arch-fw: 6px;
+   --arch-inset: var(--lh-inset);
+   position: relative;
+   margin-inline: calc(-1 * var(--gutter));
+   padding: 40px var(--gutter) 48px;
+   background-image: var(--arch-wall, none);
+   background-repeat: repeat;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+}
+
+.arch[data-kind="iron"] {
+   background: none;
+}
+
+.arch-cap,
+.arch-bays {
+   position: absolute;
+   left: 0;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   pointer-events: none;
+}
+
+.arch-bays {
+   background-repeat: no-repeat;
+}
+
+.arch-lights {
+   position: absolute;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 0;
+   z-index: 1;
+   pointer-events: none;
+}
+
+.arch-body {
+   position: relative;
+   z-index: 2;
+}
+
+/* The heading's tablet: a dressed frame round a flat dark field; on iron, a
+   riveted nameplate. */
+.section-header.arch-tablet {
+   position: relative;
+   width: 100%;
+   padding: 14px 20px 12px;
+   border: 8px solid transparent;
+   border-image: var(--arch-tablet, none) 8 / 8px round;
+   background: var(--lh-bg);
+   background-clip: padding-box;
+}
+
+@media (min-width: 768px) {
+   .section-header.arch-tablet {
+      width: fit-content;
+      min-width: min(100%, 440px);
+      max-width: min(100%, var(--page-max));
+      margin-left: max(0px, calc((100% - var(--page-max)) / 2));
+      margin-right: auto;
+      padding: 16px 32px 14px 24px;
+   }
+}
+
+@media (max-width: 767px) {
+   .section-header.arch-tablet .section-header-heading h2 {
+      max-width: none;
+   }
+}
+
+.arch[data-kind="iron"] .section-header.arch-tablet {
+   border-width: 6px;
+   border-image: var(--arch-frame-iron, none) 6 / 6px round;
+   background: var(--lh-abyss);
+   background-clip: padding-box;
+}
+
+.section-header.arch-tablet .section-header-eyebrow {
+   margin: 8px 0 0;
+   font-size: 12.5px;
+}
+
+/* The cards: recessed panels, a flat dark inset in a moulded stone frame
+   (riveted iron on the Foundations' sections). */
+.arch
+   .lh-plate:is(
+      .lh-project,
+      .lh-entry,
+      .lh-contact,
+      .lh-contrib,
+      .lh-form,
+      .lh-profile,
+      .lh-panel,
+      .lh-service,
+      .lh-card,
+      .lh-box
+   ) {
+   --face: var(--arch-inset);
+}
+
+.arch
+   .lh-plate:is(
+      .lh-project,
+      .lh-entry,
+      .lh-contact,
+      .lh-contrib,
+      .lh-form,
+      .lh-profile,
+      .lh-panel,
+      .lh-service,
+      .lh-card,
+      .lh-box
+   )::before {
+   clip-path: none;
+}
+
+.arch
+   .lh-plate:is(
+      .lh-project,
+      .lh-entry,
+      .lh-contact,
+      .lh-contrib,
+      .lh-form,
+      .lh-profile,
+      .lh-panel,
+      .lh-service,
+      .lh-card,
+      .lh-box
+   )::after {
+   inset: calc(-1 * var(--arch-fw));
+   clip-path: none;
+   background: none;
+   border: var(--arch-fw) solid transparent;
+   border-image: var(--arch-frame, none) 6 / var(--arch-fw) round;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   transition: filter var(--dur-micro) ease-out;
+}
+
+.arch[data-kind="iron"]
+   .lh-plate:is(
+      .lh-project,
+      .lh-entry,
+      .lh-contact,
+      .lh-contrib,
+      .lh-form,
+      .lh-profile,
+      .lh-panel,
+      .lh-service,
+      .lh-card,
+      .lh-box
+   )::after {
+   border-image-source: var(--arch-frame-iron, none);
+}
+
+@media (hover: hover) and (pointer: fine) {
+   .arch .lh-plate.lh-lift:is(:hover, :focus-within)::after,
+   .arch .lh-plate:is(a, button):hover::after {
+      filter: brightness(1.45);
+   }
+
+   .arch .lh-plate.lh-project.lh-lift:is(:hover, :focus-within)::before {
+      box-shadow: inset 0 0 0 1px var(--hover-edge, transparent);
+   }
+}
+
+/* The companion on the structure (SectionArch): on the walkway above the
+   heading, standing, leaning or on its zone's bench. */
+.arch-perch {
+   position: absolute;
+   width: 0;
+   height: 0;
+   z-index: 3;
+   pointer-events: none;
+}
+
+.arch-perch:not([data-placed]) {
+   visibility: hidden;
+}
+
+.arch-perch .mascot-perch {
+   left: 0;
+   right: auto;
+}
+
+/* The Projects forge (SectionArch): the smelter's fire, two frames of
+   prism flame stepping, and smoke rising from its chimney and thinning.
+   Still in Reduced; paused off screen. */
+.forge-fire,
+.forge-smoke {
+   position: absolute;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+   image-rendering: crisp-edges;
+   pointer-events: none;
+}
+
+.forge-fire {
+   width: 18px;
+   height: 16px;
+   animation: forge-flicker 0.5s steps(1, end) infinite;
+}
+
+@keyframes forge-flicker {
+   0% {
+      background-position: 0 0;
+   }
+   50% {
+      background-position: -18px 0;
+   }
+}
+
+.forge-smoke {
+   width: 12px;
+   height: 10px;
+   opacity: 0;
+   animation:
+      forge-smoke 3.9s linear infinite,
+      forge-smoke-frame 3.9s steps(1, end) infinite;
+}
+
+@keyframes forge-smoke {
+   0% {
+      opacity: 0;
+      transform: translate(0, 0);
+   }
+   15% {
+      opacity: 0.85;
+   }
+   100% {
+      opacity: 0;
+      transform: translate(10px, -54px);
+   }
+}
+
+@keyframes forge-smoke-frame {
+   0% {
+      background-position: 0 0;
+   }
+   34% {
+      background-position: -12px 0;
+   }
+   68% {
+      background-position: -24px 0;
+   }
+}
+
+/* Off screen (SectionArch marks the arch and each light with
+   data-offscreen), the bridge glow, the lit rain and the forge hold still. */
+.arch[data-offscreen]
+   :is(
+      .bridge-glow,
+      .lit-rain > div,
+      .forge-fire,
+      .forge-smoke,
+      .forge-spark,
+      .forge-quench
+   ),
+:is(
+   .bridge-glow,
+   .forge-fire,
+   .forge-smoke,
+   .forge-spark,
+   .forge-quench
+)[data-offscreen],
+.lit-rain[data-offscreen] > div {
+   animation-play-state: paused;
+}
+
+html[data-motion="reduced"]
+   :is(.forge-fire, .forge-smoke, .forge-spark, .forge-quench) {
+   animation: none;
+}
+
+html[data-motion="reduced"] :is(.forge-smoke, .forge-spark, .forge-quench) {
+   display: none;
+}
+
+.forge-spark {
+   position: absolute;
+   width: 2px;
+   height: 2px;
+   background: var(--lh-cyan);
+   opacity: 0;
+   pointer-events: none;
+   animation: forge-spark 1.8s steps(1, end) infinite;
+}
+
+.forge-spark--2 {
+   width: 1px;
+   height: 1px;
+   background: var(--lh-lilac);
+   animation-name: forge-spark-2;
+}
+
+.forge-spark--3 {
+   background: var(--lh-white);
+   animation-name: forge-spark-3;
+}
+
+@keyframes forge-spark {
+   0%,
+   45%,
+   100% {
+      opacity: 0;
+      transform: translate(0, 0);
+   }
+   10% {
+      opacity: 1;
+      transform: translate(-4px, -6px);
+   }
+   22% {
+      opacity: 0.9;
+      transform: translate(-9px, -11px);
+   }
+   34% {
+      opacity: 0.4;
+      transform: translate(-14px, -9px);
+   }
+}
+
+@keyframes forge-spark-2 {
+   0%,
+   45%,
+   100% {
+      opacity: 0;
+      transform: translate(0, 0);
+   }
+   12% {
+      opacity: 1;
+      transform: translate(4px, -7px);
+   }
+   24% {
+      opacity: 0.85;
+      transform: translate(9px, -12px);
+   }
+   36% {
+      opacity: 0.35;
+      transform: translate(12px, -8px);
+   }
+}
+
+@keyframes forge-spark-3 {
+   0%,
+   50%,
+   100% {
+      opacity: 0;
+      transform: translate(0, 0);
+   }
+   15% {
+      opacity: 1;
+      transform: translate(-1px, -10px);
+   }
+   28% {
+      opacity: 0.8;
+      transform: translate(3px, -14px);
+   }
+   40% {
+      opacity: 0.3;
+      transform: translate(6px, -11px);
+   }
+}
+
+.forge-quench {
+   position: absolute;
+   width: 4px;
+   height: 1px;
+   background: var(--lh-cyan);
+   opacity: 0;
+   pointer-events: none;
+   animation: forge-quench 2.4s steps(1, end) infinite;
+}
+
+@keyframes forge-quench {
+   0%,
+   60%,
+   100% {
+      opacity: 0;
+      transform: translateX(0);
+   }
+   15% {
+      opacity: 0.7;
+      transform: translateX(3px);
+   }
+   35% {
+      opacity: 0.5;
+      transform: translateX(7px);
+   }
+   50% {
+      opacity: 0.25;
+      transform: translateX(10px);
+   }
+}

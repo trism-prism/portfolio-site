@@ -1,0 +1,244 @@
+{
+   "about": {
+      "nav": "About",
+      "title": "About *me*",
+      "subtitle": "Software engineering and QA, from Leesburg, VA",
+      "facts": {
+         "based_in": "Based in",
+         "role": "Role",
+         "role_value": "{role} @ {employer}",
+         "education": "Education",
+         "education_value": "Undergraduate @ JMU",
+         "languages": "Languages"
+      }
+   },
+   "experience": {
+      "nav": "Experience",
+      "title": "Experience",
+      "subtitle": "Where I've worked",
+      "subsections": {
+         "positions": "Positions of responsibility"
+      },
+      "links": {
+         "source": "Source",
+         "source_label": "View {name} source on GitHub",
+         "details": "View details",
+         "details_label": "View details for {company}"
+      },
+      "card": {
+         "responsibilities": "Responsibilities",
+         "skills": "Skills",
+         "present": "Present",
+         "active_role": "Currently active role"
+      },
+      "modal": {
+         "close": "Close experience details",
+         "contributions": "Reviews & talks",
+         "achievements": "Programs & recognition",
+         "skills": "Key skills",
+         "full_details": "Full details"
+      }
+   },
+   "education": {
+      "nav": "Education",
+      "title": "Education",
+      "subtitle": "Where I've studied",
+      "blurb": "Undergraduate degree path and university coursework",
+      "card": {
+         "cgpa": "CGPA",
+         "coursework": "Coursework"
+      },
+      "extras": {
+         "achievements_one": "{count} achievement",
+         "achievements_many": "{count} achievements"
+      }
+   },
+   "skills": {
+      "nav": "Skills",
+      "title": "Skills & technologies",
+      "subtitle": "What I work with"
+   },
+   "projects": {
+      "nav": "Projects",
+      "title": "Things I've *built*",
+      "subtitle": "Selected software projects",
+      "subsections": {
+         "open_source": "Open source contributions"
+      },
+      "links": {
+         "details": "Details",
+         "source": "Source",
+         "live": "Live demo",
+         "view_source": "View source",
+         "details_label": "View details for {title}",
+         "source_label": "View {title} on GitHub",
+         "live_label": "View {title} live demo"
+      },
+      "search": {
+         "placeholder": "Search title or technology",
+         "label": "Search projects",
+         "clear": "Clear search",
+         "summary": "{shown} of {total} projects",
+         "empty_title": "No matching projects",
+         "empty_body": "Try another name or technology, or clear the search to see all {total} projects.",
+         "tech": "Projects using {skill}",
+         "tech_clear": "Show every project"
+      },
+      "filters": {
+         "Featured": "Featured",
+         "Community": "Community",
+         "Collab": "Collab",
+         "Others": "Others"
+      },
+      "card": {
+         "spotlight": "Spotlight"
+      },
+      "open_source": {
+         "merged": "Merged",
+         "open": "Under review",
+         "closed": "Community impact",
+         "accepted": "Accepted discussion answers ({count})",
+         "helpful": "Discussion contributions ({count})"
+      },
+      "contribution_status": {
+         "merged": "Merged",
+         "open": "Open",
+         "closed": "Closed"
+      },
+      "discussion_status": {
+         "accepted": "Accepted",
+         "helpful": "Helpful"
+      },
+      "modal": {
+         "close": "Close project details",
+         "glance": "At a glance",
+         "tech": "Tech stack",
+         "features": "Key features",
+         "contributors": "Contributors",
+         "copy_link": "Copy link",
+         "link_copied": "Link copied",
+         "copy_failed": "Copy failed",
+         "demos": {}
+      }
+   },
+   "achievements": {
+      "hidden": true,
+      "nav": "Awards",
+      "title": "Achievements",
+      "subtitle": "Certifications, contests, hackathons",
+      "blurb": "Certifications, badges and contest wins",
+      "subsections": {
+         "certifications": "Industry certifications",
+         "badges": "Learning & training",
+         "competitions": "Competitions & awards"
+      },
+      "badges": {
+         "show_all": "Show all {count}",
+         "show_less": "Show less"
+      },
+      "certifications": {
+         "active_count": "{count} active",
+         "credential": "{name} credential",
+         "level": "{level} level",
+         "expired": "Expired {when}",
+         "expires": "Expires {when}"
+      },
+      "competitions": {
+         "podium": "Podium finishes",
+         "other": "Other results",
+         "rank": "Rank",
+         "place": "Place"
+      }
+   },
+   "services": {
+      "nav": "Focus areas",
+      "title": "Focus areas",
+      "subtitle": "What I work on",
+      "blurb": "My areas of focus, for work and my own projects",
+      "cta": "Ask me about this",
+      "cta_label": "Ask about {title}",
+      "projects_label": "Projects:",
+      "projects_group": "Related projects"
+   },
+   "stats": {
+      "nav": "Stats",
+      "title": "Stats",
+      "subtitle": "Activity, open source & platform stats",
+      "blurb": "Open source contributions, coding activity, and platform metrics",
+      "subsections": {
+         "platforms": "Platform stats"
+      }
+   },
+   "news": {
+      "hidden": true,
+      "nav": "News",
+      "title": "News",
+      "blurb": "Recent releases, merges and milestones",
+      "filters": {
+         "all": "All",
+         "group_label": "Filter news by type",
+         "show_all": "Show all {count}",
+         "show_less": "Show less"
+      },
+      "types": {
+         "launch": {
+            "chip": "Launches",
+            "label": "Launch"
+         },
+         "oss": {
+            "chip": "Open source",
+            "label": "Open source"
+         },
+         "award": {
+            "chip": "Awards",
+            "label": "Award"
+         },
+         "community": {
+            "chip": "Community",
+            "label": "Community"
+         },
+         "cert": {
+            "chip": "Certs",
+            "label": "Certification"
+         },
+         "education": {
+            "chip": "Education",
+            "label": "Education"
+         },
+         "work": {
+            "chip": "Career",
+            "label": "Career"
+         }
+      }
+   },
+   "contact": {
+      "nav": "Contact",
+      "title": "Contact me",
+      "subtitle": "Send a note or find me online",
+      "card_label": "{title}: {value}",
+      "form": {
+         "name": "Name",
+         "name_placeholder": "Enter your name",
+         "email": "Email",
+         "email_placeholder": "Enter your email",
+         "message": "Message",
+         "message_placeholder": "Enter your message",
+         "send": "Send message",
+         "send_label": "Send message",
+         "sending_label": "Sending message...",
+         "invalid_email": "Please enter a valid email address.",
+         "name_required": "Please enter your name.",
+         "message_short": "Please write a message of at least 10 characters.",
+         "send_failed": "Failed to send message. Please try again.",
+         "send_throttled": "Please wait a few seconds before sending another message.",
+         "send_timeout": "Sending is taking too long. Your message may still go through, so check your connection and wait a moment before trying again."
+      },
+      "sent": {
+         "field": "Your message",
+         "status": "sent",
+         "title": "Message sent!",
+         "thanks": "Thanks, {name}! I'll get back to you soon.",
+         "again": "Send another message"
+      }
+   }
+}

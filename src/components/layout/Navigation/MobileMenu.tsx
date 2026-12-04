@@ -1,0 +1,97 @@
+import { memo } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import useMotionPreference from "@hooks/useMotionPreference";
+import useFocusTrap from "@hooks/useFocusTrap";
+import useScrollLock from "@hooks/useScrollLock";
+import useEscapeClose from "@hooks/useEscapeClose";
+import { getUiCopy } from "@data/copyShell";
+import { SettingsItems } from "./SettingsMenu";
+
+const COPY = getUiCopy().nav;
+
+interface MobileMenuProps {
+   open: boolean;
+   onClose: () => void;
+}
+
+const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
+   const panelRef = useFocusTrap<HTMLDivElement>(open);
+   const { reducedMotion } = useMotionPreference();
+   // The drawer (spec 5.4): 180 ms in, 140 ms out; Reduced fades in 80 ms.
+   const slide = reducedMotion
+      ? {
+           initial: { opacity: 0 },
+           animate: { opacity: 1 },
+           exit: { opacity: 0 },
+        }
+      : { initial: { x: "100%" }, animate: { x: 0 }, exit: { x: "100%" } };
+   const inT = reducedMotion
+      ? { duration: 0.08 }
+      : { duration: 0.18, ease: [0.16, 1, 0.3, 1] as const };
+   const outT = reducedMotion
+      ? { duration: 0.08 }
+      : { duration: 0.14, ease: [0.4, 0, 1, 1] as const };
+   useScrollLock(open);
+
+   useEscapeClose(open, onClose);
+
+   return (
+      <AnimatePresence>
+         {open && (
+            <motion.div
+               // Above the annotation layer (45) and banner (46), under the
+               // nav (50).
+               style={{ position: "fixed", inset: 0, zIndex: 48 }}
+               initial={{ opacity: 0 }}
+               animate={{ opacity: 1, transition: inT }}
+               exit={{ opacity: 0, transition: outT }}
+            >
+               <motion.div
+                  className="lh-scrim"
+                  style={{ position: "absolute", inset: 0 }}
+                  onClick={onClose}
+               />
+
+               <motion.div
+                  ref={panelRef}
+                  id="mobile-menu"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={COPY.menu_label}
+                  tabIndex={-1}
+                  className="lh-mobile-menu"
+                  style={{
+                     position: "absolute",
+                     top: "var(--header-h)",
+                     right: 0,
+                     bottom: 0,
+                     width: "min(320px, 86vw)",
+                     display: "flex",
+                     flexDirection: "column",
+                     overflowX: "hidden",
+                     overflowY: "auto",
+                     overscrollBehavior: "contain",
+                  }}
+                  initial={slide.initial}
+                  animate={{ ...slide.animate, transition: inT }}
+                  exit={{ ...slide.exit, transition: outT }}
+               >
+                  <div className="lh-drawer-foot">
+                     <SettingsItems onDone={onClose} compact />
+                     <button
+                        type="button"
+                        onClick={onClose}
+                        className="sr-only focus-visible:not-sr-only mobile-nav-link"
+                        style={{ marginTop: 4 }}
+                     >
+                        {COPY.menu_close}
+                     </button>
+                  </div>
+               </motion.div>
+            </motion.div>
+         )}
+      </AnimatePresence>
+   );
+};
+
+export default memo(MobileMenu);

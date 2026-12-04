@@ -1,0 +1,390 @@
+.project-toolbar {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 12px 16px;
+   margin-bottom: 32px;
+}
+
+.project-grid {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 24px;
+   align-items: stretch;
+}
+
+.project-cover {
+   aspect-ratio: 16 / 10;
+   flex-shrink: 0;
+}
+
+/* In the details window the cover is a wide strip, so the overview starts
+   above the fold (16:10 took ~450 of the window's ~680 px at 1280; B4,
+   prelaunch review). The scenes fit any box, as the spotlight shows. */
+@media (min-width: 768px) {
+   [role="dialog"] .project-cover {
+      aspect-ratio: auto;
+      height: 250px;
+   }
+}
+
+.project-card-body {
+   display: flex;
+   flex-direction: column;
+   flex: 1;
+   min-width: 0;
+   padding: 24px;
+}
+
+.project-card-meta {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+   margin-bottom: 12px;
+   color: var(--color-text-secondary);
+   font-family: var(--font-mono);
+   font-size: 11px;
+}
+
+.project-card-category,
+.project-card-team {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   color: var(--project-accent);
+}
+
+.project-card-category {
+   letter-spacing: 0.04em;
+   text-transform: uppercase;
+}
+
+.project-card-title {
+   margin-bottom: 12px;
+   font-size: 20px;
+   font-weight: 700;
+   line-height: 1.3;
+   letter-spacing: -0.02em;
+   text-wrap: balance;
+}
+
+.project-card-team {
+   margin-bottom: 12px;
+   font-size: 12px;
+}
+
+.project-card-summary {
+   display: -webkit-box;
+   overflow: hidden;
+   -webkit-box-orient: vertical;
+   /* Up to four lines (spec 6.05): no mid-word clamp on a short summary. */
+   -webkit-line-clamp: 4;
+   line-clamp: 4;
+   margin-bottom: 20px;
+   color: var(--color-text-secondary);
+   font-size: 14px;
+   line-height: 1.7;
+}
+
+.project-card-tags {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 6px;
+   margin-top: auto;
+   margin-bottom: 20px;
+}
+
+.project-card-actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+   padding-top: 16px;
+   border-top: 1px solid var(--color-border);
+}
+
+.project-empty {
+   display: flex;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 12px;
+   padding: 48px 0;
+   border-top: 1px solid var(--color-border);
+   border-bottom: 1px solid var(--color-border);
+}
+
+.project-empty h3 {
+   font-size: 24px;
+}
+
+.project-empty p {
+   color: var(--color-text-secondary);
+}
+
+.contribution-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+   grid-auto-rows: 1fr;
+   gap: 8px;
+}
+
+.contribution-grid > div {
+   min-width: 0;
+}
+
+.contribution-meta {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr) auto;
+   align-items: center;
+   gap: 6px 8px;
+   color: var(--contribution-accent);
+   font-family: var(--font-mono);
+   font-size: 11px;
+   line-height: 1.6;
+}
+
+.contribution-repo {
+   min-width: 0;
+   overflow: hidden;
+   font-size: 11px;
+   font-weight: 600;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+.contribution-status {
+   padding: 2px 5px;
+   border: 1px solid
+      color-mix(in srgb, var(--contribution-accent) 25%, transparent);
+   border-radius: 4px;
+   background: color-mix(in srgb, var(--contribution-accent) 12%, transparent);
+   font-size: 11px;
+   font-weight: 700;
+   letter-spacing: 0.05em;
+   text-transform: uppercase;
+}
+
+.contribution-title {
+   display: -webkit-box;
+   overflow: hidden;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: 2;
+   line-clamp: 2;
+   margin-top: 4px;
+   min-height: 3em;
+   color: var(--color-text-secondary);
+   font-size: 13px;
+   line-height: 1.5;
+}
+
+/* Touch screens have no hover to reveal the title tooltip, so they show the
+   whole title. Rows then size to their own tallest card instead of every row
+   stretching to the longest title in the grid. */
+@media (hover: none) {
+   .contribution-grid {
+      grid-auto-rows: auto;
+   }
+
+   .contribution-title {
+      display: block;
+      overflow: visible;
+      -webkit-line-clamp: none;
+      line-clamp: none;
+   }
+}
+
+@media (min-width: 768px) {
+   .project-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+}
+
+/* Fewer cards than columns (PLAN-growth §3.3): the cards keep one column's
+   width and sit centred, so one or two projects read as chosen, not as a
+   row with gaps. Never with the spotlight, which spans the row itself. */
+@media (min-width: 768px) {
+   .project-grid:has(> :only-child):not(:has(.project-card--spotlight)) {
+      grid-template-columns: minmax(0, calc((100% - 24px) / 2));
+      justify-content: center;
+   }
+}
+
+@media (min-width: 1024px) {
+   .project-card--spotlight {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+   }
+
+   .project-card--spotlight .project-cover {
+      aspect-ratio: auto;
+      min-height: 360px;
+   }
+
+   .project-card--spotlight .project-card-body {
+      padding: 32px;
+   }
+
+   .project-card--spotlight .project-card-title {
+      font-size: 32px;
+   }
+
+   .project-card--spotlight .project-card-summary {
+      -webkit-line-clamp: unset;
+      line-clamp: unset;
+      font-size: 15px;
+   }
+}
+
+.project-spotlight-outcome {
+   padding: 10px 12px;
+   border: 1px solid var(--lh-line);
+   border-left: 2px solid var(--project-accent, var(--lh-peach));
+   background: rgba(12, 17, 27, 0.72);
+   margin-top: 2px;
+}
+
+.project-spotlight-outcome-label {
+   display: block;
+   font-family: var(--lh-mono);
+   font-size: 9px;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--project-accent, var(--lh-peach));
+   margin-bottom: 4px;
+}
+
+.project-spotlight-outcome p {
+   font-size: 13px;
+   line-height: 1.5;
+   color: var(--lh-muted);
+}
+
+@media (max-width: 767px) {
+   .project-card-body {
+      padding: 20px;
+   }
+}
+
+@media (max-width: 374px) {
+   .project-card-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+}
+
+/* Scroll-driven reveal (CSS only, runs on the compositor): each cover opens
+   from an inset clip as it scrolls into view. Browsers without view()
+   timelines (Firefox today) simply show the cover; Reduced skips it.
+   The timeline sits in a rule of its own, under a selector the minifier
+   cannot merge with the first: in one rule the build folds it into the
+   `animation` shorthand, browsers drop that declaration whole, and the
+   reveal is gone from production. `:root` also outranks `html`, so the
+   shorthand's reset of the timeline loses. */
+@supports (animation-timeline: view()) {
+   html:not([data-motion="reduced"]) .project-cover {
+      animation: cover-reveal linear both;
+   }
+
+   :root:not([data-motion="reduced"]) .project-cover {
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+   }
+}
+
+@keyframes cover-reveal {
+   from {
+      /* Square, like the stone card it opens in (D-29). */
+      clip-path: inset(14% 8% 14% 8%);
+      opacity: 0.4;
+   }
+   to {
+      clip-path: inset(0 round 0);
+      opacity: 1;
+   }
+}
+
+/* ===== The Nocturnal Atelier grid (spec 6.05): six columns on desks,
+   spans set per card by ProjectGrid's no-orphan rule; two on tablets; one on
+   phones. Cards read in full (no mid-word clamp: up to four lines, the
+   actions aligned along the foot). ===== */
+@media (min-width: 1024px) {
+   .project-grid,
+   .project-grid:has(> :only-child):not(:has(.project-card--spotlight)),
+   .project-grid:has(> :nth-child(2):last-child):not(
+         :has(.project-card--spotlight)
+      ) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      justify-content: stretch;
+   }
+
+   .project-grid > [data-span="2"] {
+      grid-column: span 2;
+   }
+
+   .project-grid > [data-span="3"] {
+      grid-column: span 3;
+   }
+
+   .project-grid > .project-card--spotlight {
+      grid-column: 1 / -1;
+      grid-template-columns: 1.1fr 1fr;
+   }
+
+   .project-grid > [data-span="2"]:only-child {
+      grid-column: 3 / span 2;
+   }
+}
+
+/* Every project shows, one headed group per category (Tristan, 2026-12-01). */
+.project-groups {
+   display: flex;
+   flex-direction: column;
+   gap: 56px;
+}
+
+.project-group > .lh-subhead {
+   margin-bottom: 24px;
+}
+
+/* A folded group (Community, Others): its heading opens it; until then its
+   projects as a row of name chips, each opening its details. */
+.project-group-toggle {
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
+   min-height: 44px;
+   padding: 0;
+   border-width: 0;
+   background: none;
+   color: inherit;
+   font: inherit;
+   cursor: pointer;
+}
+
+.project-group-chevron {
+   transition: transform var(--dur-ui, 160ms) ease-out;
+}
+
+.project-group-toggle[aria-expanded="true"] .project-group-chevron {
+   transform: rotate(180deg);
+}
+
+.project-group.is-folded > .lh-subhead {
+   margin-bottom: 14px;
+}
+
+.project-names {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.project-groups:has(.is-folded) {
+   gap: 40px;
+}

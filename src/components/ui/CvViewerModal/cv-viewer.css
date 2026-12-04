@@ -1,0 +1,201 @@
+/* CV web view: the parsed resume set as a white sheet, like the PDF: the
+   document stays paper on the Lantern layer, squared on a stone edge.
+   Imported by CvDocument.tsx (view toggle) and CvWeb.tsx (sheet), so it
+   ships in the lazy CV chunk. */
+/* The toolbar and the view toggle: layout only; the stone chips, icon
+   buttons and Download are the Lantern layer's (lantern.css, "The CV
+   viewer"), all 44px on touch. */
+.cv-toolbar {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+}
+
+.cv-view-toggle {
+   display: inline-flex;
+   gap: 6px;
+   margin: 0;
+   padding: 0;
+   border: 0;
+}
+
+.cv-view-toggle button {
+   gap: 6px;
+   padding: 0 12px;
+}
+
+.cv-sheet {
+   max-width: 860px;
+   margin: 0 auto;
+   padding: 36px 44px 40px;
+   background: #fff;
+   color: #111;
+   /* the PDF's face (ResumeSans is Lato) where the visitor has it, then its
+      nearest humanist sans */
+   font-family:
+      Lato, Carlito, Calibri, "Segoe UI", var(--font-sans), sans-serif;
+   font-size: 13.5px;
+   line-height: 1.45;
+   text-align: left;
+}
+
+.cv-sheet a {
+   color: #1d4ed8;
+   text-decoration: none;
+}
+
+@media (hover: hover) {
+   .cv-sheet a:hover {
+      text-decoration: underline;
+   }
+}
+
+.cv-sheet svg {
+   display: inline-block;
+   width: 0.95em;
+   height: 0.95em;
+   margin-right: 3px;
+   vertical-align: -0.12em;
+}
+
+.cv-sheet .cv-star {
+   width: 0.8em;
+   height: 0.8em;
+   margin: 0 0 0 1px;
+}
+
+.cv-head {
+   text-align: center;
+}
+
+.cv-name {
+   font-size: 26px;
+   font-weight: 700;
+   line-height: 1.15;
+   letter-spacing: 0;
+}
+
+/* the PDF's contact line: the town, then the links, spaced rather than
+   split by "|" so a wrapped line never starts with one */
+.cv-links {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: center;
+   gap: 2px 16px;
+   margin-top: 6px;
+   font-size: 12.5px;
+}
+
+.cv-section {
+   margin-top: 14px;
+}
+
+.cv-section h4 {
+   margin-bottom: 6px;
+   padding-bottom: 2px;
+   border-bottom: 1px solid #111;
+   font-size: 16.5px;
+   font-weight: 700;
+}
+
+.cv-entry + .cv-entry {
+   margin-top: 8px;
+}
+
+.cv-entry-head {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr) auto;
+   column-gap: 16px;
+}
+
+.cv-entry-title {
+   font-weight: 700;
+}
+
+.cv-entry-date,
+.cv-entry-meta {
+   text-align: right;
+}
+
+.cv-bullets,
+.cv-list {
+   margin-top: 3px;
+   padding-left: 18px;
+   list-style: disc;
+}
+
+.cv-bullets li,
+.cv-list li {
+   margin-top: 2px;
+   text-align: justify;
+   overflow-wrap: anywhere;
+}
+
+.cv-list li {
+   text-align: left;
+}
+
+.cv-list li > span {
+   margin-right: 8px;
+}
+
+.cv-aside {
+   float: right;
+   font-size: 12.5px;
+}
+
+.cv-rows p + p {
+   margin-top: 2px;
+}
+
+.cv-para {
+   text-align: justify;
+}
+
+.cv-para + .cv-entry,
+.cv-entry + .cv-para {
+   margin-top: 8px;
+}
+
+@media (max-width: 639px) {
+   .cv-sheet {
+      padding: 22px 16px 26px;
+      font-size: 13px;
+   }
+
+   .cv-name {
+      font-size: 22px;
+   }
+
+   .cv-entry-head {
+      grid-template-columns: minmax(0, 1fr);
+   }
+
+   .cv-entry-date,
+   .cv-entry-meta {
+      order: 2;
+      text-align: left;
+      color: #444;
+   }
+
+   /* One column: the subtitle under the title, then the date */
+   .cv-entry-sep {
+      display: none;
+   }
+
+   .cv-entry-sub {
+      display: block;
+   }
+
+   .cv-bullets li,
+   .cv-para {
+      text-align: left;
+   }
+
+   .cv-aside {
+      float: none;
+      display: block;
+   }
+}

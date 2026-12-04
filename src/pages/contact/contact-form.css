@@ -1,0 +1,17 @@
+/* ===== Form Input =====
+   Imported by ContactForm.tsx, so it ships in the lazy Contact chunk. The
+   well, edge, type and error tone are the Lantern field's (lantern.css
+   .lh-contact-section .form-field and .form-input); the ring is drawn on
+   the wrapper, so the control's own outline stays off. */
+.form-input {
+   width: 100%;
+   outline: none;
+}
+
+/* Field wrapper. grid, not block: a textarea is inline-block and would
+   leave a descender gap above the edge. Its edge, focus and error are the
+   Lantern field's (lantern.css .lh-contact-section .form-field). */
+.form-field {
+   position: relative;
+   display: grid;
+}
