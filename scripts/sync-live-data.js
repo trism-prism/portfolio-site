@@ -28,7 +28,8 @@
  * Usage: node scripts/sync-live-data.js [--only=github]
  *        (pnpm sync:github: the GitHub card's numbers only)
  * Env:   GITHUB_TOKEN (required for GraphQL; outside CI, the gh CLI's login is
- *        used when it is unset), GITHUB_USER (default trism-prism),
+ *        used when it is unset), SYNC_GITHUB_USER (default trism-prism;
+ *        GitHub reserves the GITHUB_ prefix for its own variables),
  *        LEETCODE_USER (no default: without it the LeetCode refresh is skipped,
  *        and the stats it would write stay as they are)
  *
@@ -54,7 +55,7 @@ const PROJECTS_PATH = resolve(__dirname, "../data/projects.json");
 const NEWS_PATH = resolve(__dirname, "../data/news.json");
 const ACHIEVEMENTS_PATH = resolve(__dirname, "../data/achievements.json");
 const PERSONAL_PATH = resolve(__dirname, "../data/personal.json");
-const GITHUB_USER = process.env.GITHUB_USER || "trism-prism";
+const GITHUB_USER = process.env.SYNC_GITHUB_USER || "trism-prism";
 const LEETCODE_USER = process.env.LEETCODE_USER || "";
 // --only=github refreshes the GitHub card's numbers alone.
 const ONLY = process.argv.find((arg) => arg.startsWith("--only="))?.slice(7);
@@ -218,7 +219,10 @@ function applyStars(entries, stars, repo) {
    for (const entry of entries) entry.stars = stars;
 }
 
-const MIN_DISCOVERED_REPO_STARS = 5;
+// A discovered PR counts only in a repo with this many stars (a typo fix in
+// a toy repo isn't a contribution worth listing); a PR removed from the list
+// goes in projects.json's ignored_prs so the next run doesn't add it back.
+const MIN_DISCOVERED_REPO_STARS = 25;
 const PR_SEARCH = `query($q:String!,$c:String){ search(type:ISSUE, query:$q, first:50, after:$c){
   pageInfo { hasNextPage endCursor }
   nodes { ... on PullRequest { number title url mergedAt
@@ -238,7 +242,10 @@ async function searchMergedPrs(cursor = null, found = []) {
 async function addNewMergedPullRequests(projectsData) {
    const existing = projectsData.open_source_contributions ?? [];
    const known = new Set(
-      existing.map((item) => String(item.url ?? "").toLowerCase()),
+      [
+         ...existing.map((item) => item.url),
+         ...(projectsData.ignored_prs ?? []),
+      ].map((url) => String(url ?? "").toLowerCase()),
    );
    let nodes;
    try {
@@ -266,7 +273,8 @@ async function addNewMergedPullRequests(projectsData) {
       const entry = {
          repo,
          stars: starsByRepo.get(repo) ?? node.repository.stargazerCount,
-         title: cleanTitle(node.title),
+         // A title made only of brackets cleans to "": name it by its number.
+         title: cleanTitle(node.title) || `${repo}#${node.number}`,
          url: node.url,
          status: "merged",
          merged_at: node.mergedAt.slice(0, 10),

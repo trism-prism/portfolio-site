@@ -390,6 +390,8 @@ export interface ProjectsFile {
     *  where dates tie. */
    projects: Project[];
    open_source_contributions?: OpenSourceContribution[];
+   /** Pull request URLs the weekly sync must not add back after removal. */
+   ignored_prs?: string[];
    community_discussions?: CommunityDiscussion[];
    demos: ProjectDemosCopy;
 }

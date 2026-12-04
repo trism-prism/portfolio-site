@@ -375,3 +375,82 @@ it("discovers newly merged external PRs and skips self-owned repos", async () =>
       },
    ]);
 });
+
+/* Discovery against one search answer (final review M9): a fixture PR per
+   case, each repo's REST answer mirroring the search. */
+const discover = async (nodes, projects = {}) => {
+   vi.stubEnv("LEETCODE_USER", "");
+   vi.resetModules();
+   writeJson.mockClear();
+   const files = {
+      "news.json": [],
+      "projects.json": { open_source_contributions: [], ...projects },
+      "achievements.json": { coding_platform_stats: {} },
+      "personal.json": {},
+   };
+   readFileSync.mockImplementation((file) =>
+      JSON.stringify(files[basename(file)]),
+   );
+   vi.stubGlobal("fetch", async (url, init) => {
+      const body = String(init?.body ?? "");
+      if (url === "https://api.github.com/graphql") {
+         return Response.json({
+            data: {
+               search: {
+                  pageInfo: { hasNextPage: false, endCursor: null },
+                  nodes: body.includes("PullRequest") ? nodes : [],
+               },
+            },
+         });
+      }
+      const node = nodes.find(
+         (n) =>
+            url ===
+            `https://api.github.com/repos/${n.repository.nameWithOwner}/pulls/${n.number}`,
+      );
+      if (node) {
+         return Response.json({
+            state: "closed",
+            merged_at: node.mergedAt,
+            title: node.title,
+            base: {
+               repo: { stargazers_count: node.repository.stargazerCount },
+            },
+         });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+   });
+   await import("./sync-live-data.js");
+   const written = Object.fromEntries(
+      writeJson.mock.calls.map(([file, data]) => [basename(file), data]),
+   );
+   return written["projects.json"]?.open_source_contributions ?? null;
+};
+
+const pr = (repo, number, stars, title = "fix: a real fix") => ({
+   number,
+   title,
+   url: `https://github.com/${repo}/pull/${number}`,
+   mergedAt: "2026-12-01T12:00:00Z",
+   repository: { nameWithOwner: repo, stargazerCount: stars, isPrivate: false },
+});
+
+it("never re-adds a PR listed in ignored_prs", async () => {
+   const ignored = pr("upstream/lib", 9, 5000);
+   const listed = await discover([ignored], { ignored_prs: [ignored.url] });
+   // Nothing changed, so nothing was written.
+   expect(listed).toBeNull();
+});
+
+it("skips PRs to repos under the star floor", async () => {
+   const listed = await discover([
+      pr("small/toy", 1, 24),
+      pr("enough/lib", 2, 25),
+   ]);
+   expect(listed.map((entry) => entry.repo)).toEqual(["enough/lib"]);
+});
+
+it("names a PR whose title is only brackets by its number", async () => {
+   const listed = await discover([pr("upstream/lib", 77, 500, "[] ()")]);
+   expect(listed[0].title).toBe("upstream/lib#77");
+});

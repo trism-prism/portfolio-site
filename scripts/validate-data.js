@@ -1344,6 +1344,22 @@ if (requireRecord(projects, "projects")) {
       }
    }
 
+   // PRs the sync must never add back (scripts/sync-live-data.js).
+   const ignored = projects.ignored_prs;
+   if (ignored !== undefined && requireArray(ignored, "projects.ignored_prs")) {
+      for (const [index, url] of ignored.entries()) {
+         const path = `projects.ignored_prs[${index}]`;
+         if (
+            !/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+$/.test(url ?? "")
+         ) {
+            fail(path, "must be a GitHub pull request URL");
+         }
+      }
+      if (new Set(ignored).size !== ignored.length) {
+         fail("projects.ignored_prs", "lists a pull request twice");
+      }
+   }
+
    const discussions = projects.community_discussions;
    if (requireArray(discussions, "projects.community_discussions")) {
       requireUnique(discussions, "url", "projects.community_discussions");

@@ -66,7 +66,8 @@ jobs:
            env:
               GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               # Repository variables; unset LEETCODE_USER skips LeetCode.
-              GITHUB_USER: ${{ vars.GITHUB_USER }}
+              # (GitHub reserves the GITHUB_ prefix for its own variables.)
+              SYNC_GITHUB_USER: ${{ vars.SYNC_GITHUB_USER }}
               LEETCODE_USER: ${{ vars.LEETCODE_USER }}
            run: node scripts/sync-live-data.js
 
