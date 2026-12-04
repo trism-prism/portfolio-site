@@ -26,16 +26,22 @@ export interface MascotHandle {
 
 let current: MascotHandle | null = null;
 let held = false;
+// Released while no mascot was registered (a slow first load: the intro
+// stopped waiting): the mascot that registers later was set up held, so it
+// is sent to rest as soon as it arrives.
+let restOnRegister = false;
 
 /** The intro holds the mascot from the first frame: a mascot that registers
     while held starts in the night, on its first idle frame. */
 export const holdMascot = () => {
    held = true;
+   restOnRegister = false;
 };
 export const isMascotHeld = () => held;
 
 /** The intro is over (or never ran). */
 export const releaseMascot = () => {
+   if (held && !current) restOnRegister = true;
    held = false;
    current?.rest();
 };
@@ -46,6 +52,13 @@ export const registerMascot = (handle: MascotHandle) => {
    current = handle;
    for (const resolve of waiting) resolve(handle);
    waiting.clear();
+   if (restOnRegister) {
+      restOnRegister = false;
+      // After the caller finishes placing it (its place, its loop).
+      queueMicrotask(() => {
+         if (current === handle) handle.rest();
+      });
+   }
    return () => {
       if (current === handle) current = null;
    };
