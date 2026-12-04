@@ -38,5 +38,5 @@ commits show as changes to it.
 - The weekly data sync and the live contribution calendar read the site owner's
   accounts.
 - The résumé is built from the site owner's own source.
-- The footer carries a credit line linking the original repository and the
-  license.
+- The site's Settings menu opens Licenses: the license and this notice,
+  which credits and links the original repository.

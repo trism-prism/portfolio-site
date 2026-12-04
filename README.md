@@ -26,7 +26,8 @@ the build).
 ## Credit and license
 
 Based on [portfolio-react](https://github.com/Sagargupta16/portfolio-react) by
-Sagar Gupta. The credit also sits in the site footer.
+Sagar Gupta. On the site, Settings → Licenses shows the license and
+`NOTICE.md`, which carries the credit.
 
 Licensed under the GNU General Public License v3.0; the full text is in
 `LICENSE`. Changes are listed in `NOTICE.md`.
