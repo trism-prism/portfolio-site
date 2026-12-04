@@ -56,6 +56,9 @@ const configure = () =>
       template_id: "tpl",
    });
 
+// The toast's words are announced from its persistent alert region.
+const alertText = () => screen.getByRole("alert").textContent ?? "";
+
 describe("contact form send", () => {
    afterEach(() => {
       vi.useRealTimers();
@@ -70,7 +73,7 @@ describe("contact form send", () => {
    it("fails visibly, and calls nothing, while the EmailJS IDs are empty", async () => {
       await fillAndSend();
       await waitFor(() =>
-         expect(screen.getByText(/Failed to send message/)).toBeTruthy(),
+         expect(alertText()).toMatch(/Failed to send message/),
       );
       expect(sendForm).not.toHaveBeenCalled();
       expect(screen.queryByText(/Message sent/)).toBeNull();
@@ -127,7 +130,9 @@ describe("contact form send", () => {
       configure();
       sendForm.mockRejectedValue({ status: 429, text: "Too Many Requests" });
       await fillAndSend();
-      expect(await screen.findByText(/Please wait a few seconds/)).toBeTruthy();
+      await waitFor(() =>
+         expect(alertText()).toMatch(/Please wait a few seconds/),
+      );
    });
 
    it("ends on the confirmation when a timed-out send lands late", async () => {
@@ -142,7 +147,7 @@ describe("contact form send", () => {
       await fillAndSend();
       await waitFor(() => expect(sendForm).toHaveBeenCalledTimes(1));
       await vi.advanceTimersByTimeAsync(15_100);
-      expect(await screen.findByText(/taking too long/)).toBeTruthy();
+      await waitFor(() => expect(alertText()).toMatch(/taking too long/));
       land({ status: 200, text: "OK" });
       expect(await screen.findByText(/Message sent/)).toBeTruthy();
       expect(sendForm).toHaveBeenCalledTimes(1);
