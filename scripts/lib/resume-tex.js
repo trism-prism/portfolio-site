@@ -167,7 +167,7 @@ const readCommand = (src, i, run) => {
    return emitCommand(src, pos, name, run);
 };
 
-export function parseInline(src) {
+function parseInline(src) {
    const run = {
       out: [],
       buf: "",

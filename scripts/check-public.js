@@ -59,12 +59,7 @@ for (const file of tracked.filter(
 /* 3. No upstream identity outside the licence and the credit (AGENTS.md). */
 const IDENTITY =
    /sagar|gupta|warangal|telangana|nitw|kalchar|kinfolk|gitscope|selfhub|placemento|latex-resume|credly\.com/i;
-const CREDIT = new Set([
-   "LICENSE",
-   "NOTICE.md",
-   "README.md",
-   "public/LICENSE.txt",
-]);
+const CREDIT = new Set(["LICENSE", "NOTICE.md", "README.md"]);
 const KIT = "scripts/lib/kit-constants.json";
 /* Upstream's cover scenes stay in the repo as the reference new covers are
    drawn from (K-16; Tristan, 2026-11-29: they may be pushed, a visitor to the
