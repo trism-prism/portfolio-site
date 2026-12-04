@@ -427,7 +427,6 @@ const STATS_TILE_PLACEHOLDERS = {
    badges: [],
    podium: ["first", "second", "third"],
    merged_prs: ["repos", "count"],
-   stars: [],
    repos: ["big"],
    answers: ["accepted", "helpful"],
    leetcode_rating: ["badge", "top"],
@@ -816,11 +815,8 @@ const UI_COPY = {
    },
    nav: {
       label: [],
-      home: [],
       top_label: [],
       navigate_label: ["label"],
-      notes: [],
-      notes_label: [],
       palette_label: [],
       settings_label: [],
       contact: [],
@@ -939,6 +935,7 @@ const UI_COPY = {
       download: [],
       page_alt: ["page", "pages"],
       sheet_label: ["name"],
+      updated: ["date"],
    },
 };
 requireCopy(ui, "ui", UI_COPY);

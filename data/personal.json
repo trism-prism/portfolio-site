@@ -64,10 +64,6 @@
             "note_coauthored_one": "Plus 1 co-authored fix",
             "note_coauthored_many": "Plus {count} co-authored fixes"
          },
-         "stars": {
-            "label": "Upstream repo stars",
-            "note": "Combined stars of target repos"
-         },
          "repos": {
             "label": "Projects contributed to",
             "note": "{big} with 10k+ stars"

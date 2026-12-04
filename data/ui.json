@@ -16,11 +16,8 @@
    },
    "nav": {
       "label": "Primary",
-      "home": "Home",
       "top_label": "Scroll to top",
       "navigate_label": "Navigate to {label}",
-      "notes": "How it's built",
-      "notes_label": "How this site is built",
       "palette_label": "Search the site",
       "contact": "Contact me",
       "more": "More",

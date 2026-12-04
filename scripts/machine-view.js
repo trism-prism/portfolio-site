@@ -138,10 +138,6 @@ function projectLine(project, { long }) {
    const head = [
       `**${clean(project.title)}**`,
       project.date && `(${clean(project.date)})`,
-      // Skip the marker when the description already opens with it.
-      project.organization === "aws-samples" &&
-         !project.description?.startsWith("Published as a solution") &&
-         "- Published as a solution under aws-samples",
    ]
       .filter(Boolean)
       .join(" ");
@@ -454,9 +450,6 @@ function buildLlmsTxt(d) {
    const activeCerts = shows(d, "achievements")
       ? (achievements.certifications ?? []).filter((c) => isActive(c, today))
       : [];
-   const awsSamples = inCategory(projects, "Featured").filter(
-      (p) => p.organization === "aws-samples",
-   );
    // Only /pull/ entries are PRs. A merged commit credit is a co-authored
    // fix, named with the Stats tile's own copy, as StatsBand.tsx does.
    const merged = (projects.open_source_contributions ?? []).filter(
@@ -478,8 +471,6 @@ function buildLlmsTxt(d) {
       : [];
    const facts = [
       ...statsFacts,
-      awsSamples.length > 0 &&
-         `- Solutions published under aws-samples: ${awsSamples.map((p) => clean(p.title)).join(", ")}`,
       mergedPrs.length > 0 &&
          `- Merged open source PRs: ${mergedPrs.length}, in ${mergedRepos.join(", ")}${credit}`,
       activeCerts.length > 0 &&

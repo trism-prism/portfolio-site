@@ -198,7 +198,6 @@ export type StatsTileKey =
    | "badges"
    | "podium"
    | "merged_prs"
-   | "stars"
    | "repos"
    | "answers"
    | "leetcode_rating"
@@ -330,7 +329,6 @@ export interface Project {
    github?: string;
    live: string;
    team?: string;
-   organization?: string;
    contributors?: string[];
    case_study?: CaseStudy;
    /** Where each number in the copy comes from (a command, a CV line); not
@@ -657,11 +655,8 @@ export interface UiCopy {
    };
    nav: {
       label: string;
-      home: string;
       top_label: string;
       navigate_label: string;
-      notes: string;
-      notes_label: string;
       palette_label: string;
       settings_label: string;
       contact: string;
