@@ -53,7 +53,7 @@
    font-weight: 600;
    letter-spacing: 0.06em;
    text-transform: uppercase;
-   color: var(--lh-ink-faint);
+   color: var(--lh-muted);
 }
 
 .service-seen-chip {
@@ -63,7 +63,7 @@
    padding: 3px 8px;
    border: 1px solid var(--lh-line);
    background: rgba(12, 17, 27, 0.72);
-   color: var(--lh-ink-dim);
+   color: var(--lh-muted);
    font-family: var(--lh-mono);
    font-size: 11px;
    line-height: 1.2;
@@ -75,7 +75,7 @@
 
 @media (hover: hover) {
    .service-seen-chip:hover {
-      border-color: var(--lh-lilac-line);
+      border-color: color-mix(in srgb, var(--lh-lilac) 45%, transparent);
       color: var(--lh-ink);
    }
 }

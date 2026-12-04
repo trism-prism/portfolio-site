@@ -264,3 +264,42 @@ describe("the Lantern layer (D-27)", () => {
       expect(css).not.toMatch(/outline: 2px/);
    });
 });
+
+/* Every var(--lh-*) names a token that exists (final review M1): an
+   undefined one silently falls back to the inherited colour. */
+// Vite lists the files; they're read from disk, since the test runner hands
+// most CSS back empty (as colour-lint.test does).
+const STYLE_FILES = import.meta.glob(
+   ["/src/**/*.{css,ts,tsx}", "!/src/__tests__/**"],
+   { query: "?url" },
+);
+const NODE_FS = "node:fs";
+const { readFileSync } = (await import(/* @vite-ignore */ NODE_FS)) as {
+   readFileSync: (path: string, encoding: "utf8") => string;
+};
+const ALL_STYLES: Record<string, string> = Object.fromEntries(
+   Object.keys(STYLE_FILES).map((key) => {
+      const file = key.replace(/^\//, "");
+      return [file, readFileSync(file, "utf8")];
+   }),
+);
+
+describe("Lantern custom properties", () => {
+   it("uses no --lh-* property that nothing defines", () => {
+      const defined = new Set<string>();
+      const used = new Map<string, string>();
+      for (const [path, src] of Object.entries(ALL_STYLES)) {
+         for (const [, name] of src.matchAll(/(--lh-[a-z0-9-]+)\s*["']?\s*:/gi))
+            defined.add(name);
+         for (const [, name] of src.matchAll(
+            /setProperty\(\s*["'](--lh-[a-z0-9-]+)/gi,
+         ))
+            defined.add(name);
+         for (const [, name] of src.matchAll(/var\(\s*(--lh-[a-z0-9-]+)/gi))
+            if (!used.has(name)) used.set(name, path);
+      }
+      expect(Object.keys(ALL_STYLES).length).toBeGreaterThan(100);
+      const missing = [...used].filter(([name]) => !defined.has(name));
+      expect(missing).toEqual([]);
+   });
+});
