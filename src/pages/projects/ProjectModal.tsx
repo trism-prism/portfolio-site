@@ -1,7 +1,7 @@
-import { useEffect, useCallback } from "react";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
+import useEscapeClose from "@hooks/useEscapeClose";
 import useHeldWhileClosing from "@hooks/useHeldWhileClosing";
 import ModalShell from "@components/ui/ModalShell";
 import {
@@ -24,22 +24,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
    const dialogRef = useFocusTrap<HTMLDivElement>(project !== null);
    useScrollLock(project !== null);
 
-   // A layer above (palette, open gloss) that handled this Escape already
-   // called preventDefault, so one press closes only the topmost layer.
-   const onEsc = useCallback(
-      (e: KeyboardEvent) => {
-         if (e.key !== "Escape" || e.defaultPrevented) return;
-         e.preventDefault();
-         onClose();
-      },
-      [onClose],
-   );
-
-   useEffect(() => {
-      if (!project) return;
-      document.addEventListener("keydown", onEsc);
-      return () => document.removeEventListener("keydown", onEsc);
-   }, [project, onEsc]);
+   useEscapeClose(!!project, onClose);
 
    const colors = shown
       ? getCategoryColors(shown.category)

@@ -1,8 +1,8 @@
-import { useEffect, useCallback } from "react";
 import type { ProfessionalExperience } from "@/types";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
+import useEscapeClose from "@hooks/useEscapeClose";
 import useHeldWhileClosing from "@hooks/useHeldWhileClosing";
 import ModalShell from "@components/ui/ModalShell";
 import { MAX_WIDTH_WIDE } from "@/constants/theme";
@@ -21,22 +21,7 @@ const ExperienceModal = ({ experience, onClose }: Props) => {
    const dialogRef = useFocusTrap<HTMLDivElement>(experience !== null);
    useScrollLock(experience !== null);
 
-   // A layer above (palette, open gloss) that handled this Escape already
-   // called preventDefault, so one press closes only the topmost layer.
-   const onEsc = useCallback(
-      (e: KeyboardEvent) => {
-         if (e.key !== "Escape" || e.defaultPrevented) return;
-         e.preventDefault();
-         onClose();
-      },
-      [onClose],
-   );
-
-   useEffect(() => {
-      if (!experience) return;
-      document.addEventListener("keydown", onEsc);
-      return () => document.removeEventListener("keydown", onEsc);
-   }, [experience, onEsc]);
+   useEscapeClose(!!experience, onClose);
 
    return (
       <ModalShell

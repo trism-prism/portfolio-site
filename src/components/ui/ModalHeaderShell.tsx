@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { X } from "lucide-react";
+import { X, type LucideIcon } from "lucide-react";
 
 interface ModalHeaderShellProps {
    isMobile: boolean;
@@ -9,8 +9,8 @@ interface ModalHeaderShellProps {
 }
 
 /**
- * Shared sticky header frame used by ExperienceModal, ProjectModal and the
- * CV viewer, on the Lantern layer (D-29): the panel's fill and a stone rule
+ * Shared sticky header frame used by ExperienceModal, ProjectModal, the CV
+ * viewer and Licenses, on the Lantern layer (D-29): the panel's fill and a stone rule
  * (.lh-dialog-head) and a stone close button in the top-right corner.
  * Pinned (spec 5.2): the title and its actions never scroll away; the close
  * button is a 44 x 44 chamfered plate. Callers pass their
@@ -44,6 +44,47 @@ const ModalHeaderShell = ({
          <div style={{ paddingRight: 56 }}>{children}</div>
       </div>
    </div>
+);
+
+interface ModalTitleHeaderProps extends Omit<
+   ModalHeaderShellProps,
+   "children"
+> {
+   icon: LucideIcon;
+   /** The dialog's aria-labelledby target. */
+   titleId: string;
+   title: string;
+}
+
+/** The plain header of a one-title window (the CV viewer, Licenses): an
+    icon tile and the title, in the shell above. */
+export const ModalTitleHeader = ({
+   icon: Icon,
+   titleId,
+   title,
+   ...shell
+}: ModalTitleHeaderProps) => (
+   <ModalHeaderShell {...shell}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+         <span
+            className="lh-plate lh-org-tile"
+            style={{
+               width: shell.isMobile ? 36 : 40,
+               height: shell.isMobile ? 36 : 40,
+               flexShrink: 0,
+            }}
+         >
+            <Icon size={shell.isMobile ? 16 : 18} aria-hidden="true" />
+         </span>
+         <h2
+            id={titleId}
+            className="lh-dialog-title"
+            style={{ fontSize: shell.isMobile ? 20 : 23 }}
+         >
+            {title}
+         </h2>
+      </div>
+   </ModalHeaderShell>
 );
 
 export default ModalHeaderShell;

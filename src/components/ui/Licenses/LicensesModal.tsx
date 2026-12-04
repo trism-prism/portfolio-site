@@ -1,15 +1,11 @@
-import {
-   useCallback,
-   useEffect,
-   useState,
-   type KeyboardEvent as ReactKeyboardEvent,
-} from "react";
+import { useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Scale } from "lucide-react";
 import ModalShell from "@components/ui/ModalShell";
-import ModalHeaderShell from "@components/ui/ModalHeaderShell";
+import { ModalTitleHeader } from "@components/ui/ModalHeaderShell";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
+import useEscapeClose from "@hooks/useEscapeClose";
 import { getUiCopy } from "@data/ui";
 import { licensesReturnTarget } from "@utils/licensesState";
 import licenseText from "../../../../LICENSE?raw";
@@ -54,19 +50,7 @@ const LicensesModal = ({
       document.getElementById(`licenses-tab-${TABS[to]}`)?.focus();
    };
 
-   const onEsc = useCallback(
-      (e: KeyboardEvent) => {
-         if (e.key !== "Escape" || e.defaultPrevented) return;
-         e.preventDefault();
-         onClose();
-      },
-      [onClose],
-   );
-   useEffect(() => {
-      if (!isOpen) return;
-      document.addEventListener("keydown", onEsc);
-      return () => document.removeEventListener("keydown", onEsc);
-   }, [isOpen, onEsc]);
+   useEscapeClose(isOpen, onClose);
 
    return (
       <ModalShell
@@ -76,31 +60,14 @@ const LicensesModal = ({
          isMobile={isMobile}
          titleId="licenses-title"
       >
-         <ModalHeaderShell
+         <ModalTitleHeader
             isMobile={isMobile}
             onClose={onClose}
             closeLabel={COPY.close}
-         >
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-               <span
-                  className="lh-plate lh-org-tile"
-                  style={{
-                     width: isMobile ? 36 : 40,
-                     height: isMobile ? 36 : 40,
-                     flexShrink: 0,
-                  }}
-               >
-                  <Scale size={isMobile ? 16 : 18} aria-hidden="true" />
-               </span>
-               <h2
-                  id="licenses-title"
-                  className="lh-dialog-title"
-                  style={{ fontSize: isMobile ? 20 : 23 }}
-               >
-                  {COPY.title}
-               </h2>
-            </div>
-         </ModalHeaderShell>
+            icon={Scale}
+            titleId="licenses-title"
+            title={COPY.title}
+         />
          <div className="lh-licenses">
             <div className="lh-licenses-tabs" role="tablist">
                {TABS.map((id) => (

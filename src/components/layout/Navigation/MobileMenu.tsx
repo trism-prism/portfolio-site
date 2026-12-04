@@ -1,8 +1,9 @@
-import { memo, useEffect, useCallback } from "react";
+import { memo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import useMotionPreference from "@hooks/useMotionPreference";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
+import useEscapeClose from "@hooks/useEscapeClose";
 import { getUiCopy } from "@data/copyShell";
 import { SettingsItems } from "./SettingsMenu";
 
@@ -32,22 +33,7 @@ const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
       : { duration: 0.14, ease: [0.4, 0, 1, 1] as const };
    useScrollLock(open);
 
-   // Skips an Escape a layer above (the palette) already handled, so one press
-   // closes only the topmost layer.
-   const onEsc = useCallback(
-      (e: KeyboardEvent) => {
-         if (e.key !== "Escape" || e.defaultPrevented) return;
-         e.preventDefault();
-         onClose();
-      },
-      [onClose],
-   );
-
-   useEffect(() => {
-      if (!open) return;
-      document.addEventListener("keydown", onEsc);
-      return () => document.removeEventListener("keydown", onEsc);
-   }, [open, onEsc]);
+   useEscapeClose(open, onClose);
 
    return (
       <AnimatePresence>

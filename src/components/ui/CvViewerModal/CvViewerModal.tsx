@@ -1,11 +1,12 @@
-import { lazy, Suspense, useCallback, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import { Download, FileText } from "lucide-react";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useFocusTrap from "@hooks/useFocusTrap";
 import useScrollLock from "@hooks/useScrollLock";
+import useEscapeClose from "@hooks/useEscapeClose";
 import ErrorBoundary from "@components/common/ErrorBoundary";
 import ModalShell from "@components/ui/ModalShell";
-import ModalHeaderShell from "@components/ui/ModalHeaderShell";
+import { ModalTitleHeader } from "@components/ui/ModalHeaderShell";
 import { getResumeFileName, getResumeUrl } from "@data/personal";
 import { getUiCopy } from "@data/ui";
 
@@ -41,22 +42,7 @@ const CvViewerModal = ({ isOpen, onClose }: CvViewerModalProps) => {
    const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
    useScrollLock(isOpen);
 
-   // A layer above (palette, open gloss) that handled this Escape already
-   // called preventDefault, so one press closes only the topmost layer.
-   const onEsc = useCallback(
-      (e: KeyboardEvent) => {
-         if (e.key !== "Escape" || e.defaultPrevented) return;
-         e.preventDefault();
-         onClose();
-      },
-      [onClose],
-   );
-
-   useEffect(() => {
-      if (!isOpen) return;
-      document.addEventListener("keydown", onEsc);
-      return () => document.removeEventListener("keydown", onEsc);
-   }, [isOpen, onEsc]);
+   useEscapeClose(isOpen, onClose);
 
    return (
       <ModalShell
@@ -67,31 +53,14 @@ const CvViewerModal = ({ isOpen, onClose }: CvViewerModalProps) => {
          titleId="cv-viewer-title"
          // On the Lantern layer (D-29, round 20).
       >
-         <ModalHeaderShell
+         <ModalTitleHeader
             isMobile={isMobile}
             onClose={onClose}
             closeLabel={COPY.close}
-         >
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-               <span
-                  className="lh-plate lh-org-tile"
-                  style={{
-                     width: isMobile ? 36 : 40,
-                     height: isMobile ? 36 : 40,
-                     flexShrink: 0,
-                  }}
-               >
-                  <FileText size={isMobile ? 16 : 18} aria-hidden="true" />
-               </span>
-               <h2
-                  id="cv-viewer-title"
-                  className="lh-dialog-title"
-                  style={{ fontSize: isMobile ? 20 : 23 }}
-               >
-                  {COPY.title}
-               </h2>
-            </div>
-         </ModalHeaderShell>
+            icon={FileText}
+            titleId="cv-viewer-title"
+            title={COPY.title}
+         />
 
          {isOpen && (
             <ErrorBoundary fallback={CV_UNAVAILABLE}>
