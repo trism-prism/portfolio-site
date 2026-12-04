@@ -722,6 +722,13 @@ export interface UiCopy {
       clear: string;
       close: string;
       lead: string;
+      /** The desktop field's badge. */
+      badge: string;
+      /** A section's expand button, read with its aria-expanded state. */
+      branch: string;
+      /** The detail pane's action for a section, and for an item. */
+      go_section: string;
+      go_item: string;
       rows: {
          section: PaletteRowCopy;
          project: PaletteRowCopy;

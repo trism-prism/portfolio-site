@@ -91,6 +91,10 @@
       "clear": "Clear search",
       "close": "Close search",
       "lead": "Jump to a section or expand one to open an item directly.",
+      "badge": "Site Index",
+      "branch": "{label} entries ({count})",
+      "go_section": "Jump to section",
+      "go_item": "Open",
       "rows": {
          "section": {
             "keywords": "{id} {label}",

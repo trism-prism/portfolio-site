@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+   useEffect,
+   useMemo,
+   useRef,
+   useState,
+   type KeyboardEvent,
+   type ReactNode,
+} from "react";
 import { Command } from "cmdk";
 import { ChevronDown, Search, X } from "lucide-react";
 import useBreakpoint from "@hooks/useBreakpoint";
@@ -84,16 +91,19 @@ const SKILL_KEYS: SkillCategoryKey[] = [
 const Item = ({
    entry,
    className,
+   describedBy,
    children,
 }: {
    entry: Entry;
    className: string;
+   /** The detail pane's id, where it exists (desktop). */
+   describedBy?: string;
    children: ReactNode;
 }) => (
    <Command.Item
       value={entry.id}
       onSelect={entry.onSelect}
-      aria-describedby="palette-detail"
+      aria-describedby={describedBy}
       className={`${className} lh-window-entry`}
    >
       {children}
@@ -283,7 +293,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                subtitle: sectionCopy.subtitle,
             }),
             summary: sectionCopy.subtitle,
-            actionLabel: "Jump to section",
+            actionLabel: COPY.go_section,
             tag: number,
             keywords: words(fillTemplate(ROWS.section.keywords, { id, label })),
             onSelect: () => go(id),
@@ -310,9 +320,18 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                   : group.items;
                const matchSection =
                   !searching || sectionScore > 0 || matchedItems.length > 0;
-               return matchSection
-                  ? { ...group, visibleItems: matchedItems }
-                  : null;
+               // A section found by its own name lists everything in it,
+               // the matching items first.
+               const visibleItems =
+                  searching && sectionScore > 0
+                     ? [
+                          ...matchedItems,
+                          ...group.items.filter(
+                             (item) => !matchedItems.includes(item),
+                          ),
+                       ]
+                     : matchedItems;
+               return matchSection ? { ...group, visibleItems } : null;
             })
             .filter((g): g is NonNullable<typeof g> => Boolean(g)),
       [groups, search, searching],
@@ -331,21 +350,55 @@ const CommandPalette = ({ open }: { open: boolean }) => {
    }, [visibleGroups, expanded, searching]);
 
    const empty = searching && visibleGroups.length === 0;
+   const detailId = isMobile ? undefined : "palette-detail";
    const chosen =
       visibleEntries.find((entry) => entry.id === selected) ??
       visibleEntries[0];
 
-   const toggleGroup = (group: SectionGroup) => {
+   const setGroupOpen = (group: SectionGroup, open: boolean) => {
       setExpanded((prev) => {
          const next = new Set(prev);
-         if (next.has(group.id)) {
-            next.delete(group.id);
-         } else {
-            next.add(group.id);
-            setSelected(group.items[0]?.id ?? group.id);
-         }
+         if (open) next.add(group.id);
+         else next.delete(group.id);
          return next;
       });
+   };
+
+   const toggleGroup = (group: SectionGroup) => {
+      const opening = !expanded.has(group.id);
+      setGroupOpen(group, opening);
+      // Opening highlights its first item; collapsing hands the highlight
+      // back to the section, so it never jumps to the top.
+      setSelected(opening ? (group.items[0]?.id ?? group.id) : group.id);
+   };
+
+   // The tree from the keyboard (final review M3): Right opens the
+   // highlighted section (or steps into it when open), Left closes it or
+   // steps out of an item to its section. Only while the field is empty, so
+   // the arrows still move the caret through a search.
+   const onTreeKey = (event: KeyboardEvent) => {
+      if (searching || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      const current = chosen?.id;
+      if (!current) return;
+      const asGroup = groups.find((group) => group.id === current);
+      const parent =
+         asGroup ??
+         groups.find((group) =>
+            group.items.some((item) => item.id === current),
+         );
+      if (!parent || parent.items.length === 0) return;
+      event.preventDefault();
+      const isOpen = expanded.has(parent.id);
+      if (event.key === "ArrowRight") {
+         if (!asGroup) return;
+         if (isOpen) setSelected(parent.items[0].id);
+         else setGroupOpen(parent, true);
+      } else if (asGroup && isOpen) {
+         setGroupOpen(parent, false);
+      } else if (!asGroup) {
+         setSelected(parent.id);
+      }
    };
 
    const clear = () => {
@@ -364,6 +417,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
          onValueChange={setSelected}
          shouldFilter={false}
          loop
+         onKeyDown={onTreeKey}
       >
          <div className="lh-window">
             {isMobile && <div className="palette-pill" aria-hidden="true" />}
@@ -382,7 +436,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                />
                {!isMobile && (
                   <span className="palette-index-badge" aria-hidden="true">
-                     Site Index
+                     {COPY.badge}
                   </span>
                )}
                {searching && (
@@ -433,6 +487,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                                     <Item
                                        entry={group}
                                        className="palette-cell palette-section-cell"
+                                       describedBy={detailId}
                                     >
                                        <span
                                           className="lh-window-tag"
@@ -444,13 +499,31 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                                           {group.label}
                                        </span>
                                     </Item>
-                                    {hasChildren && (
+                                    {hasChildren && !searching && (
                                        <button
                                           type="button"
                                           className="palette-expand-btn"
                                           aria-expanded={isOpen}
-                                          aria-label={`Expand ${group.label} (${group.visibleItems.length})`}
+                                          aria-label={fillTemplate(
+                                             COPY.branch,
+                                             {
+                                                label: group.label,
+                                                count: String(
+                                                   group.visibleItems.length,
+                                                ),
+                                             },
+                                          )}
                                           onClick={() => toggleGroup(group)}
+                                          // Enter and Space press the button;
+                                          // the list must not take them as
+                                          // "go to the highlighted row".
+                                          onKeyDown={(event) => {
+                                             if (
+                                                event.key === "Enter" ||
+                                                event.key === " "
+                                             )
+                                                event.stopPropagation();
+                                          }}
                                        >
                                           <span className="palette-expand-count">
                                              {group.visibleItems.length}
@@ -470,6 +543,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                                              key={sub.id}
                                              entry={sub}
                                              className="palette-cell palette-subitem"
+                                             describedBy={detailId}
                                           >
                                              <span className="palette-label">
                                                 {sub.label}
@@ -521,7 +595,7 @@ const CommandPalette = ({ open }: { open: boolean }) => {
                               className="lh-plate lh-btn lh-btn-sm palette-detail-go"
                               onClick={chosen.onSelect}
                            >
-                              {chosen.actionLabel ?? "Open"}
+                              {chosen.actionLabel ?? COPY.go_item}
                            </button>
                         </>
                      )}

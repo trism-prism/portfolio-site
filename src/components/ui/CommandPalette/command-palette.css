@@ -414,3 +414,10 @@ html[data-motion="reduced"] .palette:not(.is-phone)[data-state="closed"] {
       opacity: 0;
    }
 }
+
+/* The search field shows where typing goes (final review M3): its edge
+   lights while the input holds focus. */
+.lh-window-field:focus-within {
+   border-bottom-color: var(--lh-cyan);
+   box-shadow: inset 0 -1px 0 var(--lh-cyan);
+}

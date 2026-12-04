@@ -30,15 +30,23 @@ const CommandPaletteHost = () => {
             !typing &&
             !event.metaKey &&
             !event.ctrlKey &&
+            !event.altKey &&
+            !event.repeat &&
+            !event.isComposing &&
             !isScrollLocked()
          ) {
             event.preventDefault();
             setPaletteOpen(true);
             return;
          }
+         // Ctrl/Cmd+K only: Ctrl+Shift+K and Alt combinations belong to the
+         // browser, and a held key must not strobe it open and shut.
          if (
             event.key?.toLowerCase() === "k" &&
-            (event.metaKey || event.ctrlKey)
+            (event.metaKey || event.ctrlKey) &&
+            !event.shiftKey &&
+            !event.altKey &&
+            !event.repeat
          ) {
             // Leave the shortcut alone while another overlay (a modal, the
             // mobile menu) holds the page. An open palette holds the lock

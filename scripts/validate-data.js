@@ -878,6 +878,10 @@ const UI_COPY = {
       clear: [],
       close: [],
       lead: [],
+      badge: [],
+      branch: ["label", "count"],
+      go_section: [],
+      go_item: [],
       rows: {
          section: { keywords: ["id", "label"], detail: ["number", "subtitle"] },
          project: {
