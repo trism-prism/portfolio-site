@@ -129,6 +129,11 @@ const ModalShell = ({
    const [dragDismissed, setDragDismissed] = useState(false);
    const mode: Mode = { isMobile, reduced: reducedMotion, dragDismissed };
    const scrollRef = useRef<HTMLDivElement>(null);
+   // The backdrop closes only on a press that starts and ends on it: a text
+   // selection dragged out of the dialog ends with a click on the backdrop
+   // too (final review M10).
+   const scrimRef = useRef<HTMLDivElement>(null);
+   const pressedScrimRef = useRef(false);
 
    // The fade at the foot shows only while there is more below.
    useEffect(() => {
@@ -183,7 +188,15 @@ const ModalShell = ({
          {isOpen && (
             <motion.div
                key="shell"
-               onClick={onClose}
+               onPointerDown={(e) => {
+                  pressedScrimRef.current = e.target === scrimRef.current;
+               }}
+               onClick={(e) => {
+                  const onScrim =
+                     pressedScrimRef.current && e.target === scrimRef.current;
+                  pressedScrimRef.current = false;
+                  if (onScrim) onClose();
+               }}
                className="lh-shell"
                data-sheet={isMobile ? "" : undefined}
                style={{
@@ -198,6 +211,7 @@ const ModalShell = ({
                }}
             >
                <motion.div
+                  ref={scrimRef}
                   aria-hidden="true"
                   className="lh-scrim"
                   initial={{ opacity: 0 }}
