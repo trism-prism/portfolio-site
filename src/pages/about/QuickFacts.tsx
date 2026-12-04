@@ -41,8 +41,9 @@ const factItem: Variants = {
 /**
  * Compact facts band under the About bio -- location, role, degree, languages.
  * Replaces the old stat-counter grid, which duplicated the hero stats verbatim.
- * On the Lantern layer (D-27): a stone rule above, muted icons, mono labels in
- * sentence case (T-1), values in the body face.
+ * On the Lantern layer (D-27): each fact cut into a small tablet of its own
+ * (round 3, 2026-12-04), muted icons, mono labels in sentence case (T-1),
+ * values in the body face.
  */
 const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
    const reveal = useReveal({ margin: "0px 0px -80px 0px" });
@@ -95,9 +96,8 @@ const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
             gridTemplateColumns: isMobile
                ? "repeat(2, minmax(0, 1fr))"
                : "repeat(4, 1fr)",
-            gap: isMobile ? 16 : 24,
-            marginTop: isMobile ? 40 : 56,
-            paddingTop: isMobile ? 24 : 32,
+            gap: isMobile ? 12 : 20,
+            marginTop: isMobile ? 28 : 36,
          }}
          {...reveal}
       >
@@ -106,10 +106,12 @@ const QuickFacts = ({ isMobile }: { isMobile: boolean }) => {
                key={label}
                variants={factItem}
                custom={index}
+               className="lh-fact arch-tablet"
                style={{
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
+                  justifyContent: "center",
                   textAlign: "center",
                   gap: 6,
                   minWidth: 0,

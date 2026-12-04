@@ -185,6 +185,12 @@ export default defineConfig(() => ({
       // 4 KB inline limit): the CSP's font-src is 'self' alone.
       assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
       rollupOptions: {
+         // The app, and the page a missing address lands on (404.html,
+         // served by Vercel for any path the build has no file for).
+         input: {
+            main: fileURLToPath(new URL("./index.html", import.meta.url)),
+            notFound: fileURLToPath(new URL("./404.html", import.meta.url)),
+         },
          output: {
             // Function form -- Vite 8's Rolldown bundler dropped object-form
             // manualChunks. Group heavy vendors into stable cacheable chunks.

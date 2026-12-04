@@ -5,6 +5,15 @@ import { RAIN, rainTile } from "./rain";
 import { whenIntroSettled } from "@utils/introState";
 import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
 import { CONTENT_SECTIONS } from "@/constants/sections";
+import { MEDIA_QUERIES } from "@/constants/theme";
+import {
+   paintClockTower,
+   paintTowerFoot,
+   paintTowerStorey,
+   towerPlan,
+   towerRadius,
+} from "./arch/clockTower";
+import { startClock } from "./arch/liveClock";
 
 /* The world behind the page (architecture spec, round 5; painted by
    arch/world.ts): fixed, behind everything, decorative, pointer-events none.
@@ -12,7 +21,9 @@ import { CONTENT_SECTIONS } from "@/constants/sections";
    - halls (0.3x): the two towers framing the page's sides: their crowns in
      the first screen, a strip of storeys from About's foot, the hall's
      storey repeated down the page, and the buttress feet that meet the
-     footer; placed from the sections' real positions;
+     footer; placed from the sections' real positions; and behind them the
+     clock tower (arch/clockTower.ts), its crown over About's walkway, its
+     shaft on down behind the sections to the same feet;
    - rain (rain.ts): far and mid sheets sliding on the compositor, heavier as
      the page descends.
    The layers move by scroll-driven CSS animations on the compositor (a
@@ -31,6 +42,23 @@ const PAINT_MS = 150;
 // The far layer's spare height below its travel; it is painted again for
 // the new scroll range once the page grows past half of it.
 const FAR_SLACK = 200;
+// The clock tower: where About's walkway is this far down the screen, the
+// tower stands over it as drawn (round 6); higher up the page it has sunk
+// behind About, lower down it rises clear. Its foot starts where the
+// framing towers' rusticated bases do (arch/world.ts paintFeet), in their
+// fog.
+const CLOCK_AT = 0.75;
+const FOOT_AT = Math.round(STRIP_B * 0.7) - 4;
+const FOOT_FOG = Math.round(STRIP_B * 0.8) - FOOT_AT;
+
+/** An element's place down the page, its reveal's transform left out. */
+const layoutTop = (el: HTMLElement) => {
+   let y = 0;
+   for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement)
+      y += e.offsetTop;
+   return y;
+};
+
 // The sections after About, in page order: the first present one marks
 // About's foot, where the vault falls.
 const AFTER_ABOUT = CONTENT_SECTIONS.slice(
@@ -149,6 +177,13 @@ const createPainter = () => {
    };
 };
 
+/** A small painting as a data URL, at once (the clock tower's pieces). */
+const pxUrl = (c: Canvas) => {
+   const el = document.createElement("canvas");
+   toCanvas(el, c);
+   return c.w && c.h ? el.toDataURL("image/png") : "";
+};
+
 const show = (el: HTMLElement, url: string, w: number, h: number) => {
    el.style.backgroundImage = url ? `url(${url})` : "";
    el.style.width = `${w}px`;
@@ -184,6 +219,15 @@ const World = () => {
       const stripB = q<HTMLElement>(".world-strip-b");
       const halls = q<HTMLElement>(".world-halls");
       if (!far || !top || !stripA || !hall || !stripB || !halls) return;
+      const clock = q<HTMLElement>(".world-clock");
+      const crown = q<HTMLElement>(".world-clock-crown");
+      const shaftEl = q<HTMLElement>(".world-clock-shaft");
+      const foot = q<HTMLElement>(".world-clock-foot");
+      const dial = q<HTMLCanvasElement>(".world-clock-dial");
+      let clockKey = "";
+      let crownH = 0;
+      let crownCx = 0;
+      let stopClock: (() => void) | null = null;
 
       let dead = false;
       const alive = () => !dead;
@@ -214,6 +258,58 @@ const World = () => {
             `${(sheet.h / sheet.speed).toFixed(3)}s`,
          );
       }
+
+      /** Paints the clock tower for this layout (once per dial size) and
+          stands it in the halls layer: its crown placed from About's
+          walkway (CLOCK_AT), its shaft down to `ground`. */
+      const placeClock = (vh: number, ground: number) => {
+         if (!clock || !crown || !shaftEl || !foot || !dial) return;
+         const arch = document.querySelector<HTMLElement>(
+            '.arch[data-section="about"]',
+         );
+         if (!arch) {
+            delete clock.dataset.placed;
+            return;
+         }
+         const phone = !!globalThis.matchMedia?.(MEDIA_QUERIES.mobile).matches;
+         const tablet =
+            !phone && !!globalThis.matchMedia?.(MEDIA_QUERIES.tablet).matches;
+         const R = towerRadius(phone, tablet);
+         const key = `${R}:${phone}`;
+         if (key !== clockKey) {
+            clockKey = key;
+            const c = paintClockTower(R, phone);
+            const { w, cx } = towerPlan(R);
+            crownH = c.art.h;
+            crownCx = cx;
+            show(crown, pxUrl(c.art), w, c.art.h);
+            const storey = paintTowerStorey(R, phone, STOREY);
+            shaftEl.style.backgroundImage = `url(${pxUrl(storey)})`;
+            shaftEl.style.width = `${w}px`;
+            const f = paintTowerFoot(R, STRIP_B - FOOT_AT, FOOT_FOG);
+            show(foot, pxUrl(f), f.w, f.h);
+            stopClock?.();
+            stopClock = startClock(dial, R);
+            // the live dial exactly over the painted face
+            const half = Math.floor(dial.width / 2);
+            dial.style.left = `${c.dial.x - half}px`;
+            dial.style.top = `${c.dial.y - half}px`;
+         }
+         const head = arch.querySelector(".section-header");
+         const left = arch.getBoundingClientRect().left;
+         const axis = phone
+            ? left + 74
+            : (head?.getBoundingClientRect().left ?? left) +
+              (tablet ? 150 : 180);
+         const v = vh * CLOCK_AT;
+         const base = Math.round(v + RATE.halls * (layoutTop(arch) - v));
+         const shaftH = Math.max(0, ground + FOOT_AT - base);
+         clock.style.transform = `translate(${Math.round(axis - crownCx)}px, ${base - crownH}px)`;
+         shaftEl.style.top = `${crownH}px`;
+         shaftEl.style.height = `${shaftH}px`;
+         foot.style.top = `${crownH + shaftH}px`;
+         clock.dataset.placed = "";
+      };
 
       const place = () => {
          layoutTimer = 0;
@@ -256,6 +352,7 @@ const World = () => {
          hall.style.width = `${vw}px`;
          hall.style.height = `${hallH}px`;
          halls.style.height = `${bTop + STRIP_B + vh}px`;
+         placeClock(vh, bTop);
          // The scroll-driven layers (lantern.css) move by their rate times
          // the page's scroll range.
          root.style.setProperty("--max", String(max));
@@ -314,6 +411,8 @@ const World = () => {
             const c = await painter.layer(job, current);
             if (!c || !current()) return;
             show(el, c.url, c.w, c.h);
+            // the clock tower shows with the towers of the first screen
+            if (i === 0) root.dataset.top = "";
          }
          hall.style.backgroundSize = `${vw}px ${HALL_TILE}px`;
          hallReady = true;
@@ -358,6 +457,7 @@ const World = () => {
       ro?.observe(document.body);
       return () => {
          dead = true;
+         stopClock?.();
          syncScrollRef.current = null;
          painter.destroy();
          window.removeEventListener("scroll", onScroll);
@@ -381,6 +481,13 @@ const World = () => {
             <div className="world-wing world-wing--right" />
          </div>
          <div className="world-layer world-halls">
+            <div className="world-clock">
+               <div className="world-clock-shaft" />
+               <div className="world-clock-foot" />
+               <div className="world-clock-crown">
+                  <canvas className="world-clock-dial" />
+               </div>
+            </div>
             <div className="world-top" />
             <div className="world-strip-a" />
             <div className="world-hall" />

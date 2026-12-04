@@ -95,6 +95,8 @@ const stoneAt = (k: number) => {
 export type Stone = ReturnType<typeof stoneAt>;
 export const NEAR = stoneAt(1);
 export const MID = stoneAt(0.66);
+/** A step behind the walkways: the clock tower (clockTower.ts). */
+export const BACK = stoneAt(0.86);
 
 const SKY: RGB[] = ["#070a12", "#080c15", "#0a0f1a", "#0b111e", "#0d1423"].map(
    hx,

@@ -3,14 +3,8 @@ import { motion } from "motion/react";
 import { getAbout } from "@data/personal";
 import { getCertifications, getCodingPlatformStats } from "@data/achievements";
 import { getSectionCopy } from "@data/sections";
-import {
-   staggerContainer,
-   fadeInLeft,
-   fadeInRight,
-   fadeInUp,
-} from "@utils/animations";
+import { staggerContainer, fadeInUp } from "@utils/animations";
 import { MAX_WIDTH } from "@/constants/theme";
-import AboutPortrait from "./AboutPortrait";
 import useBreakpoint from "@hooks/useBreakpoint";
 import PageSection from "@components/layout/PageSection";
 import HighlightCard from "./HighlightCard";
@@ -37,21 +31,17 @@ const About = () => {
    return (
       <PageSection id="about" title={title} subtitle={subtitle}>
          <div style={{ maxWidth: MAX_WIDTH, margin: "0 auto" }}>
-            {/* Spec 6.01: the portrait (40 %) beside the bio (60 %) from
-                768 px, centred against it; stacked on phones. */}
+            {/* Round 6 (2026-12-04): no portrait; the clock tower on the
+                walkway above stands in for it (SectionArch). The greeting
+                and the bio run across the field, the bio's four lines in
+                two columns from 768 px; every piece of text is cut into a
+                tablet, as the heading is. */}
             <motion.div className="lh-about" variants={staggerContainer}>
-               <motion.div
-                  variants={isMobile ? fadeInUp : fadeInLeft}
-                  className="lh-about-portrait"
-               >
-                  <AboutPortrait />
-               </motion.div>
-
-               <motion.div variants={isMobile ? fadeInUp : fadeInRight}>
+               <motion.div variants={fadeInUp}>
                   {/* The greeting, plain: no typewriter (spec 6.01). */}
                   <h3
-                     className="lh-greeting"
-                     style={{ fontSize: isMobile ? 24 : 30, marginBottom: 16 }}
+                     className="lh-greeting arch-tablet"
+                     style={{ fontSize: isMobile ? 24 : 30 }}
                   >
                      {aboutInfo.greeting.replace(/^[^\s]+\s/, "")}
                   </h3>

@@ -242,7 +242,7 @@
 
 /* Corner ticks (spec 2.3): three stepped pixels inside each chamfer, in the
    hover edge's slate. Major containers only: modals, the spotlight card, the
-   stats card, the portrait frame. */
+   stats card. */
 .lh-ticks::before {
    --t: var(--lh-line-hi);
    --o: calc(var(--cut) * 0.5 + 3px);
@@ -461,6 +461,40 @@ body {
 
 .world-halls > .world-hall {
    background-repeat: repeat-y;
+}
+
+/* The clock tower (World.tsx, arch/clockTower.ts): behind the framing
+   towers in the same layer; its storeys repeat down the shaft. Shown with
+   the first screen's towers once About has mounted and placed it, faded
+   in, as it can arrive while the first screen is in view. */
+.world-clock > div {
+   position: absolute;
+   left: 0;
+   background-repeat: no-repeat;
+   image-rendering: pixelated;
+}
+
+.world-clock > .world-clock-shaft {
+   background-repeat: repeat-y;
+}
+
+.world-clock-dial {
+   position: absolute;
+   display: block;
+   image-rendering: pixelated;
+}
+
+.world-clock {
+   transition: opacity 0.8s ease;
+}
+
+.world:not([data-top]) .world-clock,
+.world-clock:not([data-placed]) {
+   opacity: 0;
+}
+
+html[data-motion="reduced"] .world-clock {
+   transition: none;
 }
 
 /* The rain (rain.ts): sheets of streaks sliding down one tile at a time on
@@ -1087,10 +1121,6 @@ html[data-motion="reduced"] .lh-pool {
    line-height: 1.2;
 }
 
-.lh-facts {
-   border-top: var(--lh-edge) solid var(--lh-line);
-}
-
 .lh-fact-icon {
    color: var(--lh-muted);
 }
@@ -1109,79 +1139,44 @@ html[data-motion="reduced"] .lh-pool {
    line-height: 1.4;
 }
 
-/* About (spec 6.01, answer 1): portrait and bio side by side from 768 px,
-   40 / 60, the portrait centred against the bio. */
+/* About (round 6, 2026-12-04): no portrait (the clock tower on the
+   walkway stands in for it); the greeting and the bio run across the
+   field. */
 .lh-about {
    display: grid;
    grid-template-columns: minmax(0, 1fr);
-   gap: 32px;
-   align-items: center;
 }
 
-.lh-about-portrait {
-   display: flex;
-   justify-content: center;
+/* The greeting and each quick fact cut into a tablet like the heading's
+   (round 3, 2026-12-04: no text laid loose over the stone). */
+.lh-greeting.arch-tablet,
+.lh-fact.arch-tablet {
+   position: relative;
+   border: 8px solid transparent;
+   border-image: var(--arch-tablet, none) 8 / 8px round;
+   background: var(--lh-bg);
+   background-clip: padding-box;
+}
+
+.lh-greeting.arch-tablet {
+   width: fit-content;
+   max-width: 100%;
+   margin: 0 0 20px;
+   padding: 12px 18px;
+}
+
+.lh-fact.arch-tablet {
+   padding: 16px 10px;
 }
 
 @media (min-width: 768px) {
-   .lh-about {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      gap: 48px;
+   .lh-greeting.arch-tablet {
+      padding: 14px 30px 14px 24px;
    }
-}
 
-/* The frame: an octagon cut 24, a 1 px slate edge, a cyan glint along the
-   inner top rim, ticks in the cuts. */
-.lh-plate.lh-disc {
-   --cut: 24px;
-   --face:
-      linear-gradient(var(--lh-cyan), var(--lh-cyan)) 50% 1px /
-         calc(100% - 2 * var(--cut)) 1px no-repeat,
-      var(--lh-abyss);
-   --focus-ring: var(--ring-lg);
-   display: block;
-   width: 256px;
-   height: 256px;
-   cursor: default;
-}
-
-/* The picture's window: the frame's face, cut to the same chamfer, with the
-   vignette over its outer 15 %. */
-.lh-disc-view {
-   --f: calc(var(--cut) - 0.6px);
-   position: absolute;
-   inset: 2px 1px 1px;
-   overflow: hidden;
-   clip-path: polygon(
-      var(--f) 0,
-      calc(100% - var(--f)) 0,
-      100% var(--f),
-      100% calc(100% - var(--f)),
-      calc(100% - var(--f)) 100%,
-      var(--f) 100%,
-      0 calc(100% - var(--f)),
-      0 var(--f)
-   );
-}
-
-.lh-disc-view img {
-   display: block;
-   width: 100%;
-   height: 100%;
-   object-fit: cover;
-   image-rendering: auto;
-}
-
-.lh-disc-view::after {
-   content: "";
-   position: absolute;
-   inset: 0;
-   background: radial-gradient(
-      closest-side,
-      transparent 85%,
-      rgb(8 11 18 / 0.85) 100%
-   );
-   pointer-events: none;
+   .lh-fact.arch-tablet {
+      padding: 18px 14px;
+   }
 }
 
 /* The bio card: one panel, four rows split by hairlines. */
@@ -1201,6 +1196,32 @@ html[data-motion="reduced"] .lh-pool {
 
 .lh-bio-row + .lh-bio-row {
    border-top: 1px solid var(--lh-line);
+}
+
+/* From 768 px the four lines sit two by two, split by hairlines. */
+@media (min-width: 768px) {
+   .lh-plate.lh-panel.lh-bio {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: stretch;
+      padding: 4px 0;
+   }
+
+   .lh-bio-row {
+      padding: 16px 22px;
+   }
+
+   .lh-bio-row + .lh-bio-row {
+      border-top: 0;
+   }
+
+   .lh-bio-row:nth-child(n + 3) {
+      border-top: 1px solid var(--lh-line);
+   }
+
+   .lh-bio-row:nth-child(2n) {
+      border-left: 1px solid var(--lh-line);
+   }
 }
 
 .lh-plate.lh-icon-tile.lh-bio-icon {
