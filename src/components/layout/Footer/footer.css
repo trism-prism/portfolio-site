@@ -1,4 +1,5 @@
 /* ===== Footer: scene stage, end line, email, legal =====
+   Layout only: the colours and faces are lantern.css's (.lh-footer).
    Imported by Footer.tsx, so it ships in the lazy footer chunk. The lantern
    is the only scene (round 21). Measured: 525 px at 768 px and wider, 612 px
    at 375 px (the placeholder in index.css holds them before the chunk
@@ -50,7 +51,6 @@
 .footer-end-line {
    font-size: 21px;
    line-height: 1.12;
-   color: var(--color-text-primary);
    text-wrap: balance;
 }
 
@@ -126,20 +126,14 @@
    max-width: 232px;
    font-size: 11px;
    line-height: 1.4;
-   color: rgb(var(--ch-text) / 0.56);
 }
 
 .footer-legal p:first-child {
    font-size: 11.5px;
-   color: rgb(var(--ch-text) / 0.72);
 }
 
 /* The email action: the copy plate, then the mail plate beside the social
    plates. On the narrowest phones the label steps down a size to fit. */
-.footer-copy {
-   white-space: nowrap;
-}
-
 @media (max-width: 399px) {
    .lh-prism.lh-btn.footer-copy {
       padding: 0 12px;

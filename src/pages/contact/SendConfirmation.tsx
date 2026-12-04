@@ -6,7 +6,6 @@ import { getSectionCopy } from "@data/sections";
 import useBreakpoint from "@hooks/useBreakpoint";
 import useMotionPreference from "@hooks/useMotionPreference";
 import { fillTemplate } from "@utils/fillTemplate";
-import "./contact-form.css";
 
 const COPY = getSectionCopy("contact").sent;
 

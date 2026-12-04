@@ -39,14 +39,6 @@
          "reason": "the category colours (C-5, D-15)",
          "colours": ["7fa3d4", "93b06c", "c87d5c", "f0a43a"]
       },
-      "src/pages/projects/projects.css": {
-         "reason": "the blue/green demo slider handle (a case-study demo, drawn content)",
-         "colours": ["0e1417"]
-      },
-      "src/pages/stats/calendar.css": {
-         "reason": "GitHub heatmap greens (round 10, C-2 exception)",
-         "colours": ["006d32", "0e4429", "182024", "26a641", "39d353"]
-      },
       "src/styles/lantern.css": {
          "reason": "mask colours in the lantern pool, never painted",
          "colours": ["000000"]

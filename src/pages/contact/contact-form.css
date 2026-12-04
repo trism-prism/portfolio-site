@@ -1,32 +1,11 @@
 /* ===== Form Input =====
-   Imported by ContactForm.tsx and SendConfirmation.tsx, so it ships in the
-   lazy Contact chunk. */
+   Imported by ContactForm.tsx, so it ships in the lazy Contact chunk. The
+   well, edge, type and error tone are the Lantern field's (lantern.css
+   .lh-contact-section .form-field and .form-input); the ring is drawn on
+   the wrapper, so the control's own outline stays off. */
 .form-input {
    width: 100%;
-   background: rgb(var(--ch-white) / 0.04);
-   border: 1px solid rgb(var(--ch-white) / 0.08);
-   border-radius: 10px;
-   padding: 14px 18px;
-   color: var(--color-text-primary);
-   /* 16px: anything smaller makes iOS Safari zoom the page on focus */
-   font-size: 1rem;
-   transition:
-      background 0.18s var(--ease-standard),
-      border-color 0.18s var(--ease-standard);
    outline: none;
-}
-
-.form-input::placeholder {
-   color: var(--color-text-muted);
-}
-
-/* Error stays red with or without focus, so it never reads as focus. */
-.form-input--error {
-   border-color: rgb(var(--ch-red) / 0.5);
-}
-
-.form-input--error:focus {
-   border-color: rgb(var(--ch-red) / 0.75);
 }
 
 /* Field wrapper. grid, not block: a textarea is inline-block and would

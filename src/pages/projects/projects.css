@@ -79,8 +79,9 @@
    display: -webkit-box;
    overflow: hidden;
    -webkit-box-orient: vertical;
-   -webkit-line-clamp: 3;
-   line-clamp: 3;
+   /* Up to four lines (spec 6.05): no mid-word clamp on a short summary. */
+   -webkit-line-clamp: 4;
+   line-clamp: 4;
    margin-bottom: 20px;
    color: var(--color-text-secondary);
    font-size: 14px;
@@ -210,21 +211,6 @@
 }
 
 @media (min-width: 1024px) {
-   .project-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-   }
-
-   .project-grid:has(> :only-child):not(:has(.project-card--spotlight)) {
-      grid-template-columns: minmax(0, calc((100% - 48px) / 3));
-   }
-
-   .project-grid:has(> :nth-child(2):last-child):not(
-         :has(.project-card--spotlight)
-      ) {
-      grid-template-columns: repeat(2, minmax(0, calc((100% - 48px) / 3)));
-      justify-content: center;
-   }
-
    .project-card--spotlight {
       grid-column: 1 / -1;
       display: grid;
@@ -320,156 +306,10 @@
    }
 }
 
-/* ===== Case-study demos (project modal, "How it works") ===== */
-.terminal-tab {
-   min-height: 32px;
-   padding: 4px 10px;
-   border: 1px solid transparent;
-   border-radius: 6px;
-   cursor: pointer;
-   transition:
-      color 0.2s ease,
-      background-color 0.2s ease,
-      border-color 0.2s ease;
-}
-
-/* Touch: an invisible strip grows each 32px tab to a 44px tap target without
-   changing how it looks (50% is half the tab height). The chrome bar has 6px
-   of padding above and below, so the strip stays inside the frame clip. */
-@media (pointer: coarse) {
-   .terminal-tab {
-      position: relative;
-   }
-
-   .terminal-tab::before {
-      content: "";
-      position: absolute;
-      inset: min(0px, calc(50% - 22px)) 0;
-   }
-}
-
-.terminal-caret {
-   display: inline-block;
-   width: 0.55em;
-   height: 1.1em;
-   margin-left: 2px;
-   vertical-align: text-bottom;
-   background: currentColor;
-   opacity: 0.8;
-}
-
-/* The caret holds still: no blinking cursors (M-4). */
-
-.compare-slider {
-   --pos: 50%;
-   position: relative;
-   display: grid;
-   overflow: hidden;
-   border: 1px solid var(--color-border);
-   border-radius: 14px;
-   touch-action: pan-y;
-   user-select: none;
-   cursor: ew-resize;
-}
-
-.compare-layer {
-   grid-area: 1 / 1;
-   min-width: 0;
-}
-
-.compare-layer--top {
-   clip-path: inset(0 0 0 var(--pos));
-}
-
-.compare-panel {
-   height: 100%;
-   padding: 16px;
-}
-
-.compare-handle {
-   position: absolute;
-   top: 0;
-   bottom: 0;
-   left: var(--pos);
-   width: 44px;
-   transform: translateX(-50%);
-   display: flex;
-   align-items: center;
-   justify-content: center;
-   outline: none;
-}
-
-.compare-handle::before {
-   content: "";
-   position: absolute;
-   top: 0;
-   bottom: 0;
-   left: 50%;
-   width: 2px;
-   transform: translateX(-50%);
-   background: var(--compare-accent);
-}
-
-.compare-knob {
-   position: relative;
-   display: grid;
-   place-items: center;
-   width: 44px;
-   height: 44px;
-   border: 2px solid var(--compare-accent);
-   border-radius: 50%;
-   background: #0e1417;
-   color: var(--compare-accent);
-   transition: transform 0.2s var(--ease-cinematic);
-}
-
-html:not([data-motion="reduced"]) .compare-slider:active .compare-knob {
-   transform: scale(1.08);
-}
-
-@media (max-width: 767px) {
-   .compare-panel {
-      padding: 14px 12px;
-   }
-}
-
-.compare-captions {
-   display: grid;
-   gap: 8px;
-   margin-top: 12px;
-   font-size: 12px;
-   line-height: 1.6;
-   color: var(--color-text-secondary);
-}
-
-.compare-captions div {
-   display: grid;
-   grid-template-columns: 52px minmax(0, 1fr);
-   gap: 8px;
-}
-
-.compare-captions dd {
-   overflow-wrap: anywhere;
-}
-
-.compare-captions dt {
-   font-family: var(--font-mono);
-   font-size: 11px;
-   letter-spacing: 0.06em;
-   text-transform: uppercase;
-   color: var(--color-text-muted);
-   padding-top: 2px;
-}
-
 /* ===== The Nocturnal Atelier grid (spec 6.05): six columns on desks,
    spans set per card by ProjectGrid's no-orphan rule; two on tablets; one on
    phones. Cards read in full (no mid-word clamp: up to four lines, the
    actions aligned along the foot). ===== */
-.project-card-summary {
-   -webkit-line-clamp: 4;
-   line-clamp: 4;
-}
-
 @media (min-width: 1024px) {
    .project-grid,
    .project-grid:has(> :only-child):not(:has(.project-card--spotlight)),

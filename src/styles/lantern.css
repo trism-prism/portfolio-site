@@ -272,22 +272,6 @@
       var(--face);
 }
 
-/* Sizes of cut (spec 2.3). */
-.lh-cut-xs {
-   --cut: var(--cut-xs);
-   --focus-ring: var(--ring-xs);
-}
-
-.lh-cut-md {
-   --cut: var(--cut-md);
-   --focus-ring: var(--ring-md);
-}
-
-.lh-cut-lg {
-   --cut: var(--cut-lg);
-   --focus-ring: var(--ring-lg);
-}
-
 /* --- Primary CTA (spec 5.1, answer 8.1): solid cream, the abyss's ink, a
    1.5 px prism edge. Hover: white, a 350 ms sweep of light along the edge,
    a soft cyan glow; the arrow nudges. Pressed: 0.98. --- */
@@ -433,11 +417,6 @@ body {
    padding: calc(var(--section-pad) * 1.5) var(--gutter);
 }
 
-/* Body copy holds a readable measure (spec 2.2). */
-.lh-measure {
-   max-width: 62ch;
-}
-
 /* Figures that line up: dates, counts, timestamps (spec 2.2). */
 .lh-tabular {
    font-variant-numeric: lining-nums tabular-nums;
@@ -521,9 +500,6 @@ html[data-motion="reduced"] .world-rain {
    position: absolute;
    overflow: hidden;
    pointer-events: none;
-}
-
-.lit-rain {
    mask-image: radial-gradient(
       circle,
       #000 0,
@@ -978,6 +954,7 @@ html[data-motion="reduced"] .lh-burger > span {
    z-index: 0;
    pointer-events: none;
    opacity: 0.55;
+   animation: lh-bloom 450ms ease-out both;
    background: radial-gradient(
       var(--pool-at),
       var(--lh-cyan) 0,
@@ -1016,11 +993,8 @@ html[data-motion="reduced"] .lh-burger > span {
 }
 
 /* The ambient entrance (spec 6, Hero): the lantern's light blooms in 450 ms
-   behind the already readable name. Reduced: lit at once. */
-.lh-pool {
-   animation: lh-bloom 450ms ease-out both;
-}
-
+   (.lh-pool's animation) behind the already readable name. Reduced: lit at
+   once. */
 @keyframes lh-bloom {
    from {
       opacity: 0;
@@ -1040,12 +1014,15 @@ html[data-motion="reduced"] .lh-pool {
 
 /* ===== Sections on the layer (one at a time; About first) ===== */
 
-/* --- The section header, opted in per section (PageSection `lantern`) --- */
+/* --- The section header, opted in per section (PageSection `lantern`) ---
+   When the eyebrow wraps (phones), the lamp and number stay on its first
+   line. */
 .section-header.lh-head .section-header-eyebrow {
-   align-items: center;
+   align-items: flex-start;
    gap: 10px;
    color: var(--lh-muted);
    font-family: var(--lh-mono);
+   line-height: 20px;
    letter-spacing: 0;
 }
 
@@ -1068,12 +1045,6 @@ html[data-motion="reduced"] .lh-pool {
    font-size: inherit;
    letter-spacing: inherit;
    color: inherit;
-}
-
-/* When the eyebrow wraps (phones), the lamp and number stay on its first line. */
-.section-header.lh-head .section-header-eyebrow {
-   align-items: flex-start;
-   line-height: 20px;
 }
 
 .section-header.lh-head .section-header-eyebrow .lh-lamp {
@@ -2600,10 +2571,6 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    outline-color: var(--lh-heat-3);
 }
 
-.lh-stats .cal-grid[data-loading] {
-   animation: none;
-}
-
 .lh-stats :is(.cal-days, .cal-months, .cal-foot) {
    color: var(--lh-muted);
    font-family: var(--lh-mono);
@@ -3616,12 +3583,6 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    pointer-events: none;
 }
 
-.arch[data-offscreen] :is(.bridge-glow, .lit-rain > div),
-.bridge-glow[data-offscreen],
-.lit-rain[data-offscreen] > div {
-   animation-play-state: paused;
-}
-
 .arch-body {
    position: relative;
    z-index: 2;
@@ -3833,9 +3794,25 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
    }
 }
 
+/* Off screen (SectionArch marks the arch and each light with
+   data-offscreen), the bridge glow, the lit rain and the forge hold still. */
 .arch[data-offscreen]
-   :is(.forge-fire, .forge-smoke, .forge-spark, .forge-quench),
-:is(.forge-fire, .forge-smoke, .forge-spark, .forge-quench)[data-offscreen] {
+   :is(
+      .bridge-glow,
+      .lit-rain > div,
+      .forge-fire,
+      .forge-smoke,
+      .forge-spark,
+      .forge-quench
+   ),
+:is(
+   .bridge-glow,
+   .forge-fire,
+   .forge-smoke,
+   .forge-spark,
+   .forge-quench
+)[data-offscreen],
+.lit-rain[data-offscreen] > div {
    animation-play-state: paused;
 }
 

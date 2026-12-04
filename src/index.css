@@ -228,7 +228,7 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    transform: none;
 }
 
-/* ===== Display Headings (Bricolage Grotesque) ===== */
+/* ===== Display Headings (Young Serif) ===== */
 .display-heading {
    font-family: var(--font-display);
    font-weight: 720;
@@ -340,7 +340,9 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
 }
 
 /* ===== Section headings (spec 2.2, 3.2; answer 7) ===== */
+/* --ledge-w: the rule's ledge, whose middle the mascot's perch hangs from. */
 .section-header {
+   --ledge-w: 112px;
    margin: 0 auto clamp(32px, 4vw, 48px);
    text-align: left;
 }
@@ -362,8 +364,11 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    white-space: nowrap;
 }
 
+/* Above the balcony (its art reaches up behind the heading row), so the
+   companion is never covered by it (round 3). */
 .section-header-heading {
    position: relative;
+   z-index: 2;
    display: flex;
    align-items: flex-end;
    gap: 16px;
@@ -378,30 +383,6 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    line-height: 1.08;
    letter-spacing: -0.015em;
    text-wrap: balance;
-}
-
-/* The companion's ledge: an anchor at the deck's right end, where the
-   bridge (SectionBridge) begins under the heading row. */
-/* Above the balcony (its art reaches up behind the heading row), so the
-   companion is never covered by it (round 3). */
-.section-header-heading {
-   z-index: 2;
-}
-
-.section-header-tail {
-   display: flex;
-   flex: 1 1 0;
-   justify-content: flex-end;
-   align-self: flex-end;
-   min-width: var(--ledge-w);
-}
-
-.section-header-ledge {
-   --ledge-w: 112px;
-   position: relative;
-   flex: none;
-   width: var(--ledge-w);
-   height: 0;
 }
 
 /* A structure's lights (SectionArch): under each lantern a glow falling
@@ -425,13 +406,8 @@ html[data-motion="reduced"] .bridge-glow {
    animation: none;
 }
 
-.section-header {
-   --ledge-w: 112px;
-}
-
 @media (max-width: 767px) {
-   .section-header,
-   .section-header-ledge {
+   .section-header {
       --ledge-w: 88px;
    }
 
@@ -492,7 +468,6 @@ html[data-motion="reduced"] .bridge-glow {
    min-width: 0;
 }
 
-/* ===== About portrait (AvatarFace): slow idle float ===== */
 /* ===== The travelling mascot's heading places (Mascot.tsx) ===== */
 /* An anchor at the right end of the rule's top edge; the frame's box and the
    canvas (with room for the spell) hang from it, sized and offset by script. */
