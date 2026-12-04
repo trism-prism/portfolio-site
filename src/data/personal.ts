@@ -10,6 +10,7 @@ export {
    getHeroTaglines,
    getIntro,
    getName,
+   getResumeFileName,
    getResumeUrl,
    getRole,
    getRoleLabel,

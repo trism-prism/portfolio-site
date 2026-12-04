@@ -15,7 +15,7 @@ import {
    ZoomIn,
    ZoomOut,
 } from "lucide-react";
-import { getResumeUrl } from "@data/personal";
+import { getResumeFileName, getResumeUrl } from "@data/personal";
 import { getUiCopy } from "@data/ui";
 import { fillTemplate } from "@utils/fillTemplate";
 import { LOADING, type LoadState } from "@/types/loadState";
@@ -34,6 +34,7 @@ const MANIFEST_URL = `${BASE}resume-pages/manifest.json`;
 const CV_JSON_URL = `${BASE}resume-pages/cv.json`;
 const RESUME_PDF = `${BASE}resume.pdf`;
 const RESUME_DOWNLOAD_URL = getResumeUrl();
+const RESUME_FILE = getResumeFileName();
 const COPY = getUiCopy().cv;
 
 /* Page width as a share of the viewer. Zoom tops out at the full width: the
@@ -258,6 +259,7 @@ const CvToolbar = ({
              chip beside it already says PDF (round 20). */}
             <a
                href={RESUME_DOWNLOAD_URL}
+               download={RESUME_FILE}
                className={`lh-prism lh-btn lh-btn-sm${isMobile ? " lh-cv-download-icon" : ""}`}
                aria-label={isMobile ? COPY.download : undefined}
             >

@@ -6,7 +6,7 @@ import useScrollLock from "@hooks/useScrollLock";
 import ErrorBoundary from "@components/common/ErrorBoundary";
 import ModalShell from "@components/ui/ModalShell";
 import ModalHeaderShell from "@components/ui/ModalHeaderShell";
-import { getResumeUrl } from "@data/personal";
+import { getResumeFileName, getResumeUrl } from "@data/personal";
 import { getUiCopy } from "@data/ui";
 
 // Kept lazy so the viewer code stays out of the initial bundle; the page
@@ -20,7 +20,11 @@ const COPY = getUiCopy().cv;
 const CV_UNAVAILABLE = (
    <div className="lh-cv-unavailable">
       <p>{COPY.unavailable}</p>
-      <a href={getResumeUrl()} className="lh-prism lh-btn lh-btn-sm">
+      <a
+         href={getResumeUrl()}
+         download={getResumeFileName()}
+         className="lh-prism lh-btn lh-btn-sm"
+      >
          <Download size={15} aria-hidden="true" />
          {COPY.download_instead}
       </a>

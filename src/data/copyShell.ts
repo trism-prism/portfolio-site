@@ -24,6 +24,10 @@ export const getHeadline = (): string => personal.headline;
 export const getHeroGreeting = (): string => personal.hero_greeting;
 /** The resume PDF (public/resume.pdf, written by scripts/build-resume.js). */
 export const getResumeUrl = (): string => personal.site.resume_url;
+/** The name a downloaded copy saves as ("Tristan-Morton-CV.pdf"): a link
+ *  with it saves the file instead of leaving the site for the PDF. */
+export const getResumeFileName = (): string =>
+   `${personal.name.trim().replaceAll(/\s+/g, "-")}-CV.pdf`;
 
 /** The site chrome copy the first screen draws: skip link, nav, hero, error
  *  states, the motion control and back to top (the rest of UiCopy is in
