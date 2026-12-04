@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from "motion/react";
 import Toast from "@components/ui/Toast";
 import { getContactOptions } from "@data/contact";
 import { getSectionCopy } from "@data/sections";
-import { rotateInUp, staggerContainer } from "@utils/animations";
+import { fadeInUp, staggerContainer } from "@utils/animations";
 import { DURATION, MAX_WIDTH_FORM } from "@/constants/theme";
 import useBreakpoint from "@hooks/useBreakpoint";
 import PageSection from "@components/layout/PageSection";
@@ -63,7 +63,7 @@ const Contact = () => {
             </motion.div>
 
             {/* Contact Form - Right Column */}
-            <motion.div variants={rotateInUp}>
+            <motion.div variants={fadeInUp}>
                <AnimatePresence mode="wait">
                   {send.status === "sent" ? (
                      <motion.div

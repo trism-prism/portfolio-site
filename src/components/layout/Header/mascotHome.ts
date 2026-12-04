@@ -16,11 +16,11 @@ import { heroWall } from "@components/world/crystalPlatform";
 import sheets from "@assets/mascot/sheets.json";
 
 /** The size aimed for, in CSS px per art px. */
-export const MASCOT_ART = 1;
+const MASCOT_ART = 1;
 /** Phones (round 4): drawn at 1x. */
-export const MASCOT_ART_NARROW = 1;
+const MASCOT_ART_NARROW = 1;
 /** Below this viewport width the mascot is drawn at 1x. */
-export const NARROW_BELOW = 768;
+const NARROW_BELOW = 768;
 /** CSS px per art px. On a scaled screen it is the size nearest the aim that
     keeps every art pixel a whole number of device pixels; at 100 % there is
     none between 1x and 2x, so the aim is drawn as it is. */
@@ -51,9 +51,9 @@ export const SEAT_SINK = 3;
 export const SEAT_HEIGHT = SEAT.seat.y - SEAT_SINK - 17;
 /** The contact shadow under the seat: from this far left of the seat point
     to the ledge's front edge, in art px. */
-export const SHADOW_BACK = 16;
+const SHADOW_BACK = 16;
 /** Where on the crossbar the seat goes, as a share of its width from the left. */
-export const LEDGE_AT = 0.42;
+const LEDGE_AT = 0.42;
 
 export interface MascotHome {
    mode: "beside" | "under";
@@ -134,8 +134,8 @@ export const mascotLedge = (
    except the sword's, which glows (canon). */
 export const DIM = [0.36, 0.4, 0.5];
 /** The blade, in idle frame coordinates. */
-export const BLADE_BOX = { x0: 23, x1: 31, y0: 72, y1: 108 };
-export const BLADE_COLOURS = new Set(
+const BLADE_BOX = { x0: 23, x1: 31, y0: 72, y1: 108 };
+const BLADE_COLOURS = new Set(
    [
       "04c6f3",
       "008ac4",
@@ -185,7 +185,7 @@ export const WAVE_ORDER = [0, 1, 2, 3, 4, 5, 2, 3, 4, 6];
 /** How long each step of the wave holds, in ms (Tristan, 2026-12-02: the
     wave read as frantic at 12 fps): an easy raise, two unhurried swings, a
     gentle lowering. */
-export const WAVE_HOLDS = [120, 120, 150, 210, 230, 260, 190, 210, 240, 200];
+const WAVE_HOLDS = [120, 120, 150, 210, 230, 260, 190, 210, 240, 200];
 const sum = (a: readonly number[]) => a.reduce((x, y) => x + y, 0);
 /** The step of a clip of `holds` that `ms` falls in (the last past the end). */
 const stepAt = (holds: readonly number[], ms: number) => {
@@ -206,7 +206,7 @@ export const ROUTINE = {
 export const routineEnd =
    ROUTINE.waveMs + ROUTINE.pauseMs + ROUTINE.vanishMs + ROUTINE.appearMs;
 
-export type RoutineClip = "idle" | "wave" | "seat";
+type RoutineClip = "idle" | "wave" | "seat";
 export interface RoutineFrame {
    place: "ground" | "ledge";
    clip: RoutineClip;
@@ -284,9 +284,7 @@ export const dissolveAt = (
 /** The seated wave's frames in play order: raise, two swings, lower. */
 export const SEAT_WAVE_ORDER = [1, 2, 3, 4, 5, 6, 5, 4, 5, 6, 7];
 /** Each step's hold in ms: unhurried, like the wave on the ground. */
-export const SEAT_WAVE_HOLDS = [
-   110, 120, 140, 160, 200, 240, 200, 180, 200, 240, 200,
-];
+const SEAT_WAVE_HOLDS = [110, 120, 140, 160, 200, 240, 200, 180, 200, 240, 200];
 export const seatWaveMs = sum(SEAT_WAVE_HOLDS);
 
 /** The seated wave's frame at `ms` after the pointer arrived, or null once it's over. */

@@ -5,7 +5,7 @@
    onto the far city; the sections themselves are built on the page layer
    (sections.ts). Painters as generators (paint.worker.ts runs them). */
 
-import type { Canvas, Painting } from "../paintWorld";
+import type { Canvas, Painting } from "../pixels";
 import {
    FAR,
    FOG,

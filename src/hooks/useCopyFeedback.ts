@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { playUiChime } from "@utils/cityAmbience";
 
-export type CopyResult = "copied" | "failed";
+type CopyResult = "copied" | "failed";
 /** idle --copy--> copied | failed --after resetMs--> idle */
-export type CopyState = "idle" | CopyResult;
+type CopyState = "idle" | CopyResult;
 
 /**
  * Clipboard feedback for one copy control. `copy` writes the text, shows the

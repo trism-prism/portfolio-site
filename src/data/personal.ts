@@ -1,4 +1,4 @@
-import type { Highlight, ImpactStats, SiteConfig, StatsCopy } from "@/types";
+import type { Highlight, ImpactStats, StatsCopy } from "@/types";
 import personalData from "@content/personal.json";
 
 /* The fields the first load reads come from @data/copyShell, which the entry
@@ -32,5 +32,3 @@ export const getHighlights = (): Highlight[] =>
 /** Stats band headings and tile copy, plus the platform cards' copy; notes
  *  and captions may carry `{name}` placeholders. */
 export const getStatsCopy = (): StatsCopy => personalData.stats as StatsCopy;
-export const getSiteConfig = (): SiteConfig =>
-   (personalData.site ?? {}) as SiteConfig;

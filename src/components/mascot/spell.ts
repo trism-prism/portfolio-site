@@ -28,7 +28,7 @@ export interface SpellFx {
    t: number;
 }
 
-export interface SpellStage {
+interface SpellStage {
    /** RGBA, `w` x `h`. */
    data: Uint8ClampedArray;
    w: number;
@@ -49,7 +49,7 @@ export const putPixel = (
    stage.data[di + 3] = 255;
 };
 
-export interface SpellSprite {
+interface SpellSprite {
    /** The frame's size, and where its top left sits in the stage. */
    w: number;
    h: number;

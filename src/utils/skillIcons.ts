@@ -54,7 +54,7 @@ interface IconProps {
    style?: React.CSSProperties;
 }
 
-export interface SkillIcon {
+interface SkillIcon {
    Icon: ComponentType<IconProps>;
    color: string;
 }

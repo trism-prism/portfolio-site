@@ -4,7 +4,7 @@
    an OffscreenCanvas, encodes it to the PNG data URL World.tsx shows;
    otherwise it hands back the pixels. Loaded only as a worker. */
 
-import type { Canvas } from "./paintWorld";
+import type { Canvas } from "./pixels";
 import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
 
 // The worker's own globals (the project's TS lib is the DOM's).

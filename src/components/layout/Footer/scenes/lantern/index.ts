@@ -35,7 +35,7 @@ import {
    type SceneSet,
 } from "./paint";
 import { type Clip, clipFrame, SEATED } from "./seated";
-import { paintBanner } from "@components/world/paintWorld";
+import { paintBanner } from "@components/world/banner";
 import { RAIN as SHEETS, rainTile } from "@components/world/rain";
 import { whenIntroSettled } from "@utils/introState";
 import { litRainPool } from "@components/world/litRain";

@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { getSectionCopy } from "@data/sections";
 
-export interface ProjectDemoProps {
+interface ProjectDemoProps {
    accent: string;
    isMobile: boolean;
 }

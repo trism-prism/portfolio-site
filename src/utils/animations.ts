@@ -70,9 +70,6 @@ export const sectionRevealEnhanced: Variants = {
    },
 };
 
-// ===== Tamed Legacy Reveals =====
-// Names kept for their consumers; the perspective, skew and 120px parking are gone.
-export const rotateInUp: Variants = createFade("up");
 // ===== Wave Cascade (for skill tags) =====
 export const waveCascadeContainer: Variants = {
    hidden: {},

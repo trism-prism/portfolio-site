@@ -1,12 +1,11 @@
-/* The rain (Tristan, 2026-12-01, second pass): three sheets of streaks,
+/* The rain (Tristan, 2026-12-01, second pass): two sheets of streaks,
    each a small pre-drawn tile repeated over the screen and sliding down by
    one tile on a CSS transform loop. The compositor moves them at the
    display's own rate, with no frame of script work, so the fall is even
    (the old canvas redrew 30 times a second and the steps showed). Far:
-   short, dim, slow; mid; near: long and bright, only in the flanks, beside
-   the column. It thickens as the page descends (a scroll-driven opacity in
-   lantern.css). Off in Reduced. Pure but for the canvas the tiles are drawn
-   on, and deterministic. */
+   short, dim, slow; mid: longer, brighter, faster. It thickens as the page
+   descends (a scroll-driven opacity in lantern.css). Off in Reduced. Pure
+   but for the canvas the tiles are drawn on, and deterministic. */
 
 interface Sheet {
    w: number;
@@ -34,14 +33,6 @@ export const RAIN = {
       len: [8, 11],
       colour: "rgb(80 100 142 / 0.7)",
       speed: 340,
-   },
-   near: {
-      w: 128,
-      h: 512,
-      drops: 4,
-      len: [14, 18],
-      colour: "rgb(126 146 188 / 0.6)",
-      speed: 600,
    },
 } satisfies Record<string, Sheet>;
 

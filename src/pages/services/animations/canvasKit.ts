@@ -34,17 +34,6 @@ export const CHROME_GHOST = "rgba(255,255,255,0.32)";
 export const LABEL_SIZE = "var(--art-label, 6px)";
 export const LABEL_TRACK = "0.06em";
 
-export const MICRO_LABEL: CSSProperties = {
-   position: "absolute",
-   fontFamily: "var(--lh-mono)",
-   fontSize: LABEL_SIZE,
-   fontWeight: 600,
-   letterSpacing: LABEL_TRACK,
-   lineHeight: 1,
-   textTransform: "uppercase",
-   whiteSpace: "nowrap",
-};
-
 /* Absolute px box; border-box so a bordered panel keeps its footprint. */
 export const box = (
    left: number,

@@ -4,8 +4,6 @@ import { getSkillIcon } from "@utils/skillIcons";
 
 interface SkillChipProps {
    name: string;
-   /** Phones: the small chip's spacing and size. */
-   dense?: boolean;
    variants?: Variants;
    custom?: number;
 }

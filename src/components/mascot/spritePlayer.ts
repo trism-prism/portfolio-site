@@ -9,7 +9,7 @@
    resumes in phase, and shows its rest frame in Reduced. Where a canvas has
    no 2D context (tests, very old browsers) every call is a safe no-op. */
 
-export interface SpriteSheet {
+interface SpriteSheet {
    src: string;
    frameWidth: number;
    frameHeight: number;
@@ -17,7 +17,7 @@ export interface SpriteSheet {
    fps: number;
 }
 
-export interface SpritePlayer {
+interface SpritePlayer {
    canvas: HTMLCanvasElement;
    /** Resolves once the sheet has loaded (or failed to): the first frame is up. */
    ready: Promise<void>;

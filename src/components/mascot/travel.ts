@@ -9,7 +9,7 @@
    is part of its scene, so the moment that figure is on screen the companion
    is there: never two on screen. */
 
-export const SECTION_HOSTS = [
+const SECTION_HOSTS = [
    "about",
    "experience",
    "education",
@@ -19,7 +19,7 @@ export const SECTION_HOSTS = [
    "stats",
    "contact",
 ] as const;
-export type SectionHost = (typeof SECTION_HOSTS)[number];
+type SectionHost = (typeof SECTION_HOSTS)[number];
 export type Place = "hero" | SectionHost | "footer";
 /** The places whose sections are measured; the footer is its figure. */
 export const SECTION_PLACES = ["hero", ...SECTION_HOSTS] as const;

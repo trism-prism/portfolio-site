@@ -26,9 +26,9 @@ import type { LanternLook, LockupHandle } from "@utils/lockupBridge";
 import type { MascotHandle, MascotPose } from "@utils/heroMascotBridge";
 import { towerW } from "@components/world/arch/world";
 
-export const INTRO_ART = 2;
+const INTRO_ART = 2;
 
-export const INTRO = {
+const INTRO = {
    raiseFrom: 100, // the mascot raises its left hand (cast frames 0-5)
    sparkFrom: 480, // the charge-up (round 5): rings close on the raised hand, motes spiral in, the Prismblade grows and pulses
    sparkLaunch: 1000, // ...and fires, as the hand thrusts (cast frame 6)
@@ -64,7 +64,7 @@ export const INTRO = {
 
 /** How long the mascot takes to cross from the night to lit, once the
     light's warm edge reaches it. */
-export const MASCOT_LIGHT_MS = 100;
+const MASCOT_LIGHT_MS = 100;
 
 const NIGHT = "#0a0f1a";
 const TOWER = "#0e1420";
@@ -95,7 +95,7 @@ const RAISE_FRAMES = 6; // cast frames 0-5 raise the hand; 6 thrusts; 7 holds
 
 /** The mascot's pose at `ms`: idle, raising, raised, thrusting as the spark
     flies, holding until the lantern is steady, lowering, then idle again. */
-export const mascotPoseAt = (ms: number): MascotPose => {
+const mascotPoseAt = (ms: number): MascotPose => {
    if (ms < INTRO.raiseFrom) return { clip: "idle", frame: 0 };
    const up = Math.floor((ms - INTRO.raiseFrom) / CAST_STEP);
    if (up < RAISE_FRAMES && ms < INTRO.sparkLaunch)
@@ -117,7 +117,7 @@ export const mascotPoseAt = (ms: number): MascotPose => {
    };
 };
 
-export interface IntroFrame {
+interface IntroFrame {
    lantern: LanternLook;
    /** The Prismblade: forming at the hand (0 to 1), flying (0 to 1 along its path), bursting, or gone. */
    spark: { phase: "none" | "forming" | "flying" | "burst"; t: number };
@@ -132,7 +132,7 @@ export interface IntroFrame {
 }
 
 /** The intro at `ms` after it starts. */
-export const introAt = (ms: number): IntroFrame => {
+const introAt = (ms: number): IntroFrame => {
    let lit = ms >= INTRO.catchAt;
    for (const [a, b, on] of INTRO.flicker) if (ms >= a && ms < b) lit = on;
    let lantern: LanternLook = { state: lit ? "lit" : "off" };
@@ -174,7 +174,7 @@ export const introAt = (ms: number): IntroFrame => {
 };
 
 /** The pool's full radius: every corner fully revealed. */
-export const fullRadius = (aw: number, ah: number, ax: number, ay: number) =>
+const fullRadius = (aw: number, ah: number, ax: number, ay: number) =>
    Math.ceil(
       Math.max(
          Math.hypot(ax, ay),
@@ -185,11 +185,11 @@ export const fullRadius = (aw: number, ah: number, ax: number, ay: number) =>
    ) + 2;
 
 /** The dithered edge's width at pool radius `r`. */
-export const edgeFor = (r: number) => Math.max(MIN_EDGE, r * EDGE);
+const edgeFor = (r: number) => Math.max(MIN_EDGE, r * EDGE);
 
 /** The spark's line from the hand to the glass: straight (round 4), so it
     reads as aimed. Art px. */
-export const sparkLine =
+const sparkLine =
    (p0: { x: number; y: number }, p2: { x: number; y: number }) =>
    (u: number) => ({
       x: p0.x + (p2.x - p0.x) * u,
@@ -208,7 +208,7 @@ const BLADE = {
    white: "#f1f8fb",
 };
 const SHARD_COL = [BLADE.cyan, BLADE.violet, BLADE.amber, BLADE.white];
-export const BLADE_LEN = 22; // art px, tail to tip (round 3's was 13)
+const BLADE_LEN = 22; // art px, tail to tip (round 3's was 13)
 const BLADE_HALF = 4; // art px, at its widest
 const CHARGE_MOTES = 24;
 const SHARDS = 18;
@@ -236,7 +236,7 @@ const ditherPattern = (ctx: CanvasRenderingContext2D, t: number) => {
    return ctx.createPattern(c, "repeat");
 };
 
-export interface LanternIntro {
+interface LanternIntro {
    destroy(): void;
 }
 

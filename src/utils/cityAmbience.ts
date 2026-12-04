@@ -11,10 +11,10 @@ export type MusicMode = "off" | "on";
 
 /** Set a custom audio asset URL here (e.g. "/audio/city-of-tears.mp3") when
  *  ready to add personal background music; unlocks the hidden Music setting. */
-export const CUSTOM_MUSIC_SRC: string | null = null;
+const CUSTOM_MUSIC_SRC: string | null = null;
 export const HAS_CUSTOM_MUSIC = Boolean(CUSTOM_MUSIC_SRC);
 
-export interface AmbienceEnv {
+interface AmbienceEnv {
    watchMode: WatchMode;
    reducedMotion: boolean;
 }

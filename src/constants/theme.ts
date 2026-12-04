@@ -11,11 +11,6 @@ export const BLUE_LIGHT = "#60a5fa";
 export const GREEN = "#22c55e";
 export const AMBER = "#f59e0b";
 
-export const TEXT_PRIMARY = "#f4f6f7";
-export const TEXT_SECONDARY = "#9ca9b0";
-// Clears WCAG 1.4.3 (4.5:1) for small informational text on the near-black bg.
-export const TEXT_MUTED = "#8a97a0";
-
 // Surface -- mirrors --color-bg-primary in index.css.
 export const BG_PRIMARY = "#0b1012";
 

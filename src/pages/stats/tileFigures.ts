@@ -3,7 +3,7 @@ import type { FigureTone } from "./statsTokens";
 /* The small flat figure on each Stats band tile. A builder turns one tile's
    real numbers into SVG parts inside a FIGURE_H-tall box, and StatFigure
    reveals each part once as the tile scrolls in. A count figure draws exactly
-   that many items; scaled ones (bars, curve, tally) keep one linear scale.
+   that many items; scaled ones (curve, tally) keep one linear scale.
    When a number has no honest picture at this size a builder falls back to a
    plainer one or returns undefined, and the tile shows the quiet MARK. */
 
@@ -472,35 +472,6 @@ export const rail = (solid: number, rings = 0): Figure | undefined => {
                i < solid ? dot(x(i), MID, COMMIT_R) : ring(x(i), MID, COMMIT_R),
             ),
          ),
-      ],
-   };
-};
-
-const BAR_PITCH = 6.6;
-const BAR_FILL = 0.64;
-const BAR_MIN = 1.2;
-const BAR_TOP = 2;
-const BAR_BASE = 21.5;
-
-/** One bar per value, tallest first, all to one linear scale on a baseline. */
-export const bars = (values: number[]): Figure | undefined => {
-   const sorted = values.filter((v) => v > 0).sort((a, b) => b - a);
-   if (!sorted.length) return undefined;
-   const pitch = Math.min(BAR_PITCH, (MAX_W - 2 * PAD) / sorted.length);
-   const w = pitch * BAR_FILL;
-   const width = 2 * PAD + (sorted.length - 1) * pitch + w;
-   return {
-      width: r1(width),
-      parts: [
-         draw(`M${pt(PAD, BAR_BASE + 1.2)} H${r1(width - PAD)}`, "track"),
-         ...sorted.map((v, i) => {
-            const h = Math.max(BAR_MIN, (v / sorted[0]) * (BAR_BASE - BAR_TOP));
-            return group(
-               "rise",
-               step(i, sorted.length),
-               rect(PAD + i * pitch, BAR_BASE - h, w, h, "solid", 0.8),
-            );
-         }),
       ],
    };
 };

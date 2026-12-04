@@ -50,7 +50,7 @@ const PAINT_FPS = 60;
 const paintSteps = (ms: number) =>
    `steps(${Math.max(1, Math.round((ms * PAINT_FPS) / 1000))}, end)`;
 
-export type SceneStep = 1 | -1;
+type SceneStep = 1 | -1;
 
 /* {name} and {first_name} are the shell's to fill; any other placeholder
    ({answer}) stays in place for the scene. */

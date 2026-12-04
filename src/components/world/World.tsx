@@ -1,19 +1,18 @@
 import { useEffect, useRef } from "react";
 import useMotionPreference from "@hooks/useMotionPreference";
-import { HALL_TILE, type Canvas, type Painting } from "./paintWorld";
+import { HALL_TILE, type Canvas, type Painting } from "./pixels";
 import { RAIN, rainTile } from "./rain";
 import { whenIntroSettled } from "@utils/introState";
 import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
 import { CONTENT_SECTIONS } from "@/constants/sections";
 
-/* The world behind the page (Tristan, 2026-12-01; paintWorld.ts): fixed,
-   behind everything, decorative, pointer-events none.
-   - far (0.08x): the skyline sinking into fog;
-   - halls (0.3x): the towers and bridge round the hero, the great vault
-     into the hall, the hall's storeys of lancet windows, and the cloister
-     arcade that the footer continues; placed from the sections' real
-     positions, so the vault falls at About's foot and the arcade meets the
-     footer;
+/* The world behind the page (architecture spec, round 5; painted by
+   arch/world.ts): fixed, behind everything, decorative, pointer-events none.
+   - far (0.08x): the city of many roofs, sinking into fog;
+   - halls (0.3x): the two towers framing the page's sides: their crowns in
+     the first screen, a strip of storeys from About's foot, the hall's
+     storey repeated down the page, and the buttress feet that meet the
+     footer; placed from the sections' real positions;
    - rain (rain.ts): far and mid sheets sliding on the compositor, heavier as
      the page descends.
    The layers move by scroll-driven CSS animations on the compositor (a

@@ -1,7 +1,7 @@
 import { createContext } from "react";
 import type { AmbienceMode, MusicMode } from "@utils/cityAmbience";
 
-export interface AmbienceContextValue {
+interface AmbienceContextValue {
    ambience: AmbienceMode;
    setAmbience: (next: AmbienceMode) => void;
    music: MusicMode;

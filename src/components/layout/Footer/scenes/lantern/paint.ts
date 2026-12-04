@@ -370,7 +370,7 @@ export const levelAt = (
 };
 
 /** The brightest level any lantern gives at (x, y). */
-export const levelOfAll = (
+const levelOfAll = (
    x: number,
    y: number,
    lamps: readonly Lamp[],
@@ -406,13 +406,8 @@ export const ambientAt = (layout: Layout, x: number, y: number) => {
    ];
 };
 
-/** The set with the lantern's pool at `radius`, into `out` (RGBA, same size). */
-export const composeLit = (
-   set: SceneSet,
-   radius: number,
-   out: Uint8ClampedArray,
-) => drain(composeLitSteps(set, radius, out));
-
+/** The set with the lantern's pool at `radius`, into `out` (RGBA, same
+    size), a few rows per step. */
 export function* composeLitSteps(
    set: SceneSet,
    radius: number,

@@ -21,7 +21,7 @@
 
 import sheets from "@assets/mascot/sheets.json";
 
-export interface PlaceClip {
+interface PlaceClip {
    /** The clip's first frame in the sheet. */
    start: number;
    /** How long each step holds, in ms. */
@@ -30,7 +30,7 @@ export interface PlaceClip {
    sequence?: number[];
 }
 
-export interface PlaceSheet {
+interface PlaceSheet {
    frames: number;
    frameWidth: number;
    frameHeight: number;

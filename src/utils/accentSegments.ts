@@ -1,5 +1,5 @@
 /* Splits a headline into plain runs and *accent* runs, with string offsets
-   for stable React keys. Shared by AccentText and ProximityText. */
+   for stable React keys. Used by AccentText and the footer's end line. */
 
 interface Segment {
    at: number;

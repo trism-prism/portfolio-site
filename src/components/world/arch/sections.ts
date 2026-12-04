@@ -17,7 +17,6 @@
 
 import {
    INSET,
-   INSET_TABLET,
    IRON_COOL as IRON,
    NEAR,
    TAG,
@@ -66,7 +65,7 @@ export const ARCH_KIND: Record<string, ArchKind> = {
 /** The pilaster at each edge of the content field. */
 export const PILASTER = 14;
 /** The quiet field reaches this far past the content on each side. */
-export const FIELD_PAD = 28;
+const FIELD_PAD = 28;
 const BAND_H = 32;
 const FADE = 56;
 
@@ -334,9 +333,6 @@ export const paintIronFrame = (fw = 6, seg = 10): Frame => {
 /** The inscription tablet's frame: the stone frame, heavier. */
 export const paintTabletFrame = (): Frame => paintStoneFrame(8, 16);
 
-export const INSET_CSS = `rgb(${INSET.join(" ")})`;
-export const INSET_TABLET_CSS = `rgb(${INSET_TABLET.join(" ")})`;
-
 /* ---------- caps above and below ---------- */
 
 export interface Cap {
@@ -492,7 +488,7 @@ const truss = (p: Px, w: number, t0: number, depth: number) => {
 };
 
 /** How far the lanterns hung from the iron top reach below its truss. */
-export const IRON_HANG = 30;
+const IRON_HANG = 30;
 
 /** Above an iron section: a railing on a plate girder on a lattice truss,
     lanterns hung from the truss over the margins. */
@@ -673,7 +669,7 @@ export const withPerch = (
    - Street: Contact is the ground floor; its wall goes down into the
      footer's arcade, at the street. */
 
-export const pierW = (phone: boolean) => (phone ? 14 : 22);
+const pierW = (phone: boolean) => (phone ? 14 : 22);
 
 /** Clears what stands on a walkway (a rail, cresting: TAG.light) above
     `row` where piers come down onto it. */

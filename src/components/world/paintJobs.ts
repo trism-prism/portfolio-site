@@ -1,7 +1,7 @@
 /* The world's layers as jobs (the architecture, round 5: arch/world.ts) (paint.worker.ts runs them off the main
    thread; World.tsx falls back to painting them in slices). Pure. */
 
-import { HALL_TILE, type Painting } from "./paintWorld";
+import { HALL_TILE, type Painting } from "./pixels";
 import { paintCity, paintCrowns, paintFeet, paintStoreys } from "./arch/world";
 
 export type PaintJob =

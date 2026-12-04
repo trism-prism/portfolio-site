@@ -58,7 +58,7 @@ export const bayer = (x: number, y: number) =>
 
 /** A light's hue as 0 to 1 per channel. */
 export type Tint = readonly [number, number, number];
-export const tintOf = (h: string): Tint => {
+const tintOf = (h: string): Tint => {
    const [r, g, b] = hex(h);
    return [r / 255, g / 255, b / 255];
 };

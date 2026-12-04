@@ -22,7 +22,7 @@ import {
 import { hex } from "../stone";
 import { ANVIL, ANVIL_COLOURS } from "./anvilArt";
 
-export type BenchKind = "bridge" | "shaft" | "iron";
+type BenchKind = "bridge" | "shaft" | "iron";
 
 /* Round 7 (Tristan, 2026-12-02): every bench is a variant of the footer's
    bench, at its height, and the character stays one size: the hosts that
@@ -46,7 +46,7 @@ export const seatFor = (id: string) =>
 
 const s = NEAR;
 
-export interface Piece {
+interface Piece {
    art: Px;
    /** the seat's (or the lean's) x in the art: where the host's anchor goes */
    x: number;

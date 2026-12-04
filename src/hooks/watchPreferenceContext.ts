@@ -2,7 +2,7 @@ import { createContext } from "react";
 
 export type WatchMode = "downpour" | "twilight";
 
-export interface WatchPreferenceContextValue {
+interface WatchPreferenceContextValue {
    watchMode: WatchMode;
    setWatchMode: (next: WatchMode) => void;
 }

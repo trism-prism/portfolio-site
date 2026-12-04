@@ -87,7 +87,7 @@ const cancelLeaving = () => {
 };
 
 /** The marker the footer scene puts on its figure (scenes/lantern). */
-export const FIGURE_SELECTOR = "[data-mascot-seat] canvas";
+const FIGURE_SELECTOR = "[data-mascot-seat] canvas";
 
 const boxOf = (id: MeasuredPlace): Box | null =>
    document.getElementById(id)?.getBoundingClientRect() ?? null;

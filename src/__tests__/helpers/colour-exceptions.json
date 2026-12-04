@@ -11,16 +11,7 @@
       },
       "src/constants/theme.ts": {
          "reason": "upstream palette kept for the covers and scene art (cleanup, 2026-11-24)",
-         "colours": [
-            "0b1012",
-            "22c55e",
-            "2563eb",
-            "60a5fa",
-            "8a97a0",
-            "9ca9b0",
-            "f4f6f7",
-            "f59e0b"
-         ]
+         "colours": ["0b1012", "22c55e", "2563eb", "60a5fa", "f59e0b"]
       },
       "src/index.css": {
          "reason": "base rules under the Lantern scopes (cleanup: left on purpose)",

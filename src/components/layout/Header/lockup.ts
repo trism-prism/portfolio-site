@@ -12,10 +12,6 @@ import {
     mark in the hero and the lantern in the intro are the same picture. */
 export const LOCKUP_ART = 2;
 
-/** The second line sits this far right of the first, in em (the concept
-    board's -0.32em and +0.5em). */
-export const LOCKUP_STAGGER = 0.82;
-
 /** The fixed nav bar's height (NavBar.tsx). At rest the chain hangs from the
     bar's lower edge, so it never crosses the nav links; during the intro
     the night covers the bar and the intro draws the chain to the top. */
@@ -25,7 +21,7 @@ export const NAV_BAR_HEIGHT = 64;
     the gap between a dot and its stem. */
 export const DOT_GAP = 0.07;
 
-export interface LockupParts {
+interface LockupParts {
    /** First line, split around the i that loses its dot. */
    before: string;
    i: string;

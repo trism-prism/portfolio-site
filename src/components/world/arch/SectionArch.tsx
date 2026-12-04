@@ -19,7 +19,6 @@ import { CONTENT_SECTIONS, type ContentSectionId } from "@/constants/sections";
 import {
    ARCH_KIND,
    BAYS_MIN,
-   IRON_HANG,
    PILASTER,
    fieldOf,
    paintBayTop,
@@ -597,4 +596,3 @@ const SectionArch = ({
 };
 
 export default SectionArch;
-export { IRON_HANG };

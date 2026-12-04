@@ -69,7 +69,7 @@ const LABEL_SPAN = 3;
 const DAYS_PER_WEEK = 7;
 
 /** The grid's measures in CSS px, as calendar.css draws them. */
-export const CALENDAR_GRID = { labels: 30, gap: 3, minCell: 11 } as const;
+const CALENDAR_GRID = { labels: 30, gap: 3, minCell: 11 } as const;
 
 /**
  * How many of the newest weeks fit a heatmap `width` px wide with every cell
@@ -118,10 +118,10 @@ const plural = (n: number, one: string, many: string): string =>
 export const formatDays = (n: number): string =>
    plural(n, CALENDAR_COPY.days_one, CALENDAR_COPY.days_many);
 
-export const formatCalendarDate = (date: string): string =>
+const formatCalendarDate = (date: string): string =>
    DATE_FORMAT.format(toUtc(date));
 
-export const formatContributions = (count: number): string =>
+const formatContributions = (count: number): string =>
    count === 0
       ? CALENDAR_COPY.contributions_none
       : plural(
@@ -215,7 +215,7 @@ export const summarize = (
    busiestMonth: busiestMonthOf(days),
 });
 
-export interface CalendarTile {
+interface CalendarTile {
    label: string;
    /** Undefined while the days load. */
    value?: string;

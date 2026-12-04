@@ -17,7 +17,7 @@ import {
    type Silhouette,
 } from "./kit";
 
-export type CrownType =
+type CrownType =
    | "spire"
    | "pinnacled"
    | "gable"

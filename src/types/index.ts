@@ -168,11 +168,6 @@ export interface SocialProfile {
    icon: string;
 }
 
-export interface SiteConfig {
-   tech_stack?: string[];
-   resume_url: string;
-}
-
 /** A headline result for the Stats band. `derived_from` names a count kept
  *  elsewhere in data/ that validate-data.js checks `value` against. */
 export interface Highlight {
@@ -310,13 +305,13 @@ export interface StatsCopy {
 
 // ===== Projects =====
 /** Hand-set: shipping or in production, early or partial, or finished. */
-export type ProjectStatus = "active" | "beta" | "complete";
+type ProjectStatus = "active" | "beta" | "complete";
 
 /** A project's category: its group on the page and its cover's signal colour. */
 export type ProjectCategory = "Featured" | "Community" | "Collab" | "Others";
 
 /** Whether the project's repo is public; a private project links no repo. */
-export type ProjectSource = "public" | "private";
+type ProjectSource = "public" | "private";
 
 export interface Project {
    /** Stable id: covers, demos, the ?project= link and the search key on it. */
@@ -443,7 +438,7 @@ export interface Service {
 interface SectionCopy {
    /** The section's label in the nav, the footer and the command palette. */
    nav: string;
-   /** May mark ONE word as *accent* (Instrument Serif italic). */
+   /** May mark ONE word as *accent* (AccentText; plain ink on the layer). */
    title: string;
    /** Every section that shows has one (validate-data.js). */
    subtitle?: string;

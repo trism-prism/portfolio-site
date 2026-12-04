@@ -5,7 +5,7 @@
    lantern's iron and glass (lanternArt.ts). */
 
 import { C, LIGHT, bayer, hex, noise, relight, type Tint } from "../stone";
-import { LANTERN_MAP, drawLanternBody } from "@components/lantern/lanternArt";
+import { drawLanternBody } from "@components/lantern/lanternArt";
 
 export type RGB = readonly [number, number, number];
 
@@ -79,7 +79,7 @@ export const rng = (seed: number) => {
 const hx = (h: string): RGB => hex(h) as unknown as RGB;
 
 /* ---- stone at a depth ---- */
-export const stoneAt = (k: number) => {
+const stoneAt = (k: number) => {
    const f = (h: string) => sc(hx(h), k);
    return {
       stone: C.stone.map(f),
@@ -103,13 +103,9 @@ export type Stone = ReturnType<typeof stoneAt>;
 export const NEAR = stoneAt(1);
 export const MID = stoneAt(0.66);
 
-export const SKY: RGB[] = [
-   "#070a12",
-   "#080c15",
-   "#0a0f1a",
-   "#0b111e",
-   "#0d1423",
-].map(hx);
+const SKY: RGB[] = ["#070a12", "#080c15", "#0a0f1a", "#0b111e", "#0d1423"].map(
+   hx,
+);
 export const FOG = hx("#0c1220");
 export const FAR = {
    a: { body: hx("#0e1422"), rim: hx("#141c2d") },
@@ -118,7 +114,7 @@ export const FAR = {
 };
 export type Silhouette = { body: RGB; rim: RGB };
 export const WIN = { cyan: hx("#0f5f7a"), violet: hx("#3d3278") };
-export const GL = {
+const GL = {
    v0: hx("#2a2160"),
    v1: hx("#46378a"),
    v2: hx("#6a58c0"),
@@ -144,17 +140,16 @@ export const IRON_COOL = {
    plate: hx("#1c1e2d"),
    plateHi: hx("#3b3e5a"),
 };
-export const FLAME = {
+const FLAME = {
    o: hx("#726bf6"),
    y: hx("#04c6f3"),
    l: hx("#d1befb"),
    w: hx("#f1f8fb"),
 };
 export const INSET = hx("#0e1422");
-export const INSET_TABLET = hx("#101726");
-export const DARK_OPEN = hx("#06080e");
 
-/* ---- light: the site's rule (paintWorld.ts light()), sync ---- */
+/* ---- light: each lamp's pool, banded in four steps and dithered, the
+   colours shifted by stone.ts relight ---- */
 const LEVELS = [0.46, 0.3, 0.17, 0.07];
 const LEVEL_LIGHT: readonly Tint[] = [
    LIGHT.cyan,
@@ -396,7 +391,7 @@ export const ringArch = (
          }
       }
 };
-export const oculus = (p: Px, s: Stone, cx: number, cy: number, r: number) => {
+const oculus = (p: Px, s: Stone, cx: number, cy: number, r: number) => {
    for (let y = cy - r - 2; y <= cy + r + 2; y++)
       for (let x = cx - r - 2; x <= cx + r + 2; x++) {
          const d = Math.hypot(x - cx, y - cy);
@@ -492,7 +487,6 @@ export const lantern = (p: Px, cx: number, cy: number) =>
       0,
       "prism",
    );
-export const LANTERN_H = LANTERN_MAP.length;
 export const chain = (p: Px, x: number, y0: number, y1: number) => {
    for (let y = y0; y < y1; y++)
       set(p, x, y, y % 2 ? IRON.mid : IRON.dark, TAG.light);

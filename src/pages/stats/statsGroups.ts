@@ -62,7 +62,7 @@ export interface Stat {
 }
 
 /** Fewer tiles than this and a group hides. */
-export const MIN_GROUP_TILES = 2;
+const MIN_GROUP_TILES = 2;
 
 // The repos tile note says "10k+"; keep the two in step.
 const BIG_REPO_STARS = 10_000;

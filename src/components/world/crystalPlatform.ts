@@ -10,14 +10,14 @@
 
    The painters are pure (art px = CSS px); the controller owns one canvas. */
 
-import { make, put, type Canvas, type RGB } from "@components/world/paintWorld";
+import { make, put, type Canvas, type RGB } from "@components/world/pixels";
 import { drawSpelled, PAD } from "@components/mascot/spell";
 import { backingScale } from "@components/mascot/spritePlayer";
 import { bayer } from "./stone";
 import { towerW } from "./arch/world";
 
 /** Rows of the art above the deck's top. */
-export const PLATFORM_TOP = 2;
+const PLATFORM_TOP = 2;
 const H = 28; // rows below the deck's top
 /** The left tower's inner face, which Facet's start keeps clear of, in a
     page `vw` wide. */
@@ -58,7 +58,7 @@ const scc = (c: RGB, k: number): RGB => [
 
 /** The deck `w` px long from the wall: rows from -PLATFORM_TOP (row 0 of
     the canvas) to H below the deck's top. */
-export const paintCrystalPlatform = (w: number): Canvas => {
+const paintCrystalPlatform = (w: number): Canvas => {
    const T = PLATFORM_TOP;
    const c = make(w + 1, T + H);
    const deck = T;

@@ -15,8 +15,6 @@ interface EngagementSceneProps {
    tint: string;
    /** Slot box: size, aspect ratio, radius, margins. */
    style: CSSProperties;
-   /** Melt the bottom edge into the card body below a banner. */
-   fade?: boolean;
 }
 
 // Same idea as ProjectCover: a scene mounts only while its slot sits within
@@ -43,14 +41,6 @@ const dialogScroller = (slot: HTMLElement | null): Element | null => {
    instead of taking the whole Experience section down with it. */
 const SCENE_FAILED = <></>;
 
-const BOTTOM_FADE: CSSProperties = {
-   position: "absolute",
-   inset: 0,
-   pointerEvents: "none",
-   background:
-      "linear-gradient(180deg, transparent 72%, rgb(12 17 27 / 0.85) 100%)",
-};
-
 /**
  * Decorative slot for an engagement scene: lazy, mounted near the viewport,
  * paused while the slot itself is out of view, frozen on its rest frame in
@@ -60,7 +50,6 @@ const EngagementScene = ({
    scene,
    tint,
    style,
-   fade = false,
 }: Readonly<EngagementSceneProps>) => {
    const slotRef = useRef<HTMLDivElement>(null);
    const scrollerRef = useRef<Element | null>(null);
@@ -102,7 +91,6 @@ const EngagementScene = ({
                </Suspense>
             </ErrorBoundary>
          )}
-         {fade && <div style={BOTTOM_FADE} />}
       </div>
    );
 };
