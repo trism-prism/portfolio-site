@@ -620,12 +620,15 @@ html[data-motion="reduced"] .lit-rain {
    }
 }
 
+/* Both keyframes multiply by --watch-dim (Twilight sets it, world-effects.css):
+   a running animation's value beats a plain opacity, so the mode dims
+   through the keyframes themselves (final review M6). */
 @keyframes world-rain-depth {
    from {
-      opacity: 0.5;
+      opacity: calc(0.5 * var(--watch-dim, 1));
    }
    to {
-      opacity: 1;
+      opacity: var(--watch-dim, 1);
    }
 }
 
@@ -633,25 +636,25 @@ html[data-motion="reduced"] .lit-rain {
 @keyframes world-flicker {
    0%,
    100% {
-      opacity: 1;
+      opacity: calc(1 * var(--watch-dim, 1));
    }
    37% {
-      opacity: 0.86;
+      opacity: calc(0.86 * var(--watch-dim, 1));
    }
    39% {
-      opacity: 1;
+      opacity: calc(1 * var(--watch-dim, 1));
    }
    61% {
-      opacity: 0.72;
+      opacity: calc(0.72 * var(--watch-dim, 1));
    }
    62% {
-      opacity: 0.94;
+      opacity: calc(0.94 * var(--watch-dim, 1));
    }
    64% {
-      opacity: 1;
+      opacity: calc(1 * var(--watch-dim, 1));
    }
    88% {
-      opacity: 0.9;
+      opacity: calc(0.9 * var(--watch-dim, 1));
    }
 }
 

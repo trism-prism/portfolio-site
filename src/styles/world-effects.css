@@ -1,5 +1,5 @@
 /* Atmospheric Watch modes, vertical altitude biomes, outer silhouettes,
-   walkway puddles, viaduct seams, and carved stone header plaques. */
+   viaduct seams, and carved stone header plaques. */
 
 /* ===== Watch Modes: Midnight Downpour (default) vs Twilight ===== */
 html[data-watch="twilight"] .world {
@@ -16,6 +16,7 @@ html[data-watch="twilight"] .world-scrim {
 }
 
 html[data-watch="twilight"] .world-rain {
+   --watch-dim: 0.45;
    opacity: 0.45;
 }
 
@@ -28,8 +29,19 @@ html[data-watch="twilight"] .lit-rain {
 }
 
 html[data-watch="twilight"] .bridge-glow {
+   --watch-dim: 0.58;
    opacity: 0.58;
    filter: saturate(1.1);
+}
+
+/* The footer's arches carry the page's rain at its foot (lantern.css,
+   0.75): Twilight dims it by the same factors, so the seam doesn't jump. */
+html[data-watch="twilight"] .ln-rain {
+   opacity: calc(0.75 * 0.45);
+}
+
+html[data-watch="twilight"] .ln-rain > div:not(.lit-rain) {
+   opacity: 0.48;
 }
 
 .world-atmosphere {
@@ -50,9 +62,8 @@ html[data-watch="twilight"] .bridge-glow {
          rgba(38, 26, 20, 0.08) 64%,
          rgba(10, 14, 24, 0.22) 100%
       );
-   transition:
-      background 0.45s ease,
-      opacity 0.45s ease;
+   /* gradients don't interpolate: the mode change swaps it at once */
+   transition: opacity 0.45s ease;
 }
 
 html[data-watch="twilight"] .world-atmosphere {
