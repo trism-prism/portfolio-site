@@ -12,8 +12,64 @@ import { getSkillIcon } from "@utils/skillIcons";
 import { FOCUS_PROJECTS } from "@pages/services/servicesConstants";
 import { getServices } from "@data/services";
 import projectsData from "../../data/projects.json";
+import achievementsData from "../../data/achievements.json";
+import educationData from "../../data/education.json";
+import experienceData from "../../data/experience.json";
+import newsData from "../../data/news.json";
+import sectionsData from "../../data/sections.json";
+import servicesData from "../../data/services.json";
+import skillsData from "../../data/skills.json";
+import type { CommunityDiscussion } from "@/types";
+import { countFixture } from "../../scripts/lib/count-fixtures.js";
 
 const allProjects = getAllProjects();
+
+type Badge = ReturnType<typeof getCertifications>[number];
+
+const FIXTURE_DATA = {
+   achievements: achievementsData,
+   education: educationData,
+   experience: experienceData,
+   news: newsData,
+   projects: projectsData,
+   sections: sectionsData,
+   services: servicesData,
+   skills: skillsData,
+};
+
+const SAMPLE_DISCUSSIONS: CommunityDiscussion[] = [
+   {
+      repo: "[owner/repo]",
+      title: "[Discussion 1]",
+      url: "https://example.com/discussions/1",
+      status: "accepted",
+   },
+   {
+      repo: "[owner/repo]",
+      title: "[Discussion 2]",
+      url: "https://example.com/discussions/2",
+      status: "helpful",
+   },
+];
+
+const checkDiscussions = (discussions: CommunityDiscussion[]) => {
+   expect(new Set(discussions.map((item) => item.url)).size).toBe(
+      discussions.length,
+   );
+   for (const discussion of discussions) {
+      expect(["accepted", "helpful"]).toContain(discussion.status);
+   }
+};
+
+const checkBadges = (badges: Badge[]) => {
+   expect(new Set(badges.map((badge) => badge.badgeId)).size).toBe(
+      badges.length,
+   );
+   for (const badge of badges) {
+      expect(badge.imageUrl).toMatch(/^\/[\w./-]+\.(svg|png|webp)$/);
+      expect(badge.badgeUrl).toMatch(/^https:\/\//);
+   }
+};
 
 // Every project array in projects.json carries `github`; contributions and
 // discussions do not. Counting structurally keeps this a rule about coverage
@@ -89,23 +145,28 @@ describe("portfolio data invariants", () => {
       }
    });
 
+   // Today's data has no discussions or credentials, so the same checks run
+   // on the count fixtures' samples too, and must fail on a bad list.
    it("keeps discussion and credential identifiers unique", () => {
-      const discussions = getCommunityDiscussions();
-      expect(new Set(discussions.map((item) => item.url)).size).toBe(
-         discussions.length,
-      );
-      for (const discussion of discussions) {
-         expect(["accepted", "helpful"]).toContain(discussion.status);
-      }
+      checkDiscussions(getCommunityDiscussions());
+      checkBadges([...getCertifications(), ...getLearningBadges()]);
 
-      const badges = [...getCertifications(), ...getLearningBadges()];
-      expect(new Set(badges.map((badge) => badge.badgeId)).size).toBe(
-         badges.length,
-      );
-      for (const badge of badges) {
-         expect(badge.imageUrl).toMatch(/^\/[\w./-]+\.(svg|png|webp)$/);
-         expect(badge.badgeUrl).toMatch(/^https:\/\//);
-      }
+      checkDiscussions(SAMPLE_DISCUSSIONS);
+      const sample = countFixture(FIXTURE_DATA, 3).achievements;
+      const sampleBadges = [
+         ...sample.certifications,
+         ...sample.learning_badges,
+      ] as Badge[];
+      expect(sampleBadges.length).toBeGreaterThan(1);
+      checkBadges(sampleBadges);
+
+      expect(() =>
+         checkDiscussions([SAMPLE_DISCUSSIONS[0], SAMPLE_DISCUSSIONS[0]]),
+      ).toThrow();
+      expect(() => checkBadges([sampleBadges[0], sampleBadges[0]])).toThrow();
+      expect(() =>
+         checkBadges([{ ...sampleBadges[0], badgeUrl: "http://x.test" }]),
+      ).toThrow();
    });
 
    it("ships a compilable contact validation pattern", () => {

@@ -82,7 +82,21 @@ it("is the GitHub card alone while no band group has sourced numbers", async () 
 }, 20_000);
 
 it("renders the open source band when merged PRs exist without a combined stars tile", async () => {
-   await renderStats(achievements, projects);
+   // A fixed merged PR, so the test does not hang on today's data.
+   const oneMergedPr = {
+      ...projects,
+      open_source_contributions: [
+         {
+            repo: "[owner/repo]",
+            stars: 12_000,
+            title: "[A merged fix]",
+            url: "https://github.com/owner/repo/pull/1",
+            status: "merged",
+            merged_at: "2026-11-01",
+         },
+      ],
+   } as typeof projects;
+   await renderStats(achievements, oneMergedPr);
    expect(await screen.findByText("Platform stats")).toBeTruthy();
    expect(screen.getByText("Open source")).toBeTruthy();
    expect(screen.getByText("PRs merged upstream")).toBeTruthy();

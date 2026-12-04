@@ -6,7 +6,7 @@ import {
    screen,
    waitFor,
 } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { MotionConfig, motion, type Variants } from "motion/react";
 import useReveal from "@hooks/useReveal";
 
@@ -122,8 +122,13 @@ it("holds the reveal until the element is in view", async () => {
       writable: true,
       value: ControlledObserver,
    });
-   render(<Section />);
-   await new Promise((resolve) => setTimeout(resolve, 50));
-   expect(screen.getByTestId("first").style.opacity).toBe("0");
+   vi.useFakeTimers();
+   try {
+      render(<Section />);
+      act(() => vi.advanceTimersByTime(50));
+      expect(screen.getByTestId("first").style.opacity).toBe("0");
+   } finally {
+      vi.useRealTimers();
+   }
    expect(observed.some(({ elements }) => elements.length > 0)).toBe(true);
 });
