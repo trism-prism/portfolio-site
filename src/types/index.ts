@@ -376,8 +376,9 @@ export interface NewsItem {
 
 /** Editable project content and showcase settings in data/projects.json. */
 export interface ProjectsFile {
-   /** Slug of the featured project pinned above the date-sorted grid; null
-    *  disables it. */
+   /** Slug of the Featured project to spotlight above the grid; it wins over
+    *  the newest Featured project, which is the spotlight when this is null
+    *  or absent (getSpotlightSlug). */
    spotlight?: string | null;
    /** Every project, each with its category; "All" lists them in this order
     *  where dates tie. */

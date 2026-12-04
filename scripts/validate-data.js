@@ -1298,7 +1298,7 @@ if (requireRecord(projects, "projects")) {
    ) {
       fail(
          "projects.spotlight",
-         "must be null or the slug of a featured project",
+         "must be null or the slug of a Featured project (it is the spotlight; null spotlights the newest Featured)",
       );
    }
    for (const slug of Object.keys(projects.demos ?? {})) {
