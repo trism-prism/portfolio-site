@@ -46,12 +46,7 @@
       "copy_email": "Copy {email}",
       "copied": "Copied. Talk soon.",
       "back_to_top": "Back to top ↑",
-      "scenes": {
-         "lantern": {
-            "name": "Lantern",
-            "label": "A hooded spellblade sits on an iron bench under a lantern, a mug in its hands and its sword leaning beside it"
-         }
-      }
+      "scene_label": "A hooded spellblade sits on an iron bench under a lantern, a mug in its hands and its sword leaning beside it"
    },
    "motion": {
       "modes": {

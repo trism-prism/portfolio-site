@@ -845,10 +845,7 @@ const UI_COPY = {
       copy_email: ["email"],
       copied: [],
       back_to_top: [],
-      // One block per footer scene (FOOTER_SCENE_IDS in scenes/types.ts).
-      scenes: {
-         lantern: { name: [], label: [] },
-      },
+      scene_label: [],
    },
    motion: {
       modes: { full: [], reduced: [] },

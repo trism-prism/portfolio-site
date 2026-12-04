@@ -4,8 +4,6 @@ import {
    createSpritePlayer,
    frameAt,
 } from "@components/mascot/spritePlayer";
-import { FOOTER_SCENES } from "@components/layout/Footer/scenes/registry";
-import { FOOTER_SCENE_IDS } from "@components/layout/Footer/scenes/types";
 import sheets from "@assets/mascot/sheets.json";
 import {
    CAST,
@@ -180,13 +178,7 @@ describe("sprite player", () => {
    });
 });
 
-describe("footer scenes", () => {
-   it("has a loader for every scene id", () => {
-      expect(Object.keys(FOOTER_SCENES).sort()).toEqual(
-         [...FOOTER_SCENE_IDS].sort(),
-      );
-   });
-
+describe("footer scene", () => {
    it("ships an idle loop", () => {
       expect(sheets.loops.idle.frames).toBeGreaterThan(1);
    });

@@ -3,7 +3,6 @@ import { Copy, Mail } from "lucide-react";
 import { getUiCopy } from "@data/ui";
 import useCopyFeedback from "@hooks/useCopyFeedback";
 import { fillTemplate } from "@utils/fillTemplate";
-import type { FooterSceneEmailEvents } from "./scenes/types";
 
 const COPY = getUiCopy().footer;
 
@@ -12,7 +11,6 @@ interface CopyEmailProps {
    href: string;
    /** The mail link's name: the contact option's own title ("Email"). */
    mailLabel: string;
-   events: FooterSceneEmailEvents;
 }
 
 /* The footer's email action (spec 6, 10): one primary plate that copies the
@@ -20,7 +18,7 @@ interface CopyEmailProps {
    mail app. The plate keeps its resting width while "Copied. Talk soon."
    shows, so the icons beside it never move. If the clipboard refuses, the
    click opens the mail app instead. */
-const CopyEmail = ({ email, href, mailLabel, events }: CopyEmailProps) => {
+const CopyEmail = ({ email, href, mailLabel }: CopyEmailProps) => {
    const buttonRef = useRef<HTMLButtonElement>(null);
    const [minWidth, setMinWidth] = useState<number>();
    const feedback = useCopyFeedback(2200);
@@ -34,8 +32,7 @@ const CopyEmail = ({ email, href, mailLabel, events }: CopyEmailProps) => {
 
    const onCopy = async () => {
       const result = await feedback.copy(email);
-      if (result === "copied") events.copied?.(true);
-      else globalThis.location.href = href;
+      if (result !== "copied") globalThis.location.href = href;
    };
 
    return (

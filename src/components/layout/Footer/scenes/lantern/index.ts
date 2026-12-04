@@ -71,7 +71,7 @@ const fillOf = (c: string, k: number) => {
    return fill;
 };
 
-export const mount: FooterSceneMount<"lantern"> = (el, ctx) => {
+export const mount: FooterSceneMount = (el, ctx) => {
    let reduced = ctx.reduced;
    let visible = false;
    let dead = false;

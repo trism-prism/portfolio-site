@@ -627,12 +627,6 @@ interface SettingsItemCopy {
    detail: string;
 }
 
-/** data/ui.json `footer.scenes`: what each footer scene says. `name` names
- *  it; `label` describes the picture to a screen reader. */
-export interface FooterScenesCopy {
-   lantern: { name: string; label: string };
-}
-
 /** data/ui.json: copy for the parts of the page that are not a content
  *  section (nav, hero actions, footer, modals, palette, error states).
  *  Templates take the `{name}` placeholders validate-data.js lists. */
@@ -691,8 +685,8 @@ export interface UiCopy {
       copied: string;
       back_to_top: string;
       /** The scene switcher: its group label, the two arrows and one dot. */
-      /** One block per footer scene; the keys match FOOTER_SCENE_IDS. */
-      scenes: FooterScenesCopy;
+      /** The footer scene described to a screen reader. */
+      scene_label: string;
    };
    motion: {
       modes: { full: string; reduced: string };

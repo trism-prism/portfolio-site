@@ -1,7 +1,6 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
-import { LOADING, type LoadState } from "@/types/loadState";
 import { getContactOptions } from "@data/contact";
 import { getName } from "@data/personal";
 import { getUiCopy } from "@data/ui";
@@ -11,11 +10,6 @@ import { playUiChime } from "@utils/cityAmbience";
 import FooterStage from "./FooterStage";
 import FooterSocial from "./FooterSocial";
 import CopyEmail from "./CopyEmail";
-import {
-   FOOTER_SCENE_IDS,
-   type FooterSceneEmailEvents,
-   type FooterSceneId,
-} from "./scenes/types";
 import "./footer.css";
 import MotionPreferenceControl from "@components/ui/MotionPreferenceControl";
 import useSectionNavigation from "@hooks/useSectionNavigation";
@@ -24,8 +18,6 @@ const COPY = getUiCopy().footer;
 const COLOPHON = COPY.colophon;
 const COLOPHON_ID = "footer-colophon";
 const CURRENT_YEAR = new Date().getFullYear();
-// The lantern alone (round 21): the other scenes and the switcher are gone.
-const SCENE: FooterSceneId = FOOTER_SCENE_IDS[0];
 
 const KONAMI: string[] = [
    "ArrowUp",
@@ -58,24 +50,12 @@ const Footer = () => {
    // Opened by the Konami code: focus goes to the card, so it is announced
    // and Escape reaches it (the sigil keeps focus when it opens the card).
    const focusCardRef = useRef(false);
-   const [load, setLoad] = useState<LoadState<FooterSceneId>>(LOADING);
    const bodyRef = useRef<HTMLDivElement>(null);
-   const emailRef = useRef<HTMLDivElement>(null);
-   const underlineRef = useRef<HTMLSpanElement>(null);
-   const sceneEmailRef = useRef<FooterSceneEmailEvents | undefined>(undefined);
    usePauseOffscreen(bodyRef, SECTION_MARGIN);
    const { navigateToSection } = useSectionNavigation();
    const name = getName();
    const emailOption = getContactOptions().find((option) =>
       option.link.startsWith("mailto:"),
-   );
-
-   // The controls report to whichever scene is on stage at the time.
-   const emailEvents = useMemo<FooterSceneEmailEvents>(
-      () => ({
-         copied: (quick) => sceneEmailRef.current?.copied?.(quick),
-      }),
-      [],
    );
 
    // Matches the last ten keys rather than stepping an index, so a near miss
@@ -127,38 +107,17 @@ const Footer = () => {
    return (
       <footer
          // On the Lantern layer (D-29, round 21): lantern.css styles the
-         // switcher, the end line, the email control and the legal lines
-         // under .lh-footer.
+         // end line, the email control and the legal lines under .lh-footer.
          className="footer lh-footer"
-         data-footer-scene={SCENE}
-         data-scene-ready={
-            load.status === "ready" && load.data === SCENE ? "" : undefined
-         }
       >
-         <FooterStage
-            scene={SCENE}
-            onLoad={setLoad}
-            emailRef={emailRef}
-            underlineRef={underlineRef}
-            sceneEmailRef={sceneEmailRef}
-         />
+         <FooterStage />
          <div ref={bodyRef} className="footer-body">
-            {/* AccentText's markup, plus the accent word's hand-drawn
-                underline that a scene's landing draws (FooterStage). */}
+            {/* AccentText's markup. */}
             <p className="display-heading footer-end-line">
                {segments(COPY.end_line).map(({ at, text, accent }) =>
                   accent ? (
                      <em key={at} className="accent-serif footer-accent">
                         {text}
-                        <span
-                           ref={underlineRef}
-                           className="footer-uline"
-                           aria-hidden="true"
-                        >
-                           <svg viewBox="0 0 100 12" preserveAspectRatio="none">
-                              <path d="M2 8.5C20 5 40 9.5 60 6.5S88 5.2 98 7.5" />
-                           </svg>
-                        </span>
                      </em>
                   ) : (
                      <span key={at}>{text}</span>
@@ -167,12 +126,11 @@ const Footer = () => {
             </p>
             <div className="footer-actions">
                {emailOption && (
-                  <div ref={emailRef} className="footer-email">
+                  <div className="footer-email">
                      <CopyEmail
                         email={emailOption.value}
                         href={emailOption.link}
                         mailLabel={emailOption.title}
-                        events={emailEvents}
                      />
                   </div>
                )}

@@ -31,8 +31,7 @@
    inset: 0;
 }
 
-/* The layer coming in or going out (also inert): hits fall through to the
-   one showing. */
+/* Held hidden until the scene is ready (also inert): no hits. */
 .footer-scene[aria-hidden="true"] {
    pointer-events: none;
 }
@@ -52,41 +51,6 @@
    font-size: 21px;
    line-height: 1.12;
    text-wrap: balance;
-}
-
-/* The accent word's hand-drawn underline: hidden until a scene's landing
-   draws it (FooterStage.tsx animates the clip, data-shown holds it). */
-.footer-accent {
-   position: relative;
-}
-
-.footer-uline {
-   position: absolute;
-   left: -3%;
-   right: -5%;
-   bottom: -0.16em;
-   height: 0.3em;
-   clip-path: inset(0 100% 0 0);
-   pointer-events: none;
-}
-
-.footer-uline[data-shown] {
-   clip-path: inset(0 0 0 0);
-}
-
-.footer-uline svg {
-   display: block;
-   width: 100%;
-   height: 100%;
-   overflow: visible;
-}
-
-.footer-uline path {
-   fill: none;
-   stroke: var(--color-accent-blue-light);
-   stroke-width: 3px;
-   stroke-linecap: round;
-   vector-effect: non-scaling-stroke;
 }
 
 .footer-actions {
