@@ -1,8 +1,7 @@
 import { PRESENT_SECTIONS } from "virtual:section-presence";
 import { getSectionCopy } from "@data/copyShell";
 
-/* Page order. News sits near the end: the hero's LATEST line already
-   surfaces the newest item at the top, so the full feed comes after the work.
+/* Page order. News sits near the end, after the work.
    Each id's copy, its nav label included, lives in data/sections.json;
    validate-data.js reads the ids below and fails on any without a nav label,
    a title and a subtitle there. */

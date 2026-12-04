@@ -84,7 +84,7 @@ const ServiceAnimation = ({
             {
                transform: `scale(${scale})`,
                transformOrigin: "center",
-               // canvasKit's LABEL_SIZE: labels stay 8 px at any scale
+               // canvasKit's LABEL_SIZE: labels stay ART_LABEL_PX at any scale
                "--art-label": `${ART_LABEL_PX / scale}px`,
             } as CSSProperties
          }

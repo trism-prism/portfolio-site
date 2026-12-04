@@ -1,5 +1,5 @@
-/* Recovers a tab that outlived a deploy. GitHub Pages swaps the hashed assets
-   on every deploy, so an old page points its lazy imports at chunk files that
+/* Recovers a tab that outlived a deploy. Each deploy (Vercel) swaps the
+   hashed assets, so an old page points its lazy imports at chunk files that
    are gone, and Vite reports that as vite:preloadError. Reload once to pick up
    the new build. The sessionStorage flag makes the retry one-shot: a chunk
    that still fails after the reload throws as usual and lands on its local

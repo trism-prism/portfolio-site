@@ -93,12 +93,6 @@ interface ContributionCalendarProps {
    username: string;
 }
 
-/** A year of GitHub contributions as a 53-week heatmap. Cells fill the width
- *  and never drop below a tappable minimum; where a year doesn't fit (tablet
- *  widths) the heatmap shows the newest weeks that do, since the site never
- *  scrolls sideways (S-6). On phones it is four number tiles instead, no
- *  chart (round 18, B). Data loads live; on any failure the heatmap stays out
- *  of the card. */
 /* A count with a word after it ("1 day") sets the word at half size, as the
    headline counters do ("11 days", AnimatedCounter); other values ("Nov
    2026") stay as written (E3, prelaunch review). */
@@ -115,6 +109,12 @@ const TileValue = ({ value }: { value: string }) => {
    );
 };
 
+/** A year of GitHub contributions as a 53-week heatmap. Cells fill the width
+ *  and never drop below a tappable minimum; where a year doesn't fit (tablet
+ *  widths) the heatmap shows the newest weeks that do, since the site never
+ *  scrolls sideways (S-6). On phones it is four number tiles instead, no
+ *  chart (round 18, B). Data loads live; on any failure the heatmap stays out
+ *  of the card. */
 const ContributionCalendar = ({
    username,
 }: Readonly<ContributionCalendarProps>) => {

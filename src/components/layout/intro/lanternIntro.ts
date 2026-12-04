@@ -17,7 +17,8 @@
    dithered edge widens with it (EDGE of its radius), so it reads as light
    falling off, not as a circular wipe.
 
-   The timeline is a pure function (introAt), so it can be tested. */
+   The timeline is a pure function of the clock (introAt), so any moment
+   can be drawn on its own. */
 
 import { IRON, type GlassFlash } from "@components/lantern/lanternArt";
 import { frameAt } from "@components/mascot/spritePlayer";

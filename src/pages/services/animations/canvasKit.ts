@@ -28,10 +28,11 @@ export const CHROME_LINE = "rgba(255,255,255,0.16)";
 export const CHROME_HAIR = "rgba(255,255,255,0.22)";
 export const CHROME_GHOST = "rgba(255,255,255,0.32)";
 
-/* Labels render at the project covers' 8 px (kit `label`) on every screen.
+/* Labels render at the project covers' 9 px (kit `label`) on every screen.
    The canvas is scaled as a whole, so ServiceAnimation sets --art-label to
-   8 px divided by that scale; tracking is in em so it follows the size. */
-export const LABEL_SIZE = "var(--art-label, 6px)";
+   ART_LABEL_PX divided by that scale; tracking is in em so it follows the
+   size. Unscaled, the fallback is the same 9 px. */
+export const LABEL_SIZE = "var(--art-label, 9px)";
 export const LABEL_TRACK = "0.06em";
 
 /* Absolute px box; border-box so a bordered panel keeps its footprint. */

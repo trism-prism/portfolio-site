@@ -338,12 +338,14 @@ export interface Project {
 
 export interface OpenSourceContribution {
    repo: string;
-   /** Upstream repo star count at last sync -- drives the "stars reached" stat. */
+   /** Upstream repo star count at last sync: the "Projects contributed to"
+    *  tile counts the 10k+ repos from it ({big}). */
    stars: number;
    title: string;
    url: string;
    status: "merged" | "open" | "closed";
-   /** ISO date the PR merged -- drives the hero LATEST line. Absent on commit credits. */
+   /** ISO date the PR merged: dates its News item (sync-live-data) and its
+    *  llms.txt line. Absent on commit credits. */
    merged_at?: string;
    note?: string;
 }

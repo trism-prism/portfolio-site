@@ -48,9 +48,9 @@
    Must stay inside the base layer. Unlayered CSS beats every cascade layer, so
    an unlayered universal padding reset silently nullified all Tailwind padding
    and margin utilities, which sit in the utilities layer. Tailwind preflight
-   does the same reset inside the base layer; this mirrors it.
-   NOTE: keep apostrophes, backticks and braces out of comments in this file --
-   the Tailwind v4 CSS parser trips on them (Unterminated string). */
+   does the same reset inside the base layer; this mirrors it. (The old
+   rule against apostrophes, backticks and braces in comments here no longer
+   holds: Tailwind 4.3 and the Vite 8 build take them, checked 2026-12-03.) */
 @layer base {
    *,
    *::before,
