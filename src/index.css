@@ -748,13 +748,28 @@ html[data-mascot-leaving] [data-mascot-seat] {
    Holds the footer height (Footer/footer.css, measured at 375 and 1024 px)
    until its lazy chunk arrives, so a deep link to the last section lands
    where it will stay. */
+/* The footer's resting height, measured 2026-12-03 with the cloister sigil
+   (final review M12): 624 px under 340 px wide, 568 to 559, 512 from 560,
+   565 from 768. Re-measure when the footer changes. */
 .footer-placeholder {
-   min-height: 612px;
+   min-height: 568px;
+}
+
+@media (max-width: 339px) {
+   .footer-placeholder {
+      min-height: 624px;
+   }
+}
+
+@media (min-width: 560px) {
+   .footer-placeholder {
+      min-height: 512px;
+   }
 }
 
 @media (min-width: 768px) {
    .footer-placeholder {
-      min-height: 525px;
+      min-height: 565px;
    }
 }
 

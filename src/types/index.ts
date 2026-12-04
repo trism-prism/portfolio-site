@@ -671,6 +671,16 @@ export interface UiCopy {
    footer: {
       copyright: string;
       easter_egg: string;
+      /** The "Behind the Walls" card the footer's sigil (or the Konami
+       *  code) opens. */
+      colophon: {
+         title: string;
+         notes: string;
+         dismiss: string;
+         /** The sigil button's accessible name, and its tooltip. */
+         sigil: string;
+         sigil_title: string;
+      };
       /** May mark ONE word as *accent*, like a section title. */
       end_line: string;
       copy_email: string;

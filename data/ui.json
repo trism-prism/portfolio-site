@@ -38,6 +38,13 @@
    "footer": {
       "copyright": "© {year} {name}. All rights reserved.",
       "easter_egg": "You found the secret! Thanks for exploring.",
+      "colophon": {
+         "title": "Behind the Walls",
+         "notes": "Custom 2D pixel masonry, animated SVG diagrams, Web Audio rain resonance, and custom character sheets running on React 19.",
+         "dismiss": "Dismiss",
+         "sigil": "Inspect carved cloister stone",
+         "sigil_title": "Carved cloister stone"
+      },
       "end_line": "You've reached the bottom.",
       "copy_email": "Copy {email}",
       "copied": "Copied. Talk soon.",

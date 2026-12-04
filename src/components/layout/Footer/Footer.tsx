@@ -21,6 +21,8 @@ import MotionPreferenceControl from "@components/ui/MotionPreferenceControl";
 import useSectionNavigation from "@hooks/useSectionNavigation";
 
 const COPY = getUiCopy().footer;
+const COLOPHON = COPY.colophon;
+const COLOPHON_ID = "footer-colophon";
 const CURRENT_YEAR = new Date().getFullYear();
 // The lantern alone (round 21): the other scenes and the switcher are gone.
 const SCENE: FooterSceneId = FOOTER_SCENE_IDS[0];
@@ -41,10 +43,21 @@ const KONAMI_CODE = KONAMI.join(" ");
 // Pressed on their own for a capital B or A; they are not part of the code.
 const MODIFIER_KEYS = new Set(["shift", "capslock"]);
 
+/** Typing in a field never spells the code. */
+const isTyping = (target: EventTarget | null) =>
+   target instanceof HTMLElement &&
+   (target.isContentEditable ||
+      /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+
 /* The end of the page: the lantern scene, the end line, the email control
    with the social icons, and the legal lines. */
 const Footer = () => {
    const [easterEgg, setEasterEgg] = useState(false);
+   const sigilRef = useRef<HTMLButtonElement>(null);
+   const cardRef = useRef<HTMLDivElement>(null);
+   // Opened by the Konami code: focus goes to the card, so it is announced
+   // and Escape reaches it (the sigil keeps focus when it opens the card).
+   const focusCardRef = useRef(false);
    const [load, setLoad] = useState<LoadState<FooterSceneId>>(LOADING);
    const bodyRef = useRef<HTMLDivElement>(null);
    const emailRef = useRef<HTMLDivElement>(null);
@@ -72,9 +85,11 @@ const Footer = () => {
       const handleKey = (e: KeyboardEvent) => {
          // Autofill dispatches keydown without a key.
          const key = e.key?.toLowerCase();
-         if (!key || MODIFIER_KEYS.has(key)) return;
+         if (!key || MODIFIER_KEYS.has(key) || e.repeat || isTyping(e.target))
+            return;
          recent = [...recent, key].slice(-KONAMI.length);
          if (recent.join(" ") === KONAMI_CODE) {
+            focusCardRef.current = true;
             setEasterEgg(true);
             playUiChime("discover");
             recent = [];
@@ -83,6 +98,31 @@ const Footer = () => {
       globalThis.addEventListener("keydown", handleKey);
       return () => globalThis.removeEventListener("keydown", handleKey);
    }, []);
+
+   useEffect(() => {
+      if (!easterEgg || !focusCardRef.current) return;
+      focusCardRef.current = false;
+      cardRef.current?.focus({ preventScroll: true });
+   }, [easterEgg]);
+
+   const closeColophon = () => {
+      setEasterEgg(false);
+      sigilRef.current?.focus({ preventScroll: true });
+   };
+
+   // Escape closes the card from the card or its sigil.
+   useEffect(() => {
+      if (!easterEgg) return;
+      const onKey = (e: KeyboardEvent) => {
+         if (e.key !== "Escape") return;
+         const at = document.activeElement;
+         if (at !== sigilRef.current && !cardRef.current?.contains(at)) return;
+         setEasterEgg(false);
+         sigilRef.current?.focus({ preventScroll: true });
+      };
+      globalThis.addEventListener("keydown", onKey);
+      return () => globalThis.removeEventListener("keydown", onKey);
+   }, [easterEgg]);
 
    return (
       <footer
@@ -141,27 +181,26 @@ const Footer = () => {
 
             {easterEgg && (
                <motion.div
+                  ref={cardRef}
+                  id={COLOPHON_ID}
+                  tabIndex={-1}
                   className="lh-plate footer-cloister-card"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   role="region"
-                  aria-label="Behind the walls"
+                  aria-label={COLOPHON.title}
                >
                   <span className="footer-cloister-eyebrow">
-                     Behind the Walls
+                     {COLOPHON.title}
                   </span>
                   <p className="footer-cloister-lead">{COPY.easter_egg}</p>
-                  <p className="footer-cloister-notes">
-                     Custom 2D pixel masonry, animated SVG diagrams, Web Audio
-                     rain resonance, and custom character sheets running on
-                     React 19.
-                  </p>
+                  <p className="footer-cloister-notes">{COLOPHON.notes}</p>
                   <button
                      type="button"
                      className="lh-card-link footer-cloister-close"
-                     onClick={() => setEasterEgg(false)}
+                     onClick={closeColophon}
                   >
-                     Dismiss
+                     {COLOPHON.dismiss}
                   </button>
                </motion.div>
             )}
@@ -171,16 +210,17 @@ const Footer = () => {
                   {fillTemplate(COPY.copyright, { year: CURRENT_YEAR, name })}
                </p>
                <button
+                  ref={sigilRef}
                   type="button"
                   className="footer-cloister-sigil"
                   aria-expanded={easterEgg}
-                  aria-label="Inspect carved cloister stone"
-                  title="Carved cloister stone"
+                  aria-controls={easterEgg ? COLOPHON_ID : undefined}
+                  aria-label={COLOPHON.sigil}
+                  title={COLOPHON.sigil_title}
                   onClick={() => {
-                     setEasterEgg((open) => {
-                        if (!open) playUiChime("discover");
-                        return !open;
-                     });
+                     const opening = !easterEgg;
+                     setEasterEgg(opening);
+                     if (opening) playUiChime("discover");
                   }}
                >
                   <span aria-hidden="true" className="footer-cloister-glyph" />

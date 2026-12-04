@@ -185,6 +185,7 @@
 }
 
 .footer-cloister-sigil {
+   position: relative;
    display: inline-flex;
    align-items: center;
    justify-content: center;
@@ -201,10 +202,23 @@
    vertical-align: middle;
 }
 
-.footer-cloister-sigil:hover,
+/* A 24 px target (WCAG 2.5.8) around the 22 px stone, without moving it. */
+.footer-cloister-sigil::before {
+   content: "";
+   position: absolute;
+   inset: -2px;
+}
+
 .footer-cloister-sigil[aria-expanded="true"] {
    opacity: 1;
-   border-color: var(--lh-lilac-line);
+   border-color: color-mix(in srgb, var(--lh-lilac) 45%, transparent);
+}
+
+@media (hover: hover) {
+   .footer-cloister-sigil:hover {
+      opacity: 1;
+      border-color: color-mix(in srgb, var(--lh-lilac) 45%, transparent);
+   }
 }
 
 .footer-cloister-sigil:focus-visible {
@@ -220,6 +234,7 @@
 }
 
 .footer-cloister-card {
+   outline: none;
    display: flex;
    flex-direction: column;
    align-items: center;

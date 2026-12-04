@@ -830,6 +830,13 @@ const UI_COPY = {
    footer: {
       copyright: ["year", "name"],
       easter_egg: [],
+      colophon: {
+         title: [],
+         notes: [],
+         dismiss: [],
+         sigil: [],
+         sigil_title: [],
+      },
       end_line: [],
       copy_email: ["email"],
       copied: [],
