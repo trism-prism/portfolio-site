@@ -34,3 +34,8 @@ export const LANTERN = {
    lang5: "#e8a84c",
    lang6: "#7bc88f",
 } as const;
+
+/** The layer's accent where a component takes an accentColor (the
+    Experience, Education and project details): the light's lilac, not the
+    category (C-2). A token, so it follows styles/lantern.css. */
+export const LAYER_ACCENT = "var(--lh-lilac)";

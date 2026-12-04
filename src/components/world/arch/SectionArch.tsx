@@ -73,11 +73,14 @@ const perchOf = (
    if (!isPerch(id)) return null;
    const sheet = PLACE_SHEETS[id];
    const lean = LEANS.has(id);
+   // The pieces are painted once each; perchOf runs for every cap and
+   // every neighbour's piers.
+   const benchKind = BENCH[kind] ?? "bridge";
    const bench = BENCH_HOSTS.has(id)
-      ? paintBench(BENCH[kind] ?? "bridge")
+      ? once(`bench:${benchKind}`, () => paintBench(benchKind))
       : null;
-   const forge = id === "projects" ? paintForge() : null;
-   const pinnacle = lean ? paintPinnacle() : null;
+   const forge = id === "projects" ? once("forge", paintForge) : null;
+   const pinnacle = lean ? once("pinnacle", paintPinnacle) : null;
    const rightPiece = bench ?? forge;
    const spriteRight = sheet.frameWidth - sheet.anchor.x + (lean ? 24 : 0);
    const pieceRight = rightPiece ? rightPiece.art.w - rightPiece.x : 0;

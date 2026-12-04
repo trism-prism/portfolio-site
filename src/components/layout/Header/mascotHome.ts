@@ -14,6 +14,7 @@
 
 import { heroWall } from "@components/world/crystalPlatform";
 import sheets from "@assets/mascot/sheets.json";
+import { hash2 } from "@utils/noise";
 
 /** The size aimed for, in CSS px per art px. */
 const MASCOT_ART = 1;
@@ -258,12 +259,6 @@ export const routineAt = (ms: number): RoutineFrame => {
       frame: Math.floor((t * SEAT.fps) / 1000) % SEAT.frames,
       fx: { kind: "none", t: 0 },
    };
-};
-
-/** A small seeded hash, 0 to 1. */
-export const hash2 = (x: number, y: number) => {
-   const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-   return v - Math.floor(v);
 };
 
 /**

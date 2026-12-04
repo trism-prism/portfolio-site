@@ -4,6 +4,7 @@ import Disclosure from "@components/ui/Disclosure";
 import { EntryBullets } from "@components/ui/EntryDetails";
 import { getSectionCopy } from "@data/sections";
 import { fillTemplate } from "@utils/fillTemplate";
+import { LAYER_ACCENT } from "@/constants/lantern";
 
 const COPY = getSectionCopy("education").extras;
 
@@ -12,8 +13,6 @@ interface ExpandableExtrasProps {
    accentColor?: string;
    defaultOpen?: boolean;
 }
-
-const LAYER_ACCENT = "var(--lh-lilac)";
 
 /** A degree's achievements in a native disclosure, collapsed by default. On
     the Lantern layer (D-29): the stone toggle edged in violet, as Experience. */

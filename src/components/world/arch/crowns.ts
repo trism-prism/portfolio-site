@@ -10,12 +10,12 @@ import {
    archW,
    clearPx,
    lancetIn,
-   rng,
    set,
    type Px,
    type RGB,
    type Silhouette,
 } from "./kit";
+import { rng } from "@utils/noise";
 
 type CrownType =
    | "spire"

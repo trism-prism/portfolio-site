@@ -9,6 +9,7 @@ import type { EngagementSceneKey, ExperienceProject } from "@/types";
 import { getSectionCopy } from "@data/sections";
 import ProjectSourceLink from "./ProjectSourceLink";
 import EngagementScene from "./scenes/EngagementScene";
+import { LAYER_ACCENT } from "@/constants/lantern";
 
 interface ModalProjectCardProps {
    project: ExperienceProject;
@@ -16,8 +17,6 @@ interface ModalProjectCardProps {
    scene?: EngagementSceneKey;
    index: number;
 }
-
-const LAYER_ACCENT = "var(--lh-lilac)";
 
 // 16:9 on phones; capped at 240 px (spec 6.02), so Problem and What I built
 // show above the fold at 1280 x 720.

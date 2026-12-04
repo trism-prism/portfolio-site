@@ -7,6 +7,8 @@
    descends (a scroll-driven opacity in lantern.css). Off in Reduced. Pure
    but for the canvas the tiles are drawn on, and deterministic. */
 
+import { rng } from "@utils/noise";
+
 interface Sheet {
    w: number;
    h: number;
@@ -43,11 +45,7 @@ export const rainTile = (sheet: Sheet, seed: number) => {
    c.height = sheet.h;
    const ctx = c.getContext("2d");
    if (!ctx) return "";
-   let s = seed;
-   const rnd = () => {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-   };
+   const rnd = rng(seed);
    ctx.fillStyle = sheet.colour;
    for (let i = 0; i < sheet.drops; i++) {
       const x = Math.floor(rnd() * sheet.w);

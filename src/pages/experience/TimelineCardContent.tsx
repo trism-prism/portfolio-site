@@ -9,6 +9,7 @@ import { getSectionCopy } from "@data/sections";
 import { fillTemplate } from "@utils/fillTemplate";
 import { SCENE_TINT } from "./scenes/sceneRegistry";
 import TimelineCardScene from "./TimelineCardScene";
+import { LAYER_ACCENT } from "@/constants/lantern";
 
 const COPY = getSectionCopy("experience");
 
@@ -17,8 +18,6 @@ interface TimelineCardContentProps {
    isMobile: boolean;
    onClick?: () => void;
 }
-
-const LAYER_ACCENT = "var(--lh-lilac)";
 
 /**
  * One role or position on the Experience timeline: the role's scene in the

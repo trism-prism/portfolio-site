@@ -1,7 +1,6 @@
-import { memo, useRef, type CSSProperties, type Ref } from "react";
+import { memo, type CSSProperties, type Ref } from "react";
 import {
    motion,
-   useComposedRefs,
    type TargetAndTransition,
    type Transition,
 } from "motion/react";
@@ -13,7 +12,6 @@ import { getUiCopy } from "@data/ui";
 import { VIEWPORT_MARGIN } from "@utils/animations";
 import { fillTemplate } from "@utils/fillTemplate";
 import { hasProjectUrl } from "@utils/projectMetadata";
-import usePauseOffscreen from "@hooks/usePauseOffscreen";
 import {
    getCategoryColors,
    type ProjectWithCategory,
@@ -78,11 +76,8 @@ const ProjectCard = ({
    onOpen,
    ref,
 }: ProjectCardProps) => {
-   // The card keeps the ref popLayout hands it and also watches its own
-   // visibility, so its cover's loop stops while the card is off screen.
-   const rootRef = useRef<HTMLDivElement>(null);
-   const composedRef = useComposedRefs(rootRef, ref);
-   usePauseOffscreen(rootRef);
+   // Its cover pauses its own loops off screen (ProjectCover), so the card
+   // only passes on the ref popLayout hands it.
    const hasGithub = hasProjectUrl(data.github);
    const hasLive = hasProjectUrl(data.live);
    const colors = getCategoryColors(data.category);
@@ -106,7 +101,7 @@ const ProjectCard = ({
 
    return (
       <motion.div
-         ref={composedRef}
+         ref={ref}
          className={`lh-plate lh-project lh-lift${spotlight ? " project-card--spotlight" : ""}`}
          data-span={span}
          style={

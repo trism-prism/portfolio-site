@@ -3,7 +3,8 @@
    rising prismatic motes, and settles back from the hood down, with a dithered
    prismatic outline at both ends. Pure: it paints RGBA into a stage buffer. */
 
-import { dissolveAt, hash2 } from "@components/layout/Header/mascotHome";
+import { dissolveAt } from "@components/layout/Header/mascotHome";
+import { hash2 } from "@utils/noise";
 
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export const bayer = (x: number, y: number) =>

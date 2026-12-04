@@ -69,13 +69,6 @@ export const mix = (a: RGB, b: RGB, t: number): RGB => [
    Math.round(a[2] + (b[2] - a[2]) * t),
 ];
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-export const rng = (seed: number) => {
-   let s = seed;
-   return () => {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-   };
-};
 const hx = (h: string): RGB => hex(h) as unknown as RGB;
 
 /* ---- stone at a depth ---- */

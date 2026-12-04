@@ -7,8 +7,7 @@ import useBreakpoint from "@hooks/useBreakpoint";
 import PageSection from "@components/layout/PageSection";
 import TimelineSpine from "@components/ui/TimelineSpine";
 import EducationCardContent from "./EducationCardContent";
-
-const LAYER_ACCENT = "var(--lh-lilac)";
+import { LAYER_ACCENT } from "@/constants/lantern";
 
 const Education = () => {
    const education = getEducation();

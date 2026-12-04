@@ -12,6 +12,7 @@ import { hasProjectUrl } from "@utils/projectMetadata";
 import { DURATION, EASING } from "@/constants/theme";
 import type { CategoryColors, ProjectWithCategory } from "./projectConstants";
 import { getProjectDemo } from "./demos/demoRegistry";
+import { LAYER_ACCENT } from "@/constants/lantern";
 
 const { demo: DEMO_COPY, common: COMMON_COPY } = getUiCopy();
 
@@ -27,9 +28,6 @@ const fadeInUpProps = (delay: number) => ({
    animate: { opacity: 1, y: 0 },
    transition: { delay, duration: DURATION.default, ease: EASING.cinematic },
 });
-
-// The brief's accent on the layer: the light, not the category (C-2).
-const LAYER_ACCENT = "var(--lh-lilac)";
 
 interface ModalLinkProps {
    href: string;

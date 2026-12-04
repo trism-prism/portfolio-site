@@ -25,6 +25,7 @@ import { CAST, IDLE } from "@components/layout/Header/mascotHome";
 import type { LanternLook, LockupHandle } from "@utils/lockupBridge";
 import type { MascotHandle, MascotPose } from "@utils/heroMascotBridge";
 import { towerW } from "@components/world/arch/world";
+import { hash2 } from "@utils/noise";
 
 const INTRO_ART = 2;
 
@@ -213,12 +214,6 @@ const BLADE_HALF = 4; // art px, at its widest
 const CHARGE_MOTES = 24;
 const SHARDS = 18;
 
-/** A small seeded hash, so every particle is a pure function of the clock (seekable). */
-const hash = (i: number, k: number) => {
-   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
-   return v - Math.floor(v);
-};
-
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const bayer = (x: number, y: number) =>
    (B4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
@@ -294,10 +289,7 @@ export const createLanternIntro = (
       patterns = [0.25, 0.5, 0.75].map((t) => ditherPattern(ctx, t));
       const count = Math.round((aw * ah) / RAIN_AREA);
       drops = Array.from({ length: count }, (_, i) => {
-         const n = (k: number) => {
-            const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
-            return s - Math.floor(s);
-         };
+         const n = (k: number) => hash2(i, k);
          return {
             x: Math.floor(n(1) * aw),
             y0: n(2) * ah,
@@ -541,13 +533,13 @@ export const createLanternIntro = (
             ring(c.x, c.y, 3 + r0 * (1 - k * k), col, 0.35 + 0.6 * k);
          }
          for (let i = 0; i < CHARGE_MOTES; i++) {
-            const start = hash(i, 1) * 0.62;
+            const start = hash2(i, 1) * 0.62;
             const k = (t - start) / 0.36;
             if (k < 0 || k >= 1) continue;
-            const r0 = 22 + hash(i, 3) * 22;
+            const r0 = 22 + hash2(i, 3) * 22;
             for (const lag of [0, 0.06]) {
                const kk = Math.max(0, k - lag);
-               const ang = hash(i, 2) * Math.PI * 2 + kk * 3;
+               const ang = hash2(i, 2) * Math.PI * 2 + kk * 3;
                const rad = r0 * (1 - kk) * (1 - kk);
                px(
                   c.x + Math.cos(ang) * rad,
@@ -594,11 +586,11 @@ export const createLanternIntro = (
          }
          // sparkles shed off the line, drifting and falling
          for (let i = 0; i < 14; i++) {
-            const born = hash(i, 4) * sp.t;
+            const born = hash2(i, 4) * sp.t;
             const age = (sp.t - born) * 3;
             if (age > 1) continue;
             const o = line(born);
-            const side = hash(i, 5) < 0.5 ? -1 : 1;
+            const side = hash2(i, 5) < 0.5 ? -1 : 1;
             px(
                o.x - ux * BLADE_LEN - uy * side * age * 7,
                o.y - uy * BLADE_LEN + ux * side * age * 7 + age * 3,
@@ -646,8 +638,8 @@ export const createLanternIntro = (
             );
          // ...and shards of the blade, thrown out and falling.
          for (let i = 0; i < SHARDS; i++) {
-            const ang = (i / SHARDS) * Math.PI * 2 + hash(i, 6) * 0.5;
-            const v = 55 + hash(i, 7) * 70;
+            const ang = (i / SHARDS) * Math.PI * 2 + hash2(i, 6) * 0.5;
+            const v = 55 + hash2(i, 7) * 70;
             const sx = Math.round(a.x + Math.cos(ang) * v * T);
             const sy = Math.round(a.y + Math.sin(ang) * v * T + 60 * T * T);
             if (bayer(sx, sy) >= 1.15 - t) continue;
