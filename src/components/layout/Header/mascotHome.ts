@@ -37,12 +37,6 @@ export const IDLE = {
    fps: sheets.loops.idle.fps,
    feet: sheets.loops.idle.feet, // the last opaque row of the idle frames
 };
-export const IDLE_WIND = {
-   w: sheets.frameWidth,
-   h: sheets.frameHeight,
-   frames: sheets.loops["idle-wind"].frames,
-   fps: sheets.loops["idle-wind"].fps,
-};
 /** The clips on the cast frame: every one holds the idle frame at idleAt. */
 export const CAST = sheets.loops.cast;
 export const WAVE = sheets.loops.wave;

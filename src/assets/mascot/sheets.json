@@ -7,11 +7,6 @@
          "fps": 6,
          "feet": 114
       },
-      "idle-wind": {
-         "frames": 5,
-         "fps": 7,
-         "feet": 114
-      },
       "cast": {
          "frames": 8,
          "fps": 16,
