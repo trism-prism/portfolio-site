@@ -12,21 +12,34 @@ const FOCUSABLE_SELECTOR = [
 /**
  * Trap Tab / Shift-Tab focus inside a container while `active` is true,
  * and restore focus to the previously-focused element when deactivated.
+ * If that element has left the page by then (a menu item whose menu
+ * closed), focus goes to `fallback()` instead of the body.
  * Pair with `role="dialog"` + `aria-modal="true"` for WCAG-compliant modals.
  */
 const useFocusTrap = <T extends HTMLElement>(
    active: boolean,
+   fallback?: () => HTMLElement | null,
 ): RefObject<T | null> => {
    const containerRef = useRef<T>(null);
    const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+   const fallbackRef = useRef(fallback);
+   // Counts activations, so a restore queued by a cleanup that is followed
+   // at once by a new activation (StrictMode's rehearsal) stands down.
+   const armedRef = useRef({ count: 0 });
+   useEffect(() => {
+      fallbackRef.current = fallback;
+   });
 
    useEffect(() => {
       if (!active) return;
       const container = containerRef.current;
       if (!container) return;
 
-      previouslyFocusedRef.current =
-         document.activeElement as HTMLElement | null;
+      const activations = armedRef.current;
+      const armed = ++activations.count;
+      // Already inside (a re-activation): keep the element from before.
+      const at = document.activeElement as HTMLElement | null;
+      if (!container.contains(at)) previouslyFocusedRef.current = at;
 
       const focusables = Array.from(
          container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
@@ -65,7 +78,19 @@ const useFocusTrap = <T extends HTMLElement>(
       document.addEventListener("keydown", onKeyDown);
       return () => {
          document.removeEventListener("keydown", onKeyDown);
-         previouslyFocusedRef.current?.focus?.();
+         // After every cleanup in this commit, so the page behind a window
+         // is no longer inert (holdAppInert) when focus goes back to it.
+         queueMicrotask(() => {
+            if (activations.count !== armed) return;
+            const previous = previouslyFocusedRef.current;
+            const target =
+               previous?.isConnected &&
+               previous !== document.body &&
+               !container.contains(previous)
+                  ? previous
+                  : fallbackRef.current?.();
+            target?.focus?.();
+         });
       };
    }, [active]);
 

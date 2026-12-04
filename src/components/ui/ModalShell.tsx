@@ -17,6 +17,7 @@ import {
 } from "motion/react";
 import { createPortal } from "react-dom";
 import useMotionPreference from "@hooks/useMotionPreference";
+import { holdAppInert } from "@utils/appInert";
 import "./modal-shell.css";
 
 interface ModalShellProps {
@@ -167,6 +168,11 @@ const ModalShell = ({
          el?.removeEventListener("scroll", queue);
          ro?.disconnect();
       };
+   }, [isOpen]);
+
+   useEffect(() => {
+      if (!isOpen) return;
+      return holdAppInert();
    }, [isOpen]);
 
    const handleDragEnd = (_e: unknown, info: PanInfo) => {

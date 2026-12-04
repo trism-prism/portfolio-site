@@ -21,6 +21,19 @@ import type { MotionPreference } from "@hooks/motionPreferenceContext";
 
 const UI = getUiCopy();
 const COPY = UI.settings;
+
+/** The control that opened the menu holding `el`: the one whose
+ *  aria-controls names an ancestor (the gear, or the phone menu button). */
+const openerOf = (el: HTMLElement) => {
+   for (let at = el.parentElement; at; at = at.parentElement) {
+      if (!at.id) continue;
+      const opener = document.querySelector<HTMLElement>(
+         `[aria-controls="${at.id}"]`,
+      );
+      if (opener) return opener;
+   }
+   return null;
+};
 const MODES: MotionPreference[] = ["full", "reduced"];
 const WATCHES: WatchMode[] = ["downpour", "twilight"];
 const AMBIENCES: AmbienceMode[] = ["off", "on"];
@@ -202,9 +215,10 @@ export const SettingsItems = ({
                type="button"
                className="nav-more-item"
                aria-haspopup="dialog"
-               onClick={() => {
+               onClick={(e) => {
+                  const from = openerOf(e.currentTarget);
                   onDone?.();
-                  setLicensesOpen(true);
+                  setLicensesOpen(true, from);
                }}
             >
                <span className="nav-more-item__label">
