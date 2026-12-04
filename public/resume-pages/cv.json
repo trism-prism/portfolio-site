@@ -1,6 +1,6 @@
 {
-   "version": "7913fa7",
-   "updated": "2026-11-29",
+   "version": "59f78ff",
+   "updated": "2026-12-03",
    "header": {
       "name": "Tristan Morton",
       "tagline": ["Leesburg, VA (willing to relocate)"],
@@ -62,32 +62,47 @@
          "blocks": [
             {
                "t": "entry",
-               "title": ["Software Engineering & AI Systems Intern"],
+               "title": ["QA & Product Associate"],
                "subtitle": ["Formwork – Remote"],
-               "date": ["Sep 2026 – Present"],
+               "date": ["Dec 2026 – Present"],
                "meta": [],
                "items": [
                   {
                      "text": [
-                        "Integrated a custom AI agent over MCP into a proprietary multi-tenant project management platform used by enterprise clients, writing tool definitions and REST connections and testing accuracy pre-launch for a general contracting client"
+                        "Own QA for the V1 release of a proprietary multi-tenant project management platform, testing changes across roles and tenant data isolation and escalating Urgent bugs where one role could see another's data"
                      ],
                      "sub": []
                   },
                   {
                      "text": [
-                        "Executed a 500+ test-case QA pass and authored 100+ Linear tickets, diagnosing a JWT auth-caching bug in the Next.js frontend where persisted tokens overwrote active sessions, unblocking a ~490-case Financials release test run"
+                        "Built a Playwright and Claude-driven QA workspace with persona sign-in, a case queue and a bug ledger to work through a 2,100-case regression suite across roles and browsers"
+                     ],
+                     "sub": []
+                  }
+               ]
+            },
+            {
+               "t": "entry",
+               "title": ["Software Engineering & AI Systems Intern"],
+               "subtitle": ["Formwork – Remote"],
+               "date": ["Sep 2026 – Dec 2026"],
+               "meta": [],
+               "items": [
+                  {
+                     "text": [
+                        "Integrated a custom AI agent over MCP into the platform, writing tool definitions and REST connections and testing accuracy pre-launch for a general contracting client"
                      ],
                      "sub": []
                   },
                   {
                      "text": [
-                        "Implemented search filtering across Next.js/React and Spring Boot/PostgreSQL modules, shipped to production in a multi-feature release, and helped audit Liquibase migrations against source code through CI/CD linting"
+                        "Executed a 500+ test-case QA pass and authored 100+ Linear tickets, diagnosing a JWT auth-caching bug in the Next.js frontend where persisted tokens overwrote active sessions, unblocking a ~490-case Financials test run"
                      ],
                      "sub": []
                   },
                   {
                      "text": [
-                        "Collaborated with a team of 7 engineers on the platform's GitHub Actions CI/CD, which ships about 3 releases a week"
+                        "Implemented search filtering across Next.js/React and Spring Boot/PostgreSQL modules, shipped to production, and helped audit Liquibase migrations through CI/CD linting on a GitHub Actions pipeline shared with 7 engineers that releases about 3 times a week"
                      ],
                      "sub": []
                   }
@@ -113,25 +128,13 @@
                "items": [
                   {
                      "text": [
-                        "Implemented a C++ engine computing the region a point light sees among line-segment walls, validated by 60 test cases"
+                        "Built a C++ point-light visibility engine with an Amanatides-Woo grid ray walk that speeds queries 1.5x on 250-wall clustered scenes to 127x on 4,000-wall mazes, bit-identical to brute force, validated by 60 test cases"
                      ],
                      "sub": []
                   },
                   {
                      "text": [
-                        "Built an Amanatides-Woo grid ray walk replacing per-ray tests of every wall, speeding up queries 1.5x on 250-wall clustered scenes to 127x on 4,000-wall mazes, with output bit-identical to brute force at every benchmarked position"
-                     ],
-                     "sub": []
-                  },
-                  {
-                     "text": [
-                        "Diagnosed a shadow bug where an angle sort merged two collinear targets and rounded side tests dropped a wall corner, shrinking the lit area from 0.765 to 0.465, and replaced both with one exact-fallback orientation predicate"
-                     ],
-                     "sub": []
-                  },
-                  {
-                     "text": [
-                        "Designed a ray scheme with one ray per wall end and wall crossing and one-sided hit limits, replacing epsilon-offset rays that leaked light through shared corners and supporting user-drawn crossing walls"
+                        "Diagnosed a shadow bug where rounded side tests dropped a wall corner, shrinking the lit area from 0.765 to 0.465, and replaced them with one exact-fallback orientation predicate"
                      ],
                      "sub": []
                   }
@@ -152,13 +155,7 @@
                "items": [
                   {
                      "text": [
-                        "Built and deployed an offline-first study-planner PWA with React, Vite and Dexie, used by live users"
-                     ],
-                     "sub": []
-                  },
-                  {
-                     "text": [
-                        "Developed a deterministic scheduling engine that places tasks day by day within per-weekday time budgets and dependencies, using binary search over lower-priority tasks to choose how many to defer to meet a deadline"
+                        "Built and deployed an offline-first study-planner PWA with React, Vite and Dexie, used by live users, with a deterministic scheduler that places tasks within per-weekday time budgets and dependencies and binary-searches how many lower-priority tasks to defer to meet a deadline"
                      ],
                      "sub": []
                   },
@@ -185,7 +182,7 @@
                "items": [
                   {
                      "text": [
-                        "Deployed an anime and manga rating site on React, ASP.NET Core and PostgreSQL with live users"
+                        "Deployed an anime and manga rating site on React, ASP.NET Core and PostgreSQL with live users, importing 1,600+ titles from the AniList GraphQL API with Retry-After backoff, upserts and a Postgres advisory lock"
                      ],
                      "sub": []
                   },
@@ -197,13 +194,7 @@
                   },
                   {
                      "text": [
-                        "Imported 1,600+ titles from the AniList GraphQL API with Retry-After backoff, upserts and a Postgres advisory lock"
-                     ],
-                     "sub": []
-                  },
-                  {
-                     "text": [
-                        "Implemented 322 xUnit tests that run on every pull request in GitHub Actions against a PostgreSQL service, including suites for the partial indexes, constraints and advisory locks that an in-memory database cannot check"
+                        "Implemented 322 xUnit tests that run on every pull request in GitHub Actions against a PostgreSQL service, including suites for partial indexes, constraints and advisory locks"
                      ],
                      "sub": []
                   }
@@ -223,12 +214,6 @@
                "date": [],
                "meta": [],
                "items": [
-                  {
-                     "text": [
-                        "Designed an independent study of 3,900 NCAA FBS games, finding a betting-spread forecast beats a naive baseline with a Brier score of 0.177 versus 0.244, a 27% Brier skill score, while five added features gave no out-of-sample gain"
-                     ],
-                     "sub": []
-                  },
                   {
                      "text": [
                         "Built an ETL pipeline for the CollegeFootballData API whose integrity audit caught a filter bug leaking FBS-vs-FCS games into 13.1% of records, inflating the measured Brier skill score from 27% to 32%"
