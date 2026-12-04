@@ -502,6 +502,20 @@ const SectionArch = ({
          debounce = window.setTimeout(schedulePaint, 120);
       };
       let ro: ResizeObserver | null = null;
+      // The ground floor's wall runs down into the footer's arcade, so it
+      // measures the footer. A cold deep link can paint it before the
+      // footer's chunk lands (down = 0): repaint once the footer is in the
+      // page (final review M14).
+      let footerWatch: MutationObserver | null = null;
+      if (bottomOf(id) === "down" && !document.querySelector("footer")) {
+         footerWatch = new MutationObserver(() => {
+            if (!document.querySelector("footer")) return;
+            footerWatch?.disconnect();
+            footerWatch = null;
+            later();
+         });
+         footerWatch.observe(document.body, { childList: true, subtree: true });
+      }
       void whenIntroSettled().then(() => {
          if (stopped) return;
          const rect = root.getBoundingClientRect();
@@ -523,6 +537,7 @@ const SectionArch = ({
          stopped = true;
          unobserveLights();
          ro?.disconnect();
+         footerWatch?.disconnect();
          window.clearTimeout(debounce);
          if (raf) cancelAnimationFrame(raf);
          if (handle && typeof cancelIdleCallback === "function")
