@@ -535,11 +535,16 @@ const SectionArch = ({
    useEffect(() => {
       const root = rootRef.current;
       if (!root) return;
-      return watchVisibility(root, "0px", (visible) => {
+      const stop = watchVisibility(root, "0px", (visible) => {
          if (visible) delete root.dataset.offscreen;
          else root.dataset.offscreen = "";
          if (id === "projects") setForgeProximity(visible ? 1 : 0);
       });
+      return () => {
+         stop();
+         // the forge is gone with its arch: no crackle left behind
+         if (id === "projects") setForgeProximity(0);
+      };
    }, [id]);
 
    const biome =

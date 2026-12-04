@@ -22,17 +22,25 @@ export interface AmbienceEnv {
 interface EngineState {
    ctx: AudioContext;
    master: GainNode;
+   /** The UI chimes, straight to the output: the master may still be
+       ramping up from silence when a chime plays (the "switch" on On). */
+   chimes: GainNode;
    rainFilter: BiquadFilterNode;
    rainGain: GainNode;
    hearthGain: GainNode;
    noiseBuf: AudioBuffer;
    timer: number;
    env: AmbienceEnv;
-   forgeMix: number;
 }
 
 let engine: EngineState | null = null;
 let enabled = false;
+// How near #projects is (0..1). Kept without an engine, so turning
+// Ambience On inside Projects crackles at once (final review M5).
+let forgeMix = 0;
+// Off ramps down, then suspends the context so nothing keeps rendering.
+const SUSPEND_AFTER_MS = 500;
+let suspendTimer = 0;
 let musicEnabled = false;
 let musicAudio: HTMLAudioElement | null = null;
 
@@ -68,7 +76,7 @@ const scheduleHearthTick = () => {
    const st = engine;
    if (!st || !enabled || st.ctx.state !== "running") return;
    // Only crackle near #projects when visual forge motion is running.
-   if (!st.env.reducedMotion && st.forgeMix > 0.15 && Math.random() < 0.42) {
+   if (!st.env.reducedMotion && forgeMix > 0.15 && Math.random() < 0.42) {
       const now = st.ctx.currentTime + 0.02;
       const pop = st.ctx.createBufferSource();
       pop.buffer = st.noiseBuf;
@@ -78,7 +86,7 @@ const scheduleHearthTick = () => {
       bp.Q.value = 5.5;
       const g = st.ctx.createGain();
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.048 * st.forgeMix, now + 0.008);
+      g.gain.linearRampToValueAtTime(0.048 * forgeMix, now + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
       pop.connect(bp);
       bp.connect(g);
@@ -118,17 +126,34 @@ const createEngine = (env: AmbienceEnv): EngineState => {
    hearthGain.gain.value = 0.55;
    hearthGain.connect(master);
 
+   const chimes = ctx.createGain();
+   chimes.gain.value = 0.75;
+   chimes.connect(ctx.destination);
+
    return {
       ctx,
       master,
+      chimes,
       rainFilter,
       rainGain,
       hearthGain,
       noiseBuf,
       timer: 0,
       env,
-      forgeMix: 0,
    };
+};
+
+/** Holds a param where it is now, dropping anything still scheduled, so a
+    new ramp starts from the value actually playing. */
+const anchor = (param: AudioParam, now: number) => {
+   param.cancelScheduledValues(now);
+   param.setValueAtTime(param.value, now);
+};
+
+/** Resumes a context that isn't running: "suspended" by Off or a hidden
+    tab, or "interrupted" on iOS by a call or another app's audio. */
+const wake = (ctx: AudioContext) => {
+   if (ctx.state !== "running") void ctx.resume().catch(() => {});
 };
 
 export const startAmbience = (env: AmbienceEnv) => {
@@ -139,11 +164,14 @@ export const startAmbience = (env: AmbienceEnv) => {
          .webkitAudioContext;
    if (!Ctx) return;
    enabled = true;
+   window.clearTimeout(suspendTimer);
    if (!engine) engine = createEngine(env);
    engine.env = env;
-   if (engine.ctx.state === "suspended") void engine.ctx.resume();
+   wake(engine.ctx);
    const now = engine.ctx.currentTime;
+   engine.rainFilter.frequency.cancelScheduledValues(now);
    engine.rainFilter.frequency.setValueAtTime(targetRainFreq(env), now);
+   engine.rainGain.gain.cancelScheduledValues(now);
    engine.rainGain.gain.setValueAtTime(targetRainGain(env), now);
    engine.master.gain.cancelScheduledValues(now);
    engine.master.gain.setValueAtTime(
@@ -168,22 +196,31 @@ export const stopAmbience = () => {
       now,
    );
    engine.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+   // Then stop rendering (final review M4): a running context keeps the
+   // noise and filters working at -80 dB for the rest of the visit.
+   window.clearTimeout(suspendTimer);
+   const { ctx } = engine;
+   suspendTimer = window.setTimeout(() => {
+      if (!enabled && ctx.state === "running")
+         void ctx.suspend().catch(() => {});
+   }, SUSPEND_AFTER_MS);
 };
 
 export const syncAmbienceEnvironment = (env: AmbienceEnv) => {
    if (!engine) return;
    engine.env = env;
    const now = engine.ctx.currentTime;
+   anchor(engine.rainFilter.frequency, now);
    engine.rainFilter.frequency.exponentialRampToValueAtTime(
       targetRainFreq(env),
       now + 0.5,
    );
+   anchor(engine.rainGain.gain, now);
    engine.rainGain.gain.linearRampToValueAtTime(targetRainGain(env), now + 0.5);
 };
 
 export const setForgeProximity = (mix: number) => {
-   if (!engine) return;
-   engine.forgeMix = Math.max(0, Math.min(1, mix));
+   forgeMix = Math.max(0, Math.min(1, mix));
 };
 
 export const setMusicPlayback = (mode: MusicMode) => {
@@ -203,10 +240,10 @@ export const setMusicPlayback = (mode: MusicMode) => {
 
 export const suspendForHiddenTab = (hidden: boolean) => {
    if (hidden) {
-      if (engine && enabled) void engine.ctx.suspend();
+      if (engine && enabled) void engine.ctx.suspend().catch(() => {});
       musicAudio?.pause();
    } else {
-      if (engine && enabled) void engine.ctx.resume();
+      if (engine && enabled) wake(engine.ctx);
       if (musicAudio && musicEnabled) void musicAudio.play().catch(() => {});
    }
 };
@@ -227,13 +264,27 @@ const chimeTone = (
    g.gain.linearRampToValueAtTime(peak, at + 0.015);
    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
    osc.connect(g);
-   g.connect(st.master);
+   g.connect(st.chimes);
    osc.start(at);
    osc.stop(at + dur + 0.04);
 };
 
 export const playUiChime = (kind: "copy" | "send" | "discover" | "switch") => {
-   if (!enabled || !engine || engine.ctx.state !== "running") return;
+   // A context still resuming (On after Off) plays the chime as it wakes.
+   if (!enabled || !engine || engine.ctx.state === "closed") return;
+   // A chime is decoration: a failing audio node must never surface as a
+   // failed copy or send (useCopyFeedback).
+   try {
+      chime(engine, kind);
+   } catch {
+      /* silent */
+   }
+};
+
+const chime = (
+   engine: EngineState,
+   kind: "copy" | "send" | "discover" | "switch",
+) => {
    const now = engine.ctx.currentTime;
    if (kind === "copy") {
       chimeTone(engine, 659.25, now, 0.28, 0.032, "sine");
