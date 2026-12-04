@@ -22,6 +22,21 @@
          "matchFileNames": ["pnpm-workspace.yaml"],
          "matchPackageNames": ["ajv", "nanoid"],
          "enabled": false
+      },
+      {
+         "description": "vercel.json pins the pnpm that installs and builds on Vercel; it moves with package.json's packageManager in one PR, so the deploy never runs a different pnpm than the lockfile's.",
+         "matchPackageNames": ["pnpm"],
+         "groupName": "pnpm"
+      }
+   ],
+   "customManagers": [
+      {
+         "customType": "regex",
+         "description": "The pnpm pin in vercel.json's install and build commands.",
+         "managerFilePatterns": ["/^vercel\\.json$/"],
+         "matchStrings": ["pnpm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+         "depNameTemplate": "pnpm",
+         "datasourceTemplate": "npm"
       }
    ]
 }

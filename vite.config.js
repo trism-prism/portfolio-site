@@ -177,7 +177,8 @@ export default defineConfig(() => ({
    build: {
       outDir: "build",
       sourcemap: false,
-      target: "esnext",
+      // Vite's default target: browsers in Baseline Widely Available.
+      target: "baseline-widely-available",
       cssCodeSplit: true,
       // Fonts always ship as files, never as data: URLs, however small (a
       // fontsource subset such as JetBrains Mono's cyrillic-ext is under the

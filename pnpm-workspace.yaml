@@ -1,3 +1,7 @@
+# pnpm settings (formerly .npmrc): fail on a peer conflict, install peers.
+strictPeerDependencies: true
+autoInstallPeers: true
+
 allowBuilds:
    esbuild: true
 
