@@ -329,10 +329,17 @@ export const parseContributions = (body: unknown): ContributionDay[] => {
 
 const fetchContributions = async (
    username: string,
+   signal: AbortSignal,
 ): Promise<ContributionDay[]> => {
+   const timeout = AbortSignal.timeout(TIMEOUT_MS);
    const response = await fetch(
       `${API_URL}${encodeURIComponent(username)}?y=last`,
-      { signal: AbortSignal.timeout(TIMEOUT_MS) },
+      {
+         signal:
+            typeof AbortSignal.any === "function"
+               ? AbortSignal.any([signal, timeout])
+               : timeout,
+      },
    );
    if (!response.ok) {
       throw new Error(`Contributions request failed (${response.status})`);
@@ -341,30 +348,75 @@ const fetchContributions = async (
 };
 
 // Module-level cache: the section remounts (lazy loading, error boundary
-// retries) without refetching. A failed request is dropped so a later mount
-// can try again.
-const pending = new Map<string, Promise<ContributionDay[]>>();
+// retries) without refetching. A failed or abandoned request is dropped so a
+// later mount can try again.
+interface Request {
+   promise: Promise<ContributionDay[]>;
+   controller: AbortController;
+   users: number;
+   abortTimer: number;
+}
+const pending = new Map<string, Request>();
 const loaded = new Map<string, ContributionDay[]>();
 
 export const readCachedContributions = (
    username: string,
 ): ContributionDay[] | undefined => loaded.get(username);
 
-export const loadContributions = (
-   username: string,
-): Promise<ContributionDay[]> => {
-   const existing = pending.get(username);
-   if (existing) return existing;
-   const request = fetchContributions(username).then(
-      (days) => {
-         loaded.set(username, days);
-         return days;
+/**
+ * Starts the year's request, or joins the one in flight. `release` drops
+ * this caller's interest: once nobody is waiting the request is aborted, a
+ * tick later, so a remount (StrictMode's rehearsal) joins it instead.
+ */
+export const loadContributions = (username: string) => {
+   let request = pending.get(username);
+   if (!request) {
+      const controller = new AbortController();
+      const forget = () => {
+         if (pending.get(username) === request) pending.delete(username);
+      };
+      request = {
+         promise: fetchContributions(username, controller.signal).then(
+            (days) => {
+               loaded.set(username, days);
+               forget();
+               return days;
+            },
+            (error: unknown) => {
+               forget();
+               throw error;
+            },
+         ),
+         controller,
+         users: 0,
+         abortTimer: 0,
+      };
+      pending.set(username, request);
+   }
+   const mine = request;
+   mine.users += 1;
+   window.clearTimeout(mine.abortTimer);
+   let released = false;
+   return {
+      promise: mine.promise,
+      release: () => {
+         if (released) return;
+         released = true;
+         mine.users -= 1;
+         if (mine.users > 0) return;
+         mine.abortTimer = window.setTimeout(() => {
+            if (mine.users > 0 || pending.get(username) !== mine) return;
+            pending.delete(username);
+            mine.controller.abort();
+         }, 0);
       },
-      (error: unknown) => {
-         pending.delete(username);
-         throw error;
-      },
-   );
-   pending.set(username, request);
-   return request;
+   };
 };
+
+/** The visitor's calendar day as YYYY-MM-DD, to find today's cell. */
+export const localDay = (date: Date): string =>
+   [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+   ].join("-");

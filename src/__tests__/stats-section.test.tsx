@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import achievements from "@content/achievements.json";
 import projects from "@content/projects.json";
+import { SeenObserver } from "./helpers/seenObserver";
 
 /* Stats shows only sourced numbers (round 47): when no band group has
    sourced numbers, Stats renders the GitHub card alone with no band and no
@@ -38,6 +39,8 @@ const renderStats = async (
    vi.stubGlobal("fetch", async () =>
       Response.json({ contributions: [{ date: "2026-11-26", count: 2 }] }),
    );
+   // The heatmap fetches once it comes near the viewport.
+   vi.stubGlobal("IntersectionObserver", SeenObserver);
    vi.doMock("@content/achievements.json", () => ({ default: data }));
    vi.doMock("@content/projects.json", () => ({ default: projectsData }));
    const { BreakpointProvider } = await import("@hooks/BreakpointProvider");

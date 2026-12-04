@@ -21,6 +21,7 @@ import {
    formatDays,
    formatTiles,
    loadContributions,
+   localDay,
    readCachedContributions,
    type CalendarCell,
    type CalendarSummary,
@@ -129,25 +130,31 @@ const ContributionCalendar = ({
    const gridRef = useRef<HTMLDivElement>(null);
    const tipRef = useRef<HTMLDivElement>(null);
    const inView = useInView(rootRef, { once: true, amount: 0.3 });
+   // The year is fetched as the section comes near, not on the idle mount
+   // far above it; leaving before it lands abandons the request.
+   const near = useInView(rootRef, { once: true, margin: "400px 0px" });
 
    useEffect(() => {
-      if (state.status !== "loading") return;
+      if (state.status !== "loading" || !near) return;
       let live = true;
-      loadContributions(username).then(
+      const { promise, release } = loadContributions(username);
+      promise.then(
          (days) => {
             // low priority: React builds the 365 days in slices (round 3)
             if (live)
                startTransition(() => setState({ status: "ready", data: days }));
          },
          (error: unknown) => {
+            if (!live) return;
             console.warn("GitHub contributions failed to load:", error);
-            if (live) setState({ status: "error" });
+            setState({ status: "error" });
          },
       );
       return () => {
          live = false;
+         release();
       };
-   }, [username, state.status]);
+   }, [username, state.status, near]);
 
    const model = useMemo(
       () => (state.status === "ready" ? buildCalendar(state.data) : null),
@@ -235,7 +242,9 @@ const ContributionCalendar = ({
 
    const cells = useMemo(() => {
       if (!model) return null;
-      const lastIndex = model.cells.length - 1;
+      // Today by date: the API's year can end before or after the
+      // visitor's day (time zones, a stale cache).
+      const today = localDay(new Date());
       return model.cells
          .filter((cell) => cell.col >= first)
          .map((cell) => (
@@ -244,7 +253,7 @@ const ContributionCalendar = ({
                className="cal-cell"
                data-i={cell.index}
                data-level={cell.level}
-               data-today={cell.index === lastIndex || undefined}
+               data-today={cell.date === today || undefined}
                style={cellStyle(cell, model.lead, first)}
             />
          ));

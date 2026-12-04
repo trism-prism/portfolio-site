@@ -1,10 +1,16 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MEDIA_QUERIES } from "@/constants/theme";
 import { BreakpointProvider } from "@hooks/BreakpointProvider";
 import { MotionPreferenceProvider } from "@hooks/MotionPreferenceProvider";
 import ContributionCalendar from "@pages/stats/ContributionCalendar";
 import { fitWeeks } from "@pages/stats/calendarData";
+import { SeenObserver } from "./helpers/seenObserver";
+
+// The year is fetched once the grid comes near the viewport.
+beforeEach(() => {
+   vi.stubGlobal("IntersectionObserver", SeenObserver);
+});
 
 afterEach(() => {
    vi.unstubAllGlobals();
@@ -24,8 +30,10 @@ vi.mock("@pages/stats/calendarData", async (importOriginal) => {
    return {
       ...actual,
       readCachedContributions: () => undefined,
-      loadContributions: () =>
-         new Promise((resolve) => setTimeout(() => resolve(days), 20)),
+      loadContributions: () => ({
+         promise: new Promise((resolve) => setTimeout(() => resolve(days), 20)),
+         release: () => {},
+      }),
    };
 });
 
@@ -98,8 +106,25 @@ it("draws only the weeks that fit on a narrow card", async () => {
    const cells = container.querySelectorAll<HTMLElement>(".cal-grid .cal-cell");
    expect(cells.length).toBeGreaterThan(18 * 7 - 7);
    expect(cells.length).toBeLessThanOrEqual(19 * 7);
-   expect(cells[cells.length - 1].hasAttribute("data-today")).toBe(true);
    expect(container.querySelector(".cal-scroller")).toBeNull();
+});
+
+it("marks today by its date, not by its place at the end", async () => {
+   // The fixture's year runs to 2026-11-18; the visitor's day is the 17th.
+   vi.useFakeTimers({ toFake: ["Date"] });
+   vi.setSystemTime(new Date(2026, 10, 17, 12));
+   try {
+      const { container } = renderYear("calendar-today");
+      await waitFor(() =>
+         expect(container.querySelector(".cal-grid [data-i]")).toBeTruthy(),
+      );
+      const marked = container.querySelectorAll<HTMLElement>("[data-today]");
+      expect(marked).toHaveLength(1);
+      const cells = container.querySelectorAll(".cal-grid .cal-cell");
+      expect(marked[0]).toBe(cells[cells.length - 2]);
+   } finally {
+      vi.useRealTimers();
+   }
 });
 
 it("shows four number tiles on a phone instead of the heatmap (round 18, B)", async () => {
