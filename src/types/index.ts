@@ -591,7 +591,13 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
          send_label: string;
          sending_label: string;
          invalid_email: string;
+         /** A name of only spaces. */
+         name_required: string;
+         /** A message under 10 characters once trimmed. */
+         message_short: string;
          send_failed: string;
+         /** EmailJS's own resend throttle (429). */
+         send_throttled: string;
          send_timeout: string;
       };
       sent: {

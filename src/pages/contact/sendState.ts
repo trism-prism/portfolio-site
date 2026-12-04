@@ -10,9 +10,12 @@
    a send the timeout already gave up on can still land, and its real outcome
    replaces whatever is on screen (a late success ends on the confirmation and
    takes the timeout's toast with it). Only an error without a field toasts;
-   the email error shows under its field alone. A toast is dismissed first
+   a field's error shows under its field alone. A toast is dismissed first
    (`toast: false`) and its message cleared 300 ms later, after it slides
    out. */
+
+/** A field an error can sit under. */
+export type FormField = "name" | "email" | "message";
 
 type SendState =
    | { status: "idle" }
@@ -21,7 +24,7 @@ type SendState =
         status: "error";
         message: string;
         /** The field the message is about, shown inline under it. */
-        field?: "email";
+        field?: FormField;
         toast: boolean;
      }
    | { status: "sent"; name: string };
@@ -29,7 +32,7 @@ type SendState =
 type SendEvent =
    | { type: "submit" }
    | { type: "sent"; name: string }
-   | { type: "fail"; message: string; field?: "email" }
+   | { type: "fail"; message: string; field?: FormField }
    /** The send's wait is over; ends a `sending` that no outcome replaced. */
    | { type: "settle" }
    | { type: "edit" }

@@ -24,3 +24,10 @@ export interface FormData {
    email: string;
    message: string;
 }
+
+/** The honeypot's field name: hidden from people, filled by bots. Not a
+ *  name browsers autofill (the old "website" was). */
+export const HONEYPOT = "hp_check";
+
+/** The shortest message, after trimming; the textarea's minLength too. */
+export const MESSAGE_MIN = 10;

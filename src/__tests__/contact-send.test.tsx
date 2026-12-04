@@ -20,7 +20,13 @@ vi.mock("@data/contact", async (importOriginal) => ({
    getEmailConfig: () => config,
 }));
 
-const fillAndSend = async () => {
+const MESSAGE = "Hello, this is Ada with a question.";
+
+const fillAndSend = async (
+   values: Partial<
+      Record<"name" | "email" | "message" | "hp_check", string>
+   > = {},
+) => {
    const { default: Contact } = await import("@pages/contact/Contact");
    const { container } = render(
       <BreakpointProvider>
@@ -31,14 +37,28 @@ const fillAndSend = async () => {
    );
    const field = (name: string) =>
       container.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
-   fireEvent.change(field("name"), { target: { value: "Ada" } });
-   fireEvent.change(field("email"), { target: { value: "ada@example.org" } });
-   fireEvent.change(field("message"), { target: { value: "Hello" } });
+   const filled = {
+      name: "Ada",
+      email: "ada@example.org",
+      message: MESSAGE,
+      ...values,
+   };
+   for (const [name, value] of Object.entries(filled))
+      fireEvent.change(field(name), { target: { value } });
    fireEvent.submit(container.querySelector("form")!);
+   return field;
 };
+
+const configure = () =>
+   Object.assign(config, {
+      public_key: "pk",
+      service_id: "svc",
+      template_id: "tpl",
+   });
 
 describe("contact form send", () => {
    afterEach(() => {
+      vi.useRealTimers();
       sendForm.mockReset();
       Object.assign(config, {
          public_key: "",
@@ -57,11 +77,7 @@ describe("contact form send", () => {
    });
 
    it("sends the form through EmailJS with the configured IDs", async () => {
-      Object.assign(config, {
-         public_key: "pk",
-         service_id: "svc",
-         template_id: "tpl",
-      });
+      configure();
       sendForm.mockResolvedValue({ status: 200, text: "OK" });
       await fillAndSend();
       await waitFor(() => expect(sendForm).toHaveBeenCalledTimes(1));
@@ -72,5 +88,63 @@ describe("contact form send", () => {
       await waitFor(() =>
          expect(screen.getByText(/Message sent/)).toBeTruthy(),
       );
+   });
+
+   // Final review M7: spaces pass the browser's required and minLength.
+   it("rejects a name or a message of only spaces, under its field", async () => {
+      configure();
+      const field = await fillAndSend({ name: "   " });
+      expect(await screen.findByText(/Please enter your name/)).toBeTruthy();
+      expect(field("name").getAttribute("aria-invalid")).toBe("true");
+      fireEvent.change(field("name"), { target: { value: "Ada" } });
+      fireEvent.change(field("message"), {
+         target: { value: "   short    " },
+      });
+      fireEvent.submit(field("name").form!);
+      expect(await screen.findByText(/at least 10 characters/)).toBeTruthy();
+      expect(sendForm).not.toHaveBeenCalled();
+   });
+
+   it("sends the trimmed values", async () => {
+      configure();
+      sendForm.mockResolvedValue({ status: 200, text: "OK" });
+      await fillAndSend({ name: "  Ada  ", message: `  ${MESSAGE}  ` });
+      await waitFor(() => expect(sendForm).toHaveBeenCalledTimes(1));
+      const form = sendForm.mock.calls[0][2] as HTMLFormElement;
+      expect(new FormData(form).get("name")).toBe("Ada");
+      expect(new FormData(form).get("message")).toBe(MESSAGE);
+   });
+
+   it("sends nothing when the honeypot is filled", async () => {
+      configure();
+      await fillAndSend({ hp_check: "https://spam.example" });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(sendForm).not.toHaveBeenCalled();
+      expect(screen.queryByText(/Message sent/)).toBeNull();
+   });
+
+   it("asks to wait when EmailJS throttles a resend", async () => {
+      configure();
+      sendForm.mockRejectedValue({ status: 429, text: "Too Many Requests" });
+      await fillAndSend();
+      expect(await screen.findByText(/Please wait a few seconds/)).toBeTruthy();
+   });
+
+   it("ends on the confirmation when a timed-out send lands late", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      configure();
+      let land: (value: { status: number; text: string }) => void = () => {};
+      sendForm.mockReturnValue(
+         new Promise((resolve) => {
+            land = resolve;
+         }),
+      );
+      await fillAndSend();
+      await waitFor(() => expect(sendForm).toHaveBeenCalledTimes(1));
+      await vi.advanceTimersByTimeAsync(15_100);
+      expect(await screen.findByText(/taking too long/)).toBeTruthy();
+      land({ status: 200, text: "OK" });
+      expect(await screen.findByText(/Message sent/)).toBeTruthy();
+      expect(sendForm).toHaveBeenCalledTimes(1);
    });
 });

@@ -29,34 +29,10 @@
    border-color: rgb(var(--ch-red) / 0.75);
 }
 
-/* Field wrapper: an accent underline draws in from the left while the input
-   inside has focus. It replaces the old box-shadow focus ring (transform
-   only, no halo). grid, not block: a textarea is inline-block and would leave
-   a descender gap above the line. */
+/* Field wrapper. grid, not block: a textarea is inline-block and would
+   leave a descender gap above the edge. Its edge, focus and error are the
+   Lantern field's (lantern.css .lh-contact-section .form-field). */
 .form-field {
    position: relative;
    display: grid;
-}
-
-.form-field::after {
-   content: "";
-   position: absolute;
-   left: 10px;
-   right: 10px;
-   bottom: 0;
-   height: 2px;
-   border-radius: 2px;
-   background: var(--color-accent-blue-light);
-   transform: scaleX(0);
-   transform-origin: left;
-   transition: transform 0.2s var(--ease-cinematic);
-   pointer-events: none;
-}
-
-.form-field:focus-within::after {
-   transform: scaleX(1);
-}
-
-.form-field:has(.form-input--error)::after {
-   background: rgb(var(--ch-red) / 0.7);
 }

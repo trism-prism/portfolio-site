@@ -225,7 +225,10 @@
          "send_label": "Send message",
          "sending_label": "Sending message...",
          "invalid_email": "Please enter a valid email address.",
+         "name_required": "Please enter your name.",
+         "message_short": "Please write a message of at least 10 characters.",
          "send_failed": "Failed to send message. Please try again.",
+         "send_throttled": "Please wait a few seconds before sending another message.",
          "send_timeout": "Sending is taking too long. Your message may still go through, so check your connection and wait a moment before trying again."
       },
       "sent": {

@@ -92,10 +92,10 @@ const Contact = () => {
                            formData={formData}
                            isLoading={send.status === "sending"}
                            isMobile={isMobile}
-                           emailError={
-                              send.status === "error" && send.field === "email"
-                                 ? send.message
-                                 : ""
+                           fieldError={
+                              send.status === "error" && send.field
+                                 ? { field: send.field, message: send.message }
+                                 : null
                            }
                            onChange={handleChange}
                            onSubmit={handleSubmit}

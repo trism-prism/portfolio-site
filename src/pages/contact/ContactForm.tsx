@@ -1,7 +1,8 @@
 import { Send } from "lucide-react";
 import { getSectionCopy } from "@data/sections";
 import { DURATION } from "@/constants/theme";
-import type { FormData } from "./contactConstants";
+import { HONEYPOT, MESSAGE_MIN, type FormData } from "./contactConstants";
+import type { FormField } from "./sendState";
 import "./contact-form.css";
 
 const COPY = getSectionCopy("contact").form;
@@ -16,9 +17,9 @@ interface ContactFormProps {
     *  timeout); the fields are read-only so no edit goes unsent. */
    locked?: boolean;
    isMobile: boolean;
-   /** The only programmatic validation is the email-pattern check, so an
-    *  error about a field is always about the email; empty when none. */
-   emailError: string;
+   /** The error under one field (a blank name, a bad email, a short
+    *  message); null when none. */
+   fieldError: { field: FormField; message: string } | null;
    onChange: (
       e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
    ) => void;
@@ -36,10 +37,31 @@ const ContactForm = ({
    isLoading,
    locked = false,
    isMobile,
-   emailError,
+   fieldError,
    onChange,
    onSubmit,
 }: ContactFormProps) => {
+   const errorOf = (field: FormField) =>
+      fieldError?.field === field ? fieldError.message : "";
+   const errorProps = (field: FormField) =>
+      errorOf(field)
+         ? {
+              "aria-invalid": true,
+              "aria-describedby": `contact-${field}-error`,
+           }
+         : {};
+   const inputClass = (field: FormField) =>
+      `form-input${errorOf(field) ? " form-input--error" : ""}`;
+   const errorLine = (field: FormField) =>
+      errorOf(field) && (
+         <p
+            id={`contact-${field}-error`}
+            role="alert"
+            className="lh-form-error"
+         >
+            {errorOf(field)}
+         </p>
+      );
    return (
       <form
          ref={formRef}
@@ -54,11 +76,11 @@ const ContactForm = ({
       >
          {/* Honeypot -- hidden from humans, bots fill it */}
          <div style={{ display: "none" }} aria-hidden="true">
-            <label htmlFor="website-hp">Website</label>
+            <label htmlFor="hp-check">Leave this empty</label>
             <input
-               id="website-hp"
+               id="hp-check"
                type="text"
-               name="website"
+               name={HONEYPOT}
                tabIndex={-1}
                autoComplete="off"
             />
@@ -80,9 +102,11 @@ const ContactForm = ({
                   autoComplete="name"
                   maxLength={100}
                   required
-                  className="form-input"
+                  className={inputClass("name")}
+                  {...errorProps("name")}
                />
             </div>
+            {errorLine("name")}
          </div>
 
          <div>
@@ -101,22 +125,11 @@ const ContactForm = ({
                   autoComplete="email"
                   maxLength={254}
                   required
-                  className={`form-input${emailError ? " form-input--error" : ""}`}
-                  aria-invalid={emailError ? true : undefined}
-                  aria-describedby={
-                     emailError ? "contact-email-error" : undefined
-                  }
+                  className={inputClass("email")}
+                  {...errorProps("email")}
                />
             </div>
-            {emailError && (
-               <p
-                  id="contact-email-error"
-                  role="alert"
-                  className="lh-form-error"
-               >
-                  {emailError}
-               </p>
-            )}
+            {errorLine("email")}
          </div>
 
          <div>
@@ -132,13 +145,15 @@ const ContactForm = ({
                   value={formData.message}
                   onChange={onChange}
                   readOnly={locked}
-                  minLength={10}
+                  minLength={MESSAGE_MIN}
                   maxLength={5000}
                   required
-                  className="form-input"
+                  className={inputClass("message")}
                   style={{ resize: "vertical" }}
+                  {...errorProps("message")}
                />
             </div>
+            {errorLine("message")}
          </div>
 
          <button

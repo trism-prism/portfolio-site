@@ -5,7 +5,8 @@ import { getEmailConfig } from "@data/contact";
 import { getSectionCopy } from "@data/sections";
 import type { EmailConfig } from "@/types";
 import type { FormData } from "./contactConstants";
-import { IDLE, sendReducer } from "./sendState";
+import { HONEYPOT, MESSAGE_MIN } from "./contactConstants";
+import { IDLE, sendReducer, type FormField } from "./sendState";
 
 const COPY = getSectionCopy("contact").form;
 
@@ -35,6 +36,12 @@ const sendForm = (
 // pendingSendRef, so a retry waits for it instead of mailing the message twice.
 const SEND_TIMEOUT_MS = 15_000;
 const SEND_TIMEOUT = new Error("Send timed out");
+
+// EmailJS's own resend throttle (limitRate) rejects with this status.
+const isThrottled = (error: unknown) =>
+   typeof error === "object" &&
+   error !== null &&
+   (error as { status?: unknown }).status === 429;
 
 const withTimeout = <T>(work: Promise<T>, ms: number): Promise<T> => {
    let timer: ReturnType<typeof setTimeout> | undefined;
@@ -83,7 +90,7 @@ const useContactForm = () => {
    // email error sits under its field, so the only toast is a failed send's.
    // It stays until the user dismisses it or edits a field -- no auto-dismiss
    // timer.
-   const showError = useCallback((message: string, field?: "email") => {
+   const showError = useCallback((message: string, field?: FormField) => {
       dispatch({ type: "fail", message, field });
    }, []);
 
@@ -104,26 +111,51 @@ const useContactForm = () => {
 
          const honeypot =
             formElementRef.current?.querySelector<HTMLInputElement>(
-               '[name="website"]',
+               `[name="${HONEYPOT}"]`,
             );
          if (honeypot?.value) return;
          if (!formElementRef.current) return;
 
+         // Spaces count for the browser's required and minLength, so the
+         // checks run on the trimmed values (final review M7).
+         const trimmed = {
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            message: formData.message.trim(),
+         };
+         if (!trimmed.name) {
+            showError(COPY.name_required, "name");
+            return;
+         }
          // type="email" has already applied the WHATWG rule. The pattern keeps
          // that rule's characters and adds one check: a dotted domain, so a
          // typo like john@gmail is caught before it costs a reply.
          if (emailConfig.validation_pattern) {
             const pattern = new RegExp(emailConfig.validation_pattern);
-            if (!pattern.test(formData.email)) {
+            if (!pattern.test(trimmed.email)) {
                showError(COPY.invalid_email, "email");
                return;
             }
+         }
+         if (trimmed.message.length < MESSAGE_MIN) {
+            showError(COPY.message_short, "message");
+            return;
          }
 
          dispatch({ type: "submit" });
 
          const form = formElementRef.current;
-         const senderName = formData.name;
+         // EmailJS reads the form itself: send the trimmed values.
+         for (const [field, value] of Object.entries(trimmed)) {
+            const element = form.elements.namedItem(field);
+            if (
+               element instanceof HTMLInputElement ||
+               element instanceof HTMLTextAreaElement
+            )
+               element.value = value;
+         }
+         setFormData(trimmed);
+         const senderName = trimmed.name;
          let request = pendingSendRef.current;
          if (!request) {
             // The outcome is applied by the send itself, not by the race below,
@@ -142,7 +174,12 @@ const useContactForm = () => {
                         showError(COPY.send_failed);
                      }
                   },
-                  () => showError(COPY.send_failed),
+                  (error: unknown) =>
+                     showError(
+                        isThrottled(error)
+                           ? COPY.send_throttled
+                           : COPY.send_failed,
+                     ),
                )
                .finally(() => {
                   pendingSendRef.current = null;
@@ -162,7 +199,7 @@ const useContactForm = () => {
             dispatch({ type: "settle" });
          }
       },
-      [emailConfig, formData.email, formData.name, showError],
+      [emailConfig, formData, showError],
    );
 
    // The reducer only clears an error whose toast is already dismissed, so
