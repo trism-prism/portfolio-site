@@ -4,6 +4,7 @@ import { HALL_TILE, type Canvas, type Painting } from "./paintWorld";
 import { RAIN, rainTile } from "./rain";
 import { whenIntroSettled } from "@utils/introState";
 import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
+import { CONTENT_SECTIONS } from "@/constants/sections";
 
 /* The world behind the page (Tristan, 2026-12-01; paintWorld.ts): fixed,
    behind everything, decorative, pointer-events none.
@@ -18,13 +19,24 @@ import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
    The layers move by scroll-driven CSS animations on the compositor (a
    scroll handler writing --sy where those are missing); only transforms
    move. Each layer is painted in slices across frames (no long
-   task), once per width. Reduced holds every layer at 0 and the rain off. */
+   task), once per width (debounced; a newer paint stops an older one), and
+   the far layer again when the page outgrows it. Reduced holds every layer
+   at 0 and the rain off. */
 
 const RATE = { far: 0.08, halls: 0.3 } as const;
 const STRIP_A = 300;
 const STRIP_B = 560;
 const STOREY = 300;
 const SLICE_MS = 8;
+const PAINT_MS = 150;
+// The far layer's spare height below its travel; it is painted again for
+// the new scroll range once the page grows past half of it.
+const FAR_SLACK = 200;
+// The sections after About, in page order: the first present one marks
+// About's foot, where the vault falls.
+const AFTER_ABOUT = CONTENT_SECTIONS.slice(
+   CONTENT_SECTIONS.findIndex(({ id }) => id === "about") + 1,
+).map(({ id }) => id);
 
 /** Runs a painter in slices of about SLICE_MS, a task each. */
 const run = (painting: Painting, alive: () => boolean) =>
@@ -152,6 +164,14 @@ const docTop = (id: string) => {
 const World = () => {
    const rootRef = useRef<HTMLDivElement>(null);
    const { reducedMotion } = useMotionPreference();
+   // Read by the scroll fallback, so a motion change never repaints the world.
+   const reducedRef = useRef(reducedMotion);
+   const syncScrollRef = useRef<(() => void) | null>(null);
+
+   useEffect(() => {
+      reducedRef.current = reducedMotion;
+      syncScrollRef.current?.();
+   }, [reducedMotion]);
 
    useEffect(() => {
       const root = rootRef.current;
@@ -173,6 +193,14 @@ const World = () => {
       let hallReady = false;
       let topH = 0;
       let layoutTimer = 0;
+      let paintTimer = 0;
+      let farTimer = 0;
+      // Each paint takes a number; a paint whose number is no longer the
+      // latest stops at its next step.
+      let paintGen = 0;
+      let farGen = 0;
+      // The scroll range the far layer is (being) painted for.
+      let farFor = -1;
       // The rain's sheets: drawn once; CSS slides them (rain.ts).
       for (const [cls, sheet, seed] of [
          [".world-rain-far", RAIN.far, 7],
@@ -195,7 +223,8 @@ const World = () => {
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
          const ly = (d: number) =>
             Math.round(vh / 2 + RATE.halls * (d - vh / 2));
-         const aboutEnd = (docTop("experience") ?? docTop("about") ?? vh) || vh;
+         const next = AFTER_ABOUT.map(docTop).find((y) => y !== null);
+         const aboutEnd = (next ?? docTop("about") ?? vh) || vh;
          const footer = document
             .querySelector("footer")
             ?.getBoundingClientRect().top;
@@ -231,6 +260,11 @@ const World = () => {
          // The scroll-driven layers (lantern.css) move by their rate times
          // the page's scroll range.
          root.style.setProperty("--max", String(max));
+         if (farFor >= 0 && RATE.far * (max - farFor) > FAR_SLACK / 2) {
+            farFor = max;
+            window.clearTimeout(farTimer);
+            farTimer = window.setTimeout(() => void paintFar(alive), PAINT_MS);
+         }
          onScroll();
       };
       const queuePlace = () => {
@@ -238,17 +272,36 @@ const World = () => {
          layoutTimer = window.setTimeout(place, 200);
       };
 
+      /** Paints the far layer for the page's current scroll range. */
+      const paintFar = async (still: () => boolean) => {
+         const vw = document.documentElement.clientWidth;
+         const vh = window.innerHeight;
+         const max = Math.max(0, document.documentElement.scrollHeight - vh);
+         const mine = ++farGen;
+         const live = () => still() && mine === farGen;
+         farFor = max;
+         const farH = Math.round(vh + RATE.far * max + FAR_SLACK);
+         const c = await painter.layer(
+            { kind: "far", args: [vw, farH, Math.round(vh * 0.92)] },
+            live,
+         );
+         if (c && live()) show(far, c.url, c.w, c.h);
+      };
+
       const paint = async () => {
          const vw = document.documentElement.clientWidth;
          if (vw === paintedW) return;
          paintedW = vw;
+         const mine = ++paintGen;
+         const current = () => !dead && mine === paintGen;
          const vh = window.innerHeight;
-         const max = Math.max(0, document.documentElement.scrollHeight - vh);
          topH = Math.round(Math.max(vh * 1.4, 1100));
          place();
-         const farH = Math.round(vh + RATE.far * max + 200);
+         // This paint repaints the far layer itself.
+         window.clearTimeout(farTimer);
+         await paintFar(current);
+         if (!current()) return;
          const jobs: [HTMLElement, PaintJob][] = [
-            [far, { kind: "far", args: [vw, farH, Math.round(vh * 0.92)] }],
             [top, { kind: "top", args: [vw, topH] }],
             [stripA, { kind: "stripA", args: [vw, STRIP_A] }],
             [hall, { kind: "hall", args: [vw] }],
@@ -257,10 +310,10 @@ const World = () => {
          for (const [i, [el, job]] of jobs.entries()) {
             // The first screen (sky and towers) paints now; the storeys
             // below wait until the intro is over (introState).
-            if (i === 2) await whenIntroSettled();
-            if (dead) return;
-            const c = await painter.layer(job, alive);
-            if (!c || dead) return;
+            if (i === 1) await whenIntroSettled();
+            if (!current()) return;
+            const c = await painter.layer(job, current);
+            if (!c || !current()) return;
             show(el, c.url, c.w, c.h);
          }
          hall.style.backgroundSize = `${vw}px ${HALL_TILE}px`;
@@ -270,7 +323,11 @@ const World = () => {
       };
 
       // Paint once the page has had its first frames, then on width changes.
-      const paintTimer = window.setTimeout(() => void paint(), 300);
+      const queuePaint = (ms: number) => {
+         window.clearTimeout(paintTimer);
+         paintTimer = window.setTimeout(() => void paint(), ms);
+      };
+      queuePaint(300);
 
       // Where scroll-driven animations run (Chrome, Edge), CSS moves the
       // layers on the compositor; elsewhere this handler writes --sy.
@@ -282,16 +339,17 @@ const World = () => {
          if (scrollDriven) return;
          frame ||= requestAnimationFrame(() => {
             frame = 0;
-            const y = reducedMotion ? 0 : window.scrollY;
+            const y = reducedRef.current ? 0 : window.scrollY;
             root!.style.setProperty("--sy", String(y));
          });
       }
       if (!scrollDriven)
          window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
+      syncScrollRef.current = onScroll;
       const onResize = () => {
          queuePlace();
-         void paint();
+         queuePaint(PAINT_MS);
       };
       window.addEventListener("resize", onResize, { passive: true });
       const ro =
@@ -301,6 +359,7 @@ const World = () => {
       ro?.observe(document.body);
       return () => {
          dead = true;
+         syncScrollRef.current = null;
          painter.destroy();
          window.removeEventListener("scroll", onScroll);
          window.removeEventListener("resize", onResize);
@@ -308,8 +367,9 @@ const World = () => {
          cancelAnimationFrame(frame);
          window.clearTimeout(layoutTimer);
          window.clearTimeout(paintTimer);
+         window.clearTimeout(farTimer);
       };
-   }, [reducedMotion]);
+   }, []);
 
    return (
       <div ref={rootRef} className="world" aria-hidden="true">
