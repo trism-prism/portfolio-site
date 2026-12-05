@@ -91,8 +91,9 @@ const shaft = (p: Px, R: number, y0: number, y1: number, by0 = y0) => {
          }
 };
 
-export const paintClockTower = (R: number, phone: boolean): ClockTower => {
-   const { P, TW, W, cx, xl, xr, bw } = plan(R);
+/** The crown's stages, top down, for a dial of radius R. */
+const stages = (R: number, phone: boolean) => {
+   const { P, TW } = plan(R);
    const belfry = phone ? 22 : 30;
    const roofH = Math.round(TW * (phone ? 1 : 1.1));
    const fin = 12;
@@ -103,6 +104,24 @@ export const paintClockTower = (R: number, phone: boolean): ClockTower => {
    // the lower stage, made up to a whole bond so the shaft runs on below
    const low0 = lowTop + 4 + (phone ? 36 : 58);
    const H = Math.ceil(low0 / COURSE) * COURSE;
+   const cy = clockTop + 3 + Math.floor(P / 2);
+   return { belfry, roofH, fin, eave, belTop, clockTop, lowTop, H, cy };
+};
+
+/** The crown's size and dial without painting it, so World.tsx can place
+    the tower while the worker paints it (2026-12-05). */
+export const crownPlan = (R: number, phone: boolean) => {
+   const { W, cx } = plan(R);
+   const { H, cy } = stages(R, phone);
+   return { w: W, h: H, cx, dial: { x: cx, y: cy, R } };
+};
+
+export const paintClockTower = (R: number, phone: boolean): ClockTower => {
+   const { P, TW, W, cx, xl, xr, bw } = plan(R);
+   const { belfry, roofH, fin, eave, belTop, clockTop, lowTop, H, cy } = stages(
+      R,
+      phone,
+   );
    const p = px(W, H);
    shaft(p, R, belTop, H, clockTop);
    // the lower stage: one tall lit lancet
@@ -125,7 +144,6 @@ export const paintClockTower = (R: number, phone: boolean): ClockTower => {
                  : sc(ashlar(s, x, y, 4, 10, 5), 0.78);
          set(p, x, y, c);
       }
-   const cy = py0 + Math.floor(P / 2);
    drawFace((x, y, c) => set(p, x, y, c, TAG.light), cx, cy, R);
    stringcourse(p, s, xl - bw - 2, xr + bw + 3, lowTop);
    stringcourse(p, s, xl - bw - 2, xr + bw + 3, clockTop - 2);
