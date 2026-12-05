@@ -25,6 +25,7 @@ const RiskCheckScene = lazy(() => import("./scenes/RiskCheckScene"));
 const SharedBoardScene = lazy(() => import("./scenes/SharedBoardScene"));
 const BearingFixScene = lazy(() => import("./scenes/BearingFixScene"));
 const FallingFloorScene = lazy(() => import("./scenes/FallingFloorScene"));
+const SettledHostScene = lazy(() => import("./scenes/SettledHostScene"));
 
 type ProjectCover = {
    Scene: SceneComponent;
@@ -57,6 +58,7 @@ const COVER_BY_SLUG: Record<string, ProjectCover> = {
    syncboard: { Scene: SharedBoardScene, still: 0.72 },
    "the-last-signal": { Scene: BearingFixScene, still: 0.86 },
    "crumble-rumble": { Scene: FallingFloorScene, still: 0.86 },
+   "portfolio-site": { Scene: SettledHostScene, still: 0.8 },
 };
 
 export const getProjectCover = (slug: string): ProjectCover | undefined =>

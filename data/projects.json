@@ -253,6 +253,38 @@
          "live": ""
       },
       {
+         "slug": "portfolio-site",
+         "category": "Others",
+         "source": "public",
+         "title": "Portfolio Site",
+         "description": "This site: a React, TypeScript and Vite fork of an open-source GPL-3.0 portfolio, rebuilt around a rainy city at night. A Web Worker paints the city and its towers behind the page as pixel art, each layer scrolling at its own depth, and a pixel-art companion teleports to whichever section the reader stops on.",
+         "date": "December 2026",
+         "status": "complete",
+         "tools_tech": [
+            "TypeScript",
+            "React",
+            "Vite",
+            "Tailwind CSS",
+            "Motion",
+            "Web Workers",
+            "Vitest",
+            "GitHub Actions",
+            "Vercel"
+         ],
+         "features": [
+            "City and towers painted as pixel art in a Web Worker, each layer scrolling at its own depth",
+            "A sprite companion that teleports to a section once scrolling stops on it",
+            "A tower clock whose hands show the visitor's own time",
+            "All copy and facts in JSON files, validated in CI before every build",
+            "Ctrl+K command palette and a live GitHub contributions heatmap"
+         ],
+         "github": "https://github.com/trism-prism/portfolio-site",
+         "live": "https://www.tristanmorton.com/",
+         "evidence": {
+            "3.0": "LICENSE (GNU General Public License, version 3)"
+         }
+      },
+      {
          "slug": "internship-scout-agent",
          "category": "Others",
          "source": "public",

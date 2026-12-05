@@ -2388,6 +2388,12 @@ Tristan wanted the portrait gone, not replaced by a photo. A review page showed 
 - **Phase 6, after launch** (`main` plus the docs commit): `check -Tier full` OK (205 tests, audit, build); `check:public` ready; `probes.cjs` OK on a production preview; `sideways.cjs` page 0, cut 0 at 320, 375, 400, 768, 1024, 1280; `align.cjs` all within 0.5 px; `gates.cjs` clean; `hover.cjs` fixed (it read the mascot's box before the deep link's own scroll to `#about` had landed) and now shows the wave in Full and none in Reduced; `runtime.cjs` no errors, only the contributions API as an outside host, palette keyboard fixed, 0 invisible print blocks, AudioContext suspended after Off; the print PDF (11 pages) read page by page; captures at 1280, 1920, 375 and 400 in Full and Reduced and in Downpour and Twilight, plus the Site Index, the CV viewer and the colophon card, looked at. Not run: knip (its download needs Tristan's word); the project window was not captured.
 - **Loose:** a deep link to `#about` scrolls to About about two seconds after load, even if the visitor has already scrolled up.
 
+### The portfolio site as a project (2026-12-05)
+
+- **The card:** `portfolio-site` in `data/projects.json` (Others, December 2026, public repo, Live link to `tristanmorton.com`; it becomes the newest project with a live link, so the hero's LATEST line now names it). The copy says it's a fork of an open-source GPL-3.0 portfolio without naming upstream (fork rules); the one number, `3.0`, has `LICENSE` as its evidence. News stays hidden, so no news item.
+- **The cover:** `scenes/SettledHostScene.tsx`, copied from `PortfolioScene`; brief and storyboard in [covers/portfolio-site.md](covers/portfolio-site.md). The paint worker paints three layers in turn (the far city, the towers' crowns, the hall storeys), each holding at the PNG encode and landing behind the page; the page scrolls to Projects with the far city at 0.08 and the towers at 0.3; Facet stays on the hero's T while the page passes Experience and Education, and teleports to Projects' anvil once it settles there. Reduced holds 0.8. The first version painted one layer and stopped at Experience too; Tristan asked the same day to see several layers added, which took the Experience stop's two nodes (K-22: 12 at most).
+- **Approved** by Tristan on 2026-12-05, after a detail and motion pass (finer towers, skyline and Facet; smoother landings, slides and scroll).
+
 ## Handoffs
 
 1. [R1: the base fork](handoffs/R1-base-fork.md): done (`ab01b0d..93febaa`), reviewed by the designer on 2026-11-21.
