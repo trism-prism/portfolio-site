@@ -435,7 +435,7 @@
       {
          "repo": "morluto/rea",
          "stars": 488336,
-         "title": "fix(limits): report details.limit for pyc budget refusals",
+         "title": "fixlimits: report details.limit for pyc budget refusals",
          "url": "https://github.com/morluto/rea/pull/14386",
          "status": "merged",
          "merged_at": "2026-11-30"
