@@ -12,36 +12,36 @@
          "languages": [
             {
                "name": "TypeScript",
-               "percent": 50.4,
+               "percent": 63,
                "color": "#3178c6"
             },
             {
                "name": "C#",
-               "percent": 19.8,
+               "percent": 12.5,
                "color": "#7355dd"
             },
             {
                "name": "Python",
-               "percent": 9.1,
+               "percent": 5.8,
                "color": "#3572A5"
             },
             {
                "name": "C++",
-               "percent": 8.5,
+               "percent": 5.3,
                "color": "#f34b7d"
             },
             {
-               "name": "Jupyter Notebook",
-               "percent": 5.7,
-               "color": "#DA5B0B"
+               "name": "CSS",
+               "percent": 4.4,
+               "color": "#663399"
             },
             {
-               "name": "CSS",
-               "percent": 2.4,
-               "color": "#663399"
+               "name": "JavaScript",
+               "percent": 4.3,
+               "color": "#f1e05a"
             }
          ],
-         "fetched": "2026-11-27"
+         "fetched": "2026-12-05"
       }
    }
 }
