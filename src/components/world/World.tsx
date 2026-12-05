@@ -53,6 +53,43 @@ const layoutTop = (el: HTMLElement) => {
    return y;
 };
 
+/** About's arch: its top down the page, its left edge and its heading's
+    left edge, from the arch itself once About has mounted, else from its
+    section's placeholder, which stands where the arch will (2026-12-05: the
+    clock tower waited on About's lazy mount, seconds after the intro).
+    The arch sits inside .lh-page-section's padding (1.5 x --section-pad
+    above, --gutter at the sides; lantern.css) and widens back over the
+    side padding, so its body starts one gutter in from the section, and
+    from 768 px its heading stands at the left of a --page-max column
+    centred in the body (lantern.css .section-header.arch-tablet). */
+const aboutWalk = () => {
+   const arch = document.querySelector<HTMLElement>(
+      '.arch[data-section="about"]',
+   );
+   if (arch) {
+      const left = arch.getBoundingClientRect().left;
+      const head = arch.querySelector(".section-header");
+      return {
+         top: layoutTop(arch),
+         left,
+         head: head?.getBoundingClientRect().left ?? left,
+      };
+   }
+   const section = document.getElementById("about");
+   if (!section) return null;
+   const css = getComputedStyle(section);
+   const pad = Number.parseFloat(css.getPropertyValue("--section-pad")) || 0;
+   const gutter = Number.parseFloat(css.getPropertyValue("--gutter")) || 0;
+   const max = Number.parseFloat(css.getPropertyValue("--page-max")) || 0;
+   const { left, width } = section.getBoundingClientRect();
+   const body = width - 2 * gutter;
+   return {
+      top: layoutTop(section) + Math.round(pad * 1.5),
+      left,
+      head: left + gutter + (max ? Math.max(0, (body - max) / 2) : 0),
+   };
+};
+
 // The sections after About, in page order: the first present one marks
 // About's foot, where the vault falls.
 const AFTER_ABOUT = CONTENT_SECTIONS.slice(
@@ -310,21 +347,14 @@ const World = () => {
             dial.style.top = `${c.dial.y - half}px`;
             void paintClock();
          }
-         const arch = document.querySelector<HTMLElement>(
-            '.arch[data-section="about"]',
-         );
-         if (!arch) {
+         const at = aboutWalk();
+         if (!at) {
             delete clock.dataset.placed;
             return;
          }
-         const head = arch.querySelector(".section-header");
-         const left = arch.getBoundingClientRect().left;
-         const axis = phone
-            ? left + 74
-            : (head?.getBoundingClientRect().left ?? left) +
-              (tablet ? 150 : 180);
+         const axis = phone ? at.left + 74 : at.head + (tablet ? 150 : 180);
          const v = vh * CLOCK_AT;
-         const base = Math.round(v + RATE.halls * (layoutTop(arch) - v));
+         const base = Math.round(v + RATE.halls * (at.top - v));
          const shaftH = Math.max(0, ground + FOOT_AT - base);
          clock.style.transform = `translate(${Math.round(axis - crownCx)}px, ${base - crownH}px)`;
          shaftEl.style.top = `${crownH}px`;
