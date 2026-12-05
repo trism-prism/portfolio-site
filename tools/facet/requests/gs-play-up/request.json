@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-play-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-play-key.png"
+ },
+ "action": "sitting, looks up from the game and holds the glowing handheld out toward the viewer; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

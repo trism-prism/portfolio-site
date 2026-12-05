@@ -1,0 +1,39 @@
+{
+   "description": "pixel art of an ornate black wrought iron park bench seen straight from the front, the backrest is one band of repeating heart-shaped scrollwork: four hearts in a row, each heart's two lobes are curled spirals, the scrolls cross in an X between neighbouring hearts and curl against the top rail, a small double curl inside the point of each heart, rounded top corners, a flat seat plank below the back, curved cabriole legs with curled feet, a back leg behind each front leg, black iron with thin grey highlights on the top edges, crisp 1 pixel lines, no background",
+   "image_size": {
+      "width": 128,
+      "height": 72
+   },
+   "no_background": true,
+   "reference_images": [
+      {
+         "image": {
+            "$png": "ref-bench.png"
+         },
+         "size": {
+            "width": 128,
+            "height": 65
+         },
+         "usage_description": "This is the bench: copy its shape, its heart scroll pattern, its seat and its legs closely, as pixel art"
+      }
+   ],
+   "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+   },
+   "target_palette": {
+      "colors": [
+         "#080a10",
+         "#0e1119",
+         "#1a1f2b",
+         "#2c3343",
+         "#465066",
+         "#6c768e",
+         "#9aa3b8"
+      ],
+      "name": "Bench iron"
+   },
+   "seed": 77
+}

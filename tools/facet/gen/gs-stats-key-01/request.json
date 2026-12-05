@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-stats-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the character holds the slate up beside the head with its face turned out toward the viewer, sitting up straight; the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, legs, boots and the sheathed sword the same",
+    "seed": 84,
+    "no_background": true
+  }
+}

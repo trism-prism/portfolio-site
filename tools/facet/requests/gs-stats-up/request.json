@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-stats-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-stats-key.png"
+ },
+ "action": "sitting on a ledge, lifts the slate and turns it toward the viewer beside the head; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

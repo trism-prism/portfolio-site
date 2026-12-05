@@ -1,0 +1,9 @@
+{
+ "first_frame": {
+  "$png": "../gs-cling-base.png"
+ },
+ "action": "clinging to the wall on the left, waves the free right hand at the viewer twice, then lowers it; the left hand and left boot stay against the wall; the hood opening a dark void",
+ "frame_count": 8,
+ "seed": 84,
+ "no_background": true
+}

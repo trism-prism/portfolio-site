@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-hone-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-hone-base.png"
+ },
+ "action": "sitting still, slides the small grey whetstone along the sword lying across the knees, from near the hilt out toward the tip and back again, a slow steady sharpening stroke; the head stays bowed over the blade; the hood opening a dark void",
+ "frame_count": 8,
+ "seed": 84,
+ "no_background": true
+}

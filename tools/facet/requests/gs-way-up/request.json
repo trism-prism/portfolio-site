@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-way-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-way-key.png"
+ },
+ "action": "standing, lifts the lantern staff up high and turns the head to the viewer; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

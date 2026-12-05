@@ -1,0 +1,852 @@
+<title>Hero Restyle Board</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link
+   rel="stylesheet"
+   href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400..700&family=JetBrains+Mono:wght@400&display=swap"
+/>
+<style>
+   /* Layout: one column of review cards; groups sit under their own heading (option groups approve one). Each card is its evidence (stills or a live demo) over a "look for" list and a verdict. One committed dark look in the Lantern Hours chrome palette. */
+   :root {
+      --bg: #0d121c;
+      --panel: #141b28;
+      --line: #263045;
+      --text: #ebe4d6;
+      --muted: #8f98aa;
+      --accent: #f0a43a;
+      --ok: #93b06c;
+      --bad: #d9785c;
+      --night: #0a0f1a;
+      --cyan: #04c6f3;
+      --cyan-lo: #008ac4;
+      --violet: #ac67f4;
+      --violet-lo: #726bf6;
+      --lilac: #d1befb;
+      --white: #f1f8fb;
+      --peach: #fcb28e;
+      --display: "Young Serif", Georgia, serif;
+      --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+      --next:
+         "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui,
+         sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      color-scheme: dark;
+   }
+   * {
+      box-sizing: border-box;
+   }
+   body {
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 var(--body);
+      margin: 0;
+   }
+   .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-block: 44px 96px;
+      display: grid;
+      gap: 28px;
+   }
+   header.top {
+      display: grid;
+      gap: 12px;
+      max-width: 72ch;
+   }
+   .kick {
+      font: 13px var(--mono);
+      color: var(--muted);
+   }
+   h1 {
+      font: 400 clamp(30px, 4.6vw, 44px)/1.06 var(--display);
+      margin: 0;
+      text-wrap: balance;
+   }
+   h2 {
+      font: 400 24px/1.2 var(--display);
+      margin: 0;
+      text-wrap: balance;
+   }
+   p {
+      margin: 0;
+   }
+   .muted {
+      color: var(--muted);
+   }
+   .tally {
+      font: 13px var(--mono);
+      color: var(--accent);
+   }
+   .changes {
+      display: grid;
+      gap: 6px;
+      padding-left: 20px;
+      margin: 0;
+      color: var(--text);
+   }
+   .changes li::marker {
+      color: var(--accent);
+   }
+   .group {
+      display: grid;
+      gap: 6px;
+      margin-top: 18px;
+      max-width: 76ch;
+   }
+   .group h2 {
+      font-size: 30px;
+   }
+   .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+   }
+   .card header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      align-items: baseline;
+   }
+   .card header p {
+      grid-column: 1/-1;
+      color: var(--muted);
+      max-width: 76ch;
+   }
+   .state {
+      font: 12px var(--mono);
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+   }
+   .state.approve {
+      color: var(--ok);
+      border-color: color-mix(in srgb, var(--ok) 50%, transparent);
+   }
+   .state.reject {
+      color: var(--bad);
+      border-color: color-mix(in srgb, var(--bad) 50%, transparent);
+   }
+   .shots {
+      display: grid;
+      gap: 12px;
+   }
+   .shots.two {
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      align-items: start;
+   }
+   @media (max-width: 720px) {
+      .shots.two {
+         grid-template-columns: 1fr;
+      }
+   }
+   figure {
+      margin: 0;
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+   }
+   figure img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--night);
+   }
+   figure.narrow {
+      max-width: 420px;
+   }
+   figcaption {
+      font: 13px var(--mono);
+      color: var(--muted);
+   }
+   .facts {
+      display: grid;
+      gap: 6px;
+      padding-left: 20px;
+      margin: 0;
+   }
+   .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: 20px;
+      align-items: start;
+   }
+   @media (max-width: 720px) {
+      .row {
+         grid-template-columns: 1fr;
+      }
+   }
+   .look {
+      margin: 6px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+   }
+   .verdict {
+      display: grid;
+      gap: 8px;
+   }
+   textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 10px;
+      font: 15px/1.5 var(--body);
+   }
+   textarea:focus-visible,
+   button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+   }
+   .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+   }
+   button {
+      font: 700 14px var(--body);
+      padding: 9px 14px;
+      border-radius: 3px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+   }
+   button.pri {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+   }
+   button.no:hover {
+      border-color: var(--bad);
+   }
+   .msg {
+      font: 13px var(--mono);
+      color: var(--muted);
+   }
+   .ask {
+      background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+      border-radius: 3px;
+      padding: 10px 12px;
+      font-size: 15px;
+   }
+   .ask b {
+      color: var(--accent);
+      font-weight: 700;
+   }
+
+   /* --- Live demos: the site's stone plate, copied from lantern.css --- */
+   .stage {
+      background: var(--night);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 24px 16px;
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+      min-width: 0;
+      overflow: hidden;
+   }
+   .stage .cap {
+      font: 12px var(--mono);
+      color: var(--muted);
+      justify-self: start;
+   }
+   .line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+   }
+   .plate {
+      --c: 4px;
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 0;
+      font: 700 15px/1 var(--body);
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--line);
+      clip-path: polygon(
+         var(--c) 0,
+         calc(100% - var(--c)) 0,
+         100% var(--c),
+         100% calc(100% - var(--c)),
+         calc(100% - var(--c)) 100%,
+         var(--c) 100%,
+         0 calc(100% - var(--c)),
+         0 var(--c)
+      );
+   }
+   .plate::before {
+      --f: 3px;
+      content: "";
+      position: absolute;
+      inset: 2px;
+      z-index: -1;
+      background: var(--panel);
+      clip-path: polygon(
+         var(--f) 0,
+         calc(100% - var(--f)) 0,
+         100% var(--f),
+         100% calc(100% - var(--f)),
+         calc(100% - var(--f)) 100%,
+         var(--f) 100%,
+         0 calc(100% - var(--f)),
+         0 var(--f)
+      );
+   }
+   .plate.wide {
+      width: min(100%, 352px);
+   }
+   .plate svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+   }
+   /* The prismatic main action: three ways to move the spark's colours. The label is always the night's ink (5.3:1 or more on every colour used). */
+   .prism {
+      color: var(--bg);
+      box-shadow: inset 0 -4px 0 rgb(13 18 28/0.3);
+   }
+   .prism::before {
+      display: none;
+   }
+   @property --a {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+   }
+   .k1 {
+      background: repeating-conic-gradient(
+         from var(--a) at 50% 50%,
+         var(--cyan) 0 10deg,
+         var(--lilac) 10deg 20deg,
+         var(--violet) 20deg 30deg,
+         var(--peach) 30deg 40deg,
+         var(--white) 40deg 50deg,
+         var(--lilac) 50deg 60deg
+      );
+      animation: k1 24s linear infinite;
+   }
+   @keyframes k1 {
+      to {
+         --a: 60deg;
+      }
+   }
+   .k2 {
+      background:
+         repeating-linear-gradient(
+            45deg,
+            rgb(241 248 251/0.3) 0 10px,
+            transparent 10px 20px
+         ),
+         repeating-linear-gradient(
+            -45deg,
+            rgb(241 248 251/0.16) 0 10px,
+            transparent 10px 20px
+         ),
+         linear-gradient(
+            90deg,
+            var(--cyan) 0 16.66%,
+            var(--lilac) 16.66% 33.33%,
+            var(--violet) 33.33% 50%,
+            var(--peach) 50% 66.66%,
+            var(--white) 66.66% 83.33%,
+            var(--cyan) 83.33% 100%
+         );
+      background-size:
+         auto,
+         auto,
+         240px 100%;
+      animation: k2 18s linear infinite;
+   }
+   @keyframes k2 {
+      to {
+         background-position:
+            0 0,
+            0 0,
+            240px 0;
+      }
+   }
+   .k3 {
+      background:
+         linear-gradient(
+               100deg,
+               transparent 0 40%,
+               var(--cyan) 40% 45%,
+               var(--violet) 45% 50%,
+               var(--peach) 50% 55%,
+               transparent 55%
+            )
+            0 0/300% 100% no-repeat,
+         var(--lilac);
+      animation: k3 7s linear infinite;
+   }
+   @keyframes k3 {
+      0% {
+         background-position: 0% 0;
+      }
+      35%,
+      100% {
+         background-position: 100% 0;
+      }
+   }
+   .prism:hover {
+      filter: brightness(1.06);
+   }
+   @media (prefers-reduced-motion: reduce) {
+      .k1,
+      .k2,
+      .k3 {
+         animation: none;
+      }
+   }
+   .paused .k1,
+   .paused .k2,
+   .paused .k3 {
+      animation-play-state: paused;
+   }
+   .toggle {
+      font: 12px var(--mono);
+      padding: 6px 10px;
+   }
+   /* Secondary actions: stone, edged in the light. */
+   .edge-v {
+      background: var(--violet-lo);
+   }
+
+   /* Stack glyph options */
+   .tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+   }
+   .tile {
+      --c: 4px;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      color: var(--muted);
+   }
+   .tile svg {
+      width: 22px;
+      height: 22px;
+   }
+   .t1 .tile {
+      color: var(--brand);
+   }
+   .t2 .tile {
+      color: color-mix(in srgb, var(--brand) 78%, #0d121c);
+   }
+   .t3 .tile {
+      color: var(--text);
+      background: color-mix(in srgb, var(--brand) 70%, #0d121c);
+   }
+   .zoom {
+      transform: scale(2);
+      transform-origin: top center;
+      margin-bottom: 56px;
+   }
+
+   /* Type */
+   .labels {
+      display: grid;
+      gap: 16px;
+      justify-items: center;
+   }
+   .labels .big .plate {
+      font-size: 30px;
+      min-height: 92px;
+      padding: 0 40px;
+   }
+   .labels .big .plate svg {
+      width: 30px;
+      height: 30px;
+   }
+   .next .plate {
+      font-family: var(--next);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+   }
+   /* The built main action, running the site's own field code (prismPaint.ts). */
+   .pf {
+      position: relative;
+   }
+   .pf canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+   }
+   .pf.prism {
+      background: var(--lilac);
+      font-family: var(--next);
+      font-weight: 650;
+      letter-spacing: 0.01em;
+   }
+   .edge-v.n {
+      background: var(--violet);
+      font-family: var(--next);
+      font-weight: 650;
+      letter-spacing: 0.01em;
+   }
+</style>
+
+<div class="wrap">
+   <header class="top">
+      <span class="kick"
+         >Lantern Hours · hero restyle · round 4, built · private</span
+      >
+      <h1>The spell's light, built</h1>
+      <p>
+         Round 3 chose B (prism light), T1 (brand colours), Atkinson
+         Hyperlegible Next, and the rule changes. Those are now built on the
+         site. The main button went back: you wanted something ephemeral and
+         dreamlike, not a circus tent. This round asks only about what changed.
+      </p>
+      <ul class="changes">
+         <li>
+            The main button is new: a drifting opal field in the spark's
+            colours, with thin threads of light that form and fade and brief
+            glints. It's live below, running the site's own code.
+         </li>
+         <li>
+            The lantern now burns with the spell's light, in the intro and at
+            rest. The pool, the role's lamp and the stone buttons' edges take it
+            too.
+         </li>
+         <li>
+            The anti-drift test now allows the new colours and exactly one
+            prismatic action. A new test holds the button's label at 5:1 or
+            better on every colour the field can make.
+         </li>
+      </ul>
+      <p class="tally" id="tally" role="status">Loading saved verdicts…</p>
+   </header>
+   <div id="cards" style="display: grid; gap: 22px"></div>
+</div>
+
+<script>
+   __PRISM__;
+</script>
+<script>
+   const ROUND = 4;
+   const ARROW =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9"/></svg>';
+   const DOC =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+   const mainDemo = `<div class="stage" id="pf-stage"><span class="cap">Hero size, beside the CV button (live)</span><div class="line"><span class="plate prism pf">See projects ${ARROW}</span><span class="plate edge-v n">${DOC} Read CV</span></div><span class="cap">Phone width</span><span class="plate prism pf wide">See projects ${ARROW}</span><span class="cap">2× close-up</span><span class="plate prism pf" style="zoom:2">See projects ${ARROW}</span><button type="button" class="toggle" id="pf-toggle">Pause</button></div>`;
+
+   const ITEMS = [
+      { group: "Sent back last round", note: "" },
+      {
+         id: "main",
+         title: "The main button: ephemeral prism",
+         lede: "An opal field in the spark's colours drifts and folds through itself, never repeating. Thin threads of light form and fade across it, and small four-point glints swell and vanish at changing spots. It's drawn on the 2 px pixel grid the lockup uses, at 20 frames a second. It stops when it's off screen, in a hidden tab, and in the site's Reduced mode, where it holds one still frame.",
+         demo: mainDemo,
+         shots: [["btn-0.png", "On the site, 2×: the three actions"]],
+         look: [
+            "Dreamlike and transient, not a pattern you can follow",
+            "Prismatic without looking like a toy",
+            "The label always reads",
+         ],
+      },
+
+      {
+         group: "Built from your picks",
+         note: "Approved last round as options; these are the real site now.",
+      },
+      {
+         id: "light",
+         title: "Prism light, on the hero",
+         lede: "The lantern burns with a violet rim, a cyan flame and a lilac and white core. Its light falls on the ground as cyan dots near the glass, through violet, to peach at the rim. The role's lamp is cyan, and the stone buttons (Read CV, Contact Me) are edged in violet, lilac on hover.",
+         shots: [
+            ["hero-desk.png", "Desktop 1280 × 800"],
+            ["hero-phone.png", "Phone 400 px", "narrow"],
+            ["hero-wide.png", "Wide 1920 × 1080"],
+         ],
+         ask: "The footer's lantern scene still has its warm amber lamplight; that scene was approved on its own. Keep it warm there, or should it take the prism light too? Say which in your note.",
+         look: [
+            "It matches the options board you picked",
+            "The name is still the brightest thing",
+         ],
+      },
+      {
+         id: "intro",
+         title: "The intro catches in the spell's light",
+         lede: "The strike still flashes white, cyan, violet and amber, but the lantern now catches in prism light instead of amber. The name lights cool from the lantern, and as the light spreads, the night near it takes a cyan, then violet, tint, and the rain it catches turns cyan.",
+         shots: [
+            [
+               "intro4.png",
+               "1.49 s strike · 1.56 s catch · 2.1 s the name lit · 2.5 s the light spreading",
+            ],
+         ],
+         look: [
+            "The magic visibly lights the lantern",
+            "The spreading light reads as the spell's, not a glow",
+         ],
+      },
+      {
+         id: "tiles",
+         title: "The stack glyphs (T1)",
+         lede: "Each glyph in its brand colour, on its stone plate.",
+         shots: [["tiles.png", "2×: the left flank at 1280", "narrow"]],
+         look: ["As on the board"],
+      },
+      {
+         id: "type",
+         title: "Atkinson Hyperlegible Next",
+         lede: "The body face is now Atkinson Hyperlegible Next everywhere on the restyled hero and nav. Buttons are semibold with a hair more spacing; the old Atkinson package is gone.",
+         shots: [["role.png", "2×: the role plaque"]],
+         look: ["The words read smoothly up close"],
+      },
+   ];
+   const el = (t, a = {}, kids = []) => {
+      const e = document.createElement(t);
+      for (const k in a) {
+         if (k === "text") e.textContent = a[k];
+         else e.setAttribute(k, a[k]);
+      }
+      kids.forEach((c) => c && e.appendChild(c));
+      return e;
+   };
+   const ui = {};
+   const state = {};
+   let db = null;
+   const VOTED = ITEMS.filter((it) => it.id);
+   async function save(id, status) {
+      const u = ui[id];
+      const note = u.ta.value.trim();
+      if (status === "reject" && !note) {
+         u.msg.textContent = "Add a note so Claude knows what to change.";
+         u.ta.focus();
+         return;
+      }
+      if (!db) {
+         u.msg.textContent =
+            "Saving isn't available here. Paste your note into the chat instead.";
+         return;
+      }
+      u.msg.textContent = "Saving…";
+      try {
+         await db.doc("reviews/" + id).set({
+            status,
+            note,
+            round: ROUND,
+            updatedAt: new Date().toISOString(),
+         });
+         u.msg.textContent = "Saved.";
+      } catch (e) {
+         u.msg.textContent = "Couldn't save. Try again.";
+      }
+   }
+   function render() {
+      let a = 0,
+         r = 0;
+      VOTED.forEach((it) => {
+         const s =
+            state[it.id] && (state[it.id].round || 1) >= ROUND
+               ? state[it.id]
+               : null;
+         const b = document.getElementById("st-" + it.id);
+         b.className = "state" + (s ? " " + s.status : "");
+         b.textContent = s
+            ? s.status === "approve"
+               ? "Approved"
+               : "Needs changes"
+            : "Not reviewed";
+         if (s) {
+            s.status === "approve" ? a++ : r++;
+            if (document.activeElement !== ui[it.id].ta)
+               ui[it.id].ta.value = s.note || "";
+         }
+      });
+      document.getElementById("tally").textContent =
+         `${a} approved · ${r} need changes · ${VOTED.length - a - r} not reviewed`;
+   }
+   const host = document.getElementById("cards");
+   ITEMS.forEach((it) => {
+      if (it.group) {
+         host.appendChild(
+            el("div", { class: "group" }, [
+               el("h2", { text: it.group }),
+               it.note ? el("p", { class: "muted", text: it.note }) : null,
+            ]),
+         );
+         return;
+      }
+      const shots = el("div", { class: "shots" });
+      (it.shots || []).forEach(([src, cap, cls = ""]) => {
+         shots.appendChild(
+            el("figure", { class: cls.includes("narrow") ? "narrow" : "" }, [
+               el("img", { src, alt: cap, loading: "lazy" }),
+               el("figcaption", { text: cap }),
+            ]),
+         );
+      });
+      let demo = null;
+      if (it.demo) {
+         demo = el("div");
+         demo.innerHTML = it.demo;
+      }
+      const ask = it.ask
+         ? el("p", { class: "ask" }, [
+              el("b", { text: "Your call: " }),
+              document.createTextNode(it.ask),
+           ])
+         : null;
+      const look = el("ul", { class: "look" });
+      it.look.forEach((t) => look.appendChild(el("li", { text: t })));
+      const ta = el("textarea", {
+         id: "n-" + it.id,
+         "aria-label": "Note on " + it.title,
+         placeholder: "What needs to change, in plain words",
+      });
+      const yes = el("button", {
+         type: "button",
+         class: "pri",
+         text: "Approve",
+      });
+      const no = el("button", {
+         type: "button",
+         class: "no",
+         text: "Needs changes",
+      });
+      const msg = el("span", { class: "msg", role: "status" });
+      yes.onclick = () => save(it.id, "approve");
+      no.onclick = () => save(it.id, "reject");
+      ui[it.id] = { ta, msg };
+      host.appendChild(
+         el("section", { class: "card", "aria-labelledby": "h-" + it.id }, [
+            el("header", {}, [
+               el("h2", { id: "h-" + it.id, text: it.title }),
+               el("span", {
+                  class: "state",
+                  id: "st-" + it.id,
+                  text: "Not reviewed",
+               }),
+               el("p", { text: it.lede }),
+            ]),
+            demo,
+            (it.shots || []).length ? shots : null,
+            ask,
+            el("div", { class: "row" }, [
+               el("div", {}, [el("strong", { text: "Look for" }), look]),
+               el("div", { class: "verdict" }, [
+                  ta,
+                  el("div", { class: "btns" }, [yes, no, msg]),
+               ]),
+            ]),
+         ]),
+      );
+   });
+   render();
+
+   // The live field: the same loop as the site's PrismField (2 px cells, 20 fps, a still frame under reduced motion).
+   (() => {
+      const CELL = 2,
+         FPS = 20,
+         REST_T = 41.3,
+         start = performance.now();
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let paused = still,
+         last = -Infinity;
+      const fields = [...document.querySelectorAll(".pf")].map((host) => {
+         const c = document.createElement("canvas");
+         host.prepend(c);
+         const g = c.getContext("2d");
+         let img = null;
+         const size = () => {
+            const cols = Math.ceil(host.clientWidth / CELL),
+               rows = Math.ceil(host.clientHeight / CELL);
+            if (!img || c.width !== cols || c.height !== rows) {
+               c.width = cols;
+               c.height = rows;
+               c.style.width = cols * CELL + "px";
+               c.style.height = rows * CELL + "px";
+               img = g.createImageData(cols, rows);
+            }
+         };
+         return {
+            paint: (t) => {
+               size();
+               PrismPaint.paintPrismField(img.data, img.width, img.height, t, {
+                  cell: CELL,
+               });
+               g.putImageData(img, 0, 0);
+            },
+         };
+      });
+      const paintAll = (t) => fields.forEach((f) => f.paint(t));
+      paintAll(REST_T);
+      const tick = (now) => {
+         if (!paused && now - last >= 1000 / FPS) {
+            last = now;
+            paintAll(REST_T + (now - start) / 1000);
+         }
+         requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      const btn = document.getElementById("pf-toggle");
+      if (still) btn.textContent = "Play";
+      btn.onclick = () => {
+         paused = !paused;
+         btn.textContent = paused ? "Play" : "Pause";
+      };
+   })();
+
+   (async () => {
+      const tally = document.getElementById("tally");
+      db = window.claude ? await window.claude.use("db") : null;
+      if (!db) {
+         tally.textContent =
+            "Verdicts can't be saved in this view. Paste your notes into the chat instead.";
+         return;
+      }
+      const timer = setTimeout(() => {
+         tally.textContent = "Saved verdicts can't be reached yet.";
+      }, 10000);
+      db.collection("reviews").onSnapshot(
+         (snap) => {
+            if (!snap.metadata || !snap.metadata.fromCache) clearTimeout(timer);
+            snap.docs.forEach((d) => {
+               state[d.id] = d.data();
+            });
+            render();
+         },
+         () => {
+            clearTimeout(timer);
+            tally.textContent = "Saved verdicts couldn't be loaded.";
+         },
+      );
+   })();
+</script>

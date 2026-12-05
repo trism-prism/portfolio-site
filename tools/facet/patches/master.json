@@ -1,0 +1,42 @@
+{
+   "about": "Hand-specified pixel edits applied on top of the built master, each tied to a review note. Coordinates are master pixels (69 x 113, before padding). Colours must be in the locked palette.",
+   "patches": [
+      {
+         "id": "dagger-hilt",
+         "round": 2,
+         "reason": "Review round 1 (master): the back dagger is part of the character. In the front-right view only its hilt shows, at the right hip. Canon (current-design.md, 2026-11-07): guard, handle and pommel are dark amethyst with gemstone facets. The v8 art still drew a pale silver pommel that read as a sparkle.",
+         "pixels": [
+            {
+               "x": 36,
+               "y": 50,
+               "c": "#d1befb",
+               "part": "pommel highlight facet"
+            },
+            {
+               "x": 37,
+               "y": 50,
+               "c": "#ac67f4",
+               "part": "pommel facet"
+            },
+            {
+               "x": 36,
+               "y": 51,
+               "c": "#8c40c0",
+               "part": "pommel facet"
+            },
+            {
+               "x": 37,
+               "y": 51,
+               "c": "#512050",
+               "part": "grip, leaving the pommel"
+            },
+            {
+               "x": 38,
+               "y": 51,
+               "c": "#311a3c",
+               "part": "grip, going behind the coat"
+            }
+         ]
+      }
+   ]
+}

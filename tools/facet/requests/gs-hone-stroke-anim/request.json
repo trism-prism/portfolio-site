@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-hone-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-hone-stroke.png"
+ },
+ "action": "sitting, draws the whetstone slowly along the sword's edge toward the tip; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

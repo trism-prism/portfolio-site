@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/mugseat-turn-01/b2.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "turn only the head and hood to look toward the viewer's left (the character's own right), a three-quarter turn of the head, the hood opening still a dark void with no face; remove the crystal sword entirely, nothing in its place; keep the body square to the viewer, the seated legs, boots, coat, satchel, scarf, pauldron and the mug held in both hands exactly as they are",
+    "seed": 77,
+    "no_background": true
+  }
+}

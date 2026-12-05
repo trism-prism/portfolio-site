@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-projects-key.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-projects-base.png"
+    },
+    "action": "kneeling on one knee, lowers the small gadget back in front of the chest and bows the head to work on it again; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

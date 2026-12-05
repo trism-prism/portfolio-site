@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-forge-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the character lowers the hammer to rest on the anvil, lifts the head to look straight at the viewer and raises the free left hand in a small friendly greeting; the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, sword, legs, boots and the anvil exactly the same",
+    "seed": 84,
+    "no_background": true
+  }
+}

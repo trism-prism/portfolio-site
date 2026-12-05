@@ -1,0 +1,66 @@
+[
+ {
+  "frame": "frame-00.png",
+  "hood_offset": [
+   0,
+   0
+  ],
+  "hood_match": 0.743
+ },
+ {
+  "frame": "frame-01.png",
+  "hood_offset": [
+   2,
+   2
+  ],
+  "hood_match": 0.723
+ },
+ {
+  "frame": "frame-02.png",
+  "hood_offset": [
+   4,
+   3
+  ],
+  "hood_match": 0.668
+ },
+ {
+  "frame": "frame-03.png",
+  "hood_offset": [
+   4,
+   4
+  ],
+  "hood_match": 0.765
+ },
+ {
+  "frame": "frame-04.png",
+  "hood_offset": [
+   4,
+   4
+  ],
+  "hood_match": 0.709
+ },
+ {
+  "frame": "frame-05.png",
+  "hood_offset": [
+   4,
+   4
+  ],
+  "hood_match": 0.698
+ },
+ {
+  "frame": "frame-06.png",
+  "hood_offset": [
+   4,
+   4
+  ],
+  "hood_match": 0.696
+ },
+ {
+  "frame": "frame-07.png",
+  "hood_offset": [
+   4,
+   4
+  ],
+  "hood_match": 0.704
+ }
+]

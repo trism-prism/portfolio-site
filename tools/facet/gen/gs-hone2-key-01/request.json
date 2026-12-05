@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-hone2-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the character stops sharpening and lifts the head to look up at the viewer; both hands stay where they are on the sword and the whetstone. Keep the sitting pose exactly: the same seat, legs, knees and boots; keep the hood with its dark void and no face, the scarf, coat, pauldron and satchel the same.",
+    "seed": 84,
+    "no_background": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/vigil-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/salute-key.png"
+    },
+    "action": "standing, raises the head to look at the viewer and lifts the planted crystal sword up in front of the body into a knight's salute, blade upright; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

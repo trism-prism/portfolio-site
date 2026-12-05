@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-skills-key.png"
+ },
+ "last_frame": {
+  "$png": "../gs-skills-base.png"
+ },
+ "action": "lowers the open palm a little and tilts the head down to look at it; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

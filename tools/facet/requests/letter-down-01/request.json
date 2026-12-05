@@ -1,0 +1,12 @@
+{
+   "first_frame": {
+      "$png": "../letter-key.png"
+   },
+   "last_frame": {
+      "$png": "../letter-base.png"
+   },
+   "action": "sitting cross-legged, draws the letter back in and rests it on the knee, the head turning back; the hood opening a dark void",
+   "frame_count": 6,
+   "seed": 84,
+   "no_background": true
+}

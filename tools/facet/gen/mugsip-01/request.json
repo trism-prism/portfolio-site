@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/mugseat-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/mugseat-base.png"
+    },
+    "action": "sitting on a bench, lifts the mug in both hands up to the dark opening of the hood, tips it to take a sip, then lowers it back to the lap; the hood opening stays a dark void with no face",
+    "frame_count": 12,
+    "seed": 79,
+    "no_background": true
+  }
+}

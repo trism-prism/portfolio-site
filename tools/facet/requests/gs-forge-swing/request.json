@@ -1,0 +1,9 @@
+{
+ "first_frame": {
+  "$png": "../gs-forge-base.png"
+ },
+ "action": "kneeling at the anvil, swings the raised hammer down and strikes the small crystal shard on the anvil once, then lifts the hammer back up; the anvil does not move; the hood opening a dark void",
+ "frame_count": 8,
+ "seed": 84,
+ "no_background": true
+}

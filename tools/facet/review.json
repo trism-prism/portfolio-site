@@ -1,0 +1,10 @@
+{
+   "about": "Review rounds for the Facet sprite proof. `since` is the round each item last changed: a saved verdict from an earlier round is shown as stale and the item asks for a fresh look.",
+   "round": 2,
+   "since": { "master": 2, "palette": 1, "breathe": 2, "scarf": 1, "idle": 2 },
+   "changed": {
+      "master": "Round 2: the back dagger's hilt now reads at the right hip. It's a dark amethyst pommel with facets, plus a grip going behind the coat, per the 07 Nov canon. Before, it was a pale silver speck that read as a sparkle.",
+      "breathe": "Round 2: the dagger hilt is fixed to the belt, so it stays put while the upper body breathes. In round 1 its top row slid down 1 px on every breath.",
+      "idle": "Round 2: same fix as breathing. The dagger hilt no longer moves with the breath."
+   }
+}

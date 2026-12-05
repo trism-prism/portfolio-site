@@ -1,0 +1,12 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-cling-base.png"
+    },
+    "action": "clinging to the wall on the left, raises the free right hand high up and to the right, palm open toward the upper right, casting a spell, and holds it there; the left hand and left boot stay against the wall; the hood opening a dark void",
+    "frame_count": 8,
+    "seed": 84,
+    "no_background": true
+  }
+}

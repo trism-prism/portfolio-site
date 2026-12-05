@@ -1,0 +1,15 @@
+{
+  "run": "cast-03",
+  "frameWidth": 104,
+  "frameHeight": 128,
+  "frames": 8,
+  "fps": 16,
+  "idleAt": {
+    "x": 6,
+    "y": 11
+  },
+  "hand": {
+    "x": 81,
+    "y": 9
+  }
+}

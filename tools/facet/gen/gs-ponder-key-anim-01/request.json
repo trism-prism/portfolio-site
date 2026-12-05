@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-ponder-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-ponder-key.png"
+    },
+    "action": "sitting, leans back a little in surprise as the orb flares with swirling light; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

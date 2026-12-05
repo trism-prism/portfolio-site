@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/mugseat-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/mugcheers-key.png"
+    },
+    "action": "sitting on a bench, lets go of the mug with one hand and raises it high in the other hand in a toast to the viewer, turning the head to face the viewer; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 82,
+    "no_background": true
+  }
+}

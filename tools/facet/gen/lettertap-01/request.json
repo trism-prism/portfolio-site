@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/letter-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/letter-base.png"
+    },
+    "action": "sitting cross-legged, only the foot of the leg crossed on top taps up and down in the air in a slow rhythm, the toe lifting and lowering; everything else stays perfectly still",
+    "frame_count": 6,
+    "seed": 85,
+    "no_background": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+ "first_frame": {
+  "$png": "../gs-forge-base.png"
+ },
+ "action": "kneeling at the anvil, lowers the hammer to rest on the anvil, lifts the head to look at the viewer and waves the free left hand; the anvil does not move; the hood opening a dark void",
+ "frame_count": 8,
+ "seed": 84,
+ "no_background": true
+}

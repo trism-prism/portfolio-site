@@ -1,0 +1,52 @@
+[
+  {
+    "patch": "dagger-hilt",
+    "round": 2,
+    "reason": "Review round 1 (master): the back dagger is part of the character. In the front-right view only its hilt shows, at the right hip. Canon (current-design.md, 2026-11-07): guard, handle and pommel are dark amethyst with gemstone facets. The v8 art still drew a pale silver pommel that read as a sparkle.",
+    "x": 36,
+    "y": 50,
+    "before": "#f1f8fb",
+    "after": "#d1befb",
+    "part": "pommel highlight facet"
+  },
+  {
+    "patch": "dagger-hilt",
+    "round": 2,
+    "reason": "Review round 1 (master): the back dagger is part of the character. In the front-right view only its hilt shows, at the right hip. Canon (current-design.md, 2026-11-07): guard, handle and pommel are dark amethyst with gemstone facets. The v8 art still drew a pale silver pommel that read as a sparkle.",
+    "x": 37,
+    "y": 50,
+    "before": "#d9c8d0",
+    "after": "#ac67f4",
+    "part": "pommel facet"
+  },
+  {
+    "patch": "dagger-hilt",
+    "round": 2,
+    "reason": "Review round 1 (master): the back dagger is part of the character. In the front-right view only its hilt shows, at the right hip. Canon (current-design.md, 2026-11-07): guard, handle and pommel are dark amethyst with gemstone facets. The v8 art still drew a pale silver pommel that read as a sparkle.",
+    "x": 36,
+    "y": 51,
+    "before": "#726bf6",
+    "after": "#8c40c0",
+    "part": "pommel facet"
+  },
+  {
+    "patch": "dagger-hilt",
+    "round": 2,
+    "reason": "Review round 1 (master): the back dagger is part of the character. In the front-right view only its hilt shows, at the right hip. Canon (current-design.md, 2026-11-07): guard, handle and pommel are dark amethyst with gemstone facets. The v8 art still drew a pale silver pommel that read as a sparkle.",
+    "x": 37,
+    "y": 51,
+    "before": "#9b6c9a",
+    "after": "#512050",
+    "part": "grip, leaving the pommel"
+  },
+  {
+    "patch": "dagger-hilt",
+    "round": 2,
+    "reason": "Review round 1 (master): the back dagger is part of the character. In the front-right view only its hilt shows, at the right hip. Canon (current-design.md, 2026-11-07): guard, handle and pommel are dark amethyst with gemstone facets. The v8 art still drew a pale silver pommel that read as a sparkle.",
+    "x": 38,
+    "y": 51,
+    "before": "#040203",
+    "after": "#311a3c",
+    "part": "grip, going behind the coat"
+  }
+]

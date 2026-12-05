@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../gs-cling-base.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "the character keeps clinging to the wall on the left with the left hand and left boot, and raises the free right arm up and out to the upper right, the open palm facing up and right, the hand empty; the sword stays sheathed at the hip, pointing down; the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, legs and boots the same",
+ "seed": 84,
+ "no_background": true
+}

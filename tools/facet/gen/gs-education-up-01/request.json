@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-education-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-education-key.png"
+    },
+    "action": "sitting on a ledge, closes the book on the lap and raises the head to the viewer with a small nod; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

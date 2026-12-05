@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-education-key.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-education-base.png"
+    },
+    "action": "opens the book on the lap again and bows the head to read; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

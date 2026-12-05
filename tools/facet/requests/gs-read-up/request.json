@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-read-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-read-key.png"
+ },
+ "action": "sitting, closes the floating book, looks up at the viewer and raises a hand in a small wave; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

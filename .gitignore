@@ -45,8 +45,7 @@ docs/redesign/references/
 # Count fixtures for the dev server (tools/review/fixtures/make.mjs .fixture <n>)
 .fixture/
 
-# Working material (the design record, content guides and art tools): local
-# only, as upstream keeps its own working files out of the repository. The
-# site builds and passes its checks without it.
-/docs/
-/tools/
+# Reference captures of the original site this fork started from: someone
+# else's work, kept for comparison on this machine only. (docs/ and tools/
+# are tracked; .env above still keeps the PixelLab token out.)
+docs/redesign/review/**/*-upstream.png

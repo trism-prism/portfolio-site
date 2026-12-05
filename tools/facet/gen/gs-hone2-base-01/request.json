@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-sit-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the character has drawn the glowing crystal sword and lays it across the lap, the right hand gripping the hilt and holding the sword steady, the left hand pressing a small grey whetstone against the middle of the blade, head bowed toward the blade; the mug is gone. Keep the sitting pose on the bench exactly: the same seat, the same legs, knees and boots, the same height; keep the hood with its dark void and no face, the scarf, coat, pauldron and satchel the same; nothing under or behind the character.",
+    "seed": 84,
+    "no_background": true
+  }
+}

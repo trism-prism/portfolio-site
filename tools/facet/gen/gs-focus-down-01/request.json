@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-focus-key.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-focus-base.png"
+    },
+    "action": "lowers the head again to look at the finger on the ground; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

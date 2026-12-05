@@ -1,0 +1,400 @@
+<title>Prelaunch Review Board</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link
+   rel="stylesheet"
+   href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400&display=swap"
+/>
+<style>
+   /* Layout: the review boards' single column of cards under two group headings (fixes, then direction options); each card shows before/after or the options side by side, what to look for, and a saved verdict. One committed dark look in the Lantern Hours chrome palette. */
+   :root {
+      --bg: #0d121c;
+      --panel: #141b28;
+      --line: #263045;
+      --text: #ebe4d6;
+      --muted: #8f98aa;
+      --accent: #f0a43a;
+      --ok: #93b06c;
+      --bad: #d9785c;
+      --night: #0a0f1a;
+      --lilac: #d1befb;
+      --peach: #fcb28e;
+      --display: "Young Serif", Georgia, serif;
+      --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      color-scheme: dark;
+   }
+   * { box-sizing: border-box; }
+   body { background: var(--bg); color: var(--text); font: 16px/1.6 var(--body); margin: 0; }
+   .wrap {
+      max-width: 1120px; margin: 0 auto;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-block: 44px 96px;
+      display: grid; gap: 26px;
+   }
+   header.top { display: grid; gap: 12px; max-width: 74ch; }
+   .kick { font: 13px var(--mono); color: var(--muted); }
+   h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.06 var(--display); margin: 0; text-wrap: balance; }
+   h2 { font: 400 24px/1.2 var(--display); margin: 0; text-wrap: balance; }
+   p { margin: 0; }
+   .muted { color: var(--muted); }
+   .tally { font: 13px var(--mono); color: var(--accent); }
+   code { font: 13px var(--mono); color: var(--lilac); }
+   .group { display: grid; gap: 6px; margin-top: 22px; max-width: 78ch; }
+   .group h2 { font-size: 30px; }
+   .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+      padding: 20px; display: grid; gap: 16px; min-width: 0;
+   }
+   .card header { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: baseline; }
+   .card header p { grid-column: 1/-1; color: var(--muted); max-width: 78ch; }
+   .tag { font: 12px var(--mono); color: var(--muted); }
+   .state {
+      font: 12px var(--mono); padding: 3px 8px; border-radius: 3px;
+      border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
+   }
+   .state.approve { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+   .state.reject { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
+   .body { display: grid; gap: 10px; max-width: 80ch; min-width: 0; }
+   .body ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+   .flag { font-size: 15px; color: var(--peach); }
+   .shots { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
+   .shots.wide { grid-template-columns: 1fr; }
+   figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+   figure img {
+      width: 100%; max-width: 100%; height: auto; display: block;
+      border: 1px solid var(--line); border-radius: 3px; background: var(--night);
+   }
+   figcaption { font: 13px var(--mono); color: var(--muted); }
+   figcaption b { color: var(--text); font-weight: 400; }
+   .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: start; }
+   @media (max-width: 720px) { .row { grid-template-columns: 1fr; } }
+   .look { margin: 6px 0 0; padding-left: 20px; color: var(--muted); }
+   .ask {
+      background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+      border-radius: 3px; padding: 10px 12px; font-size: 15px;
+   }
+   .ask b { color: var(--accent); }
+   .verdict { display: grid; gap: 8px; }
+   textarea {
+      width: 100%; min-height: 76px; resize: vertical; background: var(--bg); color: var(--text);
+      border: 1px solid var(--line); border-radius: 3px; padding: 10px; font: 15px/1.5 var(--body);
+   }
+   textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+   .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+   button {
+      font: 700 14px var(--body); padding: 9px 14px; border-radius: 3px;
+      border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer;
+   }
+   button.pri { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+   button.no:hover { border-color: var(--bad); }
+   .msg { font: 13px var(--mono); color: var(--muted); }
+</style>
+
+<div class="wrap">
+   <header class="top">
+      <span class="kick">Lantern Hours · prelaunch review · round A and board D · private</span>
+      <h1>The fixes, and the direction calls</h1>
+      <p>
+         Part one is round A: the fixes you picked from the two design reviews, built on
+         <code>feat/redesign</code> and not committed. Each card is before and after from the
+         real site. Part two is board D: the direction points both reviewers raised, shown as
+         options on the live page with nothing in the source changed. Pick one per card.
+      </p>
+      <p class="muted">
+         Approve if it's right; Needs changes with a note if not. For board D, write the
+         option letter in the note (or "keep as is") and approve.
+      </p>
+      <p class="tally" id="tally" role="status">Loading saved verdicts…</p>
+   </header>
+   <div id="cards" style="display: grid; gap: 22px"></div>
+</div>
+
+<script>
+   const ROUND = 1;
+   const ITEMS = [
+      { group: "Round A: the fixes", note: "Before is the capture Gemini reviewed; after is the same view on the changed code. A1 is left out: measured frame by frame, the windows do animate shut (about 440 ms, front-loaded), so nothing changed." },
+      {
+         id: "a2", tag: "A2", title: "Read resume icon on phones",
+         lede: "The file icon shrank to a speck beside a full-size Download icon.",
+         body: ["An action's icon now never shrinks; the label gives way first."],
+         shots: [["a2-before.png", "Before, 400"], ["a2-after.png", "After, 400"]],
+         look: ["The icon matches Download's size"],
+      },
+      {
+         id: "a3", tag: "A3", title: "Keyboard focus in the nav",
+         lede: "Tabbing to a nav link drew the original site's blue box; every other Lantern control uses the bone edge.",
+         body: ["Nav links and More now take the bone edge."],
+         shots: [["a3-before.png", "Before (hover above, keyboard focus below)"], ["a3-after.png", "After: keyboard focus on Experience"]],
+         wide: true,
+         look: ["It reads as the same family as the other focus edges"],
+      },
+      {
+         id: "a4", tag: "A4", title: "Tech tiles running off the screen at 1280",
+         lede: "Beside the 1152 px column there is about 56 px at 1280; a tile needs 62 px with its drift, so the left ones ran off the edge.",
+         body: ["The page-wide tiles now start at 1344 px, the first width they fit. Below that the hero keeps its own tiles, as it already did on smaller screens. About's orbit is unchanged."],
+         shots: [["a4-before-1280.png", "Before, 1280: C, TS, Docker cut at the left"], ["a4-after-1280.png", "After, 1280: no page-wide tiles"], ["a4-after-1366.png", "After, 1366: tiles back, all on screen"]],
+         look: ["1280 doesn't feel empty without them", "At 1366 nothing is cut"],
+      },
+      {
+         id: "a5", tag: "A5", title: "Hold to copy keeps its width",
+         lede: "\"Copied. Talk soon.\" is shorter than the address, so the control shrank and the icons beside it jumped.",
+         body: ["The control now keeps the width of its full label whatever it says."],
+         shots: [["a5-before.png", "Before: at rest, then copied"], ["a5-after.png", "After: at rest, then copied"]],
+         look: ["No jump; the short message sits centred"],
+      },
+      {
+         id: "a6", tag: "A6", title: "Corner buttons covering the page",
+         lede: "The motion chip and back-to-top sat over cards, tags and headings on phones and at 1280. Their look was decided; their place never was.",
+         body: [
+            "The motion switch leaves the corner. It is now at the end of the footer row and at the bottom of the phone menu (and still in search, Settings).",
+            "Back-to-top shows only from 1344 px, where the corner clears the column. Narrower, the TM mark already scrolls to the top.",
+         ],
+         flag: "This moves a control people use, so it's a real design change, not only a fix.",
+         shots: [["a6-before-400.png", "Before, phone: chips over the minivmm card"], ["a6-after-400.png", "After, phone"], ["a6-before-1280.png", "Before, 1280"], ["a6-after-1280.png", "After, 1280"], ["a6-footer-1280.png", "After: the switch in the footer row, 1280"], ["a6-phone-menu-400.png", "After: the switch in the phone menu"]],
+         look: ["Nothing covers the page", "The switch is still easy to find"],
+      },
+      {
+         id: "a7", tag: "A7", title: "Header over scrolled copy",
+         lede: "The scrolled bar was 92 % opaque, so text showed faintly through it.",
+         body: ["The scrolled bar is now the night itself, fully opaque, with no blur (blur would be glassmorphism, which the spec rules out)."],
+         shots: [["a7-before-1280.png", "Before, 1280: Skills logos through the bar"], ["a7-after-1280.png", "After, 1280"], ["a7-before-400.png", "Before, phone"], ["a7-after-400.png", "After, phone"]],
+         look: ["Nothing reads through the bar"],
+      },
+      {
+         id: "b1", tag: "B1", title: "Reduced: the greeting appears whole",
+         lede: "In Reduced, \"Hi, my name is Tristan Morton.\" still faded in letter by letter, which reads as typing.",
+         body: ["In Reduced the line is now just there. Full motion is unchanged."],
+         shots: [["b1-before.png", "Before: Reduced load, frame at 4.0 s shows \"Hi, my name is T\""], ["b1-after.png", "After: Reduced, 150 ms after reaching About"]],
+         look: ["The line is complete at once"],
+      },
+      {
+         id: "b3", tag: "B3", title: "Focus Areas cards no longer squeezed",
+         lede: "Two half-width cards kept the scene beside the text, crushing the scene into a strip.",
+         body: ["From 1024 px the two half-width cards put the scene on top, as phones do. The full-width card keeps its side scene."],
+         shots: [["b3-before-1280.png", "Before, 1280"], ["b3-after-1280.png", "After, 1280"], ["b3-after-1024.png", "After, 1024"]],
+         look: ["The scenes read at a useful size", "The two cards match"],
+      },
+      {
+         id: "b4", tag: "B4", title: "Details windows show the overview first",
+         lede: "The project cover took about two-thirds of the window and pushed \"At a glance\" below the fold; the Experience window left half its width empty.",
+         body: ["The cover in the window is now a wide strip (12:5), so the summary and \"Problem\" are on screen. A one-job Experience window now uses the project window's layout: 720 px, scene across the top. Windows with two or more jobs keep the wide two-across layout."],
+         shots: [["b4-project-before.png", "Project, before"], ["b4-project-after.png", "Project, after"], ["b4-experience-before.png", "Experience, before"], ["b4-experience-after.png", "Experience, after"]],
+         look: ["The two windows now feel like one family", "The covers still read at the strip size"],
+      },
+      {
+         id: "b5", tag: "B5", title: "Résumé controls stay in reach",
+         lede: "Scrolling to the end of the CV scrolled the Web/PDF switch and Download away; on phones the PDF toolbar took two rows.",
+         body: ["The toolbar now stays pinned under the title. On phones, the PDF view drops the open-in-new-tab button so the toolbar fits one row (Download still gets the PDF)."],
+         shots: [["b5-before-400.png", "Before, phone: end of CV, then PDF tab"], ["b5-after-400.png", "After, phone"], ["b5-before-1280.png", "Before, 1280: end of CV"], ["b5-after-1280.png", "After, 1280"]],
+         look: ["Download is always visible", "One toolbar row on the phone PDF view"],
+      },
+      {
+         id: "b6", tag: "B6", title: "Stats digits keep their tails",
+         lede: "Young Serif's old-style figures hang below the line, and the counter's roll clipped them for about a second.",
+         body: ["The roll's mask now leaves room for the tails."],
+         flag: "My after shots catch the roll near its end, so they prove the settled digits more than the middle of the roll. Watch the real thing once.",
+         shots: [["b6-before.png", "Before: 4 frames a second as Stats appears"], ["b6-after.png", "After: 250, 700 and 1400 ms after scrolling in"]],
+         look: ["The 7 and 9 keep their tails while rolling"],
+      },
+      {
+         id: "e1", tag: "E1", title: "Phone sheets reach the bottom",
+         lede: "Details sheets stopped 16 px short of the screen's bottom edge, showing the page beneath.",
+         body: ["Sheets now dock to the bottom edge (with the home-bar inset), as their grab handle implies."],
+         flag: "The gap was deliberate in the code (\"breathing room from the screen edges\"); you picked this change, so it's here to confirm.",
+         shots: [["e1.png", "Before (left) and after (right), phone"]],
+         look: ["Docked reads better than floating"],
+      },
+      {
+         id: "e2", tag: "E2", title: "Scroll cue visible in Reduced",
+         lede: "In Reduced the phone hero's \"Scroll\" cue froze nearly invisible.",
+         body: ["In Reduced it now shows at once."],
+         shots: [["e2.png", "Before (left) and after (right), phone, Reduced"]],
+         look: ["\"Scroll\" reads at the bottom"],
+      },
+      {
+         id: "e3", tag: "E3", title: "Stats units the same size",
+         lede: "On phones \"11 days\" set the unit small but \"1 day\" set it full size.",
+         body: ["A count with a unit now sets the unit at half size everywhere; values like \"Nov 2026\" are unchanged."],
+         shots: [["e3-before.png", "Before, phone"], ["e3-after.png", "After, phone"]],
+         look: ["\"1 day\" matches \"11 days\""],
+      },
+
+      { group: "Board D: direction calls", note: "Both reviewers raised these independently, which is the new evidence the spec asks for before reopening a decision. Options are injected into the live page; nothing is built until you pick." },
+      {
+         id: "d1", tag: "D1 · reopens D-28, D-32", title: "The prism buttons",
+         lede: "Both reviewers rated the moving prism fill on actions their top clash: loud against the night and the diagrams, black text over shifting brightness, and See projects' hover barely shows.",
+         body: ["A: as is, every highlighted action is a prism plate (round 39). B: only See projects keeps the prism (back toward D-28's one per screen); every other action becomes a violet-edged stone plate like Read resume. C: every action is stone, with the light's colours as its edge."],
+         flag: "In C, See projects and Read resume become near-equals, so the main action loses its lead.",
+         shots: [["d1-a.png", "A, as is: hero and Send"], ["d1-a-card.png", "A: a project card's Details"], ["d1-b.png", "B: hero and Send"], ["d1-b-card.png", "B: Details"], ["d1-c.png", "C: hero and Send"], ["d1-c-card.png", "C: Details"]],
+         ask: "A, B or C?",
+         look: ["Which keeps one clear main action", "Which fits the night and the diagrams"],
+      },
+      {
+         id: "d2", tag: "D2 · reopens D-31", title: "Brand-coloured logos down the page edges",
+         lede: "Both called the full-colour logos floating down both edges noise that fights the calm sections and repeats About and Skills.",
+         body: ["A: as is. B: muted, the glyphs in one stone tone (subtle at this size; the colour is mostly gone). C: no page-wide tiles (About's orbit, the hero and Skills keep theirs). Shown at 1440, where the tiles appear after A4."],
+         shots: [["d2-a.png", "A, as is"], ["d2-b.png", "B, muted"], ["d2-c.png", "C, none"]],
+         ask: "A, B or C?",
+         look: ["Whether the edges add or distract"],
+      },
+      {
+         id: "d3", tag: "D3 · reopens O-10 (rounds 82–90)", title: "The character at Projects and Contact",
+         lede: "Both said the figure perched on a thin rule has no scene around it, and on phones it tucks under the header after a jump (visible in the phone shot).",
+         body: ["A: as is. B: hidden on phones only; desktop keeps it. C: the hero and the footer bench only, on every width."],
+         shots: [["d3-shown-1280.png", "Shown, 1280"], ["d3-hidden-1280.png", "Hidden, 1280"], ["d3-shown-400.png", "Shown, phone (under the header)"], ["d3-hidden-400.png", "Hidden, phone"]],
+         ask: "A, B or C?",
+         look: ["Whether the travelling figure earns its place at the section headings"],
+      },
+      {
+         id: "d4", tag: "D4 · reopens round 39", title: "The footer email control",
+         lede: "Both called hold-to-copy and slide-to-email friction: every other action on the site is one click or tap, and desktop and phone differ.",
+         body: ["A: as is. B: one click copies on desktop (\"Copy tristanjmorton@gmail.com\", with the same \"Copied\" message), one tap opens mail on phones (\"Email me\"), the same prism plate on both."],
+         flag: "In the phone mock the copied prism doesn't move, so it shows flat lilac; the built button would carry the moving prism like Send.",
+         shots: [["d4-a-1280.png", "A, desktop"], ["d4-b-1280.png", "B, desktop"], ["d4-a-400.png", "A, phone"], ["d4-b-400.png", "B, phone (mock)"]],
+         ask: "A or B?",
+      },
+      {
+         id: "d5", tag: "D5 · reopens D-24, D-26, S-4", title: "The intro",
+         lede: "Both called the 3.3 s intro on every load a wait before the site, with no skip. Narrow point: the character stands against See projects' left edge for about a second before it vanishes.",
+         body: ["A: as is, every full load. B: once per visit; later loads in the same tab open on the settled hero. C: shorter, about 1.5 s, same story. Any option can also move the character clear of See projects."],
+         shots: [["d5-intro.png", "The intro now, 4 frames a second (the character beside See projects from about 3.0 to 4.0 s)"]],
+         wide: true,
+         ask: "A, B or C, and move the character clear of the button (yes/no)?",
+      },
+      {
+         id: "d6", tag: "D6 · reopens rounds 14–15", title: "The search window's double frame",
+         lede: "Both read the double-lined frame as a retro console menu no other window uses.",
+         body: ["A: as is. B: a single frame like the details and résumé windows; nothing else changes."],
+         shots: [["d6-a.png", "A, as is"], ["d6-b.png", "B, single frame"]],
+         ask: "A or B?",
+      },
+      {
+         id: "d7", tag: "D7", title: "Stats figures",
+         lede: "Both flagged the hanging old-style figures as untidy in a metrics panel. Young Serif has lining figures, so the face can stay.",
+         body: ["A: old-style, as is. B: lining figures, same face."],
+         shots: [["d7-a-1280.png", "A, 1280"], ["d7-b-1280.png", "B, 1280"], ["d7-a-400.png", "A, phone"], ["d7-b-400.png", "B, phone"]],
+         ask: "A or B?",
+      },
+      {
+         id: "b2", tag: "B2", title: "The Reduced motion icon",
+         lede: "Reduced uses the universal-access figure, which reads as an accessibility menu rather than \"less motion\".",
+         body: ["A: as is. B: a pause circle. C: no icon, the label alone. Shown in the switch's new places (A6): the footer at 1280 and the phone menu."],
+         shots: [["b2-a.png", "A, access figure"], ["b2-b.png", "B, pause"], ["b2-c.png", "C, label only"]],
+         ask: "A, B or C?",
+      },
+   ];
+
+   const el = (t, a = {}, kids = []) => {
+      const e = document.createElement(t);
+      for (const k in a) {
+         if (k === "text") e.textContent = a[k];
+         else e.setAttribute(k, a[k]);
+      }
+      kids.forEach((c) => c && e.appendChild(c));
+      return e;
+   };
+   const ui = {};
+   const state = {};
+   let db = null;
+   const VOTED = ITEMS.filter((it) => it.id);
+
+   async function save(id, status) {
+      const u = ui[id];
+      const note = u.ta.value.trim();
+      if (status === "reject" && !note) {
+         u.msg.textContent = "Add a note so Claude knows what to change.";
+         u.ta.focus();
+         return;
+      }
+      if (!db) {
+         u.msg.textContent = "Saving isn't available here. Paste your note into the chat instead.";
+         return;
+      }
+      u.msg.textContent = "Saving…";
+      try {
+         await db.doc("reviews/" + id).set({ status, note, round: ROUND, updatedAt: new Date().toISOString() });
+         u.msg.textContent = "Saved.";
+      } catch (e) {
+         u.msg.textContent = "Couldn't save. Try again.";
+      }
+   }
+
+   function render() {
+      let a = 0, r = 0;
+      VOTED.forEach((it) => {
+         const s = state[it.id] && (state[it.id].round || 1) >= ROUND ? state[it.id] : null;
+         const b = document.getElementById("st-" + it.id);
+         b.className = "state" + (s ? " " + s.status : "");
+         b.textContent = s ? (s.status === "approve" ? "Approved" : "Needs changes") : "Not reviewed";
+         if (s) {
+            s.status === "approve" ? a++ : r++;
+            if (document.activeElement !== ui[it.id].ta) ui[it.id].ta.value = s.note || "";
+         }
+      });
+      document.getElementById("tally").textContent =
+         `${a} approved · ${r} need changes · ${VOTED.length - a - r} not reviewed`;
+   }
+
+   const host = document.getElementById("cards");
+   ITEMS.forEach((it) => {
+      if (it.group) {
+         host.appendChild(el("div", { class: "group" }, [el("h2", { text: it.group }), it.note ? el("p", { class: "muted", text: it.note }) : null]));
+         return;
+      }
+      const body = el("div", { class: "body" });
+      (it.body || []).forEach((t) => body.appendChild(el("p", { text: t })));
+      if (it.flag) body.appendChild(el("p", { class: "flag", text: it.flag }));
+      const shots = el("div", { class: "shots" + (it.wide ? " wide" : "") });
+      (it.shots || []).forEach(([src, cap]) =>
+         shots.appendChild(el("figure", {}, [el("img", { src, alt: cap, loading: "lazy" }), el("figcaption", { text: cap })])),
+      );
+      const ask = it.ask ? el("div", { class: "ask" }, [el("p", {}, [el("b", { text: "Your call: " }), document.createTextNode(it.ask)])]) : null;
+      const look = el("ul", { class: "look" });
+      (it.look || []).forEach((t) => look.appendChild(el("li", { text: t })));
+      const ta = el("textarea", { id: "n-" + it.id, "aria-label": "Note on " + it.title, placeholder: it.ask ? "Your pick (A, B, C or keep as is) and anything to change" : "What needs to change, in plain words" });
+      const yes = el("button", { type: "button", class: "pri", text: "Approve" });
+      const no = el("button", { type: "button", class: "no", text: "Needs changes" });
+      const msg = el("span", { class: "msg", role: "status" });
+      yes.onclick = () => save(it.id, "approve");
+      no.onclick = () => save(it.id, "reject");
+      ui[it.id] = { ta, msg };
+      host.appendChild(
+         el("section", { class: "card", id: it.id, "aria-labelledby": "h-" + it.id }, [
+            el("header", {}, [
+               el("div", {}, [el("span", { class: "tag", text: it.tag }), el("h2", { id: "h-" + it.id, text: it.title })]),
+               el("span", { class: "state", id: "st-" + it.id, text: "Not reviewed" }),
+               el("p", { text: it.lede }),
+            ]),
+            body,
+            shots,
+            ask,
+            el("div", { class: "row" }, [
+               (it.look || []).length ? el("div", {}, [el("strong", { text: "Look for" }), look]) : el("div"),
+               el("div", { class: "verdict" }, [ta, el("div", { class: "btns" }, [yes, no, msg])]),
+            ]),
+         ]),
+      );
+   });
+   render();
+
+   (async () => {
+      const tally = document.getElementById("tally");
+      db = window.claude ? await window.claude.use("db") : null;
+      if (!db) {
+         tally.textContent = "Verdicts can't be saved in this view. Paste your notes into the chat instead.";
+         return;
+      }
+      const timer = setTimeout(() => { tally.textContent = "Saved verdicts can't be reached yet."; }, 10000);
+      db.collection("reviews").onSnapshot(
+         (snap) => {
+            clearTimeout(timer);
+            snap.docs.forEach((d) => { state[d.id] = d.data(); });
+            render();
+         },
+         () => { clearTimeout(timer); tally.textContent = "Saved verdicts couldn't be loaded."; },
+      );
+   })();
+</script>
