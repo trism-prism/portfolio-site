@@ -72,6 +72,7 @@ for (const file of tracked) {
       REFERENCE.has(file) ||
       file === KIT ||
       file.startsWith("docs/") ||
+      file.startsWith("tools/publish/") ||
       file === "scripts/check-public.js"
    )
       continue;

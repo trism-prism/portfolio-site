@@ -1,0 +1,154 @@
+[
+  {
+    "frame": "frame-00.png",
+    "raw_size": [
+      104,
+      124
+    ],
+    "scale": 1,
+    "palette_mean_distance": 0.0,
+    "palette_far_share": 0.0,
+    "placed_at": [
+      0,
+      0
+    ],
+    "fixed_parts_match": {
+      "hood": 0.274,
+      "dagger hilt": 0.188,
+      "legs": 0.015
+    }
+  },
+  {
+    "frame": "frame-01.png",
+    "raw_size": [
+      104,
+      124
+    ],
+    "scale": 1,
+    "palette_mean_distance": 0.0,
+    "palette_far_share": 0.0,
+    "placed_at": [
+      0,
+      0
+    ],
+    "fixed_parts_match": {
+      "hood": 0.274,
+      "dagger hilt": 0.188,
+      "legs": 0.01
+    }
+  },
+  {
+    "frame": "frame-02.png",
+    "raw_size": [
+      104,
+      124
+    ],
+    "scale": 1,
+    "palette_mean_distance": 0.0,
+    "palette_far_share": 0.0,
+    "placed_at": [
+      0,
+      0
+    ],
+    "fixed_parts_match": {
+      "hood": 0.274,
+      "dagger hilt": 0.125,
+      "legs": 0.01
+    }
+  },
+  {
+    "frame": "frame-03.png",
+    "raw_size": [
+      104,
+      124
+    ],
+    "scale": 1,
+    "palette_mean_distance": 0.0,
+    "palette_far_share": 0.0,
+    "placed_at": [
+      0,
+      0
+    ],
+    "fixed_parts_match": {
+      "hood": 0.274,
+      "dagger hilt": 0.2,
+      "legs": 0.01
+    }
+  },
+  {
+    "frame": "frame-04.png",
+    "raw_size": [
+      104,
+      124
+    ],
+    "scale": 1,
+    "palette_mean_distance": 0.0,
+    "palette_far_share": 0.0,
+    "placed_at": [
+      0,
+      0
+    ],
+    "fixed_parts_match": {
+      "hood": 0.274,
+      "dagger hilt": 0.188,
+      "legs": 0.015
+    }
+  },
+  {
+    "frame": "frame-05.png",
+    "raw_size": [
+      104,
+      124
+    ],
+    "scale": 1,
+    "palette_mean_distance": 0.0,
+    "palette_far_share": 0.0,
+    "placed_at": [
+      0,
+      0
+    ],
+    "fixed_parts_match": {
+      "hood": 0.274,
+      "dagger hilt": 0.188,
+      "legs": 0.008
+    }
+  },
+  {
+    "frame": "frame-06.png",
+    "raw_size": [
+      104,
+      124
+    ],
+    "scale": 1,
+    "palette_mean_distance": 0.0,
+    "palette_far_share": 0.0,
+    "placed_at": [
+      0,
+      0
+    ],
+    "fixed_parts_match": {
+      "hood": 0.274,
+      "dagger hilt": 0.188,
+      "legs": 0.01
+    }
+  },
+  {
+    "frame": "frame-07.png",
+    "raw_size": [
+      104,
+      124
+    ],
+    "scale": 1,
+    "palette_mean_distance": 0.0,
+    "palette_far_share": 0.0,
+    "placed_at": [
+      0,
+      0
+    ],
+    "fixed_parts_match": {
+      "hood": 0.274,
+      "dagger hilt": 0.188,
+      "legs": 0.01
+    }
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-education-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the character closes the book on the lap with both hands and raises the head to face the viewer with a small nod; the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, legs, boots and the sheathed sword the same",
+    "seed": 84,
+    "no_background": true
+  }
+}

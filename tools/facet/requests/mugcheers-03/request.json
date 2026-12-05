@@ -1,0 +1,12 @@
+{
+   "first_frame": {
+      "$png": "../mugseat-base.png"
+   },
+   "last_frame": {
+      "$png": "../mugseat-base.png"
+   },
+   "action": "sitting on a bench, the arm on the left side of the image, the one with the crystal shoulder pauldron, lifts the mug alone, high up in a toast toward the viewer, while the other hand lets go and rests on the knee; the head turns to face the viewer straight on; holds the toast a moment, then brings the mug back down into both hands in the lap; the hood opening stays a dark void with no face",
+   "frame_count": 12,
+   "seed": 81,
+   "no_background": true
+}

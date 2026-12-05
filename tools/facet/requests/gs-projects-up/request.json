@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-projects-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-projects-key.png"
+ },
+ "action": "kneeling on one knee, finishes tightening the small gadget and raises it high in one hand to show it off, lifting the head; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

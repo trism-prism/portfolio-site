@@ -1,0 +1,3444 @@
+<title>Facet Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link
+   rel="stylesheet"
+   href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&family=Marcellus&family=Figtree:wght@400;500;600&family=Spectral:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700&family=Martian+Mono:wght@400&family=Archivo:wdth,wght@62..125,100..900&family=Pixelify+Sans:wght@500&display=swap"
+/>
+<style>
+   /* Layout: one column of six boards. Each board has the live intro, the shared cover and Facet on the left, and the notes on the right. The page frame is quiet graphite so each direction's own palette reads against it. */
+   :root {
+      --page: #0a0b0d;
+      --ink: #e6e4de;
+      --dim: #8f9197;
+      --rule: #212328;
+      --raise: #111215;
+      --hi: #c9c6bd;
+      --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono:
+         "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+      color-scheme: dark;
+   }
+   * {
+      box-sizing: border-box;
+   }
+   body {
+      background: var(--page);
+      color: var(--ink);
+      font: 15px/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased;
+   }
+   a {
+      color: var(--hi);
+   }
+   .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-block: 56px 96px;
+   }
+   .top {
+      display: grid;
+      gap: 20px;
+      max-width: 78ch;
+   }
+   .top .kick {
+      font: 500 13px/1.4 var(--mono);
+      color: var(--dim);
+   }
+   .top h1 {
+      font: 600 clamp(30px, 4.4vw, 46px)/1.05 var(--sans);
+      letter-spacing: -0.015em;
+      margin: 0;
+      text-wrap: balance;
+   }
+   .top p {
+      margin: 0;
+   }
+   .rules {
+      margin: 36px 0 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+   }
+   .rules div {
+      background: var(--page);
+      padding: 16px 18px;
+      font-size: 14px;
+      line-height: 1.5;
+   }
+   .rules b {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 4px;
+   }
+   .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 28px 0 0;
+      padding: 0;
+      list-style: none;
+      font: 14px var(--mono);
+   }
+   .toc a {
+      color: var(--dim);
+      text-decoration: none;
+   }
+   .toc a:hover,
+   .toc a:focus-visible {
+      color: var(--ink);
+   }
+   .toc .n {
+      color: var(--ink);
+      margin-right: 6px;
+   }
+
+   .board {
+      border-top: 1px solid var(--rule);
+      padding-block: 52px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      gap: 28px 40px;
+      align-items: start;
+   }
+   .bh {
+      grid-column: 1/-1;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 16px;
+      align-items: baseline;
+   }
+   .bh .num {
+      font: 500 15px var(--mono);
+      color: var(--dim);
+   }
+   .bh h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(26px, 3.4vw, 36px);
+      line-height: 1.1;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      align-items: baseline;
+   }
+   .d-fracture .bh h2 {
+      font-stretch: 125%;
+      font-weight: 600;
+   }
+   .bh .rec {
+      font: 500 12px/1 var(--mono);
+      color: var(--page);
+      background: var(--hi);
+      padding: 5px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.02em;
+   }
+   .bh .thesis {
+      grid-column: 2;
+      margin: 6px 0 0;
+      max-width: 70ch;
+      color: var(--ink);
+   }
+   .vis {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+   }
+   .stage {
+      position: relative;
+      aspect-ratio: 16/10;
+      width: 100%;
+      max-width: 100%;
+      background: var(--bg);
+      overflow: hidden;
+      container-type: inline-size;
+      border-radius: 3px;
+   }
+   .stage canvas,
+   .stage svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+   }
+   .stage canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+   }
+   .snav {
+      position: absolute;
+      top: 4.6%;
+      left: 6%;
+      right: 5%;
+      display: flex;
+      gap: 3cqw;
+      align-items: center;
+      font: 2cqw/1 var(--body);
+      color: var(--muted);
+   }
+   .snav .mk {
+      margin-right: auto;
+      color: var(--text);
+      font-family: var(--display);
+      font-size: 2.4cqw;
+   }
+   .snav kbd {
+      font: 1.7cqw/1 var(--mono);
+      border: 1px solid var(--line);
+      padding: 0.5cqw 0.8cqw;
+      border-radius: 3px;
+      color: var(--muted);
+   }
+   .hero {
+      position: absolute;
+      left: 6%;
+      top: 22%;
+      width: 54%;
+      color: var(--text);
+   }
+   .hname {
+      font-family: var(--display);
+      font-size: 8.2cqw;
+      line-height: 1;
+      margin: 0;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+   }
+   .hrole {
+      font: 2.35cqw/1.45 var(--body);
+      color: var(--muted);
+      margin: 2.2cqw 0 0;
+      max-width: 32ch;
+   }
+   .hcta {
+      display: flex;
+      gap: 1.6cqw;
+      margin-top: 3.4cqw;
+   }
+   .btn {
+      font: 500 2cqw/1 var(--body);
+      padding: 1.2cqw 2cqw;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--text);
+   }
+   .btn.pri {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+   }
+   .d-shade .hero {
+      top: 19.5%;
+   }
+   .d-shade .hrole {
+      margin-top: 5.4cqw;
+   }
+   .d-shade .hname {
+      letter-spacing: 0.02em;
+   }
+   .d-tones .hname {
+      font-size: 7.4cqw;
+   }
+   .d-spectrum .hero {
+      top: 20%;
+   }
+   .d-fracture .hero {
+      display: none;
+   }
+   .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 13px var(--mono);
+      color: var(--dim);
+   }
+   .bar span {
+      margin-right: auto;
+   }
+   .bar button,
+   .scrub label {
+      font: 13px var(--mono);
+   }
+   button {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid #34363c;
+      border-radius: 3px;
+      padding: 6px 12px;
+      cursor: pointer;
+   }
+   button:hover {
+      border-color: #55585f;
+   }
+   button:focus-visible,
+   a:focus-visible,
+   input:focus-visible {
+      outline: 2px solid var(--hi);
+      outline-offset: 2px;
+   }
+   .pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 14px;
+   }
+   .card {
+      margin: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+   }
+   .card svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 320/200;
+   }
+   .card figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
+      font: 12.5px/1.3 var(--body);
+      color: var(--muted);
+   }
+   .card figcaption b {
+      color: var(--text);
+      font-weight: 600;
+      margin-right: auto;
+   }
+   .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+   }
+   .chip i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cat);
+      display: inline-block;
+   }
+   .d-tones .chip i,
+   .d-fracture .chip i,
+   .d-shade .chip i {
+      border-radius: 0;
+   }
+   .portrait {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      position: relative;
+      display: grid;
+      align-content: space-between;
+      min-width: 0;
+      overflow: hidden;
+   }
+   .portrait svg,
+   .portrait canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+   }
+   .portrait canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+   }
+   .portrait figcaption {
+      padding: 8px 12px 10px;
+      font: 12px/1.4 var(--mono);
+      color: var(--muted);
+   }
+   .scrub {
+      display: grid;
+      gap: 4px;
+      padding: 6px 12px 0;
+   }
+   .scrub label {
+      color: var(--muted);
+      font-size: 12px;
+   }
+   .scrub input {
+      width: 100%;
+      accent-color: var(--accent);
+   }
+   .strip {
+      display: grid;
+      gap: 8px;
+      padding: 10px 10px 0;
+   }
+   .strip .labels {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      font: 11px var(--mono);
+      color: var(--muted);
+      text-align: center;
+   }
+   .sw {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font: 12px/1 var(--mono);
+      color: var(--dim);
+   }
+   .sw span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+   }
+   .sw i {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      border: 1px solid #2c2e33;
+      border-radius: 2px;
+   }
+   .notes {
+      margin: 0;
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+   }
+   .notes div {
+      display: grid;
+      gap: 3px;
+   }
+   .notes dt {
+      font: 600 13px/1.3 var(--sans);
+      color: var(--hi);
+   }
+   .notes dd {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink);
+   }
+   .spec {
+      display: grid;
+      gap: 6px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--text);
+   }
+   .spec .s1 {
+      font-family: var(--display);
+      font-size: 30px;
+      line-height: 1.05;
+   }
+   .d-fracture .spec .s1 {
+      font-stretch: 125%;
+      font-weight: 600;
+   }
+   .spec .s2 {
+      font: 15px/1.5 var(--body);
+      color: var(--text);
+   }
+   .spec .s3 {
+      font: 12.5px/1.4 var(--mono);
+      color: var(--muted);
+   }
+   .risk dd {
+      color: #d9c9b8;
+   }
+
+   .end {
+      border-top: 1px solid var(--rule);
+      padding-top: 48px;
+      display: grid;
+      gap: 28px;
+   }
+   .end h2 {
+      font: 600 26px/1.15 var(--sans);
+      margin: 0;
+   }
+   .tablewrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+   }
+   table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 760px;
+      font-size: 14px;
+   }
+   th,
+   td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+   }
+   th {
+      font: 600 13px var(--sans);
+      color: var(--hi);
+      background: var(--raise);
+   }
+   td:first-child {
+      font-family: var(--mono);
+      white-space: nowrap;
+   }
+   tr:last-child td {
+      border-bottom: 0;
+   }
+   .rec-box {
+      display: grid;
+      gap: 10px;
+      max-width: 76ch;
+   }
+   .rec-box p,
+   .asks {
+      margin: 0;
+   }
+   .asks {
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+      max-width: 76ch;
+   }
+   .foot {
+      color: var(--dim);
+      font-size: 13px;
+      max-width: 76ch;
+   }
+
+   @media (max-width: 900px) {
+      .board {
+         grid-template-columns: minmax(0, 1fr);
+      }
+      .bh .thesis {
+         grid-column: 1/-1;
+      }
+   }
+   @media (max-width: 560px) {
+      .pair {
+         grid-template-columns: minmax(0, 1fr);
+      }
+      .bh {
+         grid-template-columns: minmax(0, 1fr);
+      }
+      .bh .num {
+         order: -1;
+      }
+   }
+   @media (prefers-reduced-motion: reduce) {
+      * {
+         scroll-behavior: auto;
+      }
+   }
+</style>
+
+<div class="wrap">
+   <header class="top">
+      <span class="kick">Redesign · round 2 · 22 Nov 2026 · private</span>
+      <h1>Facet directions</h1>
+      <p>
+         Round 1 lost because the art was the headline. These six start from the
+         references you filled in. They use Sagar's structure and dials, make
+         Facet the personal layer, and keep the art behind the work. Each board
+         plays its intro, draws the same placeholder cover and shows Facet in
+         its own medium. Everything is a placeholder, so nothing here is real
+         content.
+      </p>
+      <p>
+         Facet is redrawn in every board. Your GitHub version has the right
+         silhouette, but its purple cloak and rainbow blade are the defaults
+         R-11 rules out. As AI pixel art, it also has no fixed pixel grid, so it
+         can't run in a sprite engine as it is.
+      </p>
+   </header>
+
+   <div class="rules" aria-label="Rules every direction follows">
+      <div>
+         <b>Sagar's structure and dials</b>Quiet 3, Serious 2.5, Dark 1.5,
+         Motion 3, Digital 2, Detail 4, Engineer 2.
+      </div>
+      <div>
+         <b>Facet stays in the background</b>It appears in the intro and the
+         footer, plus one other place at most, and is never the headline.
+      </div>
+      <div>
+         <b>One cover, six styles</b>Every board draws the same placeholder
+         pipeline with Sagar's kit: a 320 × 200 stage and one mechanism. Only
+         the style changes.
+      </div>
+      <div>
+         <b>Category sets the colour</b>A cover takes its category's colour
+         (R-03). Each one here is Featured.
+      </div>
+      <div>
+         <b>Intros end on the real hero</b>Every intro is under 2.5 s, melts
+         into the landing page and has a skip button.
+      </div>
+      <div>
+         <b>Nothing from R-11 to R-16</b>That means no purple-and-cyan defaults,
+         no glow by default, no Inter or Geist in the interface and no bounce
+         easing.
+      </div>
+   </div>
+
+   <ul class="toc" id="toc"></ul>
+   <div id="boards"></div>
+
+   <section class="end" aria-labelledby="cmp">
+      <h2 id="cmp">Side by side</h2>
+      <div class="tablewrap">
+         <table>
+            <thead>
+               <tr>
+                  <th>#</th>
+                  <th>Facet's medium</th>
+                  <th>Accent</th>
+                  <th>Intro</th>
+                  <th>Where Facet appears</th>
+                  <th>Main risk</th>
+               </tr>
+            </thead>
+            <tbody>
+               <tr>
+                  <td>1 Lantern</td>
+                  <td>Pixel art on a 4 px grid, 14 colours</td>
+                  <td>Lantern amber</td>
+                  <td>The lantern's pool widens over rain</td>
+                  <td>Intro, footer, 404</td>
+                  <td>Reads as a full illustrated scene</td>
+               </tr>
+               <tr>
+                  <td>2 Shade</td>
+                  <td>Vector silhouette with a rim</td>
+                  <td>Aged brass</td>
+                  <td>Three strokes meet to close the hood</td>
+                  <td>Intro, right-margin companion, footer</td>
+                  <td>Looks like Hollow Knight if Facet gains its features</td>
+               </tr>
+               <tr>
+                  <td>3 Spectrum</td>
+                  <td>Hairline outline, real prism</td>
+                  <td>The four category bands</td>
+                  <td>A beam splits into the filter dots</td>
+                  <td>Intro, footer</td>
+                  <td>Drifts back toward the lighting engine</td>
+               </tr>
+               <tr>
+                  <td>4 Off Duty</td>
+                  <td>Flat vector, seated</td>
+                  <td>Lamp amber</td>
+                  <td>A lamp clicks on and its cone widens into the page</td>
+                  <td>Intro, About, footer</td>
+                  <td>Cute tips into precious</td>
+               </tr>
+               <tr>
+                  <td>5 Fracture</td>
+                  <td>Flat-shaded planes</td>
+                  <td>Quartz, with a gold facet</td>
+                  <td>A plate cracks and its shards become the cards</td>
+                  <td>Intro, hero corner, footer</td>
+                  <td>Low-poly trope from 2016</td>
+               </tr>
+               <tr>
+                  <td>6 Four Tones</td>
+                  <td>4-tone sprite, fixed frames</td>
+                  <td>Category inks only</td>
+                  <td>The page dithers up in four steps</td>
+                  <td>Intro, footer</td>
+                  <td>Too close to round 1's Pixel Valley</td>
+               </tr>
+            </tbody>
+         </table>
+      </div>
+      <div class="rec-box">
+         <h2>Recommendation</h2>
+         <p>
+            <b>Go with 2, Shade.</b> It's the only direction built on one of
+            your loves (R-08). Its intro is R-05's meeting strokes, and its
+            margin companion answers R-07 without WebGL. A silhouette also has
+            no interior detail to compete with the work, and that competition is
+            what sank round 1.
+         </p>
+         <p>
+            <b>Runner-up: 1, Lantern Hours.</b> It's the most continuous with
+            your GitHub profile. That's worth something, because recruiters
+            click through from there.
+         </p>
+         <p>
+            <b>Worth stealing into either:</b> 3's rule that the category
+            colours are the four bands of one split beam. It gives R-03 a
+            reason, and it uses the prism exactly once.
+         </p>
+      </div>
+      <div class="rec-box">
+         <h2>What I need from you</h2>
+         <ol class="asks">
+            <li>
+               Keep, steal or kill for each board, the same as last round.
+               Hybrids are fine if you name the parts.
+            </li>
+            <li>
+               A clip of any Hollow Knight or Silksong cutscene (R-08) and a
+               screen recording of R-07, so the motion rules come from footage,
+               not memory.
+            </li>
+            <li>
+               Whether reduced-motion handling becomes a must-have. I recommend
+               yes, because upstream already does it.
+            </li>
+         </ol>
+      </div>
+      <p class="foot">
+         Built from <code>docs/redesign/REFERENCES.md</code> (commit 7a376d3).
+         Every name, role line and project here is a placeholder. The cover
+         mechanism is a generic pipeline and isn't one of your projects, so no
+         project steers the style.
+      </p>
+   </section>
+</div>
+
+<script>
+   (() => {
+      const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const NS = "http://www.w3.org/2000/svg";
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const ease = (x) =>
+         x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+      const prog = (t, a, b) => clamp((t - a) / (b - a));
+      const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
+         (v) => (v + 0.5) / 16,
+      );
+      const bayer = (x, y) => B4[((y & 3) << 2) | (x & 3)];
+      const rnd = (i) => {
+         const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+         return s - Math.floor(s);
+      };
+      function el(tag, attrs, parent) {
+         const e = document.createElementNS(NS, tag);
+         if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+         if (parent) parent.appendChild(e);
+         return e;
+      }
+      const P2 = (arr, s = 1, dx = 0, dy = 0) =>
+         arr
+            .map(
+               (p) =>
+                  (p[0] * s + dx).toFixed(2) + "," + (p[1] * s + dy).toFixed(2),
+            )
+            .join(" ");
+      const HEX = new Map();
+      const hexRGB = (h) => {
+         if (!HEX.has(h))
+            HEX.set(h, [
+               parseInt(h.slice(1, 3), 16),
+               parseInt(h.slice(3, 5), 16),
+               parseInt(h.slice(5, 7), 16),
+            ]);
+         return HEX.get(h);
+      };
+
+      /* ---------- Facet geometry: one figure, 108 × 146 units, drawn in every medium ---------- */
+      const STAND = {
+         cloak: [
+            [36, 42],
+            [64, 42],
+            [70, 60],
+            [74, 96],
+            [78, 118],
+            [70, 114],
+            [64, 120],
+            [56, 115],
+            [48, 121],
+            [40, 115],
+            [32, 120],
+            [26, 116],
+            [28, 96],
+            [30, 60],
+         ],
+         legL: [
+            [38, 112],
+            [47, 112],
+            [47, 136],
+            [37, 136],
+         ],
+         legR: [
+            [53, 112],
+            [62, 112],
+            [63, 136],
+            [53, 136],
+         ],
+         bootL: [
+            [35, 133],
+            [48, 133],
+            [48, 141],
+            [33, 141],
+         ],
+         bootR: [
+            [52, 133],
+            [65, 133],
+            [67, 141],
+            [52, 141],
+         ],
+         strap: [
+            [60, 50],
+            [64, 52],
+            [42, 98],
+            [38, 96],
+         ],
+         satchel: [
+            [33, 90],
+            [46, 90],
+            [47, 102],
+            [32, 102],
+         ],
+         arm: [
+            [26, 32],
+            [36, 44],
+            [37, 52],
+            [30, 50],
+            [20, 38],
+         ],
+         blade: [
+            [19.5, 43],
+            [24.5, 43],
+            [24.5, 128],
+            [22, 140],
+            [19.5, 128],
+         ],
+         guard: [
+            [14, 40],
+            [30, 40],
+            [30, 43.5],
+            [14, 43.5],
+         ],
+         grip: [
+            [20.5, 30],
+            [23.5, 30],
+            [23.5, 40],
+            [20.5, 40],
+         ],
+         pommel: [
+            [22, 23],
+            [25.5, 27],
+            [22, 31],
+            [18.5, 27],
+         ],
+         hand: [
+            [18.5, 32],
+            [26, 32],
+            [27, 38.5],
+            [18, 38.5],
+         ],
+         wrap: [
+            [33, 43],
+            [67, 43],
+            [69, 51],
+            [56, 55],
+            [44, 55],
+            [32, 51],
+         ],
+         hood: [
+            [47, 10],
+            [58, 6],
+            [66, 4],
+            [64, 12],
+            [70, 24],
+            [71, 36],
+            [66, 45],
+            [55, 49],
+            [44, 49],
+            [34, 45],
+            [30, 35],
+            [33, 23],
+            [39, 15],
+         ],
+         void: [
+            [37, 27],
+            [49, 24],
+            [57, 28],
+            [59, 37],
+            [54, 44],
+            [42, 45],
+            [36, 38],
+         ],
+         paul: [
+            [58, 41],
+            [70, 36],
+            [79, 43],
+            [77, 54],
+            [66, 57],
+            [58, 50],
+         ],
+         paulHi: [
+            [70, 36],
+            [79, 43],
+            [77, 54],
+            [68, 47],
+         ],
+      };
+      const SEAT = {
+         bench: [
+            [6, 99],
+            [102, 99],
+            [102, 105],
+            [6, 105],
+         ],
+         benchL: [
+            [12, 105],
+            [16, 105],
+            [16, 131],
+            [12, 131],
+         ],
+         benchR: [
+            [92, 105],
+            [96, 105],
+            [96, 131],
+            [92, 131],
+         ],
+         cloak: [
+            [36, 42],
+            [64, 42],
+            [70, 60],
+            [72, 90],
+            [66, 99],
+            [30, 99],
+            [27, 90],
+            [30, 60],
+         ],
+         thigh: [
+            [20, 85],
+            [50, 85],
+            [52, 98],
+            [20, 98],
+         ],
+         shinL: [
+            [20, 94],
+            [29, 94],
+            [29, 124],
+            [19, 124],
+         ],
+         shinR: [
+            [32, 94],
+            [41, 94],
+            [41, 124],
+            [31, 124],
+         ],
+         bootL: [
+            [15, 121],
+            [29, 121],
+            [30, 131],
+            [13, 131],
+         ],
+         bootR: [
+            [28, 121],
+            [42, 121],
+            [43, 131],
+            [27, 131],
+         ],
+         armL: [
+            [33, 45],
+            [39, 50],
+            [42, 64],
+            [37, 68],
+            [31, 57],
+         ],
+         armR: [
+            [65, 47],
+            [67, 55],
+            [56, 68],
+            [51, 64],
+            [58, 51],
+         ],
+         mug: [
+            [41, 59],
+            [51, 59],
+            [50.4, 72],
+            [41.6, 72],
+         ],
+         mugH: [
+            [50.5, 61.5],
+            [54, 61.5],
+            [54, 68.5],
+            [50.5, 68.5],
+         ],
+         handL: [
+            [36.5, 62],
+            [43, 62],
+            [43, 70],
+            [36.5, 70],
+         ],
+         handR: [
+            [48.5, 62],
+            [55, 62],
+            [55, 70],
+            [48.5, 70],
+         ],
+         blade: [
+            [84, 44],
+            [88, 44.6],
+            [95.5, 127],
+            [93.4, 132],
+            [91.4, 127.4],
+         ],
+         guard: [
+            [79.5, 41],
+            [92.5, 42.5],
+            [92.2, 45.4],
+            [79.2, 43.9],
+         ],
+         grip: [
+            [84.4, 31],
+            [87.4, 31.3],
+            [87.9, 42],
+            [84.9, 41.8],
+         ],
+         pommel: [
+            [85.6, 25],
+            [89, 28.6],
+            [86.4, 32.4],
+            [82.8, 28.8],
+         ],
+         laptop: [
+            [64, 97],
+            [82, 97],
+            [82, 99],
+            [64, 99],
+         ],
+         lid: [
+            [66, 97],
+            [71, 85],
+            [73.2, 85.6],
+            [68.6, 97],
+         ],
+         wrap: STAND.wrap,
+         hood: STAND.hood,
+         void: STAND.void,
+         paul: STAND.paul,
+         paulHi: STAND.paulHi,
+      };
+      const ORDER_STAND = [
+         "tail",
+         "cloak",
+         "legL",
+         "legR",
+         "bootL",
+         "bootR",
+         "strap",
+         "satchel",
+         "arm",
+         "blade",
+         "guard",
+         "grip",
+         "pommel",
+         "hand",
+         "wrap",
+         "hood",
+         "void",
+         "paul",
+         "paulHi",
+      ];
+      const ORDER_SEAT = [
+         "benchL",
+         "benchR",
+         "blade",
+         "guard",
+         "grip",
+         "pommel",
+         "bench",
+         "laptop",
+         "lid",
+         "tail",
+         "cloak",
+         "thigh",
+         "shinL",
+         "shinR",
+         "bootL",
+         "bootR",
+         "armL",
+         "armR",
+         "mug",
+         "mugH",
+         "handL",
+         "handR",
+         "wrap",
+         "hood",
+         "void",
+         "paul",
+         "paulHi",
+      ];
+      const HEAD = new Set(["hood", "void", "wrap", "paul", "paulHi", "tail"]);
+      function scarfTail(t, amp) {
+         const up = [],
+            lo = [];
+         for (let i = 0; i < 6; i++) {
+            const x = 63 + 7.2 * i,
+               y = 49 + 4 * i + Math.sin(t * 2.2 - i * 0.85) * 0.6 * i * amp,
+               w = Math.max(1.4, 7.4 - 1.2 * i);
+            up.push([x, y - w / 2]);
+            lo.push([x - 0.8, y + w / 2]);
+         }
+         return up.concat(lo.reverse());
+      }
+      function facet(pose, t = 0, o = {}) {
+         const g = pose === "seat" ? SEAT : STAND,
+            order = pose === "seat" ? ORDER_SEAT : ORDER_STAND;
+         const dy = o.breath || 0,
+            lean = o.lean || 0;
+         return order.map((r) => {
+            let p = r === "tail" ? scarfTail(t, o.amp ?? 1) : g[r];
+            if (HEAD.has(r) && (dy || lean))
+               p = p.map((q, i) => [
+                  q[0] +
+                     lean * 0.5 +
+                     (r === "hood" && i >= 1 && i <= 3 ? lean * 1.2 : 0),
+                  q[1] + dy,
+               ]);
+            return { r, p };
+         });
+      }
+      const base = (r) => r.replace(/[LR]$/, "");
+
+      /* ---------- pixel rasteriser: each part is filled, then thresholded, so the grid stays hard ---------- */
+      const RC = document.createElement("canvas");
+      const RX = RC.getContext("2d", { willReadFrequently: true });
+      function raster(parts, s) {
+         const W = Math.ceil(108 * s),
+            H = Math.ceil(146 * s);
+         RC.width = W;
+         RC.height = H;
+         const role = new Array(W * H).fill(null);
+         for (const { r, p } of parts) {
+            RX.clearRect(0, 0, W, H);
+            RX.beginPath();
+            p.forEach((q, i) =>
+               i
+                  ? RX.lineTo(q[0] * s, q[1] * s)
+                  : RX.moveTo(q[0] * s, q[1] * s),
+            );
+            RX.closePath();
+            RX.fillStyle = "#fff";
+            RX.fill();
+            const d = RX.getImageData(0, 0, W, H).data;
+            for (let i = 0; i < W * H; i++)
+               if (d[i * 4 + 3] >= 128) role[i] = r;
+         }
+         return { W, H, role };
+      }
+      function paint(R, colorFn) {
+         const { W, H, role } = R;
+         const c = document.createElement("canvas");
+         c.width = W;
+         c.height = H;
+         const x2 = c.getContext("2d");
+         const img = x2.createImageData(W, H);
+         const D = img.data;
+         const at = (x, y) =>
+            x < 0 || y < 0 || x >= W || y >= H ? null : role[y * W + x];
+         for (let y = 0; y < H; y++)
+            for (let x = 0; x < W; x++) {
+               const col = colorFn(role[y * W + x], x, y, at);
+               if (col) {
+                  const v = hexRGB(col);
+                  const i = (y * W + x) * 4;
+                  D[i] = v[0];
+                  D[i + 1] = v[1];
+                  D[i + 2] = v[2];
+                  D[i + 3] = 255;
+               }
+            }
+         x2.putImageData(img, 0, 0);
+         return c;
+      }
+
+      /* ---------- 1 · Lantern Hours ---------- */
+      const LP = {
+         cloak: "#2b3147",
+         cloakSh: "#20253a",
+         leg: "#262b3c",
+         boot: "#3a3029",
+         strap: "#4b3a2b",
+         satchel: "#6b5238",
+         satchelSh: "#55412c",
+         arm: "#2b3147",
+         armSh: "#20253a",
+         hand: "#4a4f5f",
+         blade: "#b7c7d3",
+         bladeSh: "#8ea0b0",
+         guard: "#8a8f99",
+         grip: "#3a3029",
+         pommel: "#d8e6ee",
+         wrap: "#6e3b3d",
+         tail: "#6e3b3d",
+         tailSh: "#57302f",
+         hood: "#343b55",
+         hoodSh: "#272d43",
+         void: "#06070a",
+         paul: "#a9c0cf",
+         paulHi: "#d9e7ef",
+         rim: "#f2b866",
+         outline: "#07090d",
+      };
+      const SPARKS = [
+         [72, 41, "#f2a65a"],
+         [75.5, 45, "#e88a8a"],
+         [77, 50, "#86a9e6"],
+      ];
+      function lanternSprite(s, t, breath = 0) {
+         const R = raster(facet("stand", t, { breath }), s);
+         const sp = new Map(
+            SPARKS.map(([x, y, c]) => [
+               Math.floor(x * s) + "," + Math.floor((y + breath) * s),
+               c,
+            ]),
+         );
+         return paint(R, (r, x, y, at) => {
+            if (!r)
+               return at(x + 1, y) ||
+                  at(x - 1, y) ||
+                  at(x, y + 1) ||
+                  at(x, y - 1)
+                  ? LP.outline
+                  : null;
+            if (r === "void") return LP.void;
+            if ((r === "paul" || r === "paulHi") && sp.has(x + "," + y))
+               return sp.get(x + "," + y);
+            if (!at(x + 1, y)) return LP.rim;
+            const b = base(r);
+            if (!at(x - 1, y) && LP[b + "Sh"]) return LP[b + "Sh"];
+            return LP[b] || LP[r];
+         });
+      }
+      function drawLanternBG(g, W, H) {
+         const bands = [
+            [0, "#0b111e"],
+            [34, "#0e1526"],
+            [58, "#121a2d"],
+         ];
+         for (let y = 0; y < 92; y++)
+            for (let x = 0; x < W; x++) {
+               let k = 0;
+               for (let j = bands.length - 1; j >= 0; j--)
+                  if (y + (bayer(x, y) - 0.5) * 5 >= bands[j][0]) {
+                     k = j;
+                     break;
+                  }
+               g.fillStyle = bands[k][1];
+               g.fillRect(x, y, 1, 1);
+            }
+         g.fillStyle = "#090e19";
+         for (let i = 0; i < 15; i++) {
+            const x = Math.floor(rnd(i + 3) * 132),
+               w = 6 + Math.floor(rnd(i + 21) * 12),
+               h = 10 + Math.floor(rnd(i + 41) * 30);
+            g.fillRect(x, 80 - h, w, h);
+            if (rnd(i + 61) > 0.45) {
+               const sx = x + Math.floor(w / 2);
+               for (let s = 0; s < 7; s++)
+                  g.fillRect(
+                     sx - Math.floor(s / 2),
+                     80 - h - 7 + s,
+                     1 + Math.floor(s / 2) * 2,
+                     1,
+                  );
+            }
+         }
+         g.fillStyle = "#b07a30";
+         for (let i = 0; i < 10; i++)
+            g.fillRect(
+               Math.floor(rnd(i + 80) * 132),
+               54 + Math.floor(rnd(i + 90) * 22),
+               1,
+               1,
+            );
+         g.fillStyle = "#182030";
+         g.fillRect(0, 80, 140, 2);
+         g.fillRect(0, 90, 140, 2);
+         g.fillStyle = "#141b29";
+         for (let x = 2; x < 140; x += 5) g.fillRect(x, 82, 2, 8);
+         g.fillStyle = "#0e1420";
+         g.fillRect(0, 92, W, H - 92);
+         for (let r = 0; r * 4 + 93 < H; r++) {
+            const y = 93 + r * 4,
+               off = (r % 2) * 4;
+            g.fillStyle = "#131a28";
+            for (let x = -off; x < W; x += 9) g.fillRect(x, y, 7, 1);
+            g.fillStyle = "#0a0f19";
+            for (let x = -off + 7; x < W; x += 9) g.fillRect(x, y, 1, 3);
+         }
+         g.fillStyle = "#5a4020";
+         [
+            [183, 100, 6],
+            [185, 104, 4],
+            [181, 109, 7],
+            [186, 115, 3],
+            [184, 120, 5],
+         ].forEach(([x, y, w]) => g.fillRect(x, y, w, 1));
+         g.fillStyle = "#151c2b";
+         g.fillRect(140, 0, 60, 92);
+         g.fillStyle = "#111726";
+         for (let y = 4; y < 92; y += 5) {
+            g.fillRect(140, y, 60, 1);
+            const off = (y / 5) % 2 >= 1 ? 0 : 5;
+            for (let x = 140 + off; x < 200; x += 10)
+               g.fillRect(x, y - 4, 1, 4);
+         }
+         g.fillStyle = "#1a2233";
+         g.fillRect(140, 0, 3, 92);
+         g.fillStyle = "#0a0f19";
+         g.fillRect(156, 14, 18, 24);
+         g.fillRect(157, 13, 16, 1);
+         g.fillRect(158, 12, 14, 1);
+         g.fillRect(160, 11, 10, 1);
+         g.fillRect(162, 10, 6, 1);
+         g.fillStyle = "#151c2b";
+         g.fillRect(164, 10, 1, 28);
+         g.fillRect(156, 25, 18, 1);
+      }
+      function drawLantern(ctx, x, y, on, F) {
+         ctx.fillStyle = "#2a2b31";
+         ctx.fillRect(x, y - 8, 12, 1);
+         ctx.fillRect(x, y - 8, 1, 3);
+         ctx.fillStyle = "#3a2e20";
+         ctx.fillRect(x - 4, y - 5, 9, 1);
+         ctx.fillRect(x - 3, y - 4, 7, 9);
+         ctx.fillRect(x - 2, y + 5, 5, 1);
+         ctx.fillStyle = on ? "#e99a35" : "#1c1712";
+         ctx.fillRect(x - 2, y - 3, 5, 7);
+         if (on) {
+            ctx.fillStyle = rnd(F * 1.7) < 0.18 ? "#f6c06a" : "#ffd98a";
+            ctx.fillRect(x - 1, y - 1, 3, 3);
+         }
+      }
+      function lanternStage(b) {
+         const cv = b.querySelector(".stage canvas");
+         const W = 200,
+            H = 125;
+         cv.width = W;
+         cv.height = H;
+         const ctx = cv.getContext("2d");
+         const bg = document.createElement("canvas");
+         bg.width = W;
+         bg.height = H;
+         drawLanternBG(bg.getContext("2d"), W, H);
+         const comp = document.createElement("canvas");
+         comp.width = W;
+         comp.height = H;
+         const cx = comp.getContext("2d", { willReadFrequently: true });
+         const LX = 188,
+            LY = 40;
+         const drops = Array.from({ length: 80 }, (_, i) => ({
+            x: rnd(i) * 220 - 20,
+            y: rnd(i + 50) * H,
+            v: 62 + rnd(i + 90) * 46,
+         }));
+         const hero = b.querySelectorAll(".hero,.snav");
+         let lastF = -1;
+         return {
+            dur: 2.4,
+            draw(ti, tg) {
+               const F = Math.floor(tg * 12);
+               if (F === lastF) return;
+               lastF = F;
+               cx.drawImage(bg, 0, 0);
+               cx.drawImage(
+                  lanternSprite(0.3, F / 12, (Math.floor(tg / 0.9) % 2) * 3.4),
+                  150,
+                  62,
+               );
+               const img = cx.getImageData(0, 0, W, H),
+                  D = img.data;
+               const on =
+                  ti >= 0.55 && !(ti < 0.8 && Math.floor(ti * 20) % 2 === 1);
+               const r =
+                  ti >= 0.55 ? lerp(6, 84, easeOut(prog(ti, 0.6, 1.9))) : 0;
+               const amb = 0.07 + 0.43 * ease(prog(ti, 1.0, 2.2));
+               for (let y = 0; y < H; y++)
+                  for (let x = 0; x < W; x++) {
+                     const i = (y * W + x) * 4,
+                        dx = x - LX,
+                        dy = (y - LY) * 1.15,
+                        d = Math.sqrt(dx * dx + dy * dy);
+                     let f = amb,
+                        warm = 0;
+                     if (r > 0 && on) {
+                        const v = d / r + (bayer(x, y) - 0.5) * 0.2;
+                        if (v < 0.55) {
+                           f = 1;
+                           warm = 0.15;
+                        } else if (v < 1) {
+                           f = Math.max(0.74, amb);
+                           warm = 0.06;
+                        }
+                     } else if (r > 0) {
+                        f = Math.max(amb, 0.3);
+                     }
+                     D[i] = Math.min(255, D[i] * f + warm * 230 * f);
+                     D[i + 1] = Math.min(255, D[i + 1] * f + warm * 140 * f);
+                     D[i + 2] = D[i + 2] * f + warm * 30 * f;
+                  }
+               ctx.putImageData(img, 0, 0);
+               drawLantern(ctx, LX, LY, on, F);
+               const n = ti < 2.2 ? 80 : 44;
+               for (let k = 0; k < n; k++) {
+                  const d = drops[k];
+                  const y = ((d.y + d.v * tg) % (H + 8)) - 4;
+                  const x = Math.round(d.x + y * 0.18);
+                  const lit =
+                     r > 0 &&
+                     on &&
+                     Math.hypot(x - LX, (y - LY) * 1.15) < r * 0.9;
+                  ctx.fillStyle = lit ? "#9fb2cc" : "#27334b";
+                  ctx.fillRect(x, Math.round(y), 1, 3);
+               }
+               const o = ease(prog(ti, 1.6, 2.3));
+               hero.forEach((h) => (h.style.opacity = o));
+            },
+         };
+      }
+      function lanternPortrait(b) {
+         const cv = b.querySelector(".portrait canvas");
+         const W = 64,
+            H = 84;
+         cv.width = W;
+         cv.height = H;
+         const ctx = cv.getContext("2d");
+         let last = -1;
+         return {
+            draw(tg) {
+               const F = Math.floor(tg * 8);
+               if (F === last) return;
+               last = F;
+               ctx.fillStyle = "#141b28";
+               ctx.fillRect(0, 0, W, H);
+               ctx.fillStyle = "#111726";
+               for (let y = 3; y < H; y += 5) {
+                  ctx.fillRect(0, y, W, 1);
+                  const off = (y / 5) % 2 >= 1 ? 0 : 6;
+                  for (let x = off; x < W; x += 12)
+                     ctx.fillRect(x, y - 4, 1, 4);
+               }
+               ctx.fillStyle = "#0e1420";
+               ctx.fillRect(0, 80, W, 4);
+               ctx.drawImage(
+                  lanternSprite(0.55, F / 8, (Math.floor(tg / 0.9) % 2) * 1.82),
+                  3,
+                  1,
+               );
+            },
+         };
+      }
+
+      /* ---------- 6 · Four Tones ---------- */
+      const T4 = ["#0e1014", "#2c323d", "#69748a", "#dfe3ea"];
+      const TONE = {
+         void: 0,
+         cloak: 1,
+         leg: 1,
+         boot: 1,
+         strap: 2,
+         satchel: 2,
+         arm: 1,
+         hand: 2,
+         blade: 3,
+         guard: 2,
+         grip: 1,
+         pommel: 3,
+         wrap: 2,
+         tail: 2,
+         hood: 1,
+         paul: 2,
+         paulHi: 3,
+      };
+      function toneSprite(s, t, breath) {
+         const { W, H, role } = raster(facet("stand", t, { breath }), s);
+         const at = (x, y) =>
+            x < 0 || y < 0 || x >= W || y >= H ? null : role[y * W + x];
+         const out = new Int8Array(W * H).fill(-1);
+         for (let y = 0; y < H; y++)
+            for (let x = 0; x < W; x++) {
+               const r = role[y * W + x];
+               if (!r) continue;
+               let k = TONE[base(r)] ?? 1;
+               if (r === "void") k = 0;
+               else if (k === 1 && !at(x + 1, y)) k = 2;
+               else if (
+                  k === 1 &&
+                  (!at(x - 1, y) || !at(x - 2, y)) &&
+                  (x + y) & 1
+               )
+                  k = 0;
+               out[y * W + x] = k;
+            }
+         return { W, H, out };
+      }
+      const TONE_PERIOD = (Math.PI * 2) / 2.2;
+      let toneFramesSmall = null,
+         toneFramesBig = null;
+      function toneFrames(s) {
+         return [0, 1, 2, 3].map((k) =>
+            toneSprite(s, (k * TONE_PERIOD) / 4, k < 2 ? 0 : 1 / s),
+         );
+      }
+      function blitTone(buf, W, H, S, ox, oy) {
+         for (let y = 0; y < S.H; y++)
+            for (let x = 0; x < S.W; x++) {
+               const k = S.out[y * S.W + x];
+               if (k < 0) continue;
+               const X = ox + x,
+                  Y = oy + y;
+               if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+               buf[Y * W + X] = k;
+            }
+      }
+      function putTones(ctx, img, buf) {
+         const D = img.data,
+            RGB = T4.map(hexRGB);
+         for (let i = 0; i < buf.length; i++) {
+            const c = RGB[buf[i]];
+            D[i * 4] = c[0];
+            D[i * 4 + 1] = c[1];
+            D[i * 4 + 2] = c[2];
+            D[i * 4 + 3] = 255;
+         }
+         ctx.putImageData(img, 0, 0);
+      }
+      function toneStage(b) {
+         const cv = b.querySelector(".stage canvas");
+         const W = 160,
+            H = 100;
+         cv.width = W;
+         cv.height = H;
+         const ctx = cv.getContext("2d");
+         const img = ctx.createImageData(W, H);
+         toneFramesSmall = toneFramesSmall || toneFrames(0.28);
+         const page = new Uint8Array(W * H);
+         for (let y = 0; y < H; y++)
+            for (let x = 0; x < W; x++) {
+               let k = 0;
+               if (y > 86) k = 1;
+               else if (y >= 80 && bayer(x, y) < (y - 80) / 6) k = 1;
+               if (y === 86) k = 2;
+               page[y * W + x] = k;
+            }
+         const hero = b.querySelectorAll(".hero,.snav");
+         let last = -1;
+         return {
+            dur: 2.0,
+            draw(ti, tg) {
+               const F = Math.floor(tg * 8);
+               if (F === last) return;
+               last = F;
+               const L = 3 * prog(ti, 0.1, 1.3),
+                  buf = new Uint8Array(W * H);
+               for (let y = 0; y < H; y++)
+                  for (let x = 0; x < W; x++)
+                     buf[y * W + x] = Math.min(
+                        page[y * W + x],
+                        Math.floor(L + bayer(x, y)),
+                     );
+               let sx = null;
+               for (const [tt, xx] of [
+                  [1.25, 166],
+                  [1.45, 150],
+                  [1.65, 134],
+                  [1.85, 118],
+               ])
+                  if (ti >= tt) sx = xx;
+               if (sx !== null) {
+                  const S = toneFramesSmall[Math.floor(tg * 4) % 4];
+                  blitTone(buf, W, H, S, sx, 87 - S.H + 2);
+               }
+               putTones(ctx, img, buf);
+               const o = Math.floor(prog(ti, 1.3, 1.9) * 4) / 4;
+               hero.forEach((h) => (h.style.opacity = o));
+            },
+         };
+      }
+      function tonePortrait(b) {
+         toneFramesBig = toneFramesBig || toneFrames(0.42);
+         const strip = b.querySelector("canvas.strip-cv"),
+            big = b.querySelector("canvas.big-cv");
+         const CW = 48,
+            CH = 64,
+            SW = CW * 4 + 12;
+         strip.width = SW;
+         strip.height = CH;
+         big.width = CW;
+         big.height = CH;
+         const sctx = strip.getContext("2d"),
+            bctx = big.getContext("2d");
+         const simg = sctx.createImageData(SW, CH),
+            bimg = bctx.createImageData(CW, CH);
+         let last = -1;
+         return {
+            draw(tg) {
+               const cur = Math.floor(tg * 4) % 4;
+               if (cur === last) return;
+               last = cur;
+               const sbuf = new Uint8Array(SW * CH);
+               toneFramesBig.forEach((S, k) => {
+                  const ox = k * (CW + 4);
+                  for (let y = 0; y < CH; y++)
+                     for (let x = 0; x < CW; x++)
+                        sbuf[y * SW + ox + x] =
+                           k === cur &&
+                           (x === 0 || y === 0 || x === CW - 1 || y === CH - 1)
+                              ? 2
+                              : 0;
+                  blitTone(
+                     sbuf,
+                     SW,
+                     CH,
+                     S,
+                     ox + Math.floor((CW - S.W) / 2),
+                     CH - S.H - 1,
+                  );
+               });
+               for (let y = 0; y < CH; y++)
+                  for (let x = 0; x < 4; x++)
+                     for (const k of [1, 2, 3])
+                        sbuf[y * SW + k * (CW + 4) - 4 + x] = 1;
+               putTones(sctx, simg, sbuf);
+               const bbuf = new Uint8Array(CW * CH);
+               const S = toneFramesBig[cur];
+               for (let x = 0; x < CW; x++) bbuf[(CH - 2) * CW + x] = 1;
+               blitTone(
+                  bbuf,
+                  CW,
+                  CH,
+                  S,
+                  Math.floor((CW - S.W) / 2),
+                  CH - S.H - 1,
+               );
+               putTones(bctx, bimg, bbuf);
+            },
+         };
+      }
+
+      /* ---------- 2 · Shade ---------- */
+      function ogee(x, yb, w, h) {
+         return `M${x} ${yb} L${x} ${yb - h * 0.55} C${x} ${yb - h * 0.8} ${x + w * 0.35} ${yb - h * 0.82} ${x + w / 2} ${yb - h} C${x + w * 0.65} ${yb - h * 0.82} ${x + w} ${yb - h * 0.8} ${x + w} ${yb - h * 0.55} L${x + w} ${yb} Z`;
+      }
+      function makeSil(parent, tf) {
+         const g = el("g", { transform: tf }, parent);
+         const rim = el(
+               "g",
+               { transform: "translate(-.9 -.35)", style: "fill:var(--rim)" },
+               g,
+            ),
+            ink = el("g", { style: "fill:var(--sil)" }, g);
+         const polys = ORDER_STAND.map(() => [
+            el("polygon", {}, rim),
+            el("polygon", {}, ink),
+         ]);
+         const line = el(
+            "polyline",
+            {
+               style: "fill:none;stroke:var(--rim);stroke-width:.45;opacity:.85",
+            },
+            ink,
+         );
+         return {
+            g,
+            update(t, o = {}) {
+               facet("stand", t, o).forEach((pp, i) => {
+                  const s = P2(pp.p);
+                  polys[i][0].setAttribute("points", s);
+                  polys[i][1].setAttribute("points", s);
+               });
+               line.setAttribute(
+                  "points",
+                  P2(
+                     [
+                        [70, 36],
+                        [68, 47],
+                        [77, 54],
+                     ].map((q) => [q[0] + (o.lean || 0) * 0.5, q[1]]),
+                  ),
+               );
+            },
+         };
+      }
+      function shadeStage(b) {
+         const svg = b.querySelector(".stage svg");
+         svg.setAttribute("viewBox", "0 0 480 300");
+         el("rect", { width: 480, height: 300, style: "fill:var(--bg)" }, svg);
+         const arches = el("g", {}, svg);
+         [
+            [258, 262, 74, 196],
+            [338, 262, 86, 232],
+            [430, 262, 64, 178],
+         ].forEach(([x, yb, w, h]) =>
+            el(
+               "path",
+               {
+                  d: ogee(x, yb, w, h),
+                  style: "fill:var(--arch);stroke:var(--archLine);stroke-width:1",
+               },
+               arches,
+            ),
+         );
+         el(
+            "line",
+            {
+               x1: 0,
+               y1: 262,
+               x2: 480,
+               y2: 262,
+               style: "stroke:var(--archLine);stroke-width:1",
+            },
+            svg,
+         );
+         const S = 1.45,
+            DX = 334,
+            DY = 56;
+         const sil = makeSil(svg, `translate(${DX} ${DY}) scale(${S})`);
+         const hood = STAND.hood.map((p) => [p[0] * S + DX, p[1] * S + DY]);
+         const segs = [
+            [0, 1, 2, 3, 4, 5],
+            [5, 6, 7, 8, 9],
+            [9, 10, 11, 12, 0],
+         ].map((ix) => {
+            const pth = el(
+               "path",
+               {
+                  d:
+                     "M" +
+                     ix
+                        .map((i) => hood[i].map((v) => v.toFixed(1)).join(","))
+                        .join(" L"),
+                  style: "fill:none;stroke:var(--rimHi);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round",
+               },
+               svg,
+            );
+            const L = pth.getTotalLength();
+            pth.style.strokeDasharray = L;
+            return { pth, L };
+         });
+         const RY = 107,
+            cx0 = hood[10][0];
+         const conn = el(
+            "line",
+            {
+               x1: cx0,
+               y1: RY,
+               x2: 232,
+               y2: RY,
+               style: "stroke:var(--accent);stroke-width:1",
+            },
+            svg,
+         );
+         const main = el(
+            "line",
+            {
+               x1: 232,
+               y1: RY,
+               x2: 29,
+               y2: RY,
+               style: "stroke:var(--accent);stroke-width:1",
+            },
+            svg,
+         );
+         const lc = cx0 - 232,
+            lm = 232 - 29;
+         conn.style.strokeDasharray = lc;
+         main.style.strokeDasharray = lm;
+         const hero = b.querySelectorAll(".hero,.snav");
+         return {
+            dur: 2.1,
+            draw(ti, tg) {
+               sil.update(tg, {});
+               const p = ease(prog(ti, 0.15, 1.0));
+               segs.forEach((s) => {
+                  s.pth.style.strokeDashoffset = s.L * (1 - p);
+                  s.pth.style.opacity = 1 - prog(ti, 1.3, 1.8);
+               });
+               sil.g.style.opacity = ease(prog(ti, 0.95, 1.45));
+               arches.style.opacity = ease(prog(ti, 1.2, 2.0));
+               conn.style.strokeDashoffset = lc * (1 - prog(ti, 1.0, 1.25));
+               conn.style.opacity = 1 - prog(ti, 1.6, 2.0);
+               main.style.strokeDashoffset =
+                  lm * (1 - ease(prog(ti, 1.25, 1.6)));
+               const o = ease(prog(ti, 1.4, 2.1));
+               hero.forEach((h) => (h.style.opacity = o));
+            },
+         };
+      }
+      function shadeScrub(b) {
+         const svg = b.querySelector(".portrait svg");
+         svg.setAttribute("viewBox", "0 0 240 300");
+         el("rect", { width: 240, height: 300, style: "fill:var(--bg)" }, svg);
+         const id = "clip-shade";
+         const cp = el("clipPath", { id }, el("defs", {}, svg));
+         el("rect", { x: 12, y: 12, width: 132, height: 276 }, cp);
+         const view = el("g", { "clip-path": `url(#${id})` }, svg);
+         const content = el("g", {}, view);
+         const blk = (x, y, w, h, st) =>
+            el("rect", { x, y, width: w, height: h, style: st }, content);
+         const line = "fill:var(--panel);stroke:var(--line);stroke-width:1";
+         const txt = (x, y, s, size = 9, st = "fill:var(--muted)") => {
+            const t = el(
+               "text",
+               {
+                  x,
+                  y,
+                  style: `font-family:var(--body);font-size:${size}px;${st}`,
+               },
+               content,
+            );
+            t.textContent = s;
+         };
+         txt(
+            16,
+            44,
+            "[Name]",
+            20,
+            "fill:var(--text);font-family:var(--display)",
+         );
+         blk(16, 52, 80, 1, "fill:var(--accent)");
+         txt(16, 68, "[Role line]");
+         txt(
+            16,
+            118,
+            "Projects",
+            11,
+            "fill:var(--text);font-family:var(--display)",
+         );
+         for (let i = 0; i < 4; i++)
+            blk(16 + (i % 2) * 64, 126 + Math.floor(i / 2) * 52, 58, 44, line);
+         txt(
+            16,
+            260,
+            "About",
+            11,
+            "fill:var(--text);font-family:var(--display)",
+         );
+         blk(16, 268, 124, 5, "fill:var(--line)");
+         blk(16, 278, 100, 5, "fill:var(--line)");
+         blk(16, 288, 112, 5, "fill:var(--line)");
+         txt(
+            16,
+            340,
+            "Contact",
+            11,
+            "fill:var(--text);font-family:var(--display)",
+         );
+         blk(16, 348, 90, 5, "fill:var(--line)");
+         blk(12, 400, 132, 140, "fill:var(--arch)");
+         el(
+            "path",
+            {
+               d: ogee(20, 540, 40, 110),
+               style: "fill:var(--bg);stroke:var(--archLine)",
+            },
+            content,
+         );
+         el(
+            "path",
+            {
+               d: ogee(72, 540, 48, 124),
+               style: "fill:var(--bg);stroke:var(--archLine)",
+            },
+            content,
+         );
+         txt(16, 420, "Footer", 9);
+         el(
+            "line",
+            {
+               x1: 150,
+               y1: 12,
+               x2: 150,
+               y2: 288,
+               style: "stroke:var(--line);stroke-width:1;stroke-dasharray:2 3",
+            },
+            svg,
+         );
+         const fg = el("g", {}, svg);
+         const sil = makeSil(fg, "scale(.58)");
+         const K = [
+            { s: 0, y: 26, rot: 0, lean: 0 },
+            { s: 0.5, y: 112, rot: -4, lean: -4 },
+            { s: 1, y: 196, rot: 5, lean: 3 },
+         ];
+         const input = b.querySelector(".scrub input");
+         let target = 0,
+            cur = 0;
+         input.addEventListener("input", () => {
+            target = input.value / 1000;
+            if (RM) {
+               cur = target;
+               render(performance.now() / 1000);
+            }
+         });
+         function pose(s) {
+            const k = s < 0.5 ? 0 : 1;
+            const a = K[k],
+               z = K[k + 1],
+               u = ease((s - a.s) / (z.s - a.s));
+            return {
+               y: lerp(a.y, z.y, u),
+               rot: lerp(a.rot, z.rot, u),
+               lean: lerp(a.lean, z.lean, u),
+            };
+         }
+         function render(tg) {
+            const p = pose(clamp(cur));
+            content.setAttribute(
+               "transform",
+               `translate(0 ${(-cur * 260).toFixed(2)})`,
+            );
+            fg.setAttribute(
+               "transform",
+               `translate(160 ${p.y.toFixed(2)}) rotate(${p.rot.toFixed(2)} 30 80)`,
+            );
+            sil.update(tg, { lean: p.lean });
+         }
+         return {
+            draw(tg, dt) {
+               cur += (target - cur) * (1 - Math.exp(-dt * 7));
+               render(tg);
+            },
+         };
+      }
+
+      /* ---------- 3 · Spectrum ---------- */
+      const PRISM = [
+         [58, 49],
+         [70, 31],
+         [82, 51],
+      ];
+      function makeOutline(parent, tf, sw) {
+         const g = el(
+            "g",
+            {
+               transform: tf,
+               style: `fill:var(--bg);stroke:var(--text);stroke-width:${sw};stroke-linejoin:round`,
+            },
+            parent,
+         );
+         const order = ORDER_STAND.filter(
+            (r) => r !== "paul" && r !== "paulHi",
+         );
+         const polys = order.map(() => el("polygon", {}, g));
+         return {
+            g,
+            update(t) {
+               const parts = facet("stand", t, {}).filter(
+                  (p) => p.r !== "paul" && p.r !== "paulHi",
+               );
+               parts.forEach((pp, i) =>
+                  polys[i].setAttribute("points", P2(pp.p)),
+               );
+            },
+         };
+      }
+      function spectrumStage(b) {
+         const svg = b.querySelector(".stage svg");
+         svg.setAttribute("viewBox", "0 0 480 300");
+         el("rect", { width: 480, height: 300, style: "fill:var(--bg)" }, svg);
+         const S = 1.22,
+            DX = 340,
+            DY = 34;
+         const fig = makeOutline(
+            svg,
+            `translate(${DX} ${DY}) scale(${S})`,
+            0.7,
+         );
+         const G = (q) => [q[0] * S + DX, q[1] * S + DY];
+         const A = G(PRISM[0]),
+            B = G(PRISM[1]),
+            C = G(PRISM[2]);
+         const E = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2],
+            X = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+         const pills = el("g", {}, svg);
+         const PL = [
+            ["All", 24, 40, null],
+            ["Featured", 72, 82, "c1"],
+            ["Community", 162, 98, "c2"],
+            ["Collab", 268, 70, "c3"],
+            ["Others", 346, 70, "c4"],
+         ];
+         const dots = [];
+         PL.forEach(([name, x, w, c]) => {
+            el(
+               "rect",
+               {
+                  x,
+                  y: 234,
+                  width: w,
+                  height: 24,
+                  rx: 12,
+                  style: "fill:none;stroke:var(--line);stroke-width:1",
+               },
+               pills,
+            );
+            const t = el(
+               "text",
+               {
+                  x: c ? x + 22 : x + w / 2,
+                  y: 250,
+                  "text-anchor": c ? "start" : "middle",
+                  style: "font-family:var(--body);font-size:11px;fill:var(--muted)",
+               },
+               pills,
+            );
+            t.textContent = name;
+            if (c) dots.push({ x: x + 12, y: 246, c });
+         });
+         const beam = el(
+            "line",
+            {
+               x1: 474,
+               y1: 28,
+               x2: E[0],
+               y2: E[1],
+               style: "stroke:var(--text);stroke-width:1.5",
+            },
+            svg,
+         );
+         const bl = Math.hypot(E[0] - 474, E[1] - 28);
+         beam.style.strokeDasharray = bl;
+         const inner = el(
+            "line",
+            {
+               x1: E[0],
+               y1: E[1],
+               x2: X[0],
+               y2: X[1],
+               style: "stroke:var(--text);stroke-width:1.2;opacity:.7",
+            },
+            svg,
+         );
+         const bands = dots.map((d) => {
+            const ln = el(
+               "line",
+               { style: `stroke:var(--${d.c});stroke-width:2` },
+               svg,
+            );
+            const L = Math.hypot(d.x - X[0], d.y - X[1]);
+            return { d, ln, L };
+         });
+         const stubs = dots.map((d) => {
+            const L = Math.hypot(d.x - X[0], d.y - X[1]);
+            return el(
+               "line",
+               {
+                  x1: X[0],
+                  y1: X[1],
+                  x2: X[0] + ((d.x - X[0]) / L) * 15,
+                  y2: X[1] + ((d.y - X[1]) / L) * 15,
+                  style: `stroke:var(--${d.c});stroke-width:2`,
+               },
+               svg,
+            );
+         });
+         const dotEls = dots.map((d) =>
+            el(
+               "circle",
+               { cx: d.x, cy: d.y, r: 3.4, style: `fill:var(--${d.c})` },
+               svg,
+            ),
+         );
+         el(
+            "polygon",
+            {
+               points: P2([A, B, C]),
+               style: "fill:var(--bg);stroke:var(--text);stroke-width:1.2;stroke-linejoin:round",
+            },
+            svg,
+         );
+         const hero = b.querySelectorAll(".hero,.snav");
+         return {
+            dur: 2.0,
+            draw(ti, tg) {
+               fig.update(tg);
+               fig.g.style.opacity = 0.16 + 0.34 * prog(ti, 1.2, 1.8);
+               beam.style.strokeDashoffset =
+                  bl * (1 - ease(prog(ti, 0.1, 0.6)));
+               beam.style.opacity = 1 - 0.85 * prog(ti, 1.5, 2.0);
+               inner.style.opacity =
+                  ti >= 0.6 ? 0.7 * (1 - prog(ti, 1.5, 2.0)) : 0;
+               const ext = ease(prog(ti, 0.7, 1.2)),
+                  ret = ease(prog(ti, 1.2, 1.8));
+               bands.forEach(({ d, ln }) => {
+                  const x2 = lerp(X[0], d.x, ext),
+                     y2 = lerp(X[1], d.y, ext);
+                  ln.setAttribute("x1", lerp(X[0], d.x, ret));
+                  ln.setAttribute("y1", lerp(X[1], d.y, ret));
+                  ln.setAttribute("x2", x2);
+                  ln.setAttribute("y2", y2);
+                  ln.style.opacity = ret >= 1 ? 0 : 1;
+               });
+               dotEls.forEach((e) => (e.style.opacity = ti >= 1.15 ? 1 : 0));
+               stubs.forEach(
+                  (s) => (s.style.opacity = 0.6 * prog(ti, 1.6, 2.0)),
+               );
+               pills.style.opacity = ease(prog(ti, 1.2, 1.8));
+               const o = ease(prog(ti, 1.3, 2.0));
+               hero.forEach((h) => (h.style.opacity = o));
+            },
+         };
+      }
+      function spectrumPortrait(b) {
+         const svg = b.querySelector(".portrait svg");
+         svg.setAttribute("viewBox", "0 0 240 300");
+         el("rect", { width: 240, height: 300, style: "fill:var(--bg)" }, svg);
+         const S = 0.95,
+            DX = 128,
+            DY = 30;
+         const fig = makeOutline(
+            svg,
+            `translate(${DX} ${DY}) scale(${S})`,
+            0.9,
+         );
+         fig.g.style.opacity = 0.55;
+         fig.update(0);
+         const G = (q) => [q[0] * S + DX, q[1] * S + DY];
+         const A = G(PRISM[0]),
+            B = G(PRISM[1]),
+            C = G(PRISM[2]);
+         const E = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2],
+            X = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+         el(
+            "line",
+            {
+               x1: 236,
+               y1: 8,
+               x2: E[0],
+               y2: E[1],
+               style: "stroke:var(--text);stroke-width:1.2",
+            },
+            svg,
+         );
+         const rows = [
+            ["Featured", "c1"],
+            ["Others", "c4"],
+            ["Community", "c2"],
+            ["Collab", "c3"],
+         ];
+         rows.forEach(([name, c], i) => {
+            const y = 190 + i * 24;
+            el(
+               "line",
+               {
+                  x1: X[0],
+                  y1: X[1],
+                  x2: 22,
+                  y2: y,
+                  style: `stroke:var(--${c});stroke-width:1.6`,
+               },
+               svg,
+            );
+            el(
+               "rect",
+               {
+                  x: 16,
+                  y: y - 3,
+                  width: 6,
+                  height: 6,
+                  style: `fill:var(--${c})`,
+               },
+               svg,
+            );
+            const t = el(
+               "text",
+               {
+                  x: 28,
+                  y: y + 4,
+                  style: "font-family:var(--mono);font-size:10px;fill:var(--text)",
+               },
+               svg,
+            );
+            t.textContent = name;
+         });
+         el(
+            "polygon",
+            {
+               points: P2([A, B, C]),
+               style: "fill:var(--bg);stroke:var(--text);stroke-width:1.1;stroke-linejoin:round",
+            },
+            svg,
+         );
+         return { draw() {} };
+      }
+
+      /* ---------- 4 · Off Duty ---------- */
+      const OFFP = {
+         bench: "#3a2f26",
+         benchL: "#2e251e",
+         benchR: "#2e251e",
+         cloak: "#2c313c",
+         thigh: "#333946",
+         shinL: "#2a2f39",
+         shinR: "#2a2f39",
+         bootL: "#1f1c1a",
+         bootR: "#1f1c1a",
+         armL: "#2c313c",
+         armR: "#2c313c",
+         mug: "#d79a5b",
+         mugH: "#b87f47",
+         handL: "#4a4f5c",
+         handR: "#4a4f5c",
+         blade: "#aeb8c1",
+         guard: "#7d828b",
+         grip: "#3b3128",
+         pommel: "#c9d3da",
+         laptop: "#474c55",
+         lid: "#565b65",
+         wrap: "#7a4636",
+         tail: "#7a4636",
+         hood: "#343a47",
+         void: "#09090b",
+         paul: "#c9d3da",
+         paulHi: "#e8eef2",
+      };
+      function makeFlat(parent, tf) {
+         const g = el("g", { transform: tf }, parent);
+         const polys = ORDER_SEAT.map((r) =>
+            el("polygon", { style: `fill:${OFFP[r]}` }, g),
+         );
+         return {
+            g,
+            update(t) {
+               facet("seat", t, {}).forEach((pp, i) =>
+                  polys[i].setAttribute("points", P2(pp.p)),
+               );
+            },
+         };
+      }
+      function steamPaths(parent, x, y) {
+         return [0, 1, 2].map(() =>
+            el(
+               "path",
+               {
+                  style: "fill:none;stroke:var(--muted);stroke-width:1.1;stroke-linecap:round",
+               },
+               parent,
+            ),
+         );
+      }
+      function setSteam(paths, x, y, tg, sc = 1) {
+         paths.forEach((p, i) => {
+            const ph = (tg * 0.55 + i / 3) % 1,
+               x0 = x + (i - 1) * 3 * sc,
+               y0 = y - ph * 14 * sc,
+               w = Math.sin(tg * 2.1 + i * 2) * 2.2 * sc;
+            p.setAttribute(
+               "d",
+               `M${x0} ${y0} C${x0 + w} ${y0 - 4 * sc} ${x0 - w} ${y0 - 8 * sc} ${x0 + w * 0.6} ${y0 - 12 * sc}`,
+            );
+            p.style.opacity = (Math.sin(ph * Math.PI) * 0.65).toFixed(2);
+         });
+      }
+      function offStage(b) {
+         const svg = b.querySelector(".stage svg");
+         svg.setAttribute("viewBox", "0 0 480 300");
+         el("rect", { width: 480, height: 300, style: "fill:var(--bg)" }, svg);
+         const cp = el("clipPath", { id: "clip-off" }, el("defs", {}, svg));
+         const clipPoly = el("polygon", {}, cp);
+         const scene = el("g", { "clip-path": "url(#clip-off)" }, svg);
+         el(
+            "rect",
+            {
+               x: 0,
+               y: 258,
+               width: 480,
+               height: 42,
+               style: "fill:var(--floor)",
+            },
+            scene,
+         );
+         const CONE = [
+               [404, 74],
+               [424, 74],
+               [470, 258],
+               [318, 258],
+            ],
+            FULL = [
+               [0, 0],
+               [480, 0],
+               [480, 300],
+               [0, 300],
+            ];
+         const cone = el(
+            "polygon",
+            { points: P2(CONE), style: "fill:var(--accent);opacity:.1" },
+            scene,
+         );
+         el(
+            "path",
+            {
+               d: "M452 258 L452 66 Q452 58 444 58 L420 58",
+               style: "fill:none;stroke:#3a3d44;stroke-width:3",
+            },
+            scene,
+         );
+         el(
+            "polygon",
+            { points: "398,64 430,64 424,75 404,75", style: "fill:#3a3d44" },
+            scene,
+         );
+         el(
+            "line",
+            {
+               x1: 406,
+               y1: 75,
+               x2: 422,
+               y2: 75,
+               style: "stroke:var(--accent);stroke-width:1.5",
+            },
+            scene,
+         );
+         el(
+            "rect",
+            { x: 440, y: 256, width: 24, height: 3, style: "fill:#3a3d44" },
+            scene,
+         );
+         const fig = makeFlat(scene, "translate(318 127)");
+         const steam = steamPaths(scene);
+         const hero = b.querySelectorAll(".hero,.snav");
+         return {
+            dur: 2.2,
+            draw(ti, tg) {
+               fig.update(tg);
+               setSteam(steam, 318 + 46, 127 + 57, tg);
+               const on = ti >= 0.35 && !(ti >= 0.42 && ti < 0.5);
+               const e = ease(prog(ti, 1.1, 1.9));
+               clipPoly.setAttribute(
+                  "points",
+                  on
+                     ? P2(
+                          CONE.map((p, i) => [
+                             lerp(p[0], FULL[i][0], e),
+                             lerp(p[1], FULL[i][1], e),
+                          ]),
+                       )
+                     : "0,0 0,0 0,0",
+               );
+               cone.style.opacity = on ? (0.16 - 0.07 * e).toFixed(3) : 0;
+               const o = ease(prog(ti, 1.5, 2.2));
+               hero.forEach((h) => (h.style.opacity = o));
+            },
+         };
+      }
+      function offPortrait(b) {
+         const svg = b.querySelector(".portrait svg");
+         svg.setAttribute("viewBox", "0 0 240 300");
+         el("rect", { width: 240, height: 300, style: "fill:var(--bg)" }, svg);
+         el(
+            "rect",
+            {
+               x: 0,
+               y: 262,
+               width: 240,
+               height: 38,
+               style: "fill:var(--floor)",
+            },
+            svg,
+         );
+         el(
+            "polygon",
+            {
+               points: "150,0 190,0 236,262 70,262",
+               style: "fill:var(--accent);opacity:.06",
+            },
+            svg,
+         );
+         const fig = makeFlat(svg, "translate(14 14) scale(1.9)");
+         const steam = steamPaths(svg);
+         return {
+            draw(tg) {
+               fig.update(tg);
+               setSteam(steam, 14 + 46 * 1.9, 14 + 57 * 1.9, tg, 1.8);
+            },
+         };
+      }
+
+      /* ---------- 5 · Fracture ---------- */
+      const SLATE = ["#1b2027", "#232932", "#2d3540", "#3a4350"],
+         LIGHT = ["#7f8b99", "#9aa6b4", "#b8c3cf", "#d3dbe4"],
+         GOLD = ["#6f5a3a", "#8d7146", "#b08d55", "#d9a85a"];
+      function palFor(r) {
+         if (r === "void") return ["#07080a"];
+         if (["blade", "pommel", "guard"].includes(r)) return LIGHT;
+         if (r === "paul" || r === "paulHi") return GOLD;
+         return SLATE;
+      }
+      function makePlanes(parent, tf) {
+         const g = el("g", { transform: tf }, parent);
+         const tris = [];
+         for (const { r, p } of facet("stand", 0, { amp: 0 })) {
+            const c = [
+               p.reduce((s, q) => s + q[0], 0) / p.length,
+               p.reduce((s, q) => s + q[1], 0) / p.length,
+            ];
+            const pal = palFor(r);
+            for (let i = 0; i < p.length; i++) {
+               const a = p[i],
+                  b2 = p[(i + 1) % p.length];
+               let nx = (a[0] + b2[0]) / 2 - c[0],
+                  ny = (a[1] + b2[1]) / 2 - c[1];
+               const l = Math.hypot(nx, ny) || 1;
+               tris.push({
+                  poly: el(
+                     "polygon",
+                     {
+                        points: P2([c, a, b2]),
+                        style: "stroke:var(--bg);stroke-width:.35;stroke-linejoin:round",
+                     },
+                     g,
+                  ),
+                  nx: nx / l,
+                  ny: ny / l,
+                  pal,
+               });
+            }
+         }
+         return {
+            g,
+            count: tris.length,
+            shade(ang) {
+               const lx = Math.cos(ang),
+                  ly = Math.sin(ang);
+               for (const t of tris) {
+                  if (t.pal.length === 1) {
+                     t.poly.style.fill = t.pal[0];
+                     continue;
+                  }
+                  t.poly.style.fill =
+                     t.pal[
+                        Math.min(
+                           3,
+                           Math.floor(
+                              (0.5 + 0.5 * (t.nx * lx + t.ny * ly)) * 4,
+                           ),
+                        )
+                     ];
+               }
+            },
+         };
+      }
+      function fractureStage(b) {
+         const svg = b.querySelector(".stage svg");
+         svg.setAttribute("viewBox", "0 0 480 300");
+         el("rect", { width: 480, height: 300, style: "fill:var(--bg)" }, svg);
+         const V = [
+            [
+               [40, 30],
+               [168, 30],
+               [310, 30],
+               [440, 30],
+            ],
+            [
+               [40, 152],
+               [176, 140],
+               [298, 160],
+               [440, 146],
+            ],
+            [
+               [40, 270],
+               [160, 270],
+               [304, 270],
+               [440, 270],
+            ],
+         ];
+         const cells = [];
+         for (let r = 0; r < 2; r++)
+            for (let c = 0; c < 3; c++)
+               cells.push([V[r][c], V[r][c + 1], V[r + 1][c + 1], V[r + 1][c]]);
+         const R = (x, y, w, h) => [
+            [x, y],
+            [x + w, y],
+            [x + w, y + h],
+            [x, y + h],
+         ];
+         const T = [
+            R(24, 34, 290, 54),
+            R(24, 98, 290, 30),
+            R(360, 196, 100, 76),
+            R(24, 196, 100, 76),
+            R(136, 196, 100, 76),
+            R(248, 196, 100, 76),
+         ];
+         const fills = [
+            "#232932",
+            "#2d3540",
+            "#262c35",
+            "#1d222a",
+            "#39424f",
+            "#2a313b",
+         ];
+         const plate = el("g", {}, svg);
+         const shards = cells.map((q, i) =>
+            el(
+               "polygon",
+               {
+                  points: P2(q),
+                  style: `fill:${fills[i]};stroke:var(--bg);stroke-width:1`,
+               },
+               plate,
+            ),
+         );
+         const crackPts = [
+            [V[0][1], V[1][1], V[2][1]],
+            [V[0][2], V[1][2], V[2][2]],
+            V[1],
+         ];
+         const cracks = crackPts.map((pts) => {
+            const p = el(
+               "polyline",
+               {
+                  points: P2(pts),
+                  style: "fill:none;stroke:var(--accent);stroke-width:1.4;stroke-linejoin:bevel",
+               },
+               svg,
+            );
+            const L = p.getTotalLength();
+            p.style.strokeDasharray = L;
+            return { p, L };
+         });
+         const tints = T.slice(2).map((q, i) =>
+            el(
+               "polygon",
+               {
+                  points: P2([
+                     [q[1][0] - 16, q[1][1]],
+                     q[1],
+                     [q[1][0], q[1][1] + 16],
+                  ]),
+                  style: `fill:var(--c${[1, 2, 3, 4][i]})`,
+               },
+               svg,
+            ),
+         );
+         const txt = el("g", {}, svg);
+         const t1 = el(
+            "text",
+            {
+               x: 26,
+               y: 80,
+               style: "font-family:var(--display);font-stretch:125%;font-weight:600;font-size:42px;fill:var(--text)",
+            },
+            txt,
+         );
+         t1.textContent = "[Name]";
+         const t2 = el(
+            "text",
+            {
+               x: 26,
+               y: 118,
+               style: "font-family:var(--body);font-size:13px;fill:var(--muted)",
+            },
+            txt,
+         );
+         t2.textContent = "[Role line: what you build, in one sentence]";
+         T.slice(2).forEach((q) => {
+            const t = el(
+               "text",
+               {
+                  x: q[0][0] + 10,
+                  y: q[2][1] - 12,
+                  style: "font-family:var(--mono);font-size:9.5px;fill:var(--muted)",
+               },
+               txt,
+            );
+            t.textContent = "[Project]";
+         });
+         const fac = makePlanes(svg, "translate(342 26) scale(.98)");
+         const snav = b.querySelectorAll(".snav");
+         let lastS = -1;
+         return {
+            dur: 2.1,
+            draw(ti, tg) {
+               plate.style.opacity = ease(prog(ti, 0, 0.3));
+               cracks.forEach((c) => {
+                  c.p.style.strokeDashoffset =
+                     c.L * (1 - ease(prog(ti, 0.3, 0.9)));
+                  c.p.style.opacity = 1 - prog(ti, 0.95, 1.3);
+               });
+               shards.forEach((s, i) => {
+                  const e = ease(prog(ti, 0.9 + 0.06 * i, 1.5 + 0.06 * i));
+                  s.setAttribute(
+                     "points",
+                     P2(
+                        cells[i].map((p, k) => [
+                           lerp(p[0], T[i][k][0], e),
+                           lerp(p[1], T[i][k][1], e),
+                        ]),
+                     ),
+                  );
+                  if (i < 2) {
+                     s.style.opacity = 1 - prog(ti, 1.7, 2.1);
+                  } else if (e >= 1) {
+                     s.style.fill = "var(--panel)";
+                     s.style.stroke = "var(--line)";
+                  } else {
+                     s.style.fill = fills[i];
+                     s.style.stroke = "var(--bg)";
+                  }
+               });
+               tints.forEach((t) => (t.style.opacity = prog(ti, 1.6, 2.0)));
+               txt.style.opacity = ease(prog(ti, 1.5, 2.1));
+               fac.g.style.opacity = ease(prog(ti, 1.6, 2.2));
+               const S = Math.floor(tg * 15);
+               if (S !== lastS) {
+                  lastS = S;
+                  fac.shade(-2.2 + 0.35 * Math.sin(tg * 0.4));
+               }
+               snav.forEach(
+                  (h) => (h.style.opacity = ease(prog(ti, 1.5, 2.1))),
+               );
+            },
+         };
+      }
+      function fracturePortrait(b) {
+         const svg = b.querySelector(".portrait svg");
+         svg.setAttribute("viewBox", "0 0 240 300");
+         el("rect", { width: 240, height: 300, style: "fill:var(--bg)" }, svg);
+         const fac = makePlanes(svg, "translate(18 8) scale(1.95)");
+         let last = -1;
+         b.querySelector(".portrait figcaption").textContent =
+            `${fac.count} planes. The light sweeps slowly, and the gold pauldron is the only tinted facet.`;
+         return {
+            draw(tg) {
+               const S = Math.floor(tg * 15);
+               if (S === last) return;
+               last = S;
+               fac.shade(-2.4 + tg * 0.5);
+            },
+         };
+      }
+
+      /* ---------- shared cover: one placeholder pipeline, drawn with each board's kit ---------- */
+      let coverUID = 0;
+      function box(x, y, w, h, st, parent) {
+         const style = `fill:var(--panel);stroke:var(--line);stroke-width:${st.sw}`;
+         if (st.chamfer) {
+            const c = Math.min(st.chamfer, h / 2);
+            return el(
+               "polygon",
+               {
+                  points: P2([
+                     [x, y],
+                     [x + w - c, y],
+                     [x + w, y + c],
+                     [x + w, y + h],
+                     [x, y + h],
+                  ]),
+                  style,
+               },
+               parent,
+            );
+         }
+         return el(
+            "rect",
+            { x, y, width: w, height: h, rx: st.radius, style },
+            parent,
+         );
+      }
+      function packetEl(st, parent) {
+         let e;
+         if (st.packet === "dia")
+            e = el(
+               "polygon",
+               {
+                  points: "0,-3.4 3.4,0 0,3.4 -3.4,0",
+                  style: "fill:var(--cat)",
+               },
+               parent,
+            );
+         else if (st.packet === "seg")
+            e = el(
+               "line",
+               {
+                  x1: -5,
+                  y1: 0,
+                  x2: 5,
+                  y2: 0,
+                  style: "stroke:var(--cat);stroke-width:2",
+               },
+               parent,
+            );
+         else if (st.packet === "dot")
+            e = el("circle", { r: 2.7, style: "fill:var(--cat)" }, parent);
+         else if (st.packet === "tri")
+            e = el(
+               "polygon",
+               { points: "-3.4,2.8 3.6,2.8 0,-3.4", style: "fill:var(--cat)" },
+               parent,
+            );
+         else
+            e = el(
+               "rect",
+               { x: -2, y: -2, width: 4, height: 4, style: "fill:var(--cat)" },
+               parent,
+            );
+         return {
+            set(p) {
+               if (!p) {
+                  e.style.display = "none";
+                  return;
+               }
+               e.style.display = "";
+               let [x, y] = p;
+               if (st.snap) {
+                  x = Math.round(x / 2) * 2;
+                  y = Math.round(y / 2) * 2;
+               }
+               e.setAttribute(
+                  "transform",
+                  `translate(${x.toFixed(1)} ${y.toFixed(1)})`,
+               );
+            },
+         };
+      }
+      function buildCover(svg, st) {
+         const uid = ++coverUID;
+         svg.setAttribute("viewBox", "0 0 320 200");
+         const defs = el("defs", {}, svg);
+         const pat = el(
+            "pattern",
+            {
+               id: "dots" + uid,
+               width: 16,
+               height: 16,
+               patternUnits: "userSpaceOnUse",
+            },
+            defs,
+         );
+         el("circle", { cx: 8, cy: 8, r: 0.7, style: "fill:var(--line)" }, pat);
+         el(
+            "rect",
+            { width: 320, height: 200, style: "fill:var(--panel)" },
+            svg,
+         );
+         el(
+            "rect",
+            { width: 320, height: 200, style: `fill:url(#dots${uid})` },
+            svg,
+         );
+         const mono = `font-family:${st.font};font-size:8px;letter-spacing:.08em`;
+         const T = (x, y, s, anchor = "start", extra = "") => {
+            const t = el(
+               "text",
+               {
+                  x,
+                  y,
+                  "text-anchor": anchor,
+                  style: `${mono};fill:var(--muted);${extra}`,
+               },
+               svg,
+            );
+            t.textContent = s;
+            return t;
+         };
+         T(12, 18, "[PROJECT] · PIPELINE");
+         T(308, 18, "RUNNING", "end", "fill:var(--cat)");
+         const sw = st.sw;
+         [
+            [55, 82],
+            [118, 150],
+            [180, 210],
+            [246, 270],
+         ].forEach(([a, z]) =>
+            el(
+               "line",
+               {
+                  x1: a,
+                  y1: 100,
+                  x2: z,
+                  y2: 100,
+                  style: `stroke:var(--line);stroke-width:${sw}`,
+               },
+               svg,
+            ),
+         );
+         el(
+            "circle",
+            {
+               cx: 40,
+               cy: 100,
+               r: 15,
+               style: `fill:var(--panel);stroke:var(--line);stroke-width:${sw}`,
+            },
+            svg,
+         );
+         const hand = el(
+            "line",
+            {
+               x1: 40,
+               y1: 100,
+               x2: 40,
+               y2: 90,
+               style: `stroke:var(--text);stroke-width:${sw}`,
+            },
+            svg,
+         );
+         el(
+            "circle",
+            { cx: 40, cy: 100, r: 1.5, style: "fill:var(--text)" },
+            svg,
+         );
+         const fetch = box(82, 87, 36, 26, st, svg);
+         T(100, 103, "GET", "middle", "fill:var(--text)");
+         const slots = [0, 1, 2].map((k) =>
+            box(
+               150,
+               87 + k * 9,
+               30,
+               7,
+               {
+                  ...st,
+                  radius: Math.min(st.radius, 2),
+                  chamfer: st.chamfer ? 3 : 0,
+               },
+               svg,
+            ),
+         );
+         const worker = box(210, 87, 36, 26, st, svg);
+         const ring = el(
+            "circle",
+            {
+               cx: 228,
+               cy: 100,
+               r: 7,
+               style: `fill:none;stroke:var(--muted);stroke-width:${sw};stroke-dasharray:4 3`,
+            },
+            svg,
+         );
+         el(
+            "path",
+            {
+               d: "M270 90 v20 a16 4.5 0 0 0 32 0 v-20",
+               style: `fill:var(--panel);stroke:var(--line);stroke-width:${sw}`,
+            },
+            svg,
+         );
+         el(
+            "ellipse",
+            {
+               cx: 286,
+               cy: 90,
+               rx: 16,
+               ry: 4.5,
+               style: `fill:var(--panel);stroke:var(--line);stroke-width:${sw}`,
+            },
+            svg,
+         );
+         ["SCHEDULE", "FETCH", "QUEUE", "WORKER", "STORE"].forEach((s, i) =>
+            T([40, 100, 165, 228, 286][i], 134, s, "middle"),
+         );
+         const next = T(12, 186, ""),
+            rows = T(308, 186, "", "end");
+         const pk = Array.from({ length: 5 }, () => packetEl(st, svg));
+         let lastQ = -1;
+         return {
+            draw(tg) {
+               let t = tg;
+               if (st.fps) {
+                  const q = Math.floor(tg * st.fps);
+                  if (q === lastQ) return;
+                  lastQ = q;
+                  t = q / st.fps;
+               }
+               const Tc = 4.8,
+                  c = Math.floor(t / Tc),
+                  u = t - c * Tc;
+               const a = (Math.floor(u / 0.4) / 12) * Math.PI * 2;
+               hand.setAttribute("x2", (40 + 10 * Math.sin(a)).toFixed(2));
+               hand.setAttribute("y2", (100 - 10 * Math.cos(a)).toFixed(2));
+               const P = [];
+               if (u < 0.5) P.push([lerp(55, 82, ease(u / 0.5)), 100]);
+               fetch.style.stroke =
+                  u >= 0.45 && u < 1.25 ? "var(--cat)" : "var(--line)";
+               let arrived = 0;
+               for (let k = 0; k < 3; k++) {
+                  const s0 = 0.7 + 0.15 * k;
+                  if (u >= s0 && u < s0 + 0.4)
+                     P.push([lerp(118, 150, ease((u - s0) / 0.4)), 100]);
+                  if (u >= s0 + 0.4) arrived++;
+               }
+               let taken = 0,
+                  done = 0,
+                  busy = false,
+                  busyT = 0;
+               for (let j = 0; j < 3; j++) {
+                  const tk = 1.6 + j;
+                  if (u >= tk) taken++;
+                  if (u >= tk && u < tk + 0.25)
+                     P.push([lerp(180, 210, ease((u - tk) / 0.25)), 100]);
+                  if (u >= tk + 0.25 && u < tk + 0.75) busy = true;
+                  busyT += clamp(u - tk - 0.25, 0, 0.5);
+                  if (u >= tk + 0.75 && u < tk + 1)
+                     P.push([
+                        lerp(246, 270, ease((u - tk - 0.75) / 0.25)),
+                        100,
+                     ]);
+                  if (u >= tk + 1) done++;
+               }
+               const filled = Math.max(0, arrived - taken);
+               slots.forEach((s, k) => {
+                  const f = k >= 3 - filled;
+                  s.style.fill = f ? "var(--cat)" : "var(--panel)";
+                  s.style.fillOpacity = f ? 0.6 : 1;
+               });
+               worker.style.stroke = busy ? "var(--cat)" : "var(--line)";
+               ring.setAttribute(
+                  "transform",
+                  `rotate(${(u * 40 + busyT * 520).toFixed(1)} 228 100)`,
+               );
+               ring.style.stroke = busy ? "var(--cat)" : "var(--muted)";
+               pk.forEach((p, i) => p.set(P[i]));
+               rows.textContent =
+                  "ROWS " +
+                  (1204 + 3 * (c % 900) + done).toLocaleString("en-US");
+               next.textContent =
+                  "NEXT RUN 00:0" + Math.max(1, Math.ceil(Tc - u));
+            },
+         };
+      }
+
+      /* ---------- the six directions ---------- */
+      const SANS_FALLBACK = 'system-ui,-apple-system,"Segoe UI",sans-serif',
+         MONO_FALLBACK = "ui-monospace,Consolas,monospace";
+      const DIRS = [
+         {
+            id: "lantern",
+            name: "Lantern Hours",
+            canvas: true,
+            stage: lanternStage,
+            portrait: lanternPortrait,
+            dur: "2.4 s",
+            vars: {
+               bg: "#0d121c",
+               panel: "#141b28",
+               line: "#263045",
+               text: "#ebe4d6",
+               muted: "#8a93a6",
+               accent: "#f0a43a",
+               cat: "#f0a43a",
+               c1: "#f0a43a",
+               c2: "#93b06c",
+               c3: "#7fa3d4",
+               c4: "#c87d5c",
+               radius: "2px",
+               display: `"Young Serif",Georgia,serif`,
+               body: `"Atkinson Hyperlegible",${SANS_FALLBACK}`,
+               mono: `"JetBrains Mono",${MONO_FALLBACK}`,
+            },
+            cover: {
+               radius: 2,
+               sw: 1,
+               packet: "sq",
+               fps: 12,
+               font: `"JetBrains Mono",monospace`,
+            },
+            portraitHTML:
+               '<canvas aria-hidden="true"></canvas><figcaption>Sprite at 1 art pixel to 4 screen pixels. The rim light comes only from the lantern side, and the three crystal pixels are the only spectral colour.</figcaption>',
+            thesis:
+               "Facet keeps the pixel look you already use on GitHub, redrawn on a strict grid. The page is night, and the lantern is its only warm light. Its amber is the site's one accent.",
+            notes: [
+               [
+                  "Facet",
+                  "A pixel sprite on a fixed grid with 14 colours and no gradients. The cloak moves from purple to indigo slate, and the rainbow blade becomes pale crystal.",
+               ],
+               [
+                  "Intro",
+                  "Rain on black. The lantern catches, its pool widens in dithered steps, and the hero is already standing in the light.",
+               ],
+               [
+                  "Where Facet appears",
+                  "The intro and the footer, resting by the lantern with the mug, plus the 404 page. It isn't in the hero once the intro settles.",
+               ],
+               [
+                  "Covers",
+                  "Sagar's kit stepped at 12 fps, with a 2 px radius and square packets. The category colours are tints of window light.",
+               ],
+               ["Sound", "One soft latch click on toggles."],
+               [
+                  "How the art meets the engineering",
+                  "Through continuity. Recruiters who click through from GitHub meet the same character, so the art reads as a signature, not a theme.",
+               ],
+               [
+                  "Draws on",
+                  "The GitHub scene, R-08, the avatar seeds (mug and lamp) and R-04.",
+               ],
+               [
+                  "Risk",
+                  "This is the closest to a full illustrated scene. It only works if the scene stays in the intro and the footer.",
+                  "risk",
+               ],
+            ],
+         },
+         {
+            id: "shade",
+            name: "Shade",
+            rec: true,
+            stage: shadeStage,
+            portrait: shadeScrub,
+            dur: "2.1 s",
+            vars: {
+               bg: "#0e0f13",
+               panel: "#15171d",
+               line: "#262a33",
+               text: "#dcd8cf",
+               muted: "#8b8d94",
+               accent: "#c9ad74",
+               cat: "#c9ad74",
+               c1: "#c9ad74",
+               c2: "#8fae95",
+               c3: "#8ea5c2",
+               c4: "#bd8a7c",
+               radius: "0px",
+               sil: "#050507",
+               rim: "#5f6780",
+               rimHi: "#9aa3bb",
+               arch: "#121419",
+               archLine: "#1b1e25",
+               display: `"Marcellus","Trajan Pro",Georgia,serif`,
+               body: `"Figtree",${SANS_FALLBACK}`,
+               mono: `"IBM Plex Mono",${MONO_FALLBACK}`,
+            },
+            cover: {
+               radius: 0,
+               sw: 1.25,
+               packet: "dia",
+               font: `"IBM Plex Mono",monospace`,
+            },
+            portraitHTML:
+               '<svg role="img" aria-label="A miniature page scrolling beside Facet, whose pose changes per section"></svg><div class="scrub"><label for="scrub-shade">Scrub the page: Facet\'s pose is keyed to each section</label><input id="scrub-shade" type="range" min="0" max="1000" value="0"></div><figcaption>One master scroll timeline, R-07\'s method in SVG.</figcaption>',
+            thesis:
+               "Facet is a silhouette: ink on a slightly lighter dark, read by its outline alone. As in R-08, the detail lives in the edge.",
+            notes: [
+               [
+                  "Facet",
+                  "Vector, filled with one solid ink, with a 1 px cool rim on the left edge. The only interior line is the crystal's facet edge.",
+               ],
+               [
+                  "Intro",
+                  "Three strokes start at three points and meet to close the hood's outline (R-05). The outline fills to ink, and the last stroke runs on to become the rule under the hero.",
+               ],
+               [
+                  "Where Facet appears",
+                  "The intro, a companion in the right margin and the footer. In the margin, one master scroll timeline turns the head and leans the figure per section. Try the slider.",
+               ],
+               [
+                  "Backdrop",
+                  "Ogee arch silhouettes (R-09's shape language) at section breaks, at about 5 % contrast. There's no fog and no vista.",
+               ],
+               [
+                  "Covers",
+                  "Sharp corners, 1.25 px strokes and diamond packets, with continuous motion.",
+               ],
+               ["Sound", "A soft cloth swish when a menu opens."],
+               [
+                  "How the art meets the engineering",
+                  "A silhouette has no illustration detail to compete with the content. The engineering reads first, and Facet stands behind it.",
+               ],
+               ["Draws on", "R-08 (a love), R-05, R-07 and R-09."],
+               [
+                  "Risk",
+                  "It turns into a Hollow Knight look-alike if Facet gains horns, a mask or a cape flourish. The hood, scarf and crystal have to stay its own.",
+                  "risk",
+               ],
+            ],
+         },
+         {
+            id: "spectrum",
+            name: "Spectrum",
+            stage: spectrumStage,
+            portrait: spectrumPortrait,
+            dur: "2.0 s",
+            vars: {
+               bg: "#0b0c0e",
+               panel: "#121316",
+               line: "#25272c",
+               text: "#e8e8e4",
+               muted: "#8c8e93",
+               accent: "#e8e8e4",
+               cat: "#e4553f",
+               c1: "#e4553f",
+               c2: "#6dbb6a",
+               c3: "#4c86e0",
+               c4: "#e9a93c",
+               radius: "1px",
+               display: `"Spectral",Georgia,serif`,
+               body: `"IBM Plex Sans",${SANS_FALLBACK}`,
+               mono: `"IBM Plex Mono",${MONO_FALLBACK}`,
+            },
+            cover: {
+               radius: 1,
+               sw: 1,
+               packet: "seg",
+               font: `"IBM Plex Mono",monospace`,
+            },
+            portraitHTML:
+               '<svg role="img" aria-label="The prism on Facet\'s shoulder splitting one beam into the four category colours"></svg><figcaption>Category colour is where the light lands, in physical order: red, amber, green, blue.</figcaption>',
+            thesis:
+               "The page is almost colourless. Its only saturated colour comes out of Facet's prism: the four category colours are the four bands of one split beam.",
+            notes: [
+               [
+                  "Facet",
+                  "A thin 1 px outline at half strength. The pauldron is a true triangular prism.",
+               ],
+               [
+                  "Intro",
+                  "A beam enters from the top right, hits the prism and fans into four bands. They land as the colour dots on the filter pills.",
+               ],
+               [
+                  "Where Facet appears",
+                  "The intro and the footer only. The split happens exactly twice on the whole site.",
+               ],
+               [
+                  "Covers",
+                  "Hairline strokes, packets that are short beam segments, and the accent taken from the category's band.",
+               ],
+               ["Sound", "None beyond a dry tick on filter changes."],
+               [
+                  "How the art meets the engineering",
+                  "It gives R-03 a reason: category colour is where the light lands. Your handle's prism gets used once, precisely.",
+               ],
+               [
+                  "Draws on",
+                  "The trism-prism handle, R-03, R-05 (lines meeting) and R-11 (it obeys it).",
+               ],
+               [
+                  "Risk",
+                  "Light and optics drift back toward the lighting-engine concept. A rainbow also lands on the R-11 list if it ever widens. The rule: four flat bands, never a gradient, never glow.",
+                  "risk",
+               ],
+            ],
+         },
+         {
+            id: "off",
+            name: "Off Duty",
+            stage: offStage,
+            portrait: offPortrait,
+            dur: "2.2 s",
+            vars: {
+               bg: "#111215",
+               panel: "#18191d",
+               line: "#2a2c32",
+               text: "#eeece7",
+               muted: "#91939a",
+               accent: "#d79a5b",
+               cat: "#d79a5b",
+               c1: "#d79a5b",
+               c2: "#84b48d",
+               c3: "#7ea4d6",
+               c4: "#c98572",
+               radius: "6px",
+               floor: "#0d0e10",
+               display: `"Schibsted Grotesk",${SANS_FALLBACK}`,
+               body: `"Schibsted Grotesk",${SANS_FALLBACK}`,
+               mono: `"Martian Mono",${MONO_FALLBACK}`,
+            },
+            cover: {
+               radius: 5,
+               sw: 1.5,
+               packet: "dot",
+               font: `"Martian Mono",monospace`,
+            },
+            portraitHTML:
+               '<svg role="img" aria-label="Facet seated on a bench with a mug, a closed laptop and the blade leaning beside them"></svg><figcaption>Flat fills, adult proportions. Only the steam and the scarf move.</figcaption>',
+            thesis:
+               "The spellblade on a break. Facet sits with a mug and a closed laptop, with the blade leaning on the bench. The humour is quiet, at Serious 2.5, and the page around it is plain.",
+            notes: [
+               [
+                  "Facet",
+                  "Flat vector in a limited palette of muted slate, oxblood and one amber.",
+               ],
+               [
+                  "Intro",
+                  "Dark. A lamp clicks on (the site's one sound), its cone finds Facet for a beat, then widens into the page.",
+               ],
+               [
+                  "Where Facet appears",
+                  "The intro, the About section and the footer.",
+               ],
+               ["Covers", "A 5 px radius, 1.5 px strokes and round packets."],
+               ["Sound", "The lamp click, reused for the sound toggle itself."],
+               [
+                  "How the art meets the engineering",
+                  'It takes the "gets a lot done" note from your avatar seeds as a character beat, not a robot. Work and rest are both in the frame.',
+               ],
+               [
+                  "Draws on",
+                  "The avatar seeds (mug, keyboard, lamp), the GitHub scene and R-04.",
+               ],
+               [
+                  "Risk",
+                  "Cute tips into precious, which is what killed round 1. The proportions stay adult and the scene stays small.",
+                  "risk",
+               ],
+            ],
+         },
+         {
+            id: "fracture",
+            name: "Fracture",
+            stage: fractureStage,
+            portrait: fracturePortrait,
+            dur: "2.1 s",
+            vars: {
+               bg: "#0d0f12",
+               panel: "#14171b",
+               line: "#283039",
+               text: "#e9ebee",
+               muted: "#8e939b",
+               accent: "#b9c5d4",
+               cat: "#d9a85a",
+               c1: "#d9a85a",
+               c2: "#7fb38f",
+               c3: "#86a8d8",
+               c4: "#cf8a78",
+               radius: "0px",
+               display: `"Archivo",${SANS_FALLBACK}`,
+               body: `"Archivo",${SANS_FALLBACK}`,
+               mono: `"IBM Plex Mono",${MONO_FALLBACK}`,
+            },
+            cover: {
+               radius: 0,
+               chamfer: 6,
+               sw: 1,
+               packet: "tri",
+               font: `"IBM Plex Mono",monospace`,
+            },
+            portraitHTML:
+               '<svg role="img" aria-label="Facet built from flat-shaded triangular planes"></svg><figcaption></figcaption>',
+            thesis:
+               "Crystal geometry carries the identity. Facet is built from flat planes, and the intro breaks a slate plate along fault lines that become the page's gutters.",
+            notes: [
+               [
+                  "Facet",
+                  "Flat-shaded planes with no gradients. The pauldron is the one tinted facet, and a slow light moves across the planes.",
+               ],
+               [
+                  "Intro",
+                  "Cracks draw across a slate plate, like R-05's meeting strokes. The shards part like R-06's crumble and settle as the hero and the project cards.",
+               ],
+               [
+                  "Where Facet appears",
+                  "The intro, the corner of the hero and the footer.",
+               ],
+               [
+                  "Covers",
+                  "No radius except one 45° chamfer, 1 px strokes and shard packets. A tinted corner facet on each card carries its category colour.",
+               ],
+               ["Sound", "A glassy tick on open and close, pitched low."],
+               [
+                  "How the art meets the engineering",
+                  'Faceting is precise geometry done by hand. It reads as both craft and engineering without saying "code".',
+               ],
+               [
+                  "Draws on",
+                  "R-06, R-05, the crystal pauldron and R-12 (no extreme radius).",
+               ],
+               [
+                  "Risk",
+                  "Low-poly art is a trope from 2016. The faces stay few and large, and nothing else on the page is faceted.",
+                  "risk",
+               ],
+            ],
+         },
+         {
+            id: "tones",
+            name: "Four Tones",
+            canvas: true,
+            stage: toneStage,
+            portrait: tonePortrait,
+            dur: "2.0 s",
+            vars: {
+               bg: "#0e1014",
+               panel: "#14171c",
+               line: "#2c323d",
+               text: "#dfe3ea",
+               muted: "#8b94a6",
+               accent: "#dfe3ea",
+               cat: "#e3b341",
+               c1: "#e3b341",
+               c2: "#7cc07a",
+               c3: "#6fa0e8",
+               c4: "#e07a5f",
+               radius: "0px",
+               display: `"Pixelify Sans",${MONO_FALLBACK}`,
+               body: `"Atkinson Hyperlegible",${SANS_FALLBACK}`,
+               mono: `"JetBrains Mono",${MONO_FALLBACK}`,
+            },
+            cover: {
+               radius: 0,
+               sw: 2,
+               packet: "sq",
+               fps: 8,
+               snap: true,
+               font: `"JetBrains Mono",monospace`,
+            },
+            portraitHTML:
+               '<div class="strip"><canvas class="big-cv" aria-hidden="true" style="width:44%;margin:0 auto"></canvas><canvas class="strip-cv" aria-hidden="true"></canvas><div class="labels"><span>idle 0</span><span>idle 1</span><span>idle 2</span><span>idle 3</span></div></div><figcaption>A fixed 48 × 64 frame and named poses, as in Sagar\'s footer cast, so new poses can\'t drift.</figcaption>',
+            thesis:
+               "Pixel art at its strictest. Four neutral tones cover everything, ordered dithering appears only between neighbouring tones, and each category gets one ink.",
+            notes: [
+               [
+                  "Facet",
+                  "A 4-tone sprite on a fixed 48 × 64 frame, with poses on a sprite sheet.",
+               ],
+               [
+                  "Intro",
+                  "The page resolves in four dithered steps from black, and Facet steps in on the last one.",
+               ],
+               ["Where Facet appears", "The intro and the footer."],
+               [
+                  "Covers",
+                  "2 px strokes snapped to the grid, stepped at 8 fps, with square packets. The category inks appear on covers only.",
+               ],
+               ["Sound", "None."],
+               [
+                  "How the art meets the engineering",
+                  "It's digital and crisp by construction (dial 2), and the constraint is the craft.",
+               ],
+               [
+                  "Draws on",
+                  "Section 2 (pixel art is still open), R-01's method rule (fixed frames, named poses) and the Digital dial.",
+               ],
+               [
+                  "Risk",
+                  "It reads close to round 1's Pixel Valley. It differs in palette, restraint and subject, and if it still reads as a game UI, it fails.",
+                  "risk",
+               ],
+            ],
+         },
+      ];
+
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const host = document.getElementById("boards"),
+         toc = document.getElementById("toc");
+      const boards = [];
+      DIRS.forEach((d, i) => {
+         const n = i + 1;
+         toc.insertAdjacentHTML(
+            "beforeend",
+            `<li><a href="#${d.id}"><span class="n">${n}</span>${d.name}</a></li>`,
+         );
+         const s = document.createElement("section");
+         s.className = "board d-" + d.id;
+         s.id = d.id;
+         s.setAttribute("aria-labelledby", d.id + "-h");
+         for (const k in d.vars) s.style.setProperty("--" + k, d.vars[k]);
+         const sw = [
+            ["bg", "Ground"],
+            ["panel", "Panel"],
+            ["text", "Text"],
+            ["accent", "Accent"],
+            ["c1", "Featured"],
+            ["c2", "Community"],
+            ["c3", "Collab"],
+            ["c4", "Others"],
+         ]
+            .map(
+               ([k, l]) =>
+                  `<span><i style="background:${d.vars[k]}"></i>${l}</span>`,
+            )
+            .join("");
+         s.innerHTML = `
+   <header class="bh"><span class="num">${String(n).padStart(2, "0")}</span><h2 id="${d.id}-h">${d.name}${d.rec ? '<span class="rec">Recommended</span>' : ""}</h2><p class="thesis">${esc(d.thesis)}</p></header>
+   <div class="vis">
+     <div class="stage" role="img" aria-label="${d.name} intro, ending on a placeholder hero">
+       ${d.canvas ? "<canvas></canvas>" : "<svg></svg>"}
+       <div class="snav" aria-hidden="true"><span class="mk">[Mark]</span><span>Projects</span><span>About</span><span>Résumé</span><kbd>Ctrl K</kbd></div>
+       <div class="hero" aria-hidden="true"><p class="hname">[Name]</p><p class="hrole">[Role line: what you build, in one sentence]</p>${d.id === "spectrum" ? "" : '<div class="hcta"><span class="btn pri">Résumé</span><span class="btn">Projects</span></div>'}</div>
+     </div>
+     <div class="bar"><span>Intro · ${d.dur}</span><button type="button" class="skip">Skip intro</button><button type="button" class="replay" hidden>Replay intro</button></div>
+     <div class="pair">
+       <figure class="card"><svg role="img" aria-label="Placeholder project cover: a scheduled pipeline from fetch to queue, worker and store"></svg>
+         <figcaption><b>[Project name]</b><span class="chip"><i></i>Featured</span><span>v0.1.0</span><span>Active</span></figcaption></figure>
+       <figure class="portrait">${d.portraitHTML}</figure>
+     </div>
+     <div class="sw" aria-label="Palette">${sw}</div>
+   </div>
+   <dl class="notes">
+     <div class="spec" aria-label="Type specimen"><span class="s1">[Name]</span><span class="s2">Body copy for project summaries, set for reading.</span><span class="s3">v0.1.0 · ACTIVE · 2026-11</span></div>
+     ${d.notes.map(([t, v, cls]) => `<div${cls ? ` class="${cls}"` : ""}><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join("")}
+   </dl>`;
+         host.appendChild(s);
+         const B = {
+            el: s,
+            start: null,
+            visible: false,
+            stage: null,
+            extras: [],
+            skip: s.querySelector(".skip"),
+            replay: s.querySelector(".replay"),
+         };
+         try {
+            B.stage = d.stage(s);
+            B.extras.push(buildCover(s.querySelector(".card svg"), d.cover));
+            B.extras.push(d.portrait(s));
+         } catch (err) {
+            console.error(d.id, err);
+         }
+         B.skip.addEventListener("click", () => {
+            B.start = performance.now() - (B.stage.dur + 0.05) * 1000;
+            if (RM) paintOnce(B);
+         });
+         B.replay.addEventListener("click", () => {
+            B.start = performance.now();
+         });
+         boards.push(B);
+      });
+
+      function paintOnce(B) {
+         const tg = 3.3;
+         B.stage.draw(99, tg);
+         B.extras.forEach((x) => x.draw(tg, 1));
+         B.skip.hidden = true;
+         B.replay.hidden = true;
+      }
+      if (RM) {
+         boards.forEach(paintOnce);
+      } else {
+         const io = new IntersectionObserver(
+            (es) =>
+               es.forEach((e) => {
+                  const B = boards.find((b) => b.el === e.target);
+                  if (!B) return;
+                  B.visible = e.isIntersecting;
+                  if (B.visible && B.start == null) B.start = performance.now();
+               }),
+            { threshold: 0.2 },
+         );
+         boards.forEach((B) => {
+            io.observe(B.el);
+            B.stage.draw(0, 0);
+            B.extras.forEach((x) => x.draw(0, 0));
+         });
+         let lastNow = performance.now();
+         const frame = (now) => {
+            const dt = Math.min(0.1, (now - lastNow) / 1000);
+            lastNow = now;
+            const tg = now / 1000;
+            for (const B of boards) {
+               if (!B.visible || !B.stage) continue;
+               const ti = B.start == null ? 0 : (now - B.start) / 1000;
+               B.stage.draw(ti, tg);
+               B.extras.forEach((x) => x.draw(tg, dt));
+               const done = ti >= B.stage.dur;
+               if (B.skip.hidden !== done) {
+                  B.skip.hidden = done;
+                  B.replay.hidden = !done;
+               }
+            }
+            requestAnimationFrame(frame);
+         };
+         requestAnimationFrame(frame);
+      }
+   })();
+</script>

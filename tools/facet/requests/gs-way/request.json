@@ -1,0 +1,69 @@
+{
+ "description": "hooded spellblade with no visible face (a dark void under a purple hood), long purple scarf with two tails, teal-grey coat, opalescent crystal pauldron on the right shoulder, brown leather satchel, purple gloves and boots, the glowing crystal sword sheathed at the hip, standing at ease facing three-quarters to the left, holding a tall dark iron staff upright in the right hand, a small glowing lantern hanging from a hook at the staff's top, the left hand resting on the satchel strap, weight on one leg, a traveller pausing on the road, head turned to look into the distance, nothing under or behind the character, no wall, no floor, full body, pixel art",
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "no_background": true,
+ "reference_images": [
+  {
+   "image": {
+    "$png": "../../out/master.png"
+   },
+   "size": {
+    "width": 69,
+    "height": 113
+   },
+   "usage_description": "This is the character: keep his hood, void face, scarf, coat, pauldron, satchel and sword exactly; only the pose changes"
+  }
+ ],
+ "style_image": {
+  "image": {
+   "$png": "../../out/master.png"
+  },
+  "size": {
+   "width": 69,
+   "height": 113
+  }
+ },
+ "style_options": {
+  "color_palette": false,
+  "outline": true,
+  "detail": true,
+  "shading": true
+ },
+ "target_palette": {
+  "colors": [
+   "#008ac4",
+   "#040203",
+   "#04c6f3",
+   "#100b0f",
+   "#201623",
+   "#311a3c",
+   "#3f4449",
+   "#512050",
+   "#56636a",
+   "#632861",
+   "#697981",
+   "#723172",
+   "#726bf6",
+   "#7e858d",
+   "#8c40c0",
+   "#944d59",
+   "#9b6c9a",
+   "#ac67f4",
+   "#b2a1ad",
+   "#b3606d",
+   "#c3b3bc",
+   "#d1befb",
+   "#d9c8d0",
+   "#ea86e0",
+   "#eadadd",
+   "#f1f8fb",
+   "#fcb28e",
+   "#fdc9c2"
+  ],
+  "name": "Facet"
+ },
+ "seed": 102
+}

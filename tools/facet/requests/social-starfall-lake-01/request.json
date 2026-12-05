@@ -1,0 +1,49 @@
+{
+   "description": "a calm night sky full of tiny prismatic stars in cyan, violet and peach, slow falling star streaks, a still dark lake across the bottom reflecting the stars, low dark hills on the horizon, the middle of the sky open and calm, no characters, a wide background, pixel art",
+   "image_size": {
+      "width": 400,
+      "height": 210
+   },
+   "no_background": false,
+   "style_image": {
+      "image": {
+         "$png": "../../out/master.png"
+      },
+      "size": {
+         "width": 69,
+         "height": 113
+      }
+   },
+   "style_options": {
+      "color_palette": false,
+      "outline": true,
+      "detail": true,
+      "shading": true
+   },
+   "target_palette": {
+      "colors": [
+         "#07090f",
+         "#0d121c",
+         "#141b28",
+         "#1a2333",
+         "#263045",
+         "#3a4864",
+         "#2a2140",
+         "#3d2c5e",
+         "#1e1630",
+         "#04c6f3",
+         "#008ac4",
+         "#0b4a66",
+         "#ac67f4",
+         "#726bf6",
+         "#4a3378",
+         "#d1befb",
+         "#fcb28e",
+         "#8a5a4c",
+         "#f1f8fb",
+         "#ebe4d6"
+      ],
+      "name": "Lantern night"
+   },
+   "seed": 52
+}

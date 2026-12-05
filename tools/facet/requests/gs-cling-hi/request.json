@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-cling-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-cling-wavekey.png"
+ },
+ "action": "clinging to the wall on the left, turns the head to the viewer and raises the empty free right hand in a wave; the sword stays sheathed; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

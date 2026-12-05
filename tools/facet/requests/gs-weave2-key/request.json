@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../gs-about-base.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "the character keeps sitting exactly the same way, the same size and position, and puts the book away: both hands are empty; the right arm is raised up and forward with the index finger extended, the fingertip glowing a tiny cyan point, as if drawing lines between stars in the air; the head tilts up looking at the fingertip; the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, sword, legs and boots the same",
+ "seed": 84,
+ "no_background": true
+}

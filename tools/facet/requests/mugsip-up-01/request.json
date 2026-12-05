@@ -1,0 +1,12 @@
+{
+   "first_frame": {
+      "$png": "../mugseat-base.png"
+   },
+   "last_frame": {
+      "$png": "../mugsip-key.png"
+   },
+   "action": "sitting on a bench, bows the head toward the mug held in both hands and lifts it up to the hood opening to drink; the hood keeps its soft rounded shape with the tip falling back, the opening a dark void",
+   "frame_count": 6,
+   "seed": 82,
+   "no_background": true
+}

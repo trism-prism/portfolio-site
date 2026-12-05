@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/salute-key.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/vigil-base.png"
+    },
+    "action": "standing, lowers the sword from the salute and plants it point-down again, both hands resting on the pommel; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

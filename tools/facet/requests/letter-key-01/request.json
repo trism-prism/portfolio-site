@@ -1,0 +1,19 @@
+{
+   "method": "edit_with_text",
+   "edit_images": [
+      {
+         "image": {
+            "$png": "../letter-base.png"
+         },
+         "width": 128,
+         "height": 128
+      }
+   ],
+   "image_size": {
+      "width": 128,
+      "height": 128
+   },
+   "description": "the character, still sitting cross-legged, holds the sealed letter out toward the viewer at arm's length in one hand, offering it, the head turned to face the viewer; the hood opening stays a dark void with no face; keep the legs, coat, scarf, pauldron and the sheathed sword the same",
+   "seed": 84,
+   "no_background": true
+}

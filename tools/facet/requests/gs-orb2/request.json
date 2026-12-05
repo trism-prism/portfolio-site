@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../gs-stats-base.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "the character sits on the edge exactly as before with the legs dangling, but the tablet is gone: a glowing crystal orb of soft cyan and violet light rests on the open left palm at waist height, and the right hand is raised to the chin in a thoughtful pondering pose, head tilted, gazing at the orb; the hood keeps its dark void and no face; keep the legs, boots, scarf, coat, pauldron and satchel the same.",
+ "seed": 84,
+ "no_background": true
+}

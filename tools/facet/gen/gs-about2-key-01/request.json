@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-about2-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the character sits upright and turns the open sketchbook around, holding it up in both hands in front of the chest with the open pages facing the viewer, the head lifted toward the viewer; the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, legs and boots the same",
+    "seed": 84,
+    "no_background": true
+  }
+}

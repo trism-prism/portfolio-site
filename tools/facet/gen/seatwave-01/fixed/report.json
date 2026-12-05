@@ -1,0 +1,16 @@
+{
+ "run": "seatwave-01",
+ "edit_frame": 0,
+ "hood_offset": [
+  4,
+  4
+ ],
+ "hood_match": 0.598,
+ "box": [
+  0,
+  58,
+  46,
+  124
+ ],
+ "frames": 8
+}

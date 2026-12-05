@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../gs-orb-base.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "the character lifts the glowing crystal orb up in both hands toward the viewer, the orb's light brighter, the head lifted to look at the viewer, still sitting, the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, legs, boots and the sword the same",
+ "seed": 84,
+ "no_background": true
+}

@@ -1,0 +1,19 @@
+{
+   "method": "edit_with_text",
+   "edit_images": [
+      {
+         "image": {
+            "$png": "key.png"
+         },
+         "width": 128,
+         "height": 128
+      }
+   ],
+   "image_size": {
+      "width": 128,
+      "height": 128
+   },
+   "description": "keep everything the same except the hood: the hood has its usual soft rounded shape with the cloth tip falling back behind the head to the right, exactly like the character's normal hood, not a tall pointed cone; the head is bowed a little forward and down over the mug at the hood opening; the hood opening stays a dark void with no face",
+   "seed": 80,
+   "no_background": true
+}

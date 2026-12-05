@@ -1,0 +1,93 @@
+{
+  "submit": {
+    "usage": null,
+    "background_job_id": "d83ee935-140c-4885-9449-061feaeacabb",
+    "status": "processing",
+    "enhanced_prompt": null,
+    "enhance_usage": null
+  },
+  "final": {
+    "usage": {
+      "type": "generations",
+      "generations": 3.0
+    },
+    "id": "d83ee935-140c-4885-9449-061feaeacabb",
+    "status": "completed",
+    "created_at": "2026-11-28T20:42:20.875497+00:00",
+    "last_response": {
+      "seed": 80,
+      "type": "message_done",
+      "usage": {
+        "usd": 0.0,
+        "type": "generations",
+        "generations": 3,
+        "cost_if_paid": 0.023622548196050856
+      },
+      "images": [
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        }
+      ],
+      "status": "completed",
+      "progress": 0.3157894736842105,
+      "flow_kind": "animation",
+      "billing_usage": {
+        "type": "generations",
+        "generations": 3.0
+      },
+      "generation_id": "fae212ea-f8a6-4d37-a4a2-d8de75b37ceb",
+      "queue_position": 0,
+      "billing_charged": true,
+      "generation_started_at": "2026-11-28T20:42:35.044989+00:00"
+    }
+  }
+}

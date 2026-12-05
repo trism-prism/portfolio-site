@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../gs-journal-base.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "the character pauses writing, lifts the quill from the page and raises the head to look up and away into the distance, thinking, the journal still open on the lap, the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, legs, boots and the sitting pose the same",
+ "seed": 84,
+ "no_background": true
+}

@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/mugseat-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/mugseat-base.png"
+    },
+    "action": "sitting still on a bench holding a mug in both hands in the lap, breathing slowly, the two long scarf tails sway gently in the wind, the hood, body, legs and boots stay still",
+    "frame_count": 8,
+    "seed": 79,
+    "no_background": true
+  }
+}

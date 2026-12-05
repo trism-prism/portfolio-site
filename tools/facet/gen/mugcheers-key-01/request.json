@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/mugcheers-key-01/key.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "keep the raised arm, the mug, the body, legs and scarf the same; turn only the head and hood to face the viewer straight on, the hood opening centred and looking out at the viewer, still a dark void with no face",
+    "seed": 80,
+    "no_background": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-hone-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-hone-key.png"
+    },
+    "action": "sitting, stops sharpening the sword and looks up at the viewer; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

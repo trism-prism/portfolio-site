@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-focus3-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-focus4-key.png"
+    },
+    "action": "sitting on a bench, the orb cradled in the hands slowly grows brighter and light begins to swirl around it, and the character leans back a little, still looking down at the orb; no flash, no white burst; the legs do not move; the hood opening a dark void",
+    "frame_count": 8,
+    "seed": 84,
+    "no_background": true
+  }
+}

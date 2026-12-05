@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-journal-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-journal-key.png"
+ },
+ "action": "sitting, pauses writing, lifts the quill and looks up into the distance, thinking; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

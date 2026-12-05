@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-ponder-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-ponder-key.png"
+ },
+ "action": "sitting, leans back a little in surprise as the orb flares with swirling light; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

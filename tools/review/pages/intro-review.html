@@ -1,0 +1,476 @@
+<title>Lantern Intro Review</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link
+   rel="stylesheet"
+   href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400&display=swap"
+/>
+<style>
+   /* Layout: one column of review cards in intro order; each card is its evidence (video or stills) over a "look for" list and a verdict. One committed dark look in the approved Lantern Hours chrome palette. */
+   :root {
+      --bg: #0d121c;
+      --panel: #141b28;
+      --line: #263045;
+      --text: #ebe4d6;
+      --muted: #8f98aa;
+      --accent: #f0a43a;
+      --ok: #93b06c;
+      --bad: #d9785c;
+      --night: #0a0f1a;
+      --display: "Young Serif", Georgia, serif;
+      --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      color-scheme: dark;
+   }
+   * {
+      box-sizing: border-box;
+   }
+   body {
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 var(--body);
+      margin: 0;
+   }
+   .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-block: 44px 96px;
+      display: grid;
+      gap: 28px;
+   }
+   header.top {
+      display: grid;
+      gap: 12px;
+      max-width: 72ch;
+   }
+   .kick {
+      font: 13px var(--mono);
+      color: var(--muted);
+   }
+   h1 {
+      font: 400 clamp(30px, 4.6vw, 44px)/1.06 var(--display);
+      margin: 0;
+      text-wrap: balance;
+   }
+   h2 {
+      font: 400 24px/1.2 var(--display);
+      margin: 0;
+      text-wrap: balance;
+   }
+   p {
+      margin: 0;
+   }
+   .muted {
+      color: var(--muted);
+   }
+   .tally {
+      font: 13px var(--mono);
+      color: var(--accent);
+   }
+   .changes {
+      display: grid;
+      gap: 6px;
+      padding-left: 20px;
+      margin: 0;
+      color: var(--text);
+   }
+   .changes li::marker {
+      color: var(--accent);
+   }
+   .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+   }
+   .card header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      align-items: baseline;
+   }
+   .card header p {
+      grid-column: 1/-1;
+      color: var(--muted);
+      max-width: 76ch;
+   }
+   .state {
+      font: 12px var(--mono);
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+   }
+   .state.approve {
+      color: var(--ok);
+      border-color: color-mix(in srgb, var(--ok) 50%, transparent);
+   }
+   .state.reject {
+      color: var(--bad);
+      border-color: color-mix(in srgb, var(--bad) 50%, transparent);
+   }
+   .shots {
+      display: grid;
+      gap: 12px;
+   }
+   .shots.two {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      align-items: start;
+   }
+   figure {
+      margin: 0;
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+   }
+   figure img,
+   figure video {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--night);
+   }
+   figure img.px {
+      image-rendering: pixelated;
+   }
+   figure.narrow {
+      max-width: 420px;
+   }
+   figcaption {
+      font: 13px var(--mono);
+      color: var(--muted);
+   }
+   .facts {
+      display: grid;
+      gap: 6px;
+      padding-left: 20px;
+      margin: 0;
+   }
+   .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: 20px;
+      align-items: start;
+   }
+   @media (max-width: 720px) {
+      .row {
+         grid-template-columns: 1fr;
+      }
+   }
+   .look {
+      margin: 6px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+   }
+   .verdict {
+      display: grid;
+      gap: 8px;
+   }
+   textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 10px;
+      font: 15px/1.5 var(--body);
+   }
+   textarea:focus-visible,
+   button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+   }
+   .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+   }
+   button {
+      font: 700 14px var(--body);
+      padding: 9px 14px;
+      border-radius: 3px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+   }
+   button.pri {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+   }
+   button.no:hover {
+      border-color: var(--bad);
+   }
+   .msg {
+      font: 13px var(--mono);
+      color: var(--muted);
+   }
+   .ask {
+      border-left: 0;
+      background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+      border-radius: 3px;
+      padding: 10px 12px;
+      font-size: 15px;
+   }
+   .ask b {
+      color: var(--accent);
+      font-weight: 700;
+   }
+   @media (prefers-reduced-motion: reduce) {
+      video {
+         animation: none;
+      }
+   }
+</style>
+
+<div class="wrap">
+   <header class="top">
+      <span class="kick"
+         >Lantern Hours · intro round 6 · in front of the name, resting on the T
+         · private</span
+      >
+      <h1>Over the letters, onto the bar</h1>
+      <p>
+         Round 5 approved the charge-up and the wave when you point at it. This
+         round answers your two notes: the spell now flies in front of the name,
+         and the mascot sits with its weight on the T instead of hovering over
+         it. Neither needed new art.
+      </p>
+      <ul class="changes">
+         <li>Only the two changed items are asked.</li>
+      </ul>
+      <p class="tally" id="tally" role="status">Loading saved verdicts…</p>
+   </header>
+   <div id="cards" style="display: grid; gap: 22px"></div>
+</div>
+
+<script>
+   const ROUND = 5;
+   const ITEMS = [
+      {
+         id: "front",
+         title: "The spell flies in front of the name",
+         lede: "The charge-up and the flight now draw on a layer above the name and the mascot, so the blade passes in front of the letters on its way to the lantern. The strike stays behind, round the lantern, so the lantern's own flash and colours (approved in round 4) aren't covered.",
+         shots: [
+            [
+               "r6-spark-front.png",
+               'Desktop 1280: 0.70 · 0.90 · 1.05 · 1.15 · 1.22 · 1.27 s (the blade crossing "Tristan" in the last frames)',
+            ],
+            [
+               "r6-spark-front-phone.png",
+               'Phone 400 px: 0.90 · 1.10 · 1.22 · 1.27 s (crossing "Morton")',
+            ],
+            ["r6-intro-desk.mp4", "Desktop 1280 × 800, real time", "video"],
+            [
+               "r6-intro-phone.mp4",
+               "Phone 400 × 860, real time",
+               "video narrow",
+            ],
+         ],
+         look: [
+            "The blade reads as in front of the letters the whole way",
+            "Nothing about the strike changed",
+         ],
+      },
+      {
+         id: "rest",
+         title: "Resting on the T",
+         lede: "I measured it first: the T's top is where the code thinks it is, but the coat's hem ended 2 pixels above the bar, so nothing showed contact. Now the seat sinks 3 pixels, so the hem overlaps the top of the crossbar, and a soft shadow lies on the bar under it. No new art.",
+         shots: [
+            ["r5-seat.png", "Before (round 5), 3×", "px"],
+            ["r6-seat.png", "After, desktop 1280, 3×", "px"],
+            ["r6-seat-wide.png", "After, wide 1920, 3×", "px"],
+            ["r6-seat-phone.png", "After, phone 400 px at 2×, 2×", "px narrow"],
+         ],
+         look: [
+            "It reads as sitting with its weight on the bar",
+            "The shadow reads as a shadow, not a line drawn on the letter",
+         ],
+      },
+   ];
+   const el = (t, a = {}, kids = []) => {
+      const e = document.createElement(t);
+      for (const k in a) {
+         if (k === "text") e.textContent = a[k];
+         else e.setAttribute(k, a[k]);
+      }
+      kids.forEach((c) => c && e.appendChild(c));
+      return e;
+   };
+   const ui = {};
+   const state = {};
+   let db = null;
+   async function save(id, status) {
+      const u = ui[id];
+      const note = u.ta.value.trim();
+      if (status === "reject" && !note) {
+         u.msg.textContent = "Add a note so Claude knows what to change.";
+         u.ta.focus();
+         return;
+      }
+      if (!db) {
+         u.msg.textContent =
+            "Saving isn't available here. Paste your note into the chat instead.";
+         return;
+      }
+      u.msg.textContent = "Saving…";
+      try {
+         await db.doc("reviews/" + id).set({
+            status,
+            note,
+            round: ROUND,
+            updatedAt: new Date().toISOString(),
+         });
+         u.msg.textContent = "Saved.";
+      } catch (e) {
+         u.msg.textContent = "Couldn't save. Try again.";
+      }
+   }
+   function render() {
+      let a = 0,
+         r = 0;
+      ITEMS.forEach((it) => {
+         const s =
+            state[it.id] && (state[it.id].round || 1) >= ROUND
+               ? state[it.id]
+               : null;
+         const b = document.getElementById("st-" + it.id);
+         b.className = "state" + (s ? " " + s.status : "");
+         b.textContent = s
+            ? s.status === "approve"
+               ? "Approved"
+               : "Needs changes"
+            : "Not reviewed";
+         if (s) {
+            s.status === "approve" ? a++ : r++;
+            if (document.activeElement !== ui[it.id].ta)
+               ui[it.id].ta.value = s.note || "";
+         }
+      });
+      document.getElementById("tally").textContent =
+         `${a} approved · ${r} need changes · ${ITEMS.length - a - r} not reviewed`;
+   }
+   const host = document.getElementById("cards");
+   ITEMS.forEach((it) => {
+      const shots = el("div", { class: "shots" + (it.two ? " two" : "") });
+      it.shots.forEach(([src, cap, cls = ""]) => {
+         const isVideo = /\bvideo\b/.test(cls);
+         const media = isVideo
+            ? el("video", {
+                 src,
+                 controls: "",
+                 muted: "",
+                 loop: "",
+                 playsinline: "",
+                 preload: "metadata",
+                 "aria-label": cap,
+              })
+            : el("img", {
+                 src,
+                 alt: cap,
+                 class: cls.includes("px") ? "px" : "",
+                 loading: "lazy",
+              });
+         if (isVideo) media.muted = true;
+         shots.appendChild(
+            el("figure", { class: cls.includes("narrow") ? "narrow" : "" }, [
+               media,
+               el("figcaption", { text: cap }),
+            ]),
+         );
+      });
+      const facts = it.facts ? el("ul", { class: "facts" }) : null;
+      if (facts)
+         it.facts.forEach((t) => facts.appendChild(el("li", { text: t })));
+      const ask = it.ask
+         ? el("p", { class: "ask" }, [
+              el("b", { text: "Your call: " }),
+              document.createTextNode(it.ask),
+           ])
+         : null;
+      const look = el("ul", { class: "look" });
+      it.look.forEach((t) => look.appendChild(el("li", { text: t })));
+      const ta = el("textarea", {
+         id: "n-" + it.id,
+         "aria-label": "Note on " + it.title,
+         placeholder: "What needs to change, in plain words",
+      });
+      const yes = el("button", {
+         type: "button",
+         class: "pri",
+         text: "Approve",
+      });
+      const no = el("button", {
+         type: "button",
+         class: "no",
+         text: "Needs changes",
+      });
+      const msg = el("span", { class: "msg", role: "status" });
+      yes.onclick = () => save(it.id, "approve");
+      no.onclick = () => save(it.id, "reject");
+      ui[it.id] = { ta, msg };
+      host.appendChild(
+         el("section", { class: "card", "aria-labelledby": "h-" + it.id }, [
+            el("header", {}, [
+               el("h2", { id: "h-" + it.id, text: it.title }),
+               el("span", {
+                  class: "state",
+                  id: "st-" + it.id,
+                  text: "Not reviewed",
+               }),
+               el("p", { text: it.lede }),
+            ]),
+            it.shots.length ? shots : null,
+            facts,
+            ask,
+            el("div", { class: "row" }, [
+               el("div", {}, [el("strong", { text: "Look for" }), look]),
+               el("div", { class: "verdict" }, [
+                  ta,
+                  el("div", { class: "btns" }, [yes, no, msg]),
+               ]),
+            ]),
+         ]),
+      );
+   });
+   render();
+   (async () => {
+      const tally = document.getElementById("tally");
+      db = window.claude ? await window.claude.use("db") : null;
+      if (!db) {
+         tally.textContent =
+            "Verdicts can't be saved in this view. Paste your notes into the chat instead.";
+         return;
+      }
+      const timer = setTimeout(() => {
+         tally.textContent = "Saved verdicts can't be reached yet.";
+      }, 10000);
+      db.collection("reviews").onSnapshot(
+         (snap) => {
+            if (!snap.metadata || !snap.metadata.fromCache) clearTimeout(timer);
+            snap.docs.forEach((d) => {
+               state[d.id] = d.data();
+            });
+            render();
+         },
+         () => {
+            clearTimeout(timer);
+            tally.textContent = "Saved verdicts couldn't be loaded.";
+         },
+      );
+   })();
+</script>

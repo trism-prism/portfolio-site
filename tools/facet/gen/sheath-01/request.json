@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/sheath-01/seated.png"
+        },
+        "width": 104,
+        "height": 124
+      }
+    ],
+    "image_size": {
+      "width": 104,
+      "height": 124
+    },
+    "description": "put the sword away so the character is at rest: the glowing crystal sword is sheathed in a slim dark plum leather scabbard hanging along the left hip and thigh, the blade fully hidden, only the small silver guard and dark purple grip showing above the scabbard mouth; the right hand rests open and empty on the thigh; keep everything else exactly the same: the pose, hood, scarf, coat, pauldron, satchel and boots",
+    "seed": 2740586551,
+    "no_background": true
+  }
+}

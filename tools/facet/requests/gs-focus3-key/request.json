@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../gs-focus3-base.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "the orb cradled in the hands flares bright with swirling cyan and violet light and the character leans back a little in surprise, the head lifting, the hands still holding the orb in front of the stomach. Keep the sitting pose on the bench exactly: the same seat, legs, knees and boots; keep the hood with its dark void and no face, the scarf, coat, pauldron and satchel the same.",
+ "seed": 84,
+ "no_background": true
+}

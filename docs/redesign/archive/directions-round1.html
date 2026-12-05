@@ -1,0 +1,3183 @@
+<title>Redesign Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+   rel="stylesheet"
+   href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Libre+Caslon+Text:ital@0;1&family=Bowlby+One&family=Courier+Prime&family=Silkscreen&family=Jost:wght@400;600&display=swap"
+/>
+<style>
+   /* Layout: a specimen book. A quiet frame (masthead, brief, comparison) holds six full-bleed plates, each printed in its own direction's world. */
+   :root {
+      --bg: #eef0ec;
+      --surface: #f8f9f6;
+      --ink: #1d221f;
+      --muted: #5d665f;
+      --rule: #cdd3cc;
+      --accent: #2d6a58;
+      --f-frame: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+      --f-mono:
+         "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+      color-scheme: light;
+   }
+   @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+         --bg: #141816;
+         --surface: #1b201d;
+         --ink: #e6ebe6;
+         --muted: #9aa49c;
+         --rule: #2e3631;
+         --accent: #7cc4ad;
+         color-scheme: dark;
+      }
+   }
+   :root[data-theme="dark"] {
+      --bg: #141816;
+      --surface: #1b201d;
+      --ink: #e6ebe6;
+      --muted: #9aa49c;
+      --rule: #2e3631;
+      --accent: #7cc4ad;
+      color-scheme: dark;
+   }
+
+   * {
+      box-sizing: border-box;
+   }
+   body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 var(--f-frame);
+   }
+   a {
+      color: var(--accent);
+      text-underline-offset: 2px;
+   }
+   a:focus-visible,
+   button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+   }
+   .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+   }
+   .mono {
+      font-family: var(--f-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+   }
+   h1,
+   h2,
+   h3 {
+      text-wrap: balance;
+      margin: 0;
+   }
+   p {
+      margin: 0;
+      max-width: 66ch;
+   }
+
+   /* masthead */
+   .mast {
+      padding-block: 56px 32px;
+      border-bottom: 1px solid var(--rule);
+   }
+   .mast .mono {
+      color: var(--muted);
+   }
+   .mast h1 {
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      margin-block: 14px 18px;
+   }
+   .mast p {
+      font-size: 1.12rem;
+      color: var(--muted);
+   }
+   .brief {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 28px;
+      padding-block: 36px 48px;
+   }
+   .brief h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+   }
+   .brief p,
+   .brief li {
+      font-size: 0.95rem;
+      color: var(--muted);
+   }
+   .brief ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 4px;
+   }
+   .roles {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+   }
+   .roles b {
+      color: var(--ink);
+      font-weight: 600;
+   }
+
+   .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-block: 0 40px;
+   }
+   .toc a {
+      text-decoration: none;
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      background: var(--surface);
+   }
+   .toc a span {
+      color: var(--muted);
+      font-family: var(--f-mono);
+      font-size: 0.72rem;
+      margin-right: 6px;
+   }
+
+   /* plates: each sets its own world with --p-* tokens (single-look by design) */
+   .plate {
+      background: var(--p-bg);
+      color: var(--p-ink);
+      padding-block: 64px;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+   }
+   .plate .wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 48px;
+      align-items: start;
+   }
+   .plate a {
+      color: var(--p-link, var(--p-accent));
+   }
+   .stages {
+      display: grid;
+      gap: 18px;
+      position: sticky;
+      top: calc(env(safe-area-inset-top, 0px) + 16px);
+   }
+   .stage {
+      background: var(--p-stage, transparent);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+   }
+   .stage svg,
+   .stage canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+   }
+   .stage .tag {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      font: 600 0.62rem/1 var(--f-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+   }
+   .cover-stage {
+      aspect-ratio: 16 / 10;
+   }
+   .cover-stage svg,
+   .cover-stage canvas {
+      width: 100%;
+      height: 100%;
+   }
+   .num {
+      font: 600 0.72rem/1 var(--f-mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+   }
+   .plate h2 {
+      font-family: var(--p-display);
+      font-size: clamp(2rem, 4.4vw, 3.2rem);
+      line-height: 1.02;
+      margin-block: 10px 6px;
+      font-weight: var(--p-dw, 400);
+      letter-spacing: var(--p-ls, 0);
+   }
+   .plate .avatar-name {
+      font-size: 1.08rem;
+      color: var(--p-muted);
+      margin-bottom: 22px;
+   }
+   .plate .avatar-name b {
+      color: var(--p-ink);
+   }
+   .copy {
+      display: grid;
+      gap: 22px;
+      min-width: 0;
+   }
+   .copy h3 {
+      font: 600 0.72rem/1 var(--f-mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--p-accent);
+      margin-bottom: 8px;
+   }
+   .copy p,
+   .copy li {
+      font-size: 0.97rem;
+   }
+   .copy ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 5px;
+   }
+   .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+   }
+   .sw {
+      display: grid;
+      gap: 4px;
+      font: 0.64rem/1.2 var(--f-mono);
+      color: var(--p-muted);
+   }
+   .sw i {
+      display: block;
+      width: 44px;
+      height: 30px;
+      border-radius: 3px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+   }
+   .specimen {
+      font-family: var(--p-display);
+      font-size: 1.6rem;
+      line-height: 1.1;
+   }
+   .specimen small {
+      display: block;
+      font-family: var(--p-body, var(--f-frame));
+      font-size: 0.82rem;
+      color: var(--p-muted);
+      margin-top: 6px;
+   }
+   .refs li {
+      font-size: 0.92rem;
+   }
+   .verdict {
+      border-left: 2px solid var(--p-accent);
+      padding-left: 14px;
+   }
+
+   /* comparison */
+   .compare {
+      padding-block: 72px 40px;
+   }
+   .compare h2 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+   }
+   .compare > .wrap > p {
+      color: var(--muted);
+      margin-bottom: 26px;
+   }
+   .tablewrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--surface);
+   }
+   table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 860px;
+      font-size: 0.9rem;
+   }
+   th,
+   td {
+      text-align: left;
+      vertical-align: top;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--rule);
+   }
+   th {
+      font: 600 0.68rem/1.2 var(--f-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+   }
+   tr:last-child td {
+      border-bottom: 0;
+   }
+   td:first-child {
+      font-weight: 600;
+      white-space: nowrap;
+   }
+   .dots {
+      font-family: var(--f-mono);
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      white-space: nowrap;
+   }
+   .pick {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      padding-block: 36px 24px;
+   }
+   .pick div {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 20px;
+   }
+   .pick h3 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+   }
+   .pick p {
+      font-size: 0.94rem;
+      color: var(--muted);
+   }
+   .studied {
+      padding-block: 24px 80px;
+   }
+   .studied h2 {
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+   }
+   .studied ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      max-width: 80ch;
+      color: var(--muted);
+      font-size: 0.94rem;
+   }
+   .studied b {
+      color: var(--ink);
+   }
+   footer.end {
+      border-top: 1px solid var(--rule);
+      padding-block: 24px 48px;
+      color: var(--muted);
+      font-size: 0.85rem;
+   }
+
+   @media (max-width: 860px) {
+      .plate .wrap {
+         grid-template-columns: minmax(0, 1fr);
+         gap: 28px;
+      }
+      .stages {
+         position: static;
+         grid-template-columns: minmax(0, 1fr);
+      }
+      .plate {
+         padding-block: 44px;
+      }
+   }
+
+   /* ---------- plate worlds ---------- */
+   #keys {
+      --p-bg: #ece6d6;
+      --p-ink: #2f2c27;
+      --p-muted: #7a7366;
+      --p-accent: #c2413a;
+      --p-link: #3f6fc4;
+      --p-stage: #f5f1e6;
+      --p-display: "Zen Maru Gothic", var(--f-frame);
+      --p-dw: 700;
+   }
+   #shadow {
+      --p-bg: #120d0a;
+      --p-ink: #f0dfc4;
+      --p-muted: #a88f72;
+      --p-accent: #f2b25e;
+      --p-stage: #1c1410;
+      --p-display: "Bodoni Moda", Georgia, serif;
+      --p-dw: 500;
+   }
+   #fig {
+      --p-bg: #f6f4ec;
+      --p-ink: #161616;
+      --p-muted: #6b6a63;
+      --p-accent: #1f4fa3;
+      --p-stage: #fdfcf7;
+      --p-display: "Libre Caslon Text", Georgia, serif;
+   }
+   #burrow {
+      --p-bg: #f3ecdc;
+      --p-ink: #2a1f3f;
+      --p-muted: #6e5f84;
+      --p-accent: #5a3ea0;
+      --p-link: #5a3ea0;
+      --p-stage: #faf5e8;
+      --p-display: "Bowlby One", Impact, sans-serif;
+      --p-body: "Courier Prime", monospace;
+      --p-ls: 0.01em;
+   }
+   #valley {
+      --p-bg: #191726;
+      --p-ink: #e9e6f5;
+      --p-muted: #9a94b8;
+      --p-accent: #ffd166;
+      --p-stage: #100f1a;
+      --p-display: "Silkscreen", var(--f-mono);
+      --p-ls: 0.02em;
+   }
+   #harper {
+      --p-bg: #c9d3c4;
+      --p-ink: #1f2a26;
+      --p-muted: #4f5e57;
+      --p-accent: #b5352c;
+      --p-stage: #dfe4d6;
+      --p-display: "Jost", var(--f-frame);
+      --p-dw: 600;
+      --p-ls: -0.01em;
+   }
+
+   /* ---------- avatar motion (CSS), all paused under reduced motion ---------- */
+   .blink {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blink 5.6s infinite;
+   }
+   @keyframes blink {
+      0%,
+      70% {
+         transform: scaleY(1);
+      }
+      72% {
+         transform: scaleY(0.08);
+      }
+      74%,
+      100% {
+         transform: scaleY(1);
+      }
+   }
+
+   /* 1 keys: bob on twos */
+   .naka {
+      animation: naka-bob 1.2s steps(1) infinite;
+   }
+   @keyframes naka-bob {
+      0% {
+         transform: translateY(0);
+      }
+      16.6% {
+         transform: translateY(-4px);
+      }
+      33.3% {
+         transform: translateY(-7px);
+      }
+      50% {
+         transform: translateY(-8px);
+      }
+      66.6% {
+         transform: translateY(-6px);
+      }
+      83.3% {
+         transform: translateY(-2px);
+      }
+   }
+   .naka-arm {
+      transform-box: fill-box;
+      transform-origin: 0% 100%;
+      animation: naka-wave 2.4s steps(1) infinite;
+   }
+   @keyframes naka-wave {
+      0%,
+      40% {
+         transform: rotate(0);
+      }
+      48% {
+         transform: rotate(-16deg);
+      }
+      56% {
+         transform: rotate(8deg);
+      }
+      64% {
+         transform: rotate(-12deg);
+      }
+      72%,
+      100% {
+         transform: rotate(0);
+      }
+   }
+
+   /* 2 shadow: pinned limbs, fluid */
+   .hare-ears {
+      transform-box: view-box;
+      transform-origin: 158px 82px;
+      animation: ears 4.8s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+   }
+   @keyframes ears {
+      0%,
+      55% {
+         transform: rotate(0);
+      }
+      63% {
+         transform: rotate(-9deg);
+      }
+      70% {
+         transform: rotate(4deg);
+      }
+      78%,
+      100% {
+         transform: rotate(0);
+      }
+   }
+   .hare-head {
+      transform-box: view-box;
+      transform-origin: 148px 128px;
+      animation: headtilt 7s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+   }
+   @keyframes headtilt {
+      0%,
+      30% {
+         transform: rotate(0);
+      }
+      40%,
+      62% {
+         transform: rotate(6deg);
+      }
+      72%,
+      100% {
+         transform: rotate(0);
+      }
+   }
+   .lamp-flicker {
+      animation: flicker 3.3s ease-in-out infinite;
+   }
+   @keyframes flicker {
+      0%,
+      100% {
+         opacity: 1;
+      }
+      40% {
+         opacity: 0.9;
+      }
+      46% {
+         opacity: 0.97;
+      }
+      70% {
+         opacity: 0.92;
+      }
+   }
+
+   /* 3 fig: clockwork */
+   .gear {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spin 6s linear infinite;
+   }
+   .gear.rev {
+      animation-direction: reverse;
+      animation-duration: 4s;
+   }
+   .gear.slow {
+      animation-duration: 9s;
+   }
+   @keyframes spin {
+      to {
+         transform: rotate(360deg);
+      }
+   }
+   .key {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: windkey 3s ease-in-out infinite;
+   }
+   @keyframes windkey {
+      0%,
+      100% {
+         transform: scaleX(1);
+      }
+      50% {
+         transform: scaleX(-1);
+      }
+   }
+   .case-lid {
+      transform-box: fill-box;
+      transform-origin: 0% 50%;
+      animation: lid 6s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+   }
+   @keyframes lid {
+      0%,
+      20% {
+         transform: rotate(0) scaleX(1);
+      }
+      34%,
+      74% {
+         transform: rotate(0) scaleX(0.08);
+      }
+      88%,
+      100% {
+         transform: rotate(0) scaleX(1);
+      }
+   }
+   .stalk {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: stalk 4s ease-in-out infinite;
+   }
+   .stalk.b {
+      animation-delay: -0.6s;
+   }
+   @keyframes stalk {
+      0%,
+      100% {
+         transform: rotate(-4deg);
+      }
+      50% {
+         transform: rotate(5deg);
+      }
+   }
+
+   /* 4 burrow: rubber hose on twos */
+   .chuck {
+      transform-box: view-box;
+      transform-origin: 120px 212px;
+      animation: hose 1s steps(1) infinite;
+   }
+   @keyframes hose {
+      0% {
+         transform: scale(1, 1);
+      }
+      12.5% {
+         transform: scale(1.04, 0.95);
+      }
+      25% {
+         transform: scale(1.06, 0.92);
+      }
+      37.5% {
+         transform: scale(1.02, 0.98);
+      }
+      50% {
+         transform: scale(0.97, 1.04) translateY(-6px);
+      }
+      62.5% {
+         transform: scale(0.96, 1.06) translateY(-10px);
+      }
+      75% {
+         transform: scale(0.98, 1.03) translateY(-6px);
+      }
+      87.5% {
+         transform: scale(1, 1);
+      }
+   }
+   .hose-arm {
+      transform-box: fill-box;
+      transform-origin: 0% 50%;
+      animation: hosearm 1s steps(1) infinite;
+   }
+   .hose-arm.l {
+      transform-origin: 100% 50%;
+      animation-delay: -0.5s;
+   }
+   @keyframes hosearm {
+      0% {
+         transform: rotate(0);
+      }
+      25% {
+         transform: rotate(-14deg);
+      }
+      50% {
+         transform: rotate(-22deg);
+      }
+      75% {
+         transform: rotate(-10deg);
+      }
+   }
+
+   /* 6 harper: limited animation, held poses */
+   .cardinal-head {
+      transform-box: view-box;
+      transform-origin: 134px 96px;
+      animation: tilt 6s steps(1) infinite;
+   }
+   @keyframes tilt {
+      0%,
+      30% {
+         transform: rotate(0);
+      }
+      31%,
+      55% {
+         transform: rotate(-12deg);
+      }
+      56%,
+      72% {
+         transform: rotate(6deg);
+      }
+      73%,
+      100% {
+         transform: rotate(0);
+      }
+   }
+   .cardinal {
+      animation: hop 6s cubic-bezier(0.3, 1.4, 0.5, 1) infinite;
+   }
+   @keyframes hop {
+      0%,
+      80% {
+         transform: translateY(0);
+      }
+      84% {
+         transform: translateY(-16px);
+      }
+      88%,
+      100% {
+         transform: translateY(0);
+      }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+         animation: none !important;
+      }
+   }
+</style>
+
+<header class="mast">
+   <div class="wrap">
+      <div class="mono">
+         feat/redesign · design research · 21 Nov 2026 · for Tristan
+      </div>
+      <h1>Six directions for the redesign, each led by an avatar</h1>
+      <p>
+         Each direction runs on the same base: the fork of Sagar Gupta's
+         portfolio-react. What changes is the avatar, the art style and the
+         rules that keep them consistent. To compare them fairly, every plate
+         draws the same project cover: your 2D visibility engine, with a light
+         moving among walls and the lit area recomputed live.
+      </p>
+   </div>
+</header>
+
+<section class="wrap brief" aria-label="Brief">
+   <div>
+      <h2>What stays fixed</h2>
+      <ul>
+         <li>
+            Sagar's structure, sections, features and interactions, from the
+            base fork (R1).
+         </li>
+         <li>
+            The cover method: a 320×200 stage, one mechanism per scene, 8 px
+            labels and the shared clock and curve kit. A direction can restyle
+            the skin, but never the method.
+         </li>
+         <li>Placeholder content until the design is settled.</li>
+      </ul>
+   </div>
+   <div>
+      <h2>The four jobs the avatar has to do</h2>
+      <div class="roles">
+         <b>Mark</b
+         ><span
+            >Nav logo and favicon. Blinks every 5.6 s and winks on hover.</span
+         >
+         <b>Portrait</b><span>The About avatar. Follows the pointer.</span>
+         <b>Mascot</b
+         ><span
+            >Roams the section headings in 8 poses: idle, wink, crouch, jump,
+            land, wave, sit, sleep.</span
+         >
+         <b>Lead</b
+         ><span
+            >Stars in the footer scenes, with a companion cast that shares its
+            poses.</span
+         >
+      </div>
+   </div>
+   <div>
+      <h2>How it gets fluid</h2>
+      <p>
+         Sagar's mascot swaps between still frames in an image strip, so moves
+         jump between poses. Five directions instead use one Rive rig per
+         character, with a parallel blink layer, pointer-driven gaze with
+         smoothing, and poses as states that blend into each other. Duolingo
+         builds Lily the same way. Pixel Valley stays frame-based on purpose,
+         with many frames per move.
+      </p>
+   </div>
+</section>
+
+<nav class="wrap toc" aria-label="Directions">
+   <a href="#keys"><span>1</span>Keys &amp; Inbetweens</a>
+   <a href="#shadow"><span>2</span>Shadow Theatre</a>
+   <a href="#fig"><span>3</span>Fig. 1</a>
+   <a href="#burrow"><span>4</span>Two-Ink Burrow</a>
+   <a href="#valley"><span>5</span>Pixel Valley</a>
+   <a href="#harper"><span>6</span>Minimal Realism</a>
+   <a href="#compare"><span>→</span>Compare and pick</a>
+</nav>
+
+<!-- ================= 1 KEYS ================= -->
+<section class="plate" id="keys" aria-labelledby="keys-h">
+   <div class="wrap">
+      <div class="stages">
+         <div class="stage" style="aspect-ratio: 1/1">
+            <svg
+               viewBox="0 0 240 240"
+               role="img"
+               aria-label="Naka, a round pencil-drawn spirit with onion-skin ghosts, drawn as a key animation sheet"
+            >
+               <defs>
+                  <filter
+                     id="boil"
+                     x="-10%"
+                     y="-10%"
+                     width="120%"
+                     height="120%"
+                  >
+                     <feTurbulence
+                        type="fractalNoise"
+                        baseFrequency=".035"
+                        numOctaves="2"
+                        seed="1"
+                        result="n"
+                     >
+                        <animate
+                           attributeName="seed"
+                           values="1;4;7"
+                           dur=".25s"
+                           repeatCount="indefinite"
+                           calcMode="discrete"
+                        />
+                     </feTurbulence>
+                     <feDisplacementMap
+                        in="SourceGraphic"
+                        in2="n"
+                        scale="2.4"
+                     />
+                  </filter>
+               </defs>
+               <!-- peg holes and sheet marks -->
+               <g fill="#ddd5c2">
+                  <rect x="96" y="8" width="48" height="8" rx="4" />
+                  <circle cx="66" cy="12" r="4.5" />
+                  <circle cx="174" cy="12" r="4.5" />
+               </g>
+               <g
+                  font-family="JetBrains Mono, monospace"
+                  font-size="8"
+                  fill="#7a7366"
+               >
+                  <text x="12" y="34">原画 A-3</text>
+                  <text x="196" y="34">(7)</text>
+                  <text x="12" y="228">1 · 3 · 5 · 7 · 9</text>
+               </g>
+               <rect
+                  x="190"
+                  y="24"
+                  width="26"
+                  height="14"
+                  fill="none"
+                  stroke="#c2413a"
+                  stroke-width="1"
+               />
+               <!-- onion skins: the inbetweens shown -->
+               <g fill="none" stroke="#6f97dc" stroke-width="1.2" opacity=".55">
+                  <path
+                     transform="translate(-26 14)"
+                     d="M120 58 C150 58 172 90 172 126 C172 164 150 188 120 188 C90 188 68 164 68 126 C68 90 90 58 120 58 Z"
+                  />
+                  <path
+                     transform="translate(-13 7)"
+                     d="M120 58 C150 58 172 90 172 126 C172 164 150 188 120 188 C90 188 68 164 68 126 C68 90 90 58 120 58 Z"
+                     opacity=".7"
+                  />
+               </g>
+               <g class="naka">
+                  <g
+                     filter="url(#boil)"
+                     fill="none"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                  >
+                     <path
+                        d="M120 58 C150 58 172 90 172 126 C172 164 150 188 120 188 C90 188 68 164 68 126 C68 90 90 58 120 58 Z"
+                        fill="#f8f4ea"
+                        stroke="#34322e"
+                        stroke-width="2.2"
+                     />
+                     <path
+                        d="M120 58 C110 42 124 30 134 38 C141 44 134 54 126 49"
+                        stroke="#34322e"
+                        stroke-width="2.2"
+                     />
+                     <path
+                        d="M160 148 C152 170 136 181 116 182"
+                        stroke="#c2413a"
+                        stroke-width="1.5"
+                     />
+                     <path
+                        d="M84 98 C90 80 102 68 116 64"
+                        stroke="#3f6fc4"
+                        stroke-width="1.5"
+                     />
+                     <path
+                        d="M114 148 Q120 154 126 148"
+                        stroke="#34322e"
+                        stroke-width="2"
+                     />
+                     <path
+                        d="M70 134 C58 138 54 148 60 154"
+                        stroke="#34322e"
+                        stroke-width="2.2"
+                     />
+                     <path
+                        class="naka-arm"
+                        d="M170 132 C184 124 188 112 182 104"
+                        stroke="#34322e"
+                        stroke-width="2.2"
+                     />
+                  </g>
+                  <g class="blink">
+                     <ellipse cx="104" cy="120" rx="8" ry="12" fill="#34322e" />
+                     <ellipse cx="138" cy="120" rx="8" ry="12" fill="#34322e" />
+                     <circle cx="107" cy="115" r="2.6" fill="#f8f4ea" />
+                     <circle cx="141" cy="115" r="2.6" fill="#f8f4ea" />
+                  </g>
+               </g>
+            </svg>
+            <span class="tag">Avatar concept · Naka</span>
+         </div>
+         <div class="stage cover-stage">
+            <svg
+               viewBox="0 0 320 200"
+               data-cover="keys"
+               role="img"
+               aria-label="Visibility engine cover drawn as a pencil key sheet"
+            ></svg
+            ><span class="tag">Cover · visibility engine · on twos</span>
+         </div>
+      </div>
+      <div class="copy">
+         <div>
+            <div class="num">Direction 1</div>
+            <h2 id="keys-h">Keys &amp; Inbetweens</h2>
+            <p class="avatar-name">
+               Avatar: <b>Naka</b>, from <i>nakawari</i>, the Japanese term for
+               the inbetween drawings. It's a round, pencil-drawn spirit that
+               leaves onion-skin ghosts when it moves.
+            </p>
+         </div>
+         <div>
+            <h3>The idea</h3>
+            <p>
+               The whole site is drawn as an anime production sheet: key
+               drawings in graphite on animation paper, with red and blue pencil
+               marking shadow and highlight, and frame numbers in the margins.
+               Smooth motion is the subject. When Naka moves, you briefly see
+               the inbetweens it was built from, so the animation explains
+               itself.
+            </p>
+         </div>
+         <div>
+            <h3>Why it's you</h3>
+            <p>
+               GengaRate (<i>genga</i> means key drawings), a taste for anime
+               and its production craft, and the "software you can inspect"
+               instinct turned on animation itself. It's personal the way
+               Sagar's wave is.
+            </p>
+         </div>
+         <div>
+            <h3>Art rules</h3>
+            <div class="swatches">
+               <span class="sw"><i style="background: #ece6d6"></i>paper</span
+               ><span class="sw"
+                  ><i style="background: #34322e"></i>graphite</span
+               ><span class="sw"
+                  ><i style="background: #c2413a"></i>red pencil · shadow</span
+               ><span class="sw"
+                  ><i style="background: #3f6fc4"></i>blue pencil · light</span
+               ><span class="sw"
+                  ><i style="background: #6f97dc"></i>onion skin</span
+               >
+            </div>
+            <ul style="margin-top: 12px">
+               <li>
+                  Line art only. Fills stay paper-coloured, and no flat colour
+                  is allowed except the pencil marks.
+               </li>
+               <li>
+                  One graphite stroke token (2.2 px at the 240 grid), round
+                  caps.
+               </li>
+               <li>
+                  Red marks the shadow side and blue the light side, always
+                  placed on the same sides.
+               </li>
+               <li>
+                  Sheet furniture (peg holes, cut number, frame count) appears
+                  on every card and cover.
+               </li>
+            </ul>
+         </div>
+         <div>
+            <h3>Type</h3>
+            <p class="specimen">
+               Inbetween 原画<small
+                  >Zen Maru Gothic for display, with a typewriter mono for sheet
+                  notes</small
+               >
+            </p>
+         </div>
+         <div>
+            <h3>Motion</h3>
+            <p>
+               Characters move on twos (12 fps), with a 3-frame procedural line
+               boil, so even an idle character looks hand-drawn. Scroll scrubs
+               through the inbetweens. Hovering a project shows its onion-skin
+               trail.
+            </p>
+         </div>
+         <div>
+            <h3>Covers and footer</h3>
+            <p>
+               Each cover is a pencil cut with a timing chart along its foot,
+               and the mechanism animates on twos. The footer is a layout desk:
+               a painted background plate with the cast laid over it as
+               unpainted keys, and they ink and colour in as you arrive.
+            </p>
+         </div>
+         <div class="refs">
+            <h3>References</h3>
+            <ul>
+               <li>
+                  <a href="https://en.wikipedia.org/wiki/Cuphead">Cuphead</a>,
+                  for proof that hand-drawn line and 24 fps cel work can carry a
+                  modern product.
+               </li>
+               <li>
+                  Spider-Verse animating on twos, from
+                  <a
+                     href="https://www.awn.com/animationworld/creating-stylized-universe-sonys-spider-man-spider-verse"
+                     >AWN's production write-up</a
+                  >. Take the stepped timing as an expressive choice.
+               </li>
+               <li>
+                  <a href="https://jojowiki.com/Key_Animation"
+                     >Key-animation archives</a
+                  >, which show real genga, cut numbers and correction sheets:
+                  the sheet furniture to borrow.
+               </li>
+               <li>
+                  <a
+                     href="https://docs.toonboom.com/help/harmony-20/premium/paperless-animation/about-mark-drawing.html"
+                     >Toon Boom's key, breakdown and inbetween marks</a
+                  >, the notation the frame numbers follow.
+               </li>
+            </ul>
+         </div>
+         <div class="verdict">
+            <h3>Risks</h3>
+            <p>
+               A line boil on every cover at once costs CPU, so only covers in
+               view should boil. The look has to stay original rather than
+               "anime-flavoured": Naka must not resemble any existing character.
+               A hand-drawn style is also the hardest to keep consistent, so
+               this direction needs a stroke token and a boil filter that every
+               drawing must use.
+            </p>
+         </div>
+      </div>
+   </div>
+</section>
+
+<!-- ================= 2 SHADOW ================= -->
+<section class="plate" id="shadow" aria-labelledby="shadow-h">
+   <div class="wrap">
+      <div class="stages">
+         <div class="stage" style="aspect-ratio: 1/1">
+            <svg
+               viewBox="0 0 240 240"
+               role="img"
+               aria-label="Hinge, a jointed paper hare silhouette with brass pins, lit from behind"
+            >
+               <defs>
+                  <radialGradient id="lamp" cx="62%" cy="40%" r="70%">
+                     <stop offset="0" stop-color="#f6c47a" />
+                     <stop offset=".45" stop-color="#b8682a" />
+                     <stop offset="1" stop-color="#1c1410" />
+                  </radialGradient>
+               </defs>
+               <rect
+                  class="lamp-flicker"
+                  width="240"
+                  height="240"
+                  fill="url(#lamp)"
+               />
+               <g fill="#0d0907">
+                  <path
+                     d="M0 206 C40 200 80 204 120 202 C160 200 200 205 240 201 L240 240 L0 240 Z"
+                  />
+                  <!-- body -->
+                  <path
+                     d="M52 204 C30 202 30 168 50 148 C70 126 110 118 132 128 C152 138 162 162 156 186 C153 198 146 204 136 204 Z"
+                  />
+                  <path
+                     d="M40 176 C30 172 26 162 32 156 C38 152 44 158 44 166 Z"
+                  />
+                  <!-- foreleg -->
+                  <path d="M140 170 L150 202 L136 204 L128 176 Z" />
+                  <g class="hare-head">
+                     <path
+                        d="M128 136 C130 116 146 100 168 100 C188 100 202 112 200 126 C198 140 182 148 164 148 C148 148 132 146 128 136 Z"
+                     />
+                     <path d="M198 122 L206 126 L198 130 Z" />
+                     <g class="hare-ears">
+                        <path
+                           d="M150 104 C140 76 138 44 148 30 C156 22 164 34 164 56 C164 74 160 92 158 104 Z"
+                        />
+                        <path
+                           d="M162 102 C162 74 172 46 184 38 C192 34 194 46 188 64 C182 80 174 94 170 104 Z"
+                        />
+                        <g fill="#e8a65a" opacity=".85">
+                           <circle cx="152" cy="52" r="2" />
+                           <circle cx="154" cy="62" r="2.4" />
+                           <circle cx="156" cy="73" r="2" />
+                           <circle cx="178" cy="60" r="2" />
+                           <circle cx="175" cy="70" r="2.4" />
+                        </g>
+                     </g>
+                     <g class="blink">
+                        <circle cx="178" cy="118" r="4.2" fill="#f6c47a" />
+                     </g>
+                  </g>
+               </g>
+               <g fill="#b88a3e">
+                  <circle cx="158" cy="84" r="2.6" />
+                  <circle cx="148" cy="128" r="2.6" />
+                  <circle cx="134" cy="174" r="2.6" />
+               </g>
+               <g fill="#f1d7a0" opacity=".7">
+                  <circle cx="157.3" cy="83.3" r=".9" />
+                  <circle cx="147.3" cy="127.3" r=".9" />
+                  <circle cx="133.3" cy="173.3" r=".9" />
+               </g>
+            </svg>
+            <span class="tag">Avatar concept · Hinge</span>
+         </div>
+         <div class="stage cover-stage">
+            <svg
+               viewBox="0 0 320 200"
+               data-cover="shadow"
+               role="img"
+               aria-label="Visibility engine cover drawn as lamplight among silhouette walls"
+            ></svg
+            ><span class="tag">Cover · visibility engine · fluid</span>
+         </div>
+      </div>
+      <div class="copy">
+         <div>
+            <div class="num">Direction 2</div>
+            <h2 id="shadow-h">Shadow Theatre</h2>
+            <p class="avatar-name">
+               Avatar: <b>Hinge</b>, a hare cut from black card. Its limbs are
+               joined with brass split pins, light shows through its eye, and
+               lace holes are punched in its ears.
+            </p>
+         </div>
+         <div>
+            <h3>The idea</h3>
+            <p>
+               The site is a lit stage on a near-black ground. Your pointer is
+               the lamp. Your own visibility engine computes the light, so
+               headings, cards and Hinge cast real, exact shadows across the
+               page. Every silhouette is a jointed puppet, and it moves by
+               rotating around its pins, which keeps the motion fluid and
+               physically believable.
+            </p>
+         </div>
+         <div>
+            <h3>Why it's you</h3>
+            <p>
+               Your C++ engine stops being one project among many and becomes
+               the light the whole site is seen by. It's the most personal of
+               the six, and the most directly "engineer". Hinge is a hare
+               because a cut-out profile needs a strong silhouette, and long
+               ears can act without a face.
+            </p>
+         </div>
+         <div>
+            <h3>Art rules</h3>
+            <div class="swatches">
+               <span class="sw"
+                  ><i style="background: #0d0907"></i>card black</span
+               ><span class="sw"
+                  ><i style="background: #1c1410"></i>dark stage</span
+               ><span class="sw"
+                  ><i style="background: #b8682a"></i>lamp mid</span
+               ><span class="sw"
+                  ><i style="background: #f6c47a"></i>lamp core</span
+               ><span class="sw"
+                  ><i style="background: #b88a3e"></i>brass pin</span
+               >
+            </div>
+            <ul style="margin-top: 12px">
+               <li>
+                  Every figure is one flat black: no inner lines, no shading.
+                  Detail comes only from cut-outs that let light through.
+               </li>
+               <li>
+                  Parts join at visible pins, and motion is rotation about pins
+                  only.
+               </li>
+               <li>
+                  All light comes from one source per scene and is computed,
+                  never painted.
+               </li>
+               <li>Labels are set in warm parchment ink, never pure white.</li>
+            </ul>
+         </div>
+         <div>
+            <h3>Type</h3>
+            <p class="specimen">
+               <i>The light decides</i
+               ><small
+                  >Bodoni Moda italic for display, like a theatre bill, with a
+                  mono for labels</small
+               >
+            </p>
+         </div>
+         <div>
+            <h3>Motion</h3>
+            <p>
+               The motion is smooth, eased and weighted, like a hand working a
+               puppet. A lamp flickers through the idle. When the pointer moves,
+               shadows swing and lengthen in real time. On touch, and under
+               Reduced motion, the lamp holds a fixed angle.
+            </p>
+         </div>
+         <div>
+            <h3>Covers and footer</h3>
+            <p>
+               Each cover stages its mechanism as silhouettes with light passing
+               through. The footer is a shadow-puppet stage behind a paper
+               screen, and its cast are all jointed silhouettes.
+            </p>
+         </div>
+         <div class="refs">
+            <h3>References</h3>
+            <ul>
+               <li>
+                  Lotte Reiniger's
+                  <a
+                     href="https://en.wikipedia.org/wiki/The_Adventures_of_Prince_Achmed"
+                     ><i>The Adventures of Prince Achmed</i></a
+                  >
+                  (1926), with backlit jointed card figures on layered glass.
+                  The material and the joint logic to follow.
+               </li>
+               <li>
+                  <a href="https://en.wikipedia.org/wiki/Lotte_Reiniger"
+                     >Lotte Reiniger</a
+                  >, on how limbs were cut separately and hinged with wire.
+               </li>
+               <li>
+                  Your own <code>2d-visibility-engine</code>: the
+                  visibility-polygon maths on this page is the same idea,
+                  running in JavaScript.
+               </li>
+               <li>
+                  <a href="https://rive.app/docs/editor/state-machine/listeners"
+                     >Rive pointer listeners</a
+                  >, for the lamp-follow and gaze inputs.
+               </li>
+            </ul>
+         </div>
+         <div class="verdict">
+            <h3>Risks</h3>
+            <p>
+               Real-time shadows across a whole page need a budget: compute only
+               near the pointer, cap the number of segments, and freeze
+               off-screen. Contrast is tight on a dark ground, so 8 px labels
+               need checking. The lamp effect must never hurt readability.
+            </p>
+         </div>
+      </div>
+   </div>
+</section>
+
+<!-- ================= 3 FIG ================= -->
+<section class="plate" id="fig" aria-labelledby="fig-h">
+   <div class="wrap">
+      <div class="stages">
+         <div class="stage" style="aspect-ratio: 1/1">
+            <svg
+               viewBox="0 0 240 240"
+               role="img"
+               aria-label="Tick, a clockwork hermit crab in patent-drawing style; its watch-case shell opens to show gears"
+            >
+               <defs>
+                  <pattern
+                     id="hatch"
+                     width="4"
+                     height="4"
+                     patternUnits="userSpaceOnUse"
+                     patternTransform="rotate(45)"
+                  >
+                     <line
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="4"
+                        stroke="#161616"
+                        stroke-width=".7"
+                     />
+                  </pattern>
+               </defs>
+               <line
+                  x1="20"
+                  y1="196"
+                  x2="220"
+                  y2="196"
+                  stroke="#161616"
+                  stroke-width="1.2"
+               />
+               <rect
+                  x="20"
+                  y="196"
+                  width="200"
+                  height="6"
+                  fill="url(#hatch)"
+                  opacity=".5"
+               />
+               <g
+                  fill="none"
+                  stroke="#161616"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+               >
+                  <!-- legs -->
+                  <path d="M88 150 L70 168 L62 194" />
+                  <path d="M98 156 L86 176 L84 195" />
+                  <path d="M142 156 L154 176 L158 195" />
+                  <path d="M152 150 L170 168 L178 194" />
+                  <!-- claw -->
+                  <path
+                     d="M156 140 C176 136 190 144 192 156 C186 152 178 152 172 156 C178 160 184 166 182 172 C172 168 162 158 158 150"
+                  />
+                  <!-- body -->
+                  <path
+                     d="M84 146 C90 136 150 136 158 146 C160 156 148 162 120 162 C94 162 82 156 84 146 Z"
+                     fill="#fdfcf7"
+                  />
+                  <g class="stalk">
+                     <path d="M144 140 L146 120" />
+                     <circle cx="146" cy="116" r="4" fill="#fdfcf7" />
+                  </g>
+                  <g class="stalk b">
+                     <path d="M154 142 L162 124" />
+                     <circle cx="162" cy="120" r="4" fill="#fdfcf7" />
+                  </g>
+               </g>
+               <g class="blink">
+                  <circle cx="146.6" cy="116" r="1.6" fill="#161616" />
+                  <circle cx="162.6" cy="120" r="1.6" fill="#161616" />
+               </g>
+               <!-- shell: watch case carried on the back, with the movement behind the lid -->
+               <g
+                  fill="none"
+                  stroke="#161616"
+                  stroke-linecap="round"
+                  transform="translate(-34 14)"
+               >
+                  <circle
+                     cx="120"
+                     cy="88"
+                     r="46"
+                     stroke-width="1.6"
+                     fill="#fdfcf7"
+                  />
+                  <circle cx="120" cy="88" r="40" stroke-width=".8" />
+                  <g class="gear" style="stroke-dasharray: 3.2 2.4">
+                     <circle cx="106" cy="80" r="17" stroke-width="5" />
+                  </g>
+                  <circle cx="106" cy="80" r="11" stroke-width=".8" />
+                  <g class="gear rev" style="stroke-dasharray: 2.6 2.2">
+                     <circle cx="135" cy="98" r="12" stroke-width="4.5" />
+                  </g>
+                  <circle cx="135" cy="98" r="7" stroke-width=".8" />
+                  <g class="gear slow" style="stroke-dasharray: 2 2">
+                     <circle cx="128" cy="64" r="8" stroke-width="3.5" />
+                  </g>
+                  <circle cx="106" cy="80" r="2" fill="#161616" />
+                  <circle cx="135" cy="98" r="1.6" fill="#161616" />
+                  <!-- lid -->
+                  <g class="case-lid">
+                     <circle
+                        cx="120"
+                        cy="88"
+                        r="40"
+                        fill="#fdfcf7"
+                        stroke-width="1"
+                     />
+                     <circle
+                        cx="120"
+                        cy="88"
+                        r="40"
+                        fill="url(#hatch)"
+                        opacity=".18"
+                        stroke="none"
+                     />
+                     <path d="M96 70 C104 62 114 58 124 58" stroke-width=".8" />
+                  </g>
+                  <!-- winding key -->
+                  <path d="M120 42 L120 32" stroke-width="1.6" />
+                  <g class="key">
+                     <path
+                        d="M120 32 C108 30 106 18 114 16 C118 15 120 20 120 24 C120 20 122 15 126 16 C134 18 132 30 120 32 Z"
+                        stroke-width="1.3"
+                        fill="#fdfcf7"
+                     />
+                  </g>
+               </g>
+               <!-- callouts -->
+               <g stroke="#161616" stroke-width=".6" fill="none">
+                  <path d="M124 78 L168 56" />
+                  <path d="M44 120 L24 132" />
+                  <path d="M190 158 L212 168" />
+                  <path d="M96 36 L132 18" />
+               </g>
+               <g
+                  font-family="Libre Caslon Text, Georgia, serif"
+                  font-style="italic"
+                  font-size="10"
+                  fill="#161616"
+               >
+                  <text x="170" y="56">10</text>
+                  <text x="10" y="142">12</text>
+                  <text x="212" y="178">14</text>
+                  <text x="134" y="18">16</text>
+               </g>
+               <text
+                  x="120"
+                  y="222"
+                  text-anchor="middle"
+                  font-family="Libre Caslon Text, Georgia, serif"
+                  font-size="11"
+                  letter-spacing="2"
+                  fill="#161616"
+               >
+                  FIG. 1
+               </text>
+            </svg>
+            <span class="tag">Avatar concept · Tick</span>
+         </div>
+         <div class="stage cover-stage">
+            <svg
+               viewBox="0 0 320 200"
+               data-cover="fig"
+               role="img"
+               aria-label="Visibility engine cover drawn as a patent figure with hatched shadow"
+            ></svg
+            ><span class="tag">Cover · visibility engine · eased</span>
+         </div>
+      </div>
+      <div class="copy">
+         <div>
+            <div class="num">Direction 3</div>
+            <h2 id="fig-h">Fig. 1</h2>
+            <p class="avatar-name">
+               Avatar: <b>Tick</b>, a clockwork hermit crab whose shell is a
+               pocket-watch case. When you inspect it, the case opens to show
+               the movement inside.
+            </p>
+         </div>
+         <div>
+            <h3>The idea</h3>
+            <p>
+               The site is drawn as a patent filing: fine black line, hatched
+               shadow, numbered callouts and "FIG." plates. Every element can be
+               inspected. Hold a key or hover a card and its cover becomes a
+               cutaway that shows how it works. This direction fits Sagar's
+               diagram covers most naturally, because those covers already
+               explain mechanisms.
+            </p>
+         </div>
+         <div>
+            <h3>Why it's you</h3>
+            <p>
+               "I build software you can inspect" turned into a character.
+               Systems work like the VMM and the engine is about the parts
+               nobody sees, and this direction shows them. A hermit crab carries
+               its house, and here the house is a mechanism.
+            </p>
+         </div>
+         <div>
+            <h3>Art rules</h3>
+            <div class="swatches">
+               <span class="sw"><i style="background: #fdfcf7"></i>sheet</span
+               ><span class="sw"><i style="background: #161616"></i>ink</span
+               ><span class="sw"
+                  ><i style="background: #1f4fa3"></i>blue pencil (live)</span
+               ><span class="sw"
+                  ><i style="background: #d9d6ca"></i>hatch 18%</span
+               >
+            </div>
+            <ul style="margin-top: 12px">
+               <li>
+                  Two stroke tokens only: 1.3 px for objects and 0.6 px for
+                  leaders and hatching.
+               </li>
+               <li>
+                  Shadow is 45° hatching, never fill. Sections use the denser
+                  hatch.
+               </li>
+               <li>
+                  Every drawing gets numbered callouts in italic serif and a
+                  "FIG. n" plate.
+               </li>
+               <li>
+                  Blue is reserved for whatever is live or moving right now.
+               </li>
+            </ul>
+         </div>
+         <div>
+            <h3>Type</h3>
+            <p class="specimen">
+               <i>Fig. 3, the lamp (12)</i
+               ><small
+                  >Libre Caslon Text, like a patent specification, with a mono
+                  for data</small
+               >
+            </p>
+         </div>
+         <div>
+            <h3>Motion</h3>
+            <p>
+               The motion is mechanical and exact: linked gears turn at true
+               ratios, and parts ease with a small overshoot, like a sprung
+               catch. When a lid opens, the hatching re-draws itself as it
+               moves.
+            </p>
+         </div>
+         <div>
+            <h3>Covers and footer</h3>
+            <p>
+               Each cover is a FIG. plate with a callout legend. The footer is a
+               long exploded-view drawing of a street, and the cast are
+               clockwork companions built from the same parts.
+            </p>
+         </div>
+         <div class="refs">
+            <h3>References</h3>
+            <ul>
+               <li>
+                  Stephen Biesty's "atmospheric cutaways":
+                  <a
+                     href="https://www.core77.com/posts/21408/masters-of-the-cutaway-part-4-stephen-biesty-21408"
+                     >Core77, Masters of the Cutaway</a
+                  >.
+               </li>
+               <li>
+                  <a href="https://en.wikipedia.org/wiki/Stephen_Biesty"
+                     >Stephen Biesty</a
+                  >, <i>Incredible Cross-Sections</i>: for structure opened up
+                  while the subject stays recognisable.
+               </li>
+               <li>
+                  US patent drawing conventions (black line, hatching, numbered
+                  parts). Browse
+                  <a href="https://patents.google.com/">Google Patents</a>
+                  figures for the house style.
+               </li>
+               <li>
+                  <a
+                     href="https://en.wikipedia.org/wiki/Monument_Valley_(video_game)"
+                     >Monument Valley</a
+                  >, for tight geometric rules that still feel warm.
+               </li>
+            </ul>
+         </div>
+         <div class="verdict">
+            <h3>Risks</h3>
+            <p>
+               It's elegant, but it can read as cold or "technical template".
+               The warmth has to come from Tick's acting and the cutaway
+               surprise. Of the six, it's the closest to Sagar's own look, so it
+               is the least of a departure.
+            </p>
+         </div>
+      </div>
+   </div>
+</section>
+
+<!-- ================= 4 BURROW ================= -->
+<section class="plate" id="burrow" aria-labelledby="burrow-h">
+   <div class="wrap">
+      <div class="stages">
+         <div class="stage" style="aspect-ratio: 1/1">
+            <svg
+               viewBox="0 0 240 240"
+               role="img"
+               aria-label="Chuck, a rubber-hose groundhog printed in two inks, bouncing on twos"
+            >
+               <defs>
+                  <pattern
+                     id="dots"
+                     width="5"
+                     height="5"
+                     patternUnits="userSpaceOnUse"
+                  >
+                     <circle cx="2.5" cy="2.5" r="1.3" fill="#5a3ea0" />
+                  </pattern>
+                  <filter id="grain">
+                     <feTurbulence
+                        type="fractalNoise"
+                        baseFrequency=".9"
+                        numOctaves="1"
+                        seed="3"
+                     />
+                     <feColorMatrix
+                        values="0 0 0 0 .95  0 0 0 0 .92  0 0 0 0 .86  0 0 0 -1.6 1"
+                     />
+                     <feComposite in2="SourceGraphic" operator="in" />
+                  </filter>
+               </defs>
+               <!-- burrow mound: gold ink -->
+               <g style="mix-blend-mode: multiply">
+                  <ellipse cx="120" cy="214" rx="96" ry="22" fill="#f2b33d" />
+               </g>
+               <g class="chuck">
+                  <!-- gold ink layer, offset -->
+                  <g
+                     style="mix-blend-mode: multiply"
+                     transform="translate(2 -1.5)"
+                  >
+                     <ellipse
+                        cx="120"
+                        cy="150"
+                        rx="46"
+                        ry="56"
+                        fill="#f2b33d"
+                     />
+                     <ellipse cx="120" cy="96" rx="34" ry="30" fill="#f2b33d" />
+                     <ellipse
+                        cx="120"
+                        cy="108"
+                        rx="16"
+                        ry="11"
+                        fill="#fff3d6"
+                     />
+                  </g>
+                  <!-- purple ink layer -->
+                  <g
+                     style="mix-blend-mode: multiply"
+                     fill="none"
+                     stroke="#5a3ea0"
+                     stroke-width="4.2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                  >
+                     <path
+                        d="M76 150 C74 112 96 92 120 92 C144 92 166 112 164 150 C162 190 146 206 120 206 C94 206 78 190 76 150 Z"
+                     />
+                     <path
+                        d="M88 96 C86 70 104 64 120 64 C136 64 154 70 152 96"
+                     />
+                     <circle cx="92" cy="70" r="9" fill="#5a3ea0" />
+                     <circle cx="148" cy="70" r="9" fill="#5a3ea0" />
+                     <path
+                        class="hose-arm l"
+                        d="M80 140 C64 142 54 128 50 116"
+                     />
+                     <path
+                        class="hose-arm"
+                        d="M160 140 C176 142 186 128 190 116"
+                     />
+                     <path d="M98 204 C96 212 90 214 84 214" />
+                     <path d="M142 204 C144 212 150 214 156 214" />
+                     <path d="M112 110 Q120 118 128 110" />
+                     <path d="M116 102 L124 102" stroke-width="6" />
+                  </g>
+                  <ellipse
+                     cx="120"
+                     cy="160"
+                     rx="26"
+                     ry="32"
+                     fill="url(#dots)"
+                     style="mix-blend-mode: multiply"
+                     opacity=".55"
+                  />
+                  <!-- pie-cut eyes -->
+                  <g class="blink" fill="#2a1f3f">
+                     <path
+                        d="M104 74 a7 10 0 1 0 0.1 0 Z M104 74 L106 82 L101 82 Z"
+                        fill-rule="evenodd"
+                     />
+                     <path
+                        d="M136 74 a7 10 0 1 0 0.1 0 Z M136 74 L138 82 L133 82 Z"
+                        fill-rule="evenodd"
+                     />
+                  </g>
+                  <path
+                     d="M115 116 L115 124 L125 124 L125 116"
+                     fill="#fffaf0"
+                     stroke="#5a3ea0"
+                     stroke-width="2"
+                  />
+               </g>
+               <rect
+                  width="240"
+                  height="240"
+                  filter="url(#grain)"
+                  opacity=".5"
+               />
+            </svg>
+            <span class="tag">Avatar concept · Chuck</span>
+         </div>
+         <div class="stage cover-stage">
+            <svg
+               viewBox="0 0 320 200"
+               data-cover="burrow"
+               role="img"
+               aria-label="Visibility engine cover printed as two-ink risograph"
+            ></svg
+            ><span class="tag"
+               >Cover · visibility engine · 8 fps registration</span
+            >
+         </div>
+      </div>
+      <div class="copy">
+         <div>
+            <div class="num">Direction 4</div>
+            <h2 id="burrow-h">Two-Ink Burrow</h2>
+            <p class="avatar-name">
+               Avatar: <b>Chuck</b>, a 1930s rubber-hose groundhog printed in
+               two risograph inks. It pops out of section headings as if they
+               were burrows.
+            </p>
+         </div>
+         <div>
+            <h3>The idea</h3>
+            <p>
+               Old cartoon energy, printed like a small-press zine: purple and
+               gold inks that overprint, misregister slightly, and carry paper
+               grain. Chuck lives in the page. Every section heading is a burrow
+               it surfaces from, and the roaming mascot role becomes popping in
+               and out of holes. Its sleep pose is hibernating.
+            </p>
+         </div>
+         <div>
+            <h3>Why it's you</h3>
+            <p>
+               Your college football study gets a stage: the footer is a 1930s
+               pep rally, and the companions do a stadium wave, which suits the
+               footer's existing "cheer" beat. Purple and gold nod to JMU
+               without using any JMU marks. The groundhog suits Virginia, and
+               it's the most fun of the six.
+            </p>
+         </div>
+         <div>
+            <h3>Art rules</h3>
+            <div class="swatches">
+               <span class="sw"><i style="background: #faf5e8"></i>stock</span
+               ><span class="sw"
+                  ><i style="background: #5a3ea0"></i>ink A purple</span
+               ><span class="sw"
+                  ><i style="background: #f2b33d"></i>ink B gold</span
+               ><span class="sw"
+                  ><i style="background: #3b2a52"></i>A×B overprint</span
+               >
+            </div>
+            <ul style="margin-top: 12px">
+               <li>
+                  Two inks plus paper, nothing else. Their overprint is the only
+                  dark.
+               </li>
+               <li>
+                  Ink B always sits 1.5 px off register, the same way
+                  everywhere.
+               </li>
+               <li>
+                  Rubber hose: limbs are single tubes with no elbows, eyes are
+                  pie-cut, and a figure is never outlined twice.
+               </li>
+               <li>Shading is halftone dots in ink A, never a gradient.</li>
+            </ul>
+         </div>
+         <div>
+            <h3>Type</h3>
+            <p class="specimen">
+               Pop goes the heading<small
+                  >Bowlby One for display, Courier Prime for body notes</small
+               >
+            </p>
+         </div>
+         <div>
+            <h3>Motion</h3>
+            <p>
+               Everything has a continuous rubber-hose bounce on twos, with
+               squash and stretch, follow-through and overlapping action. Ink
+               layers re-register at 8 fps, so even still art breathes. Motion
+               is maximal here, so the Reduced mode must be truly still.
+            </p>
+         </div>
+         <div>
+            <h3>Covers and footer</h3>
+            <p>
+               Each cover is a two-ink print with its mechanism in purple and
+               its signal in gold. The footer is a pep rally in the bleachers,
+               and its cast are fellow rubber-hose critters.
+            </p>
+         </div>
+         <div class="refs">
+            <h3>References</h3>
+            <ul>
+               <li>
+                  <a href="https://en.wikipedia.org/wiki/Rubber_hose_animation"
+                     >Rubber hose animation</a
+                  >: Felix-era jointless limbs, and the Fleischer studio's long
+                  use of the style.
+               </li>
+               <li>
+                  <a
+                     href="https://www.cartoonbrew.com/cartoon-study/the-rubber-hose-classics-that-inspired-the-cuphead-show-213700.html"
+                     >Cartoon Brew on the rubber-hose classics</a
+                  >, for timing and loop vocabulary.
+               </li>
+               <li>
+                  <a href="https://en.wikipedia.org/wiki/Risograph">Risograph</a
+                  >: spot inks, overprint, misregistration as a feature.
+               </li>
+               <li>
+                  Eleventy's possum,
+                  <a href="https://www.11ty.dev/blog/awesome-possum/"
+                     >"Awesome possum"</a
+                  >, as a caution: a dev mascot that is a Virginia-adjacent
+                  marsupial already exists, which is why this one is a
+                  groundhog.
+               </li>
+            </ul>
+         </div>
+         <div class="verdict">
+            <h3>Risks</h3>
+            <p>
+               It sits closest to Cuphead's territory. To stay original it must
+               avoid object-heads, gloves and the Fleischer face. Its loud charm
+               can overpower your project work, so the covers have to stay calm.
+               It is also the least "senior engineer" in tone.
+            </p>
+         </div>
+      </div>
+   </div>
+</section>
+
+<!-- ================= 5 VALLEY ================= -->
+<section class="plate" id="valley" aria-labelledby="valley-h">
+   <div class="wrap">
+      <div class="stages">
+         <div class="stage" style="aspect-ratio: 1/1">
+            <canvas
+               id="cobble"
+               width="240"
+               height="240"
+               role="img"
+               aria-label="Cobble, a pixel-art moss golem with a glowing core, lighting the dark around it"
+            ></canvas
+            ><span class="tag">Avatar concept · Cobble</span>
+         </div>
+         <div class="stage cover-stage">
+            <canvas
+               data-cover="valley"
+               width="320"
+               height="200"
+               role="img"
+               aria-label="Visibility engine cover rendered as dithered pixel art"
+            ></canvas
+            ><span class="tag"
+               >Cover · visibility engine · 80×50 px, dithered</span
+            >
+         </div>
+      </div>
+      <div class="copy">
+         <div>
+            <div class="num">Direction 5</div>
+            <h2 id="valley-h">Pixel Valley</h2>
+            <p class="avatar-name">
+               Avatar: <b>Cobble</b>, a small moss-covered stone golem with a
+               lit core. Its floating hands are loose stones.
+            </p>
+         </div>
+         <div>
+            <h3>The idea</h3>
+            <p>
+               The site is a handheld game world at night: high-craft pixel art
+               at a strict integer scale, lit by real 2D light. Cobble's core is
+               a light source, so as it walks it lights the page around it, and
+               your engine casts the shadows. This is pixel art in the Eastward
+               and Sea of Stars tradition, a world with atmosphere rather than a
+               retro gimmick.
+            </p>
+         </div>
+         <div>
+            <h3>Why it's you</h3>
+            <p>
+               Games with atmosphere, scale and history, plus the Lucid Blocks
+               co-op mod and the lighting engine, in one world. The footer is a
+               Shenandoah valley at night with fireflies and a small town. It's
+               Virginia without a flag.
+            </p>
+         </div>
+         <div>
+            <h3>Art rules</h3>
+            <div class="swatches">
+               <span class="sw"><i style="background: #100f1a"></i>night 0</span
+               ><span class="sw"
+                  ><i style="background: #2b2738"></i>night 1</span
+               ><span class="sw"
+                  ><i style="background: #4e4a5e"></i>stone 2</span
+               ><span class="sw"
+                  ><i style="background: #77728a"></i>stone 3</span
+               ><span class="sw"><i style="background: #4f8a3c"></i>moss</span
+               ><span class="sw"
+                  ><i style="background: #ffd166"></i>core light</span
+               >
+            </div>
+            <ul style="margin-top: 12px">
+               <li>
+                  One locked palette of 16 colours, with hue-shifted ramps:
+                  shadows lean violet and light leans gold.
+               </li>
+               <li>
+                  One pixel grid: 1 art pixel is always 4 CSS px. Never scale by
+                  a fraction.
+               </li>
+               <li>Outlines use the darkest tint of the fill, never black.</li>
+               <li>
+                  Light is an ordered 4×4 dither on top of the palette, never
+                  alpha.
+               </li>
+            </ul>
+         </div>
+         <div>
+            <h3>Type</h3>
+            <p class="specimen">
+               PRESS ANY KEY<small
+                  >Silkscreen for display, with a crisp mono for body text
+                  (pixel fonts only at integer sizes)</small
+               >
+            </p>
+         </div>
+         <div>
+            <h3>Motion</h3>
+            <p>
+               The motion is frame-based on purpose, but rich: 6 to 10 frames
+               per move, with sub-pixel camera drift and palette-cycled glows.
+               The fluidity comes from frame count and anticipation, not
+               tweening. Every pose lives in one sprite sheet with a ground
+               line.
+            </p>
+         </div>
+         <div>
+            <h3>Covers and footer</h3>
+            <p>
+               Each cover is a pixel diorama of its mechanism, with labels in a
+               5 px pixel font. The footer is a parallax valley with 4 depth
+               layers and a firefly swarm that follows the pointer.
+            </p>
+         </div>
+         <div class="refs">
+            <h3>References</h3>
+            <ul>
+               <li>
+                  <a href="https://en.wikipedia.org/wiki/Eastward_(video_game)"
+                     >Eastward</a
+                  >
+                  (Pixpil): pixel art drawn in Aseprite, then lit by a custom
+                  engine.
+               </li>
+               <li>
+                  <a
+                     href="https://en.wikipedia.org/wiki/Sea_of_Stars_(video_game)"
+                     >Sea of Stars</a
+                  >
+                  (Sabotage): dynamic light and shadow over SNES-era sprites.
+               </li>
+               <li>
+                  <a href="https://github.com/PostHog/hedgehog-mode"
+                     >PostHog's Hedgehog Mode</a
+                  >: sprite characters that use the page's own elements as
+                  platforms. The behaviour to borrow for Cobble roaming
+                  headings.
+               </li>
+               <li>
+                  <a href="https://bruno-simon.com">Bruno Simon</a>: the
+                  character's verbs are the personality.
+               </li>
+            </ul>
+         </div>
+         <div class="verdict">
+            <h3>Risks</h3>
+            <p>
+               It's the least forgiving style: any off-grid scale or stray
+               colour shows at once. Small technical labels are hard in pixel
+               art. It can tip into "retro game portfolio" cliché unless the
+               lighting and the craft carry it.
+            </p>
+         </div>
+      </div>
+   </div>
+</section>
+
+<!-- ================= 6 HARPER ================= -->
+<section class="plate" id="harper" aria-labelledby="harper-h">
+   <div class="wrap">
+      <div class="stages">
+         <div class="stage" style="aspect-ratio: 1/1">
+            <svg
+               viewBox="0 0 240 240"
+               role="img"
+               aria-label="A northern cardinal built from circles and wedges on a dogwood branch, in mid-century minimal realism"
+            >
+               <rect width="240" height="240" fill="#dfe4d6" />
+               <circle cx="188" cy="58" r="30" fill="#e8dfa8" />
+               <!-- branch -->
+               <path d="M0 178 L240 160 L240 168 L0 186 Z" fill="#3a2f2a" />
+               <g transform="translate(36 168)">
+                  <g fill="#f7f4ea">
+                     <path d="M0 -14 L5 -4 L0 -2 L-5 -4 Z" />
+                     <path d="M14 0 L4 5 L2 0 L4 -5 Z" />
+                     <path d="M0 14 L-5 4 L0 2 L5 4 Z" />
+                     <path d="M-14 0 L-4 -5 L-2 0 L-4 5 Z" />
+                  </g>
+                  <circle r="3.2" fill="#8fae5c" />
+               </g>
+               <g transform="translate(206 150)">
+                  <g fill="#f7f4ea">
+                     <path d="M0 -12 L4 -3 L0 -2 L-4 -3 Z" />
+                     <path d="M12 0 L3 4 L2 0 L3 -4 Z" />
+                     <path d="M0 12 L-4 3 L0 2 L4 3 Z" />
+                     <path d="M-12 0 L-3 -4 L-2 0 L-3 4 Z" />
+                  </g>
+                  <circle r="2.8" fill="#8fae5c" />
+               </g>
+               <g class="cardinal">
+                  <!-- tail -->
+                  <path d="M74 150 L28 200 L46 204 L92 160 Z" fill="#8f2420" />
+                  <!-- body -->
+                  <circle cx="112" cy="132" r="40" fill="#c8312b" />
+                  <path
+                     d="M84 120 C100 104 132 118 138 150 C120 162 92 158 80 144 Z"
+                     fill="#8f2420"
+                  />
+                  <path
+                     d="M108 172 L104 176 M120 172 L118 177"
+                     stroke="#3a2f2a"
+                     stroke-width="3"
+                  />
+                  <g class="cardinal-head">
+                     <circle cx="138" cy="94" r="24" fill="#c8312b" />
+                     <path d="M128 74 L118 44 L146 72 Z" fill="#c8312b" />
+                     <path
+                        d="M138 86 L170 92 L160 110 L132 108 Z"
+                        fill="#1f2a26"
+                     />
+                     <path d="M156 92 L176 100 L156 106 Z" fill="#e8743b" />
+                     <g class="blink">
+                        <circle cx="146" cy="95" r="2.6" fill="#f7f4ea" />
+                     </g>
+                  </g>
+               </g>
+            </svg>
+            <span class="tag">Avatar concept · the cardinal</span>
+         </div>
+         <div class="stage cover-stage">
+            <svg
+               viewBox="0 0 320 200"
+               data-cover="harper"
+               role="img"
+               aria-label="Visibility engine cover in flat geometric shapes with held poses"
+            ></svg
+            ><span class="tag">Cover · visibility engine · held poses</span>
+         </div>
+      </div>
+      <div class="copy">
+         <div>
+            <div class="num">Direction 6</div>
+            <h2 id="harper-h">Minimal Realism</h2>
+            <p class="avatar-name">
+               Avatar: <b>Red</b> (a working name), a northern cardinal built
+               from circles and wedges, perched on a dogwood branch.
+            </p>
+         </div>
+         <div>
+            <h3>The idea</h3>
+            <p>
+               Mid-century print design: flat colour, exact geometry, no
+               outlines, and motion in the limited-animation tradition of 1950s
+               studios. The skill is in reduction. Every drawing has a shape
+               budget, and the wit comes from how little is needed. It's calm,
+               warm and confident, and it lets your project work lead.
+            </p>
+         </div>
+         <div>
+            <h3>Why it's you</h3>
+            <p>
+               Virginia's state bird on Virginia's state flower. The style's
+               rule, to stay faithful to the subject using the fewest shapes,
+               mirrors your copy rules: real numbers, honest limits, nothing
+               ornamental. The footer cast are Blue Ridge animals: fox, owl,
+               deer and groundhog.
+            </p>
+         </div>
+         <div>
+            <h3>Art rules</h3>
+            <div class="swatches">
+               <span class="sw"><i style="background: #dfe4d6"></i>ground</span
+               ><span class="sw"
+                  ><i style="background: #c8312b"></i>cardinal</span
+               ><span class="sw"><i style="background: #8f2420"></i>shade</span
+               ><span class="sw"><i style="background: #1f2a26"></i>mask</span
+               ><span class="sw"><i style="background: #e8743b"></i>beak</span
+               ><span class="sw"
+                  ><i style="background: #f7f4ea"></i>dogwood</span
+               >
+            </div>
+            <ul style="margin-top: 12px">
+               <li>
+                  Only circles, wedges and rectangles, and no more than 14
+                  primitives per figure.
+               </li>
+               <li>
+                  No strokes anywhere. Forms separate by colour and overlap
+                  alone.
+               </li>
+               <li>One shade per hue for depth, never a gradient.</li>
+               <li>
+                  6 colours per scene at most, and the ground always carries one
+                  of them.
+               </li>
+            </ul>
+         </div>
+         <div>
+            <h3>Type</h3>
+            <p class="specimen">
+               Count the wings<small
+                  >Jost, a geometric sans in the Futura line, with a mono for
+                  figures</small
+               >
+            </p>
+         </div>
+         <div>
+            <h3>Motion</h3>
+            <p>
+               Limited animation: held poses, crisp moves between them, rigid
+               parts that rotate about their centres, and one springy hop per
+               idle cycle. It's the calmest of the six. Its fluidity is in the
+               timing, not the amount of movement.
+            </p>
+         </div>
+         <div>
+            <h3>Covers and footer</h3>
+            <p>
+               Each cover is a poster of its mechanism in flat shapes. Motion is
+               a few held states, each with a decisive change. The footer is a
+               layered Blue Ridge woodland at dusk, and its cast of Virginia
+               animals do the wave from branch to branch.
+            </p>
+         </div>
+         <div class="refs">
+            <h3>References</h3>
+            <ul>
+               <li>
+                  Charley Harper's minimal realism:
+                  <a
+                     href="https://www.audubon.org/magazine/january-february-2008/counting-wings"
+                     >"Counting the Wings", Audubon</a
+                  >, and
+                  <a
+                     href="https://www.thehenryford.org/collections/explore/articles/charley-harper-ford-motor-company-and-minimal-realism"
+                     >The Henry Ford on his Ford Times birds</a
+                  >.
+               </li>
+               <li>
+                  <a
+                     href="https://en.wikipedia.org/wiki/United_Productions_of_America"
+                     >UPA</a
+                  >: limited animation as an aesthetic, not a budget cut.
+               </li>
+               <li>
+                  Duolingo's shape rules (geometric eyes, about 15 shapes,
+                  explicit don'ts), now under
+                  <a
+                     href="https://blog.duolingo.com/shape-language-duolingos-art-style/"
+                     >"Shape language: Duolingo's art style"</a
+                  >.
+               </li>
+            </ul>
+         </div>
+         <div class="verdict">
+            <h3>Risks</h3>
+            <p>
+               Harper's look is beloved and widely imitated, so the cast must be
+               drawn fresh, not traced from his prints. Calm can read as quiet,
+               so this direction rises or falls on its timing and on the footer
+               scene. It also has the least of your engineering in it.
+            </p>
+         </div>
+      </div>
+   </div>
+</section>
+
+<!-- ================= COMPARE ================= -->
+<section class="compare" id="compare" aria-labelledby="compare-h">
+   <div class="wrap">
+      <h2 id="compare-h">Side by side</h2>
+      <p>
+         The dots are my estimates: ●●●●● is strongest. For "Upkeep", more dots
+         means easier to keep consistent as covers and poses are added.
+      </p>
+      <div class="tablewrap">
+         <table>
+            <thead>
+               <tr>
+                  <th>Direction</th>
+                  <th>Avatar</th>
+                  <th>Personal</th>
+                  <th>Fluid</th>
+                  <th>Cover fit</th>
+                  <th>Upkeep</th>
+                  <th>Distinct</th>
+                  <th>Biggest risk</th>
+               </tr>
+            </thead>
+            <tbody>
+               <tr>
+                  <td>1 · Keys &amp; Inbetweens</td>
+                  <td>Naka, a pencil spirit</td>
+                  <td class="dots">●●●●○</td>
+                  <td class="dots">●●●●●</td>
+                  <td class="dots">●●●●○</td>
+                  <td class="dots">●●○○○</td>
+                  <td class="dots">●●●●○</td>
+                  <td>
+                     Hand-drawn consistency, and sliding into "anime-flavoured"
+                  </td>
+               </tr>
+               <tr>
+                  <td>2 · Shadow Theatre</td>
+                  <td>Hinge, a pinned hare</td>
+                  <td class="dots">●●●●●</td>
+                  <td class="dots">●●●●○</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●●●○</td>
+                  <td class="dots">●●●●●</td>
+                  <td>
+                     Performance budget for live shadows, and dark-ground
+                     contrast
+                  </td>
+               </tr>
+               <tr>
+                  <td>3 · Fig. 1</td>
+                  <td>Tick, a clockwork crab</td>
+                  <td class="dots">●●●●○</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●●●●</td>
+                  <td class="dots">●●●●●</td>
+                  <td class="dots">●●●○○</td>
+                  <td>Too close to Sagar's look, and can read cold</td>
+               </tr>
+               <tr>
+                  <td>4 · Two-Ink Burrow</td>
+                  <td>Chuck, a groundhog</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●●●●</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●●●○</td>
+                  <td>Cuphead territory, and a tone that undercuts the work</td>
+               </tr>
+               <tr>
+                  <td>5 · Pixel Valley</td>
+                  <td>Cobble, a moss golem</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●○○○</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●●○○</td>
+                  <td>Retro cliché, and labels at pixel scale</td>
+               </tr>
+               <tr>
+                  <td>6 · Minimal Realism</td>
+                  <td>Red, a cardinal</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●●○○</td>
+                  <td class="dots">●●●●○</td>
+                  <td class="dots">●●●●●</td>
+                  <td class="dots">●●●○○</td>
+                  <td>Harper imitation, and quiet can read as plain</td>
+               </tr>
+            </tbody>
+         </table>
+      </div>
+      <div class="pick">
+         <div>
+            <h3>My pick: Shadow Theatre</h3>
+            <p>
+               It's the only direction where the avatar and the art style come
+               out of your own work: the site is lit by your visibility engine,
+               and the shadows prove it. It's fluid by construction, because
+               jointed limbs rotate on pins. Its rules are short enough to
+               enforce: one black, one light, cut-outs only. It's also furthest
+               from Sagar's look while still using his structure.
+            </p>
+         </div>
+         <div>
+            <h3>Runner-up: Keys &amp; Inbetweens</h3>
+            <p>
+               It makes "fluid animation" the subject itself, which answers your
+               main complaint head-on. The art system costs more, so pair it
+               with a strict stroke token and a procedural boil.
+            </p>
+         </div>
+         <div>
+            <h3>Worth stealing either way</h3>
+            <p>
+               Fig. 1's cutaway-on-inspect works as an interaction in any
+               direction. The Burrow's heading-as-burrow suits the roaming
+               mascot role. Cobble's lit core can join Shadow Theatre as a
+               second light source.
+            </p>
+         </div>
+      </div>
+   </div>
+</section>
+
+<section class="wrap studied" aria-labelledby="studied-h">
+   <h2 id="studied-h">Avatar sites studied, and what they teach</h2>
+   <ul>
+      <li>
+         <b
+            ><a href="https://www.mr-pandas-psychologically-safe-portfolio.com/"
+               >Mr. Panda's portfolio</a
+            ></b
+         >
+         (Awwwards SOTD, Mar 2026): one material, notebook paper, rendered
+         everywhere, including the character. A single material keeps a world
+         consistent.
+      </li>
+      <li>
+         <b
+            ><a
+               href="https://rive.app/blog/duolingo-s-ai-powered-video-call-brings-lily-to-life"
+               >Duolingo's Lily in Rive</a
+            ></b
+         >: head and body are separate artboards, and 8×8 animations combine
+         into 64+ idles in a file under 1 MB. Expressions are deliberately
+         restrained to protect the personality. A loop with one blink reads as a
+         gimmick, while layered idles read as alive.
+      </li>
+      <li>
+         <b
+            ><a href="https://github.com/PostHog/hedgehog-mode"
+               >PostHog's Hedgehog Mode</a
+            ></b
+         >: the character uses page elements as platforms. A mascot that
+         interacts with the page beats one pasted on top.
+      </li>
+      <li>
+         <b><a href="https://bruno-simon.com">Bruno Simon</a></b
+         >: the car is the navigation. Give the avatar verbs, not just idles.
+      </li>
+      <li>
+         <b><a href="https://www.spookerdesign.com">Spooker Design</a></b
+         >: a single eye reacts to content, not only to the cursor. An avatar
+         that pays attention to what you're reading feels intelligent.
+      </li>
+      <li>
+         <b>Rive mechanics</b>:
+         <a href="https://rive.app/docs/editor/state-machine/listeners"
+            >pointer listeners</a
+         >
+         and
+         <a href="https://rive.app/docs/runtimes/web/data-binding"
+            >data binding</a
+         >
+         (data binding replaces inputs in new work). Blink runs as its own
+         layer, gaze is a smoothed 2D blend, and poses are states. Check layer
+         order whenever a pose is added.
+      </li>
+   </ul>
+</section>
+
+<footer class="end">
+   <div class="wrap">
+      These are concept sketches drawn in code to show each direction's rules
+      and motion. They aren't final art. Next: you add the references you love,
+      we narrow to one or two directions, and then the first step is a style
+      guide and a Rive rig for the chosen avatar, before any page work.
+   </div>
+</footer>
+
+<script>
+   (() => {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce)
+         document
+            .querySelectorAll("svg")
+            .forEach((s) => s.pauseAnimations && s.pauseAnimations());
+
+      // ---- shared mechanism: the visibility polygon (same idea as the C++ engine) ----
+      const W = [
+         [50, 45, 115, 45],
+         [115, 45, 115, 85],
+         [205, 35, 255, 70],
+         [175, 135, 255, 135],
+         [255, 135, 255, 170],
+         [65, 125, 105, 160],
+         [140, 95, 175, 95],
+         [285, 40, 285, 95],
+      ];
+      const B = [
+         [0, 0, 320, 0],
+         [320, 0, 320, 200],
+         [320, 200, 0, 200],
+         [0, 200, 0, 0],
+      ];
+      const SEGS = W.concat(B);
+      function visibility(L) {
+         const angles = [];
+         for (const s of SEGS)
+            for (const p of [
+               [s[0], s[1]],
+               [s[2], s[3]],
+            ]) {
+               const a = Math.atan2(p[1] - L[1], p[0] - L[0]);
+               angles.push(a - 1e-4, a, a + 1e-4);
+            }
+         const hits = [];
+         for (const a of angles) {
+            const dx = Math.cos(a),
+               dy = Math.sin(a);
+            let best = Infinity;
+            for (const s of SEGS) {
+               const ex = s[2] - s[0],
+                  ey = s[3] - s[1],
+                  den = dx * ey - dy * ex;
+               if (Math.abs(den) < 1e-9) continue;
+               const wx = s[0] - L[0],
+                  wy = s[1] - L[1];
+               const t = (wx * ey - wy * ex) / den,
+                  u = (wx * dy - wy * dx) / den;
+               if (t > 0 && u >= 0 && u <= 1 && t < best) best = t;
+            }
+            if (best < Infinity)
+               hits.push([a, L[0] + dx * best, L[1] + dy * best]);
+         }
+         hits.sort((p, q) => p[0] - q[0]);
+         return hits.map((h) => [h[1], h[2]]);
+      }
+      const path = (t) => [
+         160 + 112 * Math.sin(t * 0.45),
+         104 + 66 * Math.sin(t * 0.73 + 1),
+      ];
+      const pts = (poly) =>
+         poly.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+      const NS = "http://www.w3.org/2000/svg";
+      const el = (tag, attrs, parent) => {
+         const e = document.createElementNS(NS, tag);
+         for (const k in attrs) e.setAttribute(k, attrs[k]);
+         if (parent) parent.appendChild(e);
+         return e;
+      };
+      const wallPath = () =>
+         W.map((w) => `M${w[0]} ${w[1]}L${w[2]} ${w[3]}`).join("");
+      const label = (g, x, y, txt, fill, family, size, extra) => {
+         const t = el(
+            "text",
+            Object.assign(
+               {
+                  x,
+                  y,
+                  fill,
+                  "font-family": family || "JetBrains Mono, monospace",
+                  "font-size": size || 8,
+                  "letter-spacing": ".06em",
+               },
+               extra || {},
+            ),
+            g,
+         );
+         t.textContent = txt;
+         return t;
+      };
+
+      const covers = [];
+      function cover(name, setup) {
+         const node = document.querySelector(`[data-cover="${name}"]`);
+         if (node)
+            covers.push(Object.assign({ node, visible: true }, setup(node)));
+      }
+
+      // 1 keys: graphite sheet, hatched dark, red pencil boundary, on twos
+      cover("keys", (svg) => {
+         const d = el("defs", {}, svg);
+         const pat = el(
+            "pattern",
+            {
+               id: "k-hatch",
+               width: 5,
+               height: 5,
+               patternUnits: "userSpaceOnUse",
+               patternTransform: "rotate(30)",
+            },
+            d,
+         );
+         el(
+            "line",
+            {
+               x1: 0,
+               y1: 0,
+               x2: 0,
+               y2: 5,
+               stroke: "#34322e",
+               "stroke-width": 0.8,
+               opacity: 0.55,
+            },
+            pat,
+         );
+         el("rect", { width: 320, height: 200, fill: "#f5f1e6" }, svg);
+         el("rect", { width: 320, height: 200, fill: "url(#k-hatch)" }, svg);
+         const lit = el(
+            "polygon",
+            {
+               fill: "#f8f4ea",
+               stroke: "#c2413a",
+               "stroke-width": 1.2,
+               "stroke-linejoin": "round",
+            },
+            svg,
+         );
+         el(
+            "path",
+            {
+               d: wallPath(),
+               stroke: "#34322e",
+               "stroke-width": 2.4,
+               "stroke-linecap": "round",
+               fill: "none",
+            },
+            svg,
+         );
+         const lamp = el(
+            "circle",
+            { r: 4, fill: "none", stroke: "#3f6fc4", "stroke-width": 1.4 },
+            svg,
+         );
+         const g = el("g", {}, svg);
+         el(
+            "rect",
+            {
+               x: 8,
+               y: 8,
+               width: 54,
+               height: 14,
+               fill: "#f8f4ea",
+               stroke: "#c2413a",
+               "stroke-width": 1,
+            },
+            g,
+         );
+         label(g, 13, 18, "CUT 03", "#c2413a");
+         const fr = label(g, 270, 18, "(01)", "#7a7366");
+         const lt = label(g, 0, 0, "LIGHT", "#3f6fc4");
+         el(
+            "rect",
+            { x: 0, y: 186, width: 320, height: 14, fill: "#f8f4ea" },
+            svg,
+         );
+         for (let i = 0; i < 24; i++)
+            el(
+               "line",
+               {
+                  x1: 8 + i * 13,
+                  y1: 188,
+                  x2: 8 + i * 13,
+                  y2: i % 2 ? 192 : 196,
+                  stroke: "#7a7366",
+                  "stroke-width": 0.8,
+               },
+               svg,
+            );
+         return {
+            step: 1 / 12,
+            draw(t) {
+               const L = path(t);
+               lit.setAttribute("points", pts(visibility(L)));
+               lamp.setAttribute("cx", L[0]);
+               lamp.setAttribute("cy", L[1]);
+               lt.setAttribute("x", L[0] + 7);
+               lt.setAttribute("y", L[1] - 6);
+               fr.textContent =
+                  "(" +
+                  String((Math.floor(t * 12) % 48) + 1).padStart(2, "0") +
+                  ")";
+            },
+         };
+      });
+
+      // 2 shadow: warm radial lamp on black, silhouette walls
+      cover("shadow", (svg) => {
+         const d = el("defs", {}, svg);
+         const rg = el(
+            "radialGradient",
+            { id: "s-lamp", gradientUnits: "userSpaceOnUse", r: 190 },
+            d,
+         );
+         el("stop", { offset: 0, "stop-color": "#f8cf8a" }, rg);
+         el("stop", { offset: 0.35, "stop-color": "#c47a34" }, rg);
+         el("stop", { offset: 1, "stop-color": "#2a1a10" }, rg);
+         el("rect", { width: 320, height: 200, fill: "#0d0907" }, svg);
+         const lit = el("polygon", { fill: "url(#s-lamp)" }, svg);
+         el(
+            "path",
+            {
+               d: wallPath(),
+               stroke: "#0d0907",
+               "stroke-width": 7,
+               "stroke-linecap": "round",
+               fill: "none",
+            },
+            svg,
+         );
+         const lamp = el("circle", { r: 3.5, fill: "#fff1d0" }, svg);
+         const lt = label(svg, 0, 0, "LAMP", "#f0dfc4");
+         label(svg, 10, 190, "VISIBLE AREA · RECOMPUTED PER FRAME", "#a88f72");
+         return {
+            step: 0,
+            draw(t) {
+               const L = path(t);
+               lit.setAttribute("points", pts(visibility(L)));
+               rg.setAttribute("cx", L[0]);
+               rg.setAttribute("cy", L[1]);
+               lamp.setAttribute("cx", L[0]);
+               lamp.setAttribute("cy", L[1]);
+               lt.setAttribute("x", L[0] + 7);
+               lt.setAttribute("y", L[1] - 6);
+            },
+         };
+      });
+
+      // 3 fig: patent sheet, hatched shadow, callouts that follow
+      cover("fig", (svg) => {
+         const d = el("defs", {}, svg);
+         const pat = el(
+            "pattern",
+            {
+               id: "f-hatch",
+               width: 4,
+               height: 4,
+               patternUnits: "userSpaceOnUse",
+               patternTransform: "rotate(45)",
+            },
+            d,
+         );
+         el(
+            "line",
+            {
+               x1: 0,
+               y1: 0,
+               x2: 0,
+               y2: 4,
+               stroke: "#161616",
+               "stroke-width": 0.6,
+            },
+            pat,
+         );
+         el("rect", { width: 320, height: 200, fill: "#fdfcf7" }, svg);
+         el(
+            "rect",
+            { width: 320, height: 200, fill: "url(#f-hatch)", opacity: 0.5 },
+            svg,
+         );
+         const lit = el(
+            "polygon",
+            { fill: "#fdfcf7", stroke: "#161616", "stroke-width": 0.6 },
+            svg,
+         );
+         el(
+            "path",
+            {
+               d: wallPath(),
+               stroke: "#161616",
+               "stroke-width": 3.2,
+               "stroke-linecap": "square",
+               fill: "none",
+            },
+            svg,
+         );
+         el(
+            "path",
+            {
+               d: wallPath(),
+               stroke: "#fdfcf7",
+               "stroke-width": 1.2,
+               "stroke-linecap": "square",
+               fill: "none",
+            },
+            svg,
+         );
+         const lamp = el(
+            "circle",
+            { r: 3.2, fill: "#fdfcf7", stroke: "#1f4fa3", "stroke-width": 1.3 },
+            svg,
+         );
+         const lead = el(
+            "path",
+            { stroke: "#161616", "stroke-width": 0.5, fill: "none" },
+            svg,
+         );
+         const n = el(
+            "text",
+            {
+               "font-family": "Libre Caslon Text, Georgia, serif",
+               "font-style": "italic",
+               "font-size": 10,
+               fill: "#161616",
+            },
+            svg,
+         );
+         n.textContent = "12";
+         el(
+            "path",
+            { d: "M115 65 L132 52", stroke: "#161616", "stroke-width": 0.5 },
+            svg,
+         );
+         const n2 = el(
+            "text",
+            {
+               x: 134,
+               y: 52,
+               "font-family": "Libre Caslon Text, Georgia, serif",
+               "font-style": "italic",
+               "font-size": 10,
+               fill: "#161616",
+            },
+            svg,
+         );
+         n2.textContent = "14";
+         el(
+            "rect",
+            { x: 228, y: 178, width: 84, height: 16, fill: "#fdfcf7" },
+            svg,
+         );
+         const f = el(
+            "text",
+            {
+               x: 270,
+               y: 190,
+               "text-anchor": "middle",
+               "font-family": "Libre Caslon Text, Georgia, serif",
+               "font-size": 10,
+               "letter-spacing": 2,
+               fill: "#161616",
+            },
+            svg,
+         );
+         f.textContent = "FIG. 3";
+         return {
+            step: 0,
+            draw(t) {
+               const L = path(t);
+               lit.setAttribute("points", pts(visibility(L)));
+               lamp.setAttribute("cx", L[0]);
+               lamp.setAttribute("cy", L[1]);
+               const ox = L[0] > 250 ? -30 : 26,
+                  oy = L[1] < 40 ? 22 : -18;
+               lead.setAttribute(
+                  "d",
+                  `M${L[0] + Math.sign(ox) * 4} ${L[1]} L${L[0] + ox} ${L[1] + oy}`,
+               );
+               n.setAttribute("x", L[0] + ox + (ox > 0 ? 2 : -12));
+               n.setAttribute("y", L[1] + oy + 3);
+            },
+         };
+      });
+
+      // 4 burrow: two inks, multiply, re-registering at 8 fps
+      cover("burrow", (svg) => {
+         const d = el("defs", {}, svg);
+         const pat = el(
+            "pattern",
+            {
+               id: "b-dots",
+               width: 5,
+               height: 5,
+               patternUnits: "userSpaceOnUse",
+            },
+            d,
+         );
+         el("circle", { cx: 2.5, cy: 2.5, r: 1.4, fill: "#5a3ea0" }, pat);
+         const m = el("mask", { id: "b-mask" }, d);
+         el("rect", { width: 320, height: 200, fill: "#fff" }, m);
+         const mp = el("polygon", { fill: "#000" }, m);
+         el("rect", { width: 320, height: 200, fill: "#faf5e8" }, svg);
+         const gold = el("g", { style: "mix-blend-mode:multiply" }, svg);
+         const lit = el("polygon", { fill: "#f2b33d" }, gold);
+         const lamp = el("circle", { r: 5, fill: "#f2b33d" }, gold);
+         const purple = el("g", { style: "mix-blend-mode:multiply" }, svg);
+         el(
+            "rect",
+            {
+               width: 320,
+               height: 200,
+               fill: "url(#b-dots)",
+               mask: "url(#b-mask)",
+               opacity: 0.7,
+            },
+            purple,
+         );
+         el(
+            "path",
+            {
+               d: wallPath(),
+               stroke: "#5a3ea0",
+               "stroke-width": 5,
+               "stroke-linecap": "round",
+               fill: "none",
+            },
+            purple,
+         );
+         const lt = label(
+            purple,
+            0,
+            0,
+            "LIGHT",
+            "#5a3ea0",
+            "Courier Prime, monospace",
+            9,
+            { "font-weight": 700 },
+         );
+         return {
+            step: 1 / 8,
+            draw(t) {
+               const L = path(t);
+               const poly = pts(visibility(L));
+               lit.setAttribute("points", poly);
+               mp.setAttribute("points", poly);
+               lamp.setAttribute("cx", L[0]);
+               lamp.setAttribute("cy", L[1]);
+               lt.setAttribute("x", L[0] + 8);
+               lt.setAttribute("y", L[1] - 7);
+               const j = () => (Math.random() * 2 - 1).toFixed(2);
+               gold.setAttribute(
+                  "transform",
+                  `translate(${1.5 + +j() * 0.6} ${-1 + +j() * 0.6})`,
+               );
+               purple.setAttribute(
+                  "transform",
+                  `translate(${j() * 0.4} ${j() * 0.4})`,
+               );
+            },
+         };
+      });
+
+      // 6 harper: flat shapes, held poses with decisive moves
+      cover("harper", (svg) => {
+         el("rect", { width: 320, height: 200, fill: "#dfe4d6" }, svg);
+         const lit = el("polygon", { fill: "#f1e6b2" }, svg);
+         for (const w of W) {
+            const len = Math.hypot(w[2] - w[0], w[3] - w[1]);
+            const a = (Math.atan2(w[3] - w[1], w[2] - w[0]) * 180) / Math.PI;
+            el(
+               "rect",
+               {
+                  x: 0,
+                  y: -4,
+                  width: len,
+                  height: 8,
+                  rx: 4,
+                  fill: "#2f3d38",
+                  transform: `translate(${w[0]} ${w[1]}) rotate(${a})`,
+               },
+               svg,
+            );
+         }
+         const sun = el("circle", { r: 9, fill: "#c8312b" }, svg);
+         label(
+            svg,
+            12,
+            188,
+            "VISIBILITY ENGINE",
+            "#4f5e57",
+            "Jost, sans-serif",
+            9,
+            { "font-weight": 600, "letter-spacing": ".12em" },
+         );
+         const keys = [
+            [70, 100],
+            [190, 70],
+            [230, 160],
+            [120, 175],
+            [300, 120],
+         ];
+         const ease = (x) =>
+            x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+         return {
+            step: 0,
+            draw(t) {
+               const seg = 2.4,
+                  i = Math.floor(t / seg) % keys.length,
+                  f = (t % seg) / seg;
+               const a = keys[i],
+                  b = keys[(i + 1) % keys.length];
+               const k = f < 0.62 ? 0 : ease((f - 0.62) / 0.38);
+               const L = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+               lit.setAttribute("points", pts(visibility(L)));
+               sun.setAttribute("cx", L[0]);
+               sun.setAttribute("cy", L[1]);
+            },
+         };
+      });
+
+      // 5 valley: 80×50 pixel buffer, ordered dither, scaled ×4
+      cover("valley", (cv) => {
+         const ctx = cv.getContext("2d");
+         ctx.imageSmoothingEnabled = false;
+         const off = document.createElement("canvas");
+         off.width = 80;
+         off.height = 50;
+         const o = off.getContext("2d");
+         const img = o.createImageData(80, 50);
+         const ramp = [
+            [16, 15, 26],
+            [43, 39, 56],
+            [78, 74, 94],
+            [167, 120, 70],
+            [255, 209, 102],
+            [255, 244, 194],
+         ];
+         const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+         const inside = (x, y, poly) => {
+            let c = false;
+            for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+               const a = poly[i],
+                  b = poly[j];
+               if (
+                  a[1] > y !== b[1] > y &&
+                  x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]
+               )
+                  c = !c;
+            }
+            return c;
+         };
+         const wallPx = new Set();
+         for (const w of W) {
+            const n = Math.ceil(Math.hypot(w[2] - w[0], w[3] - w[1]) / 2);
+            for (let i = 0; i <= n; i++) {
+               const x = Math.floor((w[0] + ((w[2] - w[0]) * i) / n) / 4),
+                  y = Math.floor((w[1] + ((w[3] - w[1]) * i) / n) / 4);
+               wallPx.add(y * 80 + x);
+            }
+         }
+         return {
+            step: 1 / 15,
+            draw(t) {
+               const L0 = path(t),
+                  L = [
+                     Math.round(L0[0] / 4) * 4 + 2,
+                     Math.round(L0[1] / 4) * 4 + 2,
+                  ],
+                  poly = visibility(L);
+               for (let y = 0; y < 50; y++)
+                  for (let x = 0; x < 80; x++) {
+                     const cx = x * 4 + 2,
+                        cy = y * 4 + 2,
+                        i = (y * 80 + x) * 4;
+                     let c;
+                     if (wallPx.has(y * 80 + x)) c = [119, 114, 138];
+                     else if (inside(cx, cy, poly)) {
+                        const v =
+                           Math.max(
+                              0,
+                              1 - Math.hypot(cx - L[0], cy - L[1]) / 150,
+                           ) *
+                              4.4 +
+                           1;
+                        const th = bayer[(y % 4) * 4 + (x % 4)] / 16;
+                        c = ramp[Math.min(5, Math.floor(v + th - 0.5))];
+                     } else c = ramp[bayer[(y % 4) * 4 + (x % 4)] < 2 ? 1 : 0];
+                     img.data[i] = c[0];
+                     img.data[i + 1] = c[1];
+                     img.data[i + 2] = c[2];
+                     img.data[i + 3] = 255;
+                  }
+               const lx = (L[0] - 2) / 4,
+                  ly = (L[1] - 2) / 4;
+               for (const [dx, dy] of [
+                  [0, 0],
+                  [1, 0],
+                  [0, 1],
+                  [1, 1],
+               ]) {
+                  const i = ((ly + dy) * 80 + lx + dx) * 4;
+                  if (i >= 0 && i < img.data.length) {
+                     img.data[i] = 255;
+                     img.data[i + 1] = 255;
+                     img.data[i + 2] = 255;
+                  }
+               }
+               o.putImageData(img, 0, 0);
+               ctx.imageSmoothingEnabled = false;
+               ctx.drawImage(off, 0, 0, 320, 200);
+            },
+         };
+      });
+
+      // ---- Cobble: 20×20 sprite, ×8, breathing, blink, core glow, firefly ----
+      const cob = document.getElementById("cobble");
+      const S = [
+         "........mnnm........",
+         "......mnnnnnnm......",
+         ".....aaaaaaaaaa.....",
+         "....abcccccccdda....",
+         "...abccccccccddda...",
+         "...abceebbbceedda...",
+         "...abceebbbceedda...",
+         "...abcccccccccdda...",
+         "....abbccccccdda....",
+         ".aa..aaaaaaaaaa..aa.",
+         "abca.abcchhcdda.acda",
+         "abcaabcghhhgcddaacda",
+         ".aa.abcgghggcdda.aa.",
+         "....abccgggccdda....",
+         "....abbccccccdda....",
+         "....abbbcccccdda....",
+         ".....abba..abba.....",
+         ".....abba..abba.....",
+         "....abbba..abbba....",
+         "....aaaa....aaaa....",
+      ];
+      const PAL = {
+         a: "#2b2738",
+         b: "#4e4a5e",
+         c: "#77728a",
+         d: "#a7a2b8",
+         m: "#4f8a3c",
+         n: "#7fc35a",
+         e: "#f7e8a8",
+         g: "#ffd166",
+         h: "#fff4c2",
+      };
+      const cctx = cob.getContext("2d");
+      function drawCobble(t) {
+         const P = 8,
+            ox = 40,
+            oy = 44;
+         cctx.fillStyle = "#100f1a";
+         cctx.fillRect(0, 0, 240, 240);
+         const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+         for (let y = 0; y < 30; y++)
+            for (let x = 0; x < 30; x++) {
+               const dx = x - 15,
+                  dy = y - 17,
+                  r = Math.hypot(dx, dy) / (9 + pulse * 2);
+               const th =
+                  [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][
+                     (y % 4) * 4 + (x % 4)
+                  ] / 16;
+               if (1 - r > th) {
+                  cctx.fillStyle = 1 - r > 0.55 ? "#3b3048" : "#231f33";
+                  cctx.fillRect(x * 8, y * 8, 8, 8);
+               }
+            }
+         cctx.fillStyle = "#231f33";
+         cctx.fillRect(0, 208, 240, 32);
+         cctx.fillStyle = "#2b2738";
+         for (let x = 0; x < 240; x += 16) cctx.fillRect(x, 208, 8, 8);
+         const breathe = Math.floor(t * 2) % 2,
+            blink = t % 4.2 > 4.05;
+         for (let y = 0; y < 20; y++)
+            for (let x = 0; x < 20; x++) {
+               let ch = S[y][x];
+               if (ch === ".") continue;
+               if (blink && ch === "e") ch = "c";
+               if ((ch === "g" || ch === "h") && pulse > 0.7) ch = "h";
+               const armRow = y >= 9 && y <= 12 && (x < 4 || x > 15);
+               const yy = y - (y < 9 ? breathe : 0) - (armRow ? breathe : 0);
+               cctx.fillStyle = PAL[ch];
+               cctx.fillRect(ox + x * P, oy + yy * P, P, P);
+            }
+         const fx = 120 + Math.cos(t * 0.9) * 84,
+            fy = 96 + Math.sin(t * 1.7) * 52;
+         const px = Math.round(fx / 4) * 4,
+            py = Math.round(fy / 4) * 4;
+         cctx.fillStyle = "rgba(255,209,102,.25)";
+         cctx.fillRect(px - 4, py - 4, 12, 12);
+         cctx.fillStyle = "#fff4c2";
+         cctx.fillRect(px, py, 4, 4);
+      }
+
+      // ---- loop: only visible things animate; reduced motion draws one frame ----
+      const io =
+         "IntersectionObserver" in window
+            ? new IntersectionObserver(
+                 (es) =>
+                    es.forEach((e) => {
+                       const c = covers.find((c) => c.node === e.target);
+                       if (c) c.visible = e.isIntersecting;
+                       if (e.target === cob) cob.visible = e.isIntersecting;
+                    }),
+                 { rootMargin: "200px" },
+              )
+            : null;
+      covers.forEach((c) => {
+         c.last = -1;
+         io && io.observe(c.node);
+      });
+      cob.visible = true;
+      io && io.observe(cob);
+      const t0 = performance.now();
+      function frame(now) {
+         const t = (now - t0) / 1000 + 3;
+         for (const c of covers) {
+            if (!c.visible) continue;
+            const q = c.step ? Math.floor(t / c.step) * c.step : t;
+            if (q !== c.last) {
+               c.draw(q);
+               c.last = q;
+            }
+         }
+         if (cob.visible) drawCobble(Math.floor(t * 8) / 8);
+         if (!reduce) requestAnimationFrame(frame);
+      }
+      if (reduce) {
+         covers.forEach((c) => c.draw(3));
+         drawCobble(3);
+      } else requestAnimationFrame(frame);
+   })();
+</script>

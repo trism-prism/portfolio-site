@@ -1,0 +1,72 @@
+{
+  "breathe": {
+    "frames": 8,
+    "off_palette_pixels": 0,
+    "static_pixels_changed": 0,
+    "feet_changed": 0,
+    "belt_locked_changed": 0,
+    "tail_pixel_delta": [
+      0,
+      0,
+      0,
+      0,
+      -3,
+      -3,
+      -3,
+      -3
+    ],
+    "pass": true
+  },
+  "scarf": {
+    "frames": 8,
+    "off_palette_pixels": 0,
+    "static_pixels_changed": 0,
+    "feet_changed": 0,
+    "belt_locked_changed": 0,
+    "tail_pixel_delta": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pass": true
+  },
+  "idle": {
+    "frames": 24,
+    "off_palette_pixels": 0,
+    "static_pixels_changed": 0,
+    "feet_changed": 0,
+    "belt_locked_changed": 0,
+    "tail_pixel_delta": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3,
+      -3
+    ],
+    "pass": true
+  }
+}

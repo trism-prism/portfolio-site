@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-skills-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-skills-key.png"
+ },
+ "action": "standing, raises the open palm a little higher and lifts the head to the viewer; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

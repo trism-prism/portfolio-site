@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-hone3-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the character stops sharpening and lifts the head to look up at the viewer; the left hand with the rose-pink crystal whetstone and the right hand on the hilt stay where they are; the sword does not move. Keep the sitting pose on the bench exactly: the same seat, legs, knees and boots; keep the hood with its dark void and no face, the scarf, coat, pauldron and satchel the same.",
+    "seed": 91,
+    "no_background": true
+  }
+}

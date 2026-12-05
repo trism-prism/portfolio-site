@@ -1,0 +1,68 @@
+{
+  "submit": {
+    "usage": null,
+    "background_job_id": "0087cb6c-f0e6-4a4d-a0a3-153261bd4056",
+    "status": "processing"
+  },
+  "final": {
+    "usage": {
+      "type": "generations",
+      "generations": 3.0
+    },
+    "id": "0087cb6c-f0e6-4a4d-a0a3-153261bd4056",
+    "status": "completed",
+    "created_at": "2026-11-23T16:16:40.001051+00:00",
+    "last_response": {
+      "seed": 2740586551,
+      "type": "message_done",
+      "action": "smoothing frames",
+      "images": [
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        }
+      ],
+      "status": "initializing",
+      "progress": 0.95,
+      "flow_kind": "animation",
+      "billing_usage": {
+        "usd": 0.0,
+        "type": "generations",
+        "generations": 3
+      },
+      "generation_id": "55c995dd-6551-4dad-b421-f5985aeb4718",
+      "queue_position": 0,
+      "billing_charged": true,
+      "generation_started_at": "2026-11-23T16:16:40.642798+00:00",
+      "estimated_wait_seconds": 0
+    }
+  }
+}

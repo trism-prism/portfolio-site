@@ -1,0 +1,9 @@
+{
+ "first_frame": {
+  "$png": "../gs-weave-base.png"
+ },
+ "action": "sitting on a ledge, slowly moves the raised fingertip from point to point in the air, up and to the right, then across and back, as if tracing lines between stars; the body stays still; the hood opening a dark void",
+ "frame_count": 8,
+ "seed": 84,
+ "no_background": true
+}

@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-about2-key.png"
+ },
+ "last_frame": {
+  "$png": "../gs-about2-base.png"
+ },
+ "action": "sitting on a ledge, lowers the sketchbook back onto the lap and bows the head to sketch again; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

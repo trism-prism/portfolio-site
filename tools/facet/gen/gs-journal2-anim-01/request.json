@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-journal2-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-journal2-key.png"
+    },
+    "action": "sitting on a bench, pauses writing, lifts the quill and looks up into the distance, thinking; the legs do not move; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}
