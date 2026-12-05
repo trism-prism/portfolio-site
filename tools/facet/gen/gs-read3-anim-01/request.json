@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-read2-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-read3-key.png"
+    },
+    "action": "sitting on a bench, the floating book closes by itself and settles into the lap under both hands, and the character looks up at the viewer; the legs do not move; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

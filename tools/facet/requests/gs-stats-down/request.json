@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-stats-key.png"
+ },
+ "last_frame": {
+  "$png": "../gs-stats-base.png"
+ },
+ "action": "lowers the slate back to the knee and looks down at it; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

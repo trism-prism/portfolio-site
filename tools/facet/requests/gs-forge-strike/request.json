@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../gs-forge-base.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "the character brings the hammer down hard onto the small crystal shard on the anvil, the hammer head touching the shard, the arm extended down, the head still bowed over the anvil; the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, sword, legs, boots and the anvil exactly the same",
+ "seed": 84,
+ "no_background": true
+}

@@ -1,0 +1,12 @@
+{
+   "first_frame": {
+      "$png": "../mugcheers-key.png"
+   },
+   "last_frame": {
+      "$png": "../mugseat-base.png"
+   },
+   "action": "sitting on a bench, lowers the raised mug from the toast back into both hands in the lap, turning the head back; the hood opening a dark void",
+   "frame_count": 6,
+   "seed": 82,
+   "no_background": true
+}

@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-cling-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-cling-castkey.png"
+ },
+ "action": "clinging to the wall on the left, raises the empty free right hand up to the upper right, palm open, to cast a spell; the sword stays sheathed; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-hone3-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-hone3-key.png"
+ },
+ "action": "sitting on a bench with the sword across the lap, stops sharpening and lifts the head to look at the viewer; the hands and the sword do not move; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

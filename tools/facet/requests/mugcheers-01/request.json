@@ -1,0 +1,12 @@
+{
+   "first_frame": {
+      "$png": "../mugseat-base.png"
+   },
+   "last_frame": {
+      "$png": "../mugseat-base.png"
+   },
+   "action": "sitting on a bench, raises the mug toward the viewer in a friendly toast, holds it up for a moment, then brings it back to both hands in the lap; the hood opening stays a dark void with no face",
+   "frame_count": 10,
+   "seed": 79,
+   "no_background": true
+}

@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../../gen/gs-hone3-drawn/k2.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "Redraw only the left forearm and the gloved left hand so they look natural and match the character's art: the gloved left hand grips the small slim rose-pink crystal whetstone exactly where it is now, pressing it along the edge of the blade, the forearm reaching to it from the left elbow. Do not change anything else at all: the sword stays exactly where it is, the right hand on the hilt, the body, the hood with its dark void, the scarf, the legs and the sitting pose stay exactly the same.",
+ "seed": 84,
+ "no_background": true
+}

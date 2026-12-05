@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-experience-key.png"
+ },
+ "last_frame": {
+  "$png": "../gs-experience-base.png"
+ },
+ "action": "lowers the scroll back and bows the head to read it again; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

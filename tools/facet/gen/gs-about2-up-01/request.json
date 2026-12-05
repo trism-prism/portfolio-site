@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-about2-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-about2-key.png"
+    },
+    "action": "sitting on a ledge, stops sketching, sits up and turns the open sketchbook around to show the page to the viewer, lifting the head; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

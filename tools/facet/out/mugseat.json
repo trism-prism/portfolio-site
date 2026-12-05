@@ -1,0 +1,45 @@
+{
+  "material": "crystal",
+  "frames": 12,
+  "frameWidth": 78,
+  "frameHeight": 106,
+  "clips": {
+    "rest": {
+      "start": 0,
+      "frames": 1,
+      "hold": [
+        1000
+      ]
+    },
+    "cheers": {
+      "start": 1,
+      "frames": 11,
+      "hold": [
+        100,
+        100,
+        110,
+        120,
+        140,
+        700,
+        140,
+        120,
+        110,
+        100,
+        100
+      ]
+    }
+  },
+  "feet": {
+    "x": 36,
+    "y": 104
+  },
+  "seatRow": 74,
+  "mug": {
+    "x": 35,
+    "y": 43
+  },
+  "place": {
+    "x": -57,
+    "y": -92
+  }
+}

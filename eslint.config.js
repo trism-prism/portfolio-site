@@ -8,7 +8,13 @@ import jsxA11y from "eslint-plugin-jsx-a11y-x";
 
 export default [
    {
-      ignores: ["build/**", "dist/**", "node_modules/**"],
+      ignores: [
+         "build/**",
+         "dist/**",
+         "node_modules/**",
+         "docs/**",
+         "tools/**",
+      ],
    },
    js.configs.recommended,
    ...tseslint.configs.recommended,

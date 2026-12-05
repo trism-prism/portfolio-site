@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../gs-hone2-base.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "only the left hand moves: the left hand with the small grey whetstone has slid back along the blade to near the hilt guard; the right hand still grips the hilt in exactly the same place and the sword does not move at all. Keep the sitting pose exactly: the same seat, legs, knees and boots; keep the hood with its dark void and no face, the scarf, coat, pauldron and satchel the same.",
+ "seed": 84,
+ "no_background": true
+}

@@ -1,0 +1,19 @@
+{
+ "method": "edit_with_text",
+ "edit_images": [
+  {
+   "image": {
+    "$png": "../gs-hone2-base.png"
+   },
+   "width": 128,
+   "height": 128
+  }
+ ],
+ "image_size": {
+  "width": 128,
+  "height": 128
+ },
+ "description": "the left hand holds a small smooth flat whetstone made of pale rose-pink crystal, pressing it flat on the middle of the blade with the fingers on top of the stone, head bowed watching the blade. Keep the sitting pose on the bench exactly: the same seat, legs, knees and boots; keep the hood with its dark void and no face, the scarf, coat, pauldron and satchel the same; the sword lies across the lap exactly where it is, the right hand gripping its hilt exactly where it is.",
+ "seed": 84,
+ "no_background": true
+}

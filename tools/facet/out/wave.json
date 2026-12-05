@@ -1,0 +1,11 @@
+{
+  "frameWidth": 104,
+  "frameHeight": 128,
+  "frames": 7,
+  "fps": 12,
+  "idleAt": {
+    "x": 6,
+    "y": 11
+  },
+  "run": "wave-02"
+}

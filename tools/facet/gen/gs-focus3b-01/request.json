@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-sit-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the mug is gone; the character cradles a glowing crystal orb of soft cyan and violet light in both hands, resting on the lap directly in front of the stomach, the head bowed, gazing down into the orb, thoughtful and still; the crystal sword stays sheathed at the hip. Keep the sitting pose on the bench exactly: the same seat, legs, knees and boots; keep the hood with its dark void and no face, the scarf, coat, pauldron and satchel the same.",
+    "seed": 91,
+    "no_background": true
+  }
+}

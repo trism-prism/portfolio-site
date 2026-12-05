@@ -1,0 +1,37 @@
+{
+  "frames": [],
+  "meta": {
+    "image": {
+      "breathe": "breathe.png",
+      "scarf": "scarf.png",
+      "idle": "idle.png"
+    },
+    "size": {
+      "w": 69,
+      "h": 117
+    },
+    "frameTags": [
+      {
+        "name": "breathe",
+        "from": 0,
+        "to": 7,
+        "direction": "forward",
+        "fps": 4
+      },
+      {
+        "name": "scarf",
+        "from": 0,
+        "to": 7,
+        "direction": "forward",
+        "fps": 6
+      },
+      {
+        "name": "idle",
+        "from": 0,
+        "to": 23,
+        "direction": "forward",
+        "fps": 6
+      }
+    ]
+  }
+}

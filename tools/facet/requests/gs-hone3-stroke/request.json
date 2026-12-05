@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-hone3-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-hone3-end.png"
+ },
+ "action": "sitting on a bench with a sword across the lap, the right hand holding the hilt perfectly still; only the left hand moves, sliding the small rose-pink crystal whetstone smoothly along the blade from the middle to the tip; the head stays bowed; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

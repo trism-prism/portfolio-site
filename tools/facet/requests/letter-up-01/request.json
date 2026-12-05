@@ -1,0 +1,12 @@
+{
+   "first_frame": {
+      "$png": "../letter-base.png"
+   },
+   "last_frame": {
+      "$png": "../letter-key.png"
+   },
+   "action": "sitting cross-legged, turns the head to the viewer and holds the sealed letter out toward the viewer at arm's length; the hood opening a dark void",
+   "frame_count": 6,
+   "seed": 84,
+   "no_background": true
+}

@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-focus-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-focus-key.png"
+ },
+ "action": "kneeling with a finger on the ground, lifts the head to look up at the viewer; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

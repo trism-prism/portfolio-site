@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-hone-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the whetstone has been drawn along the blade to near its tip, the right hand moved further along the sword, the head still bowed over the blade, the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, legs, boots and the sitting pose the same",
+    "seed": 84,
+    "no_background": true
+  }
+}

@@ -1,0 +1,814 @@
+<title>Type Review</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link
+   rel="stylesheet"
+   href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;600&family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&family=Schibsted+Grotesk:wght@400;600;800&family=Source+Sans+3:wght@400;600&family=Martian+Mono:wght@400&family=Marcellus&family=Figtree:wght@400;500;600&family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap"
+/>
+<style>
+   /* Layout: one column of options. Each is a page mock in the approved Lantern Hours palette, set in that option's type, over its verdict. The page's own chrome uses system UI type so it never competes with the candidates. */
+   :root {
+      --bg: #0d121c;
+      --panel: #141b28;
+      --line: #263045;
+      --text: #ebe4d6;
+      --muted: #8f98aa;
+      --accent: #f0a43a;
+      --moss: #93b06c;
+      --window: #7fa3d4;
+      --brick: #c87d5c;
+      --ok: #93b06c;
+      --bad: #d9785c;
+      --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --uimono: ui-monospace, Consolas, monospace;
+      color-scheme: dark;
+   }
+   * {
+      box-sizing: border-box;
+   }
+   body {
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.55 var(--ui);
+   }
+   .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-block: 44px 80px;
+      display: grid;
+      gap: 26px;
+   }
+   .top {
+      display: grid;
+      gap: 10px;
+      max-width: 74ch;
+   }
+   .top .kick {
+      font: 13px var(--uimono);
+      color: var(--muted);
+   }
+   .top h1 {
+      font: 600 clamp(26px, 4vw, 34px)/1.15 var(--ui);
+      margin: 0;
+   }
+   .top p {
+      margin: 0;
+   }
+   .tally {
+      font: 13px var(--uimono);
+      color: var(--muted);
+   }
+   .opt {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+   }
+   .opt > header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 14px;
+   }
+   .opt > header h2 {
+      font: 600 20px/1.2 var(--ui);
+      margin: 0;
+   }
+   .opt > header .faces {
+      font: 13px var(--uimono);
+      color: var(--muted);
+   }
+   .opt > header p {
+      flex-basis: 100%;
+      margin: 0;
+      color: var(--muted);
+      max-width: 82ch;
+   }
+   .state {
+      font: 12px/1 var(--uimono);
+      padding: 5px 8px;
+      border-radius: 2px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+   }
+   .state.approve {
+      color: #0d121c;
+      background: var(--ok);
+      border-color: var(--ok);
+   }
+   .state.reject {
+      color: #0d121c;
+      background: var(--bad);
+      border-color: var(--bad);
+   }
+   .views {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 16px;
+      align-items: start;
+   }
+   .view-label {
+      font: 12px var(--uimono);
+      color: var(--muted);
+      margin-bottom: 6px;
+   }
+   @media (max-width: 900px) {
+      .views {
+         grid-template-columns: minmax(0, 1fr);
+      }
+      .phone {
+         max-width: 380px;
+      }
+   }
+
+   /* ---- the mock: everything inside .mock uses the option's three faces ---- */
+   .mock {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      overflow: hidden;
+      color: var(--text);
+      font-family: var(--body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      font-variation-settings: var(--body-var, normal);
+      font-weight: var(--body-wght, 400);
+   }
+   .mock .nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.88em;
+      color: var(--muted);
+   }
+   .mock .nav .mark {
+      margin-right: auto;
+      color: var(--text);
+      font-family: var(--display);
+      font-variation-settings: var(--display-var, normal);
+      font-weight: var(--display-wght, 400);
+      font-size: 1.15em;
+      letter-spacing: var(--display-track, 0);
+   }
+   .mock .nav kbd {
+      font-family: var(--mono);
+      font-variation-settings: var(--mono-var, normal);
+      font-size: 0.78em;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 2px 6px;
+   }
+   .mock .hero {
+      padding: 34px 22px 30px;
+      display: grid;
+      gap: 12px;
+   }
+   .mock .name {
+      font-family: var(--display);
+      font-variation-settings: var(--display-var, normal);
+      font-weight: var(--display-wght, 400);
+      font-size: var(--name-size);
+      line-height: 1.02;
+      letter-spacing: var(--display-track, 0);
+      margin: 0;
+      text-transform: var(--display-case, none);
+      text-wrap: balance;
+   }
+   .mock .role {
+      margin: 0;
+      color: var(--muted);
+      max-width: 44ch;
+   }
+   .mock .cta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+   }
+   .mock .btn {
+      font-weight: 600;
+      font-size: 0.92em;
+      padding: 9px 15px;
+      border-radius: 3px;
+      border: 1px solid var(--line);
+      color: var(--text);
+   }
+   .mock .btn.pri {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d121c;
+   }
+   .mock section {
+      padding: 26px 22px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 14px;
+   }
+   .mock .sec-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+   }
+   .mock .sec-num {
+      font-family: var(--mono);
+      font-variation-settings: var(--mono-var, normal);
+      font-size: 0.8em;
+      color: var(--muted);
+   }
+   .mock h3 {
+      font-family: var(--display);
+      font-variation-settings: var(--display-var, normal);
+      font-weight: var(--display-wght, 400);
+      font-size: var(--h-size);
+      line-height: 1.1;
+      letter-spacing: var(--display-track, 0);
+      text-transform: var(--display-case, none);
+      margin: 0;
+   }
+   .mock .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.86em;
+   }
+   .mock .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 11px;
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      color: var(--muted);
+   }
+   .mock .pill.on {
+      color: var(--text);
+      border-color: #3a4766;
+   }
+   .mock .pill i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+   }
+   .mock .pill b {
+      font-family: var(--mono);
+      font-variation-settings: var(--mono-var, normal);
+      font-weight: 400;
+      font-size: 0.85em;
+   }
+   .mock .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      overflow: hidden;
+      max-width: 520px;
+   }
+   .mock .cover {
+      height: 120px;
+      background: #18202e;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-variation-settings: var(--mono-var, normal);
+      font-size: 0.72em;
+      letter-spacing: 0.08em;
+   }
+   .mock .card-body {
+      padding: 14px 16px;
+      display: grid;
+      gap: 8px;
+   }
+   .mock .card h4 {
+      font-family: var(--display);
+      font-variation-settings: var(--display-var, normal);
+      font-weight: var(--display-wght, 400);
+      font-size: var(--card-size);
+      letter-spacing: var(--display-track, 0);
+      margin: 0;
+      line-height: 1.2;
+   }
+   .mock .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-family: var(--mono);
+      font-variation-settings: var(--mono-var, normal);
+      font-size: 0.76em;
+      color: var(--muted);
+   }
+   .mock .meta .cat {
+      color: var(--accent);
+   }
+   .mock .card p {
+      margin: 0;
+      font-size: 0.95em;
+   }
+   .mock .about p {
+      margin: 0;
+      max-width: 62ch;
+   }
+   .mock .about p + p {
+      margin-top: 10px;
+   }
+   .mock .footer {
+      position: relative;
+      border-top: 1px solid var(--line);
+   }
+   .mock .footer img {
+      display: block;
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      object-position: 50% 60%;
+      image-rendering: pixelated;
+   }
+   .mock .end {
+      padding: 16px 22px 22px;
+      text-align: center;
+      display: grid;
+      gap: 6px;
+   }
+   .mock .end .line {
+      font-family: var(--display);
+      font-variation-settings: var(--display-var, normal);
+      font-weight: var(--display-wght, 400);
+      font-size: var(--end-size);
+      letter-spacing: var(--display-track, 0);
+      text-transform: var(--display-case, none);
+      margin: 0;
+      text-wrap: balance;
+   }
+   .mock .end .line em {
+      font-style: normal;
+      color: var(--accent);
+   }
+   .mock .end small {
+      color: var(--muted);
+      font-size: 0.8em;
+   }
+   .phone .mock {
+      font-size: calc(var(--body-size) * 0.95);
+   }
+   .phone .mock .name {
+      font-size: calc(var(--name-size) * 0.66);
+   }
+   .phone .mock h3 {
+      font-size: calc(var(--h-size) * 0.85);
+   }
+   .phone .mock .nav span:not(.mark),
+   .phone .mock .nav kbd {
+      display: none;
+   }
+   .phone .mock .footer img {
+      height: 130px;
+   }
+
+   /* the five options */
+   .o-carved {
+      --display: "Alegreya", Georgia, serif;
+      --display-wght: 500;
+      --body: "Alegreya Sans", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --body-size: 17px;
+      --name-size: 58px;
+      --h-size: 32px;
+      --card-size: 21px;
+      --end-size: 28px;
+   }
+   .o-recursive {
+      --display: "Recursive", system-ui, sans-serif;
+      --display-var: "CASL" 0.6, "MONO" 0, "slnt" 0;
+      --display-wght: 760;
+      --display-track: -0.01em;
+      --body: "Recursive", system-ui, sans-serif;
+      --body-var: "CASL" 0, "MONO" 0;
+      --mono: "Recursive", ui-monospace, monospace;
+      --mono-var: "MONO" 1, "CASL" 0;
+      --body-size: 16px;
+      --name-size: 54px;
+      --h-size: 28px;
+      --card-size: 19px;
+      --end-size: 25px;
+   }
+   .o-grotesk {
+      --display: "Schibsted Grotesk", system-ui, sans-serif;
+      --display-wght: 800;
+      --display-track: -0.02em;
+      --body: "Source Sans 3", system-ui, sans-serif;
+      --mono: "Martian Mono", ui-monospace, monospace;
+      --body-size: 17px;
+      --name-size: 56px;
+      --h-size: 28px;
+      --card-size: 19px;
+      --end-size: 25px;
+   }
+   .o-inscription {
+      --display: "Marcellus", Georgia, serif;
+      --display-track: 0.04em;
+      --display-case: uppercase;
+      --body: "Figtree", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --body-size: 16px;
+      --name-size: 46px;
+      --h-size: 24px;
+      --card-size: 17px;
+      --end-size: 22px;
+   }
+   .o-rejected {
+      --display: "Young Serif", Georgia, serif;
+      --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --body-size: 16px;
+      --name-size: 56px;
+      --h-size: 28px;
+      --card-size: 19px;
+      --end-size: 25px;
+   }
+   .o-recursive .mock .btn,
+   .o-recursive .mock .pill {
+      font-variation-settings:
+         "CASL" 0,
+         "MONO" 0;
+   }
+
+   .verdict {
+      display: grid;
+      gap: 8px;
+      max-width: 640px;
+   }
+   .verdict textarea {
+      width: 100%;
+      min-height: 64px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 8px 10px;
+      font: 14px/1.45 var(--ui);
+      resize: vertical;
+   }
+   .btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+   }
+   button {
+      font: 13px var(--uimono);
+      background: transparent;
+      color: var(--text);
+      border: 1px solid #3a4560;
+      border-radius: 3px;
+      padding: 6px 10px;
+      cursor: pointer;
+   }
+   button.pri {
+      background: var(--accent);
+      color: #0d121c;
+      border-color: var(--accent);
+      font-weight: 600;
+   }
+   button.no {
+      border-color: var(--bad);
+      color: var(--bad);
+   }
+   button:focus-visible,
+   textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+   }
+   .msg {
+      font: 12px var(--uimono);
+      color: var(--muted);
+   }
+   .note {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 74ch;
+      margin: 0;
+   }
+</style>
+
+<div class="wrap">
+   <header class="top">
+      <span class="kick"
+         >Lantern Hours · type · decided 22 Nov 2026 · private</span
+      >
+      <h1>Type review</h1>
+      <p style="border-left: 2px solid var(--accent); padding-left: 12px">
+         <b>Decided:</b> after seeing these four, you reversed your rejection
+         and chose the original pairing: Young Serif, Atkinson Hyperlegible and
+         JetBrains Mono (style spec D-18). It's the last mock on this page. The
+         other four are kept as the record of what was compared.
+      </p>
+      <p>
+         You rejected the first pairing: Young Serif, Atkinson Hyperlegible and
+         JetBrains Mono. Here are four different directions, each set in the
+         same page mock with the approved palette, down to the lantern footer.
+         You're judging the type against the pixel art and the night, not on its
+         own. A mock at phone width sits beside each desktop one.
+      </p>
+      <p>
+         Approve the one you want. If the answer is a mix, say which parts in a
+         note, like "the display from Carved with the body from One family". The
+         rejected pairing is at the bottom for comparison, so a note can say
+         what was wrong with it.
+      </p>
+      <span class="tally" id="tally">Loading saved verdicts…</span>
+   </header>
+   <div id="opts" style="display: grid; gap: 20px"></div>
+</div>
+
+<template id="mock">
+   <div class="mock">
+      <div class="nav">
+         <span class="mark">[Name]</span><span>About</span
+         ><span>Experience</span><span>Skills</span><span>Projects</span
+         ><kbd>Ctrl K</kbd>
+      </div>
+      <div class="hero">
+         <p class="name">[Name]</p>
+         <p class="role">
+            [Role line: what you build and for whom, in one plain sentence that
+            fits on two lines.]
+         </p>
+         <div class="cta">
+            <span class="btn pri">Résumé</span
+            ><span class="btn">See projects</span>
+         </div>
+      </div>
+      <section>
+         <div class="sec-head">
+            <span class="sec-num">05</span>
+            <h3>Things I've built</h3>
+         </div>
+         <div class="pills">
+            <span class="pill on">All <b>12</b></span
+            ><span class="pill"
+               ><i style="background: var(--accent)"></i>Featured <b>4</b></span
+            ><span class="pill"
+               ><i style="background: var(--moss)"></i>Community <b>3</b></span
+            ><span class="pill"
+               ><i style="background: var(--window)"></i>Collab <b>2</b></span
+            ><span class="pill"
+               ><i style="background: var(--brick)"></i>Others <b>3</b></span
+            >
+         </div>
+         <div class="card">
+            <div class="cover">[ANIMATED COVER]</div>
+            <div class="card-body">
+               <h4>[Project name]</h4>
+               <div class="meta">
+                  <span class="cat">Featured</span><span>v0.4.1</span
+                  ><span>Active</span><span>Nov 2026</span>
+               </div>
+               <p>
+                  [Two sentences on what it does and the problem it solves, at
+                  the level of detail a recruiter skims in five seconds.]
+               </p>
+            </div>
+         </div>
+      </section>
+      <section class="about">
+         <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h3>About</h3>
+         </div>
+         <p>
+            [A paragraph of body copy at reading length. It shows how the face
+            holds up across several lines: its rhythm, its spacing, and whether
+            it stays comfortable at seventeen pixels on a dark ground.]
+         </p>
+         <p>
+            [A second paragraph with numbers like 2026, 4.2 and 1,204 and a
+            version string, v0.4.1, to show how figures sit in running text.]
+         </p>
+      </section>
+      <div class="footer">
+         <img src="spec/scene-strip.png" alt="" />
+         <div class="end">
+            <p class="line">
+               You've reached the bottom. Everything from here is an
+               <em>email</em>.
+            </p>
+            <small>© 2026 [Name]</small>
+         </div>
+      </div>
+   </div>
+</template>
+
+<script>
+   const ROUND = 1;
+   const OPTIONS = [
+      {
+         id: "carved",
+         cls: "o-carved",
+         name: "Carved",
+         faces: "Alegreya · Alegreya Sans · IBM Plex Mono",
+         why: "A calligraphic old-style serif, in the bookish register of the Souls and Destiny lore books (R-05, R-09), but plain enough for a résumé. Its sans sibling shares the same hand for reading, so headings and body feel related. It's the warmest option.",
+      },
+      {
+         id: "recursive",
+         cls: "o-recursive",
+         name: "One family",
+         faces: "Recursive (casual display · linear body · mono data)",
+         why: "A single variable family drawn for code. One axis makes the name a little hand-made, another keeps the body strict, and the data uses its true mono. It's the most coherent and the most engineer-first that still has character.",
+      },
+      {
+         id: "grotesk",
+         cls: "o-grotesk",
+         name: "Plain grotesk",
+         faces: "Schibsted Grotesk · Source Sans 3 · Martian Mono",
+         why: "No ornament in the type at all: heavy, tight headings, a neutral reading face and a wide mono. The pixel art does all the decorating. It's the quietest and the most \"engineer's site\" (dial: Engineer-first 2).",
+      },
+      {
+         id: "inscription",
+         cls: "o-inscription",
+         name: "Inscription",
+         faces: "Marcellus · Figtree · IBM Plex Mono",
+         why: "Roman inscriptional capitals, the letters you'd find cut into the stone arcade, used only for the name and section titles. The body is a clean, friendly sans. It's the most tied to the scene, and the most stylised.",
+      },
+   ];
+   const REJECTED = {
+      id: "rejected",
+      cls: "o-rejected",
+      name: "Rejected in round 0, for comparison",
+      faces: "Young Serif · Atkinson Hyperlegible · JetBrains Mono",
+      why: "The first pairing, the one you rejected. It's here only so a note can say what was wrong with it.",
+   };
+
+   const el = (t, a = {}, kids = []) => {
+      const e = document.createElement(t);
+      for (const k in a) {
+         if (k === "text") e.textContent = a[k];
+         else e.setAttribute(k, a[k]);
+      }
+      kids.forEach((c) => c && e.appendChild(c));
+      return e;
+   };
+   const tpl = document.getElementById("mock");
+   const ui = {};
+   const state = {};
+   let db = null;
+
+   function build(o, withVerdict) {
+      const views = el("div", { class: "views" }, [
+         el("div", { class: "desk" }, [
+            el("div", { class: "view-label", text: "Desktop" }),
+            tpl.content.cloneNode(true),
+         ]),
+         el("div", { class: "phone" }, [
+            el("div", { class: "view-label", text: "Phone" }),
+            tpl.content.cloneNode(true),
+         ]),
+      ]);
+      const head = el("header", {}, [
+         el("h2", { id: "h-" + o.id, text: o.name }),
+         el("span", { class: "faces", text: o.faces }),
+      ]);
+      if (withVerdict)
+         head.appendChild(
+            el("span", {
+               class: "state",
+               id: "st-" + o.id,
+               text: "Not reviewed",
+            }),
+         );
+      head.appendChild(el("p", { text: o.why }));
+      const kids = [head, views];
+      if (withVerdict) {
+         const ta = el("textarea", {
+            id: "n-" + o.id,
+            "aria-label": "Note on " + o.name,
+            placeholder:
+               "Optional when approving. What works, what doesn't, or what to mix.",
+         });
+         const yes = el("button", {
+            type: "button",
+            class: "pri",
+            text: "Approve",
+         });
+         const no = el("button", {
+            type: "button",
+            class: "no",
+            text: "Not this",
+         });
+         const msg = el("span", { class: "msg" });
+         yes.onclick = () => save(o.id, "approve");
+         no.onclick = () => save(o.id, "reject");
+         ui[o.id] = { ta, msg };
+         kids.push(
+            el("div", { class: "verdict" }, [
+               ta,
+               el("div", { class: "btns" }, [yes, no, msg]),
+            ]),
+         );
+      } else {
+         const ta = el("textarea", {
+            id: "n-rejected",
+            "aria-label": "What was wrong with the rejected pairing",
+            placeholder: "Optional: what was wrong with it?",
+         });
+         const save1 = el("button", { type: "button", text: "Save note" });
+         const msg = el("span", { class: "msg" });
+         save1.onclick = () => save("rejected", "reject");
+         ui.rejected = { ta, msg };
+         kids.push(
+            el("div", { class: "verdict" }, [
+               ta,
+               el("div", { class: "btns" }, [save1, msg]),
+            ]),
+         );
+      }
+      return el(
+         "section",
+         { class: "opt " + o.cls, "aria-labelledby": "h-" + o.id },
+         kids,
+      );
+   }
+
+   async function save(id, status) {
+      const u = ui[id];
+      const note = u.ta.value.trim();
+      if (!db) {
+         u.msg.textContent =
+            "Saving isn't available here. Paste your note into the chat instead.";
+         return;
+      }
+      u.msg.textContent = "Saving…";
+      try {
+         await db.doc("reviews/" + id).set({
+            status,
+            note,
+            round: ROUND,
+            updatedAt: new Date().toISOString(),
+         });
+         u.msg.textContent = "Saved.";
+      } catch (e) {
+         u.msg.textContent = "Couldn't save. Try again.";
+      }
+   }
+   function render() {
+      let a = 0,
+         r = 0;
+      OPTIONS.forEach((o) => {
+         const s =
+            state[o.id] && (state[o.id].round || 1) >= ROUND
+               ? state[o.id]
+               : null;
+         const b = document.getElementById("st-" + o.id);
+         b.className = "state" + (s ? " " + s.status : "");
+         b.textContent = s
+            ? s.status === "approve"
+               ? "Approved"
+               : "Not this"
+            : "Not reviewed";
+         if (s) {
+            s.status === "approve" ? a++ : r++;
+            if (document.activeElement !== ui[o.id].ta)
+               ui[o.id].ta.value = s.note || "";
+         }
+      });
+      if (state.rejected && document.activeElement !== ui.rejected.ta)
+         ui.rejected.ta.value = state.rejected.note || "";
+      document.getElementById("tally").textContent =
+         `${a} approved · ${r} not this · ${OPTIONS.length - a - r} not reviewed`;
+   }
+
+   const host = document.getElementById("opts");
+   OPTIONS.forEach((o) => host.appendChild(build(o, true)));
+   host.appendChild(build(REJECTED, false));
+   render();
+   (async () => {
+      const tally = document.getElementById("tally");
+      db = window.claude ? await window.claude.use("db") : null;
+      if (!db) {
+         tally.textContent =
+            "Verdicts can't be saved in this view. Paste your notes into the chat instead.";
+         return;
+      }
+      const timer = setTimeout(() => {
+         tally.textContent = "Saved verdicts can't be reached yet.";
+      }, 10000);
+      db.collection("reviews").onSnapshot(
+         (snap) => {
+            if (!snap.metadata.fromCache) clearTimeout(timer);
+            snap.docs.forEach((d) => {
+               state[d.id] = d.data();
+            });
+            render();
+         },
+         () => {
+            clearTimeout(timer);
+            tally.textContent = "Saved verdicts couldn't be loaded.";
+         },
+      );
+   })();
+</script>

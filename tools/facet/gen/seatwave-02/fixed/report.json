@@ -1,0 +1,77 @@
+{
+ "frames": [
+  {
+   "frame": "frame-00.png",
+   "hood_offset": [
+    4,
+    4
+   ],
+   "hood_match": 0.561
+  },
+  {
+   "frame": "frame-01.png",
+   "hood_offset": [
+    4,
+    4
+   ],
+   "hood_match": 0.427
+  },
+  {
+   "frame": "frame-02.png",
+   "hood_offset": [
+    4,
+    4
+   ],
+   "hood_match": 0.405
+  },
+  {
+   "frame": "frame-03.png",
+   "hood_offset": [
+    4,
+    4
+   ],
+   "hood_match": 0.397
+  },
+  {
+   "frame": "frame-04.png",
+   "hood_offset": [
+    4,
+    4
+   ],
+   "hood_match": 0.399
+  },
+  {
+   "frame": "frame-05.png",
+   "hood_offset": [
+    4,
+    4
+   ],
+   "hood_match": 0.411
+  },
+  {
+   "frame": "frame-06.png",
+   "hood_offset": [
+    4,
+    4
+   ],
+   "hood_match": 0.394
+  },
+  {
+   "frame": "frame-07.png",
+   "hood_offset": [
+    4,
+    4
+   ],
+   "hood_match": 0.458
+  }
+ ],
+ "void_face": {
+  "frame-01.png": 111,
+  "frame-02.png": 129,
+  "frame-03.png": 128,
+  "frame-04.png": 129,
+  "frame-05.png": 126,
+  "frame-06.png": 127,
+  "frame-07.png": 116
+ }
+}

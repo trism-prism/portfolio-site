@@ -1,0 +1,15 @@
+{
+  "endpoint": "animate-with-text-v3",
+  "body": {
+    "first_frame": {
+      "$png": "tools/facet/requests/gs-stats-base.png"
+    },
+    "last_frame": {
+      "$png": "tools/facet/requests/gs-stats-key.png"
+    },
+    "action": "sitting on a ledge, lifts the slate and turns it toward the viewer beside the head; the hood opening a dark void",
+    "frame_count": 6,
+    "seed": 84,
+    "no_background": true
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "submit": {
+    "usage": null,
+    "background_job_id": "7f2f0f2e-29ee-4610-9a0b-7fa9b0124f3b",
+    "status": "processing",
+    "enhanced_prompt": null,
+    "enhance_usage": null
+  },
+  "final": {
+    "usage": {
+      "type": "generations",
+      "generations": 2.0
+    },
+    "id": "7f2f0f2e-29ee-4610-9a0b-7fa9b0124f3b",
+    "status": "completed",
+    "created_at": "2026-12-01T04:30:40.577028+00:00",
+    "last_response": {
+      "seed": 84,
+      "type": "message_done",
+      "usage": {
+        "usd": 0.0,
+        "type": "generations",
+        "generations": 2,
+        "cost_if_paid": 0.018053246133857302
+      },
+      "images": [
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        },
+        {
+          "type": "base64",
+          "base64": "<stripped>"
+        }
+      ],
+      "status": "completed",
+      "progress": 0.5384615384615384,
+      "flow_kind": "animation",
+      "billing_usage": {
+        "type": "generations",
+        "generations": 2.0
+      },
+      "generation_id": "c4f0c1bd-4363-4b6a-838f-b77f053efa72",
+      "queue_position": 0,
+      "billing_charged": true,
+      "generation_started_at": "2026-12-01T04:30:50.413465+00:00"
+    }
+  }
+}

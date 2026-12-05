@@ -7,12 +7,11 @@ pnpm-lock.yaml
 # Knowledge graph output (gitignored, but keep prettier off it locally too)
 graphify-out/
 
-# Machine records from the sprite pipeline (tools/facet): raw PixelLab
-# requests and responses, normalise reports and export logs. Python writes
-# them and rewrites them on every run; the inputs people edit (requests/,
-# patches/, review.json) stay formatted.
-tools/facet/gen/
-tools/facet/out/
+# Working material (the design record and the art and review tooling): kept in
+# git for history, not held to the site's formatting. The sprite pipeline also
+# rewrites its machine records on every run.
+docs/
+tools/
 
 # Local-only files that never enter git: the agent instructions (git-excluded)
 # and Tristan's own notes (untracked, never staged).

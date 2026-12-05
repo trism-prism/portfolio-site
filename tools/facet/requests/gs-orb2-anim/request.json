@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-orb2-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-orb2-key.png"
+ },
+ "action": "sitting on the edge, the orb flares with swirling light and the character leans back a little in surprise; the legs do not move; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

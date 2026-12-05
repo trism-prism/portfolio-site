@@ -1,0 +1,12 @@
+{
+ "first_frame": {
+  "$png": "../gs-experience-base.png"
+ },
+ "last_frame": {
+  "$png": "../gs-experience-key.png"
+ },
+ "action": "sitting on a ledge, lifts the head to the viewer and holds the glowing scroll open toward the viewer; the hood opening a dark void",
+ "frame_count": 6,
+ "seed": 84,
+ "no_background": true
+}

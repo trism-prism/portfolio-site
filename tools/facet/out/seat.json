@@ -1,0 +1,19 @@
+{
+  "frameWidth": 104,
+  "frameHeight": 128,
+  "frames": 8,
+  "fps": 6,
+  "idleAt": {
+    "x": 6,
+    "y": 11
+  },
+  "run": "sheath-01",
+  "seat": {
+    "x": 58,
+    "y": 90
+  },
+  "edge": {
+    "x": 63,
+    "y": 90
+  }
+}

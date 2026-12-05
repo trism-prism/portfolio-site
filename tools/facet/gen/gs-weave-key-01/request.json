@@ -1,0 +1,22 @@
+{
+  "endpoint": "edit-images-v2",
+  "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+      {
+        "image": {
+          "$png": "tools/facet/requests/gs-weave-base.png"
+        },
+        "width": 128,
+        "height": 128
+      }
+    ],
+    "image_size": {
+      "width": 128,
+      "height": 128
+    },
+    "description": "the character keeps sitting the same way and keeps the right hand raised with the finger up, but turns the head down toward the viewer and gives a small friendly nod; the hood opening stays a dark void with no face; keep the hood, scarf, coat, pauldron, satchel, sword, legs and boots the same",
+    "seed": 84,
+    "no_background": true
+  }
+}
