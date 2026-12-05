@@ -6,13 +6,7 @@ import { whenIntroSettled } from "@utils/introState";
 import { painterFor, type PaintJob, type PaintReply } from "./paintJobs";
 import { CONTENT_SECTIONS } from "@/constants/sections";
 import { MEDIA_QUERIES } from "@/constants/theme";
-import {
-   paintClockTower,
-   paintTowerFoot,
-   paintTowerStorey,
-   towerPlan,
-   towerRadius,
-} from "./arch/clockTower";
+import { crownPlan, towerRadius } from "./arch/clockTower";
 import { startClock } from "./arch/liveClock";
 
 /* The world behind the page (architecture spec, round 5; painted by
@@ -177,13 +171,6 @@ const createPainter = () => {
    };
 };
 
-/** A small painting as a data URL, at once (the clock tower's pieces). */
-const pxUrl = (c: Canvas) => {
-   const el = document.createElement("canvas");
-   toCanvas(el, c);
-   return c.w && c.h ? el.toDataURL("image/png") : "";
-};
-
 const show = (el: HTMLElement, url: string, w: number, h: number) => {
    el.style.backgroundImage = url ? `url(${url})` : "";
    el.style.width = `${w}px`;
@@ -228,6 +215,14 @@ const World = () => {
       let crownH = 0;
       let crownCx = 0;
       let stopClock: (() => void) | null = null;
+      // The tower's pieces paint in the worker like the other layers
+      // (2026-12-05: painted and encoded here, they were a 55 ms block on
+      // the main thread as About mounted), once the first screen's towers
+      // are up, and whether About has mounted yet or not.
+      let clockSize: { R: number; phone: boolean } | null = null;
+      let clockMay = false;
+      let clockPaintKey = "";
+      let clockGen = 0;
 
       let dead = false;
       const alive = () => !dead;
@@ -259,18 +254,41 @@ const World = () => {
          );
       }
 
-      /** Paints the clock tower for this layout (once per dial size) and
-          stands it in the halls layer: its crown placed from About's
-          walkway (CLOCK_AT), its shaft down to `ground`. */
+      /** Paints the tower's three pieces for the current dial size in the
+          worker; they show together, and only once all three are in. */
+      const paintClock = async () => {
+         if (!clockMay || !clockSize || !clock || !crown || !shaftEl || !foot)
+            return;
+         const { R, phone } = clockSize;
+         if (clockPaintKey === clockKey) return;
+         clockPaintKey = clockKey;
+         const mine = ++clockGen;
+         const live = () => !dead && mine === clockGen;
+         delete clock.dataset.painted;
+         const [c, s, f] = await Promise.all([
+            painter.layer({ kind: "clockCrown", args: [R, phone] }, live),
+            painter.layer(
+               { kind: "clockStorey", args: [R, phone, STOREY] },
+               live,
+            ),
+            painter.layer(
+               { kind: "clockFoot", args: [R, STRIP_B - FOOT_AT, FOOT_FOG] },
+               live,
+            ),
+         ]);
+         if (!c || !s || !f || !live()) return;
+         show(crown, c.url, c.w, c.h);
+         shaftEl.style.backgroundImage = s.url ? `url(${s.url})` : "";
+         shaftEl.style.width = `${s.w}px`;
+         show(foot, f.url, f.w, f.h);
+         clock.dataset.painted = "";
+      };
+
+      /** Sizes the clock tower for this layout (its plan, not its paint:
+          paintClock) and stands it in the halls layer: its crown placed
+          from About's walkway (CLOCK_AT), its shaft down to `ground`. */
       const placeClock = (vh: number, ground: number) => {
          if (!clock || !crown || !shaftEl || !foot || !dial) return;
-         const arch = document.querySelector<HTMLElement>(
-            '.arch[data-section="about"]',
-         );
-         if (!arch) {
-            delete clock.dataset.placed;
-            return;
-         }
          const phone = !!globalThis.matchMedia?.(MEDIA_QUERIES.mobile).matches;
          const tablet =
             !phone && !!globalThis.matchMedia?.(MEDIA_QUERIES.tablet).matches;
@@ -278,22 +296,26 @@ const World = () => {
          const key = `${R}:${phone}`;
          if (key !== clockKey) {
             clockKey = key;
-            const c = paintClockTower(R, phone);
-            const { w, cx } = towerPlan(R);
-            crownH = c.art.h;
-            crownCx = cx;
-            show(crown, pxUrl(c.art), w, c.art.h);
-            const storey = paintTowerStorey(R, phone, STOREY);
-            shaftEl.style.backgroundImage = `url(${pxUrl(storey)})`;
-            shaftEl.style.width = `${w}px`;
-            const f = paintTowerFoot(R, STRIP_B - FOOT_AT, FOOT_FOG);
-            show(foot, pxUrl(f), f.w, f.h);
+            clockSize = { R, phone };
+            const c = crownPlan(R, phone);
+            crownH = c.h;
+            crownCx = c.cx;
+            crown.style.width = `${c.w}px`;
+            crown.style.height = `${c.h}px`;
             stopClock?.();
             stopClock = startClock(dial, R);
             // the live dial exactly over the painted face
             const half = Math.floor(dial.width / 2);
             dial.style.left = `${c.dial.x - half}px`;
             dial.style.top = `${c.dial.y - half}px`;
+            void paintClock();
+         }
+         const arch = document.querySelector<HTMLElement>(
+            '.arch[data-section="about"]',
+         );
+         if (!arch) {
+            delete clock.dataset.placed;
+            return;
          }
          const head = arch.querySelector(".section-header");
          const left = arch.getBoundingClientRect().left;
@@ -411,8 +433,12 @@ const World = () => {
             const c = await painter.layer(job, current);
             if (!c || !current()) return;
             show(el, c.url, c.w, c.h);
-            // the clock tower shows with the towers of the first screen
-            if (i === 0) root.dataset.top = "";
+            if (i === 0) {
+               root.dataset.top = "";
+               // the clock tower paints next, ahead of the storeys below
+               clockMay = true;
+               void paintClock();
+            }
          }
          hall.style.backgroundSize = `${vw}px ${HALL_TILE}px`;
          hallReady = true;
