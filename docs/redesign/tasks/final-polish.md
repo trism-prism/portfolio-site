@@ -1,5 +1,7 @@
 # Task: final polish before `feat/redesign` merges into `main`
 
+> **Closed 2026-12-04.** Landed as `bbbbafb` on `main` (squash of PR 3) and live on `tristanmorton.com`. Phase 6 was run afterwards: see the ticks below and "Launch" in [../README.md](../README.md). D3/M8 dropped (a paid EmailJS feature); stage B skipped on Tristan's call. Kept as the record; the rest of this file is as it stood on 2026-12-03/04.
+
 Written 2026-12-03 from the multi-agent code review and QA pass on `b22ad64`. It is for a fresh session (Opus, high effort) working in the main checkout. **This file defines the task; its acceptance criteria are the finish line.** The evidence behind every item is in [`../review/FINAL-CODE-REVIEW-2026-12-03.md`](../review/FINAL-CODE-REVIEW-2026-12-03.md). Line numbers are as of `b22ad64`: re-locate each one by symbol before editing.
 
 ## Step 0: confirm Tristan's cleanup BEFORE anything else
@@ -109,7 +111,7 @@ These are Tristan's approved product decisions from the Antigravity passes. Don'
    - Every key in `data/ui.json`, `sections.json`, etc. is validated against `UI_COPY` and the schemas in `scripts/validate-data.js` and the types in `src/types/index.ts`.
    - Adding or removing a copy key means changing all three.
    - Hard-coded English found in this review should move into `ui.json` / `sections.json` the same way.
-6. **`docs/` and `tools/` are git-ignored and local.** Never `git add -f` them. Never check out a commit older than the ignore rule in this folder.
+6. **`docs/` and `tools/` are tracked since 2026-12-04** (they were git-ignored). `tools/facet/.env` (the PixelLab token) and `docs/redesign/references/` stay ignored: never add them.
 7. **Playwright:**
    - It is not in this repo. Scripts load `C:/Studio/code/web/kiln/node_modules/playwright`.
    - Run harnesses from a scratch folder **outside** the repo, because they write PNGs into the current folder.
@@ -232,7 +234,7 @@ Tick items as you go. **Verify** says how to prove each fix. Add a regression te
   - Rename the honeypot from `website` to something autofill-proof.
   - Fix the contact error ring: delete the upstream `.form-field::after` / `:focus-within::after` rules in `contact-form.css:32-62` so `lantern.css`'s peach edge wins.
   - **[test]** whitespace-only rejected, honeypot, timeout then late success. Use a ≥10-character message in tests.
-- [ ] **M8 EmailJS hardening:** see D3. Code change only if CAPTCHA is enabled. *(No code: D3 is Tristan's EmailJS dashboard work; CAPTCHA not enabled.)*
+- [x] **M8 EmailJS hardening:** declined 2026-12-04. Origin restriction and CAPTCHA are paid EmailJS features, so there is nothing to build or configure.
 - [x] **M9 Sync.** `scripts/sync-live-data.js:221-289`.
   - Implement D4.
   - Fall back to `${repo}#${number}` when `cleanTitle` returns `""`.
@@ -357,25 +359,25 @@ Tick items as you go. **Verify** says how to prove each fix. Add a regression te
 
 ### Phase 5: Tests worth adding (beyond the [test] marks)
 
-- [ ] `getSpotlightSlug`: tie, newer, none Featured.
-- [ ] Watch mode persistence and attribute.
-- [ ] Stats fetch error/timeout/empty states.
-- [ ] Fix the vacuous tests: `glossary-data.test.ts` and the discussions/badges checks in `data-integrity.test.ts` should run against fixtures, not today's empty data. `stats-section.test.tsx:80-87` shouldn't depend on a live merged PR. `reveal.test.tsx:126` should use fake timers.
+- [x] `getSpotlightSlug`: tie, newer, none Featured.
+- [x] Watch mode persistence and attribute.
+- [x] Stats fetch error/timeout/empty states.
+- [x] Fix the vacuous tests: `glossary-data.test.ts` and the discussions/badges checks in `data-integrity.test.ts` should run against fixtures, not today's empty data. `stats-section.test.tsx:80-87` shouldn't depend on a live merged PR. `reveal.test.tsx:126` should use fake timers.
 
 ### Phase 6: Finish
 
 **Progress (2026-12-04, session stopped at the usage limit):** Phase 5 done in f44151e (spotlight tests went in with D6, 6e23d28). `check full` passed on every commit; `pnpm check:public` passes; `sideways.cjs` clean at 320 to 1280; `gates.cjs` passes (its `reduced.still` flag varies by run and isn't a requirement: OS reduced only skips the intro, D-24, and the seated loop plays because the site never reads the OS motion setting); `align.cjs full-stack agent-tooling data-analysis` all within 0.5 px. **Left:** `hover.cjs` still fails on its own empty clip rect after `#about` then scrollTo(0) (harness, not the site; fix the clip or wait for the mascot box); `probes.cjs` on a production preview; `runtime.cjs` plus the PDF read; the captures; the design record and PRELAUNCH updates.
 
 
-- [ ] `pwsh -NoProfile -File scripts/check.ps1 -Tier full` passes; report its real output.
-- [ ] `pnpm check:public` passes (needs D2).
-- [ ] `probes.cjs` OK on the production preview; `sideways.cjs`, `align.cjs` and `gates.cjs` pass; `hover.cjs` fixed or explained.
-- [ ] `runtime.cjs` shows: no errors, all CSS vars defined, the palette keyboard fixed, 0 invisible print blocks, AudioContext suspended after Off. The printed PDF is read page by page.
-- [ ] Captures looked at: 1280, 1920, 375, 400 × Full and Reduced × Downpour and Twilight; Site Index open; a details window; the CV viewer; footer + colophon.
-- [ ] Knip re-run: no unused dependencies; remaining unused exports are justified.
-- [ ] Update `docs/redesign/README.md` (design record) and `PRELAUNCH-REVIEW.md` with what was done; tick the review report's items or mark them declined with a reason.
-- [ ] Stop every server you started.
-- [ ] Hand Tristan: the commit list, the D-items still open, and the merge path (D10).
+- [x] `pwsh -NoProfile -File scripts/check.ps1 -Tier full` passes. (2026-12-04, `main` plus the docs commit: formatting, lint, types, data validation, 32 files and 205 tests, audit, build: `check (full): OK`.)
+- [x] `pnpm check:public` passes: "Ready for public: no placeholder, example link, upstream identity, reference cover or noindex left." (Career `59f78ff` is the résumé source; other résumé variants are dirty in the career repo, which the gate does not read.)
+- [x] `probes.cjs` OK on the production preview (name 0, Reduced loops 0, off-screen loops 0, long tasks 0); `sideways.cjs` page 0 and cut 0 at 320, 375, 400, 768, 1024, 1280; `align.cjs full-stack agent-tooling data-analysis` all within 0.5 px; `gates.cjs` clean. `hover.cjs` fixed: it measured the mascot before the deep link's own scroll to `#about` (about two seconds after load) had landed, so its scrollTo(0) was undone; it now waits for that scroll and for a real box. Result: Full 6 changed frames, Reduced 1 and no difference from rest, as its README says.
+- [x] `runtime.cjs`: no console errors or failed requests; the only outside host is the contributions API; `--lh-ink-dim` and `--lh-lilac-line` are no longer used anywhere; palette keyboard (Enter on a chevron toggles, Ctrl+Shift+K does not open, "experience" lists the roles); reload returns to `/`; 0 invisible print blocks; AudioContext `suspended` 2 s after Off. The printed PDF (11 pages) was read page by page: name intact, no skip link, white backgrounds, windows expanded, Contact left out by design.
+- [x] Captures looked at: 1280, 1920, 375, 400 × Full and Reduced × Downpour and Twilight (hero, About, footer); the Site Index; the CV viewer; the colophon card. Not captured: a project window (the headless click only scrolled to the card).
+- [ ] Knip re-run: not run. `pnpm dlx knip` downloads a package, and this file says to ask first. The 2026-12-03 run's results are in Phase 4's notes.
+- [x] `docs/redesign/README.md` (design record) and `PRELAUNCH-REVIEW.md` updated; `REPLACE-BEFORE-PUBLIC.md` brought current.
+- [x] Every server started was stopped (dev 3217, preview 3257).
+- [x] Handed to Tristan: the commit list, the open D-items (none) and the merge path (done: PR 3).
 
 ## Acceptance criteria
 

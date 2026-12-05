@@ -2307,7 +2307,8 @@ PLAN-growth §6 item 16, on Tristan's "Yes, go ahead". This repository is never 
 
 Tristan, after asking how upstream is set up (one public repository, no `docs/` or `tools/`, its working files ignored by git): "Let's match upstream's configuration and let's just ignore them." The private repository and public copy designed earlier that day are dropped.
 
-- **Ignored:** `/docs/` and `/tools/` in `.gitignore`, removed from git's index with every file left on disk; `.worktreeinclude` lists them for new worktrees, without the `.env`. From here this record has no git history.
+- **Reversed 2026-12-04:** Tristan allowed tracking both folders again. They are in git now (see "Launch" below); `.env`, `docs/redesign/references/` and the captures of the original site stay ignored.
+- **Ignored (then):** `/docs/` and `/tools/` in `.gitignore`, removed from git's index with every file left on disk; `.worktreeinclude` lists them for new worktrees, without the `.env`. From here this record has no git history.
 - **Unchanged:** the site, its build and its checks (they need neither folder).
 - **Next:** the one-time history cleanup, rehearsed on a test clone, not run.
 
@@ -2356,6 +2357,37 @@ On `feat/gemini-spec`, commits `545d972` to `8f1d2bb`, each after `check -Tier q
 ### Architecture, round 5 (2026-12-02)
 Tristan's architecture direction, approved over three mood-board rounds (`architecture/moodboard.html`, spec in `architecture/SPEC.md`). Every section is now a structure on the page layer (`src/components/world/arch/`): viaducts for About and Experience, tower bays for Education to Achievements and Contact, iron for Focus areas, Stats and News. Headings sit in inscription tablets (iron nameplates), cards in moulded stone or riveted iron frames, the wall quiet behind the content and lit lancet bays in the margins. The world behind: a far city of many roofs, two framing towers with large crowns (a belfry, a château roof) and their storeys and feet; banners, the flanks, the vault, the statue niches and the old balconies are gone. Lamp standards (L1) on the viaduct pedestals. Hero: a page-layer pier with the thin B1 crystal platform. Footer: the bench in a walled-up alcove. Facet's places come after.
 
+### Final review and polish (2026-12-03)
+
+A multi-agent code review and QA pass on `b22ad64` (report: [review/FINAL-CODE-REVIEW-2026-12-03.md](review/FINAL-CODE-REVIEW-2026-12-03.md); task: [tasks/final-polish.md](tasks/final-polish.md)). That commit already held Antigravity's three design passes: the Watch modes (Midnight Downpour and Twilight), the Web Audio ambience, the Site Index, more mascot poses, the auto-spotlight and the cloister discovery.
+
+- **High:** print output made complete and readable (H1); the mascot no longer sticks after a slow load (H2), with a regression test.
+- **Medium:** M1 to M16 fixed and verified. Undefined colour tokens, the Site Index keyboard, the AudioContext suspending after Off, the forge crackle, Twilight dimming, contact validation, the backdrop click, the CV download name, the colophon card, the contact art repaint, the world repaint, `FOCUS_PROJECTS` drift. M8 (EmailJS hardening) has no code: see "Launch".
+- **Low and dead code:** `paintWorld.ts` cut to what is used, dead scenes, modules, exports and CSS removed, four font packages dropped; one Escape hook and one modal title header. Over the 38 commits from `b22ad64` to the launch commit, `src/` lost 3,674 lines and gained 4,209 (the fixes, the clock tower and the 404 included).
+- **Decisions:** D1 the licence credit lives in Settings → Licenses, not the footer; D5 the footer scene plumbing deleted; D6 the `projects.spotlight` pin wins; D7 the wind gust removed (a seated clip may return later); D8 security headers and an immutable asset cache in `vercel.json`.
+- **Tests:** the spotlight rule, Watch persistence, the heatmap's fetch states, and the vacuous checks replaced (`f44151e`).
+- **Cleanup:** the stale experiment worktrees were removed; branches with unique commits were tagged first (`archive/feat-pixel-redesign`, `archive/feat-unified-direction`, `archive/chore-github-rename`).
+
+### The About portrait, the clock tower and a built 404 (2026-12-04)
+
+Tristan wanted the portrait gone, not replaced by a photo. A review page showed three candidates (a plain leaded lancet, a balcony, a big clock) at three device sizes, with his verdicts read back in rounds.
+
+- **About:** no portrait. The greeting and the quick facts sit in heading tablets, in the full-width bio.
+- **Clock tower:** a Big Ben style tower in the background layer with the two framing towers, so it scrolls at their slower rate. Its dial tells the real time (`clock.ts`, `clockTower.ts`, `liveClock.ts`), with no time readout. It stands over the walkway as About comes up, shows through the arches between later sections as one shaft with a lit window per storey, and ends in a stone base on the framing towers' ground line, under the footer. It fades in once About has mounted; in Reduced it holds still.
+- **404:** the map idea was dropped. The page is built by Vite now (`404.html`, `src/notFound/`) in the pixel-art style: the current message on a plate with the mascot sitting on it. It cannot be scrolled at normal sizes.
+- **Skyline:** more detail in the crowns (`crowns.ts`).
+- Commit `05f81bf`; the full check passed (205 tests).
+
+### Launch (2026-12-04)
+
+- **Landed:** on Tristan's word `feat/final-review` was fast-forwarded onto `feat/redesign` (`5b41065..05f81bf`) and pull request 3 merged as one squash commit on `main` (`bbbbafb`, 21:45 UTC); Vercel deployed `tristanmorton.com`. `main` and `05f81bf` have identical files. The 337 commits are only on `origin/feat/redesign` and the local tag `archive/feat-redesign`: start new work from `main`.
+- **Review:** PRELAUNCH stage B (two independent reviewers) was skipped on Tristan's call, in favour of the code review he ran himself.
+- **EmailJS hardening (D3, M8):** dropped; the origin and CAPTCHA controls are a paid EmailJS feature.
+- **GitHub:** "Allow GitHub Actions to create and approve pull requests" is on, so the weekly sync can open its pull request.
+- **Docs and tools in git:** tracked again (commit "chore: track docs/ and tools/"). Prettier and ESLint skip them; `check:public` skips `docs/` and `tools/publish/`. **They name the original site's author throughout, so the repository, which is public, shows that the moment this is pushed.**
+- **Phase 6, after launch** (`main` plus the docs commit): `check -Tier full` OK (205 tests, audit, build); `check:public` ready; `probes.cjs` OK on a production preview; `sideways.cjs` page 0, cut 0 at 320, 375, 400, 768, 1024, 1280; `align.cjs` all within 0.5 px; `gates.cjs` clean; `hover.cjs` fixed (it read the mascot's box before the deep link's own scroll to `#about` had landed) and now shows the wave in Full and none in Reduced; `runtime.cjs` no errors, only the contributions API as an outside host, palette keyboard fixed, 0 invisible print blocks, AudioContext suspended after Off; the print PDF (11 pages) read page by page; captures at 1280, 1920, 375 and 400 in Full and Reduced and in Downpour and Twilight, plus the Site Index, the CV viewer and the colophon card, looked at. Not run: knip (its download needs Tristan's word); the project window was not captured.
+- **Loose:** a deep link to `#about` scrolls to About about two seconds after load, even if the visitor has already scrolled up.
+
 ## Handoffs
 
 1. [R1: the base fork](handoffs/R1-base-fork.md): done (`ab01b0d..93febaa`), reviewed by the designer on 2026-11-21.
@@ -2382,4 +2414,4 @@ Tristan's architecture direction, approved over three mood-board rounds (`archit
 
 ## Waiting on you
 
-- **Publishing:** `feat/redesign` is on GitHub (pushed 2026-11-29); merging to `main` waits for Tristan. The other items are in [REPLACE-BEFORE-PUBLIC.md](REPLACE-BEFORE-PUBLIC.md#waiting-on-tristan).
+- **Publishing:** done 2026-12-04 (pull request 3 merged, `tristanmorton.com` live). The chore branch `chore/post-launch-docs` (docs and tools tracked, this record, the new README) is local until Tristan says to push it. The other items are in [REPLACE-BEFORE-PUBLIC.md](REPLACE-BEFORE-PUBLIC.md#waiting-on-tristan).

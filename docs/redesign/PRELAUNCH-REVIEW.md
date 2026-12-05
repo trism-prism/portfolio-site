@@ -1,6 +1,8 @@
 # Before launch: design assessment and code review
 
-Rewritten 2026-11-29 to Tristan's direction (a whole-codebase review instead of commit batches; a design-only assessment). **Nothing in it has been run.** Pull request: https://github.com/trism-prism/portfolio-site/pull/3. **It is not merged until both reviews are done and Tristan says so.**
+> **Outcome (2026-12-04): pull request 3 merged and the site is live on `tristanmorton.com`.** Stage A (the design assessment and Round A) ran in part: its picks went in (`5b41065`). Stage B (the two independent code reviewers) was **skipped on Tristan's call**, in favour of the code review he ran himself and the multi-agent review of 2026-12-03 ([review/FINAL-CODE-REVIEW-2026-12-03.md](review/FINAL-CODE-REVIEW-2026-12-03.md), fixed in [tasks/final-polish.md](tasks/final-polish.md)). The rest of this file is the plan as written on 2026-11-29 and is not a to-do list. What ran after the merge is under "Launch" in [README.md](README.md).
+
+Rewritten 2026-11-29 to Tristan's direction (a whole-codebase review instead of commit batches; a design-only assessment). Pull request: https://github.com/trism-prism/portfolio-site/pull/3 (merged).
 
 ## Order
 
@@ -187,7 +189,7 @@ one stage at a time. Tell me what you need from me at each step, and keep its ch
 ## Read first, and rules
 
 - Read: `AGENTS.md`; this file; `docs/redesign/REPLACE-BEFORE-PUBLIC.md` ("Waiting on Tristan"); `docs/redesign/HISTORY-PLAN.md`. Only for checking design points: `docs/redesign/STYLE-SPEC.md`.
-- `docs/` and `tools/` are git-ignored and exist **only on this machine**. A session elsewhere cannot run this. Never `git add -f` them; never check out an older commit in this folder (it deletes them).
+- `docs/` and `tools/` were git-ignored when this was written; since 2026-12-04 they are tracked. (`tools/facet/.env`, the PixelLab token, and `docs/redesign/references/` stay ignored.)
 - Never push `local/full-history` or `fix/reveal-fast-scroll`; never `--all` or `--mirror`. Never merge pull request 3, deploy, or change Vercel or GitHub settings without Tristan's word.
 - Commit only when he asks, on `feat/redesign`, with no AI attribution. `main` is protected.
 - State when written: branch and pull request 3 at `ba7d11a`, checks passing, `tristanmorton.com` still showing the old site. Confirm with `git log -1` and `gh pr view 3` before starting.
