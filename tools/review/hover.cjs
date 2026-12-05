@@ -34,9 +34,17 @@ const siteOrigin = new URL(BASE).origin;
       const errs = [];
       p.on("pageerror", (e) => errs.push(String(e)));
       await p.goto(`${siteOrigin}/#about`);
-      await p.waitForTimeout(1500);
+      // the deep link's own scroll to #about lands about two seconds after
+      // load and would undo an earlier scrollTo(0): let it land, then go up
+      await p.waitForFunction(() => scrollY > 300);
+      await p.waitForTimeout(800);
       await p.evaluate(() => scrollTo(0, 0));
       await p.waitForTimeout(1200);
+      // wait for a real box inside the viewport
+      await p.waitForFunction(() => {
+         const b = document.querySelector(".hero-mascot")?.getBoundingClientRect();
+         return b && b.width > 0 && b.height > 0 && b.top >= 0 && b.bottom <= innerHeight;
+      });
       const r = await p.evaluate(() => {
          const c = document
             .querySelector(".hero-mascot")
