@@ -465,9 +465,9 @@ body {
 
 /* The clock tower (World.tsx, arch/clockTower.ts): behind the framing
    towers in the same layer; its storeys repeat down the shaft. Shown with
-   the first screen's towers once the worker has painted its pieces and
-   About has mounted and placed it, faded in, as it can arrive while the
-   first screen is in view. */
+   the first screen's towers once the worker has painted its pieces and it
+   is placed over About's walkway (from About's placeholder until About
+   mounts), faded in, as it can arrive while the first screen is in view. */
 .world-clock > div {
    position: absolute;
    left: 0;
