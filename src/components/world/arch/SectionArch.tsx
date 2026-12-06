@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { MAX_WIDTH, MEDIA_QUERIES } from "@/constants/theme";
-import { whenIntroSettled } from "@utils/introState";
+import { whenIntroDone, whenIntroSettled } from "@utils/introState";
 import { watchVisibility } from "@hooks/usePauseOffscreen";
 import { setForgeProximity } from "@utils/cityAmbience";
 import { litRainPool } from "../litRain";
@@ -363,12 +363,7 @@ const SectionArch = ({
             : 0;
          const gap = Math.round(pad * 2);
          const footer = document.querySelector("footer");
-         const revealY = root.parentElement
-            ? new DOMMatrixReadOnly(
-                 getComputedStyle(root.parentElement).transform,
-              ).m42
-            : 0;
-         const rootBottom = root.getBoundingClientRect().bottom - revealY;
+         const rootBottom = root.getBoundingClientRect().bottom;
          const down = footer
             ? Math.max(
                  0,
@@ -483,6 +478,9 @@ const SectionArch = ({
                }),
             );
          }
+         root.dataset.painted = "";
+         // About's walkway is up: the clock tower may stand on it (World.tsx)
+         if (id === "about") document.documentElement.dataset.aboutWalk = "";
       };
       let handle = 0;
       let raf = 0;
@@ -518,7 +516,9 @@ const SectionArch = ({
          });
          footerWatch.observe(document.body, { childList: true, subtree: true });
       }
-      void whenIntroSettled().then(() => {
+      // About paints as the night clears, not after the routine: the clock
+      // tower stands on its walkway, and waits for it (lantern.css).
+      void (id === "about" ? whenIntroDone() : whenIntroSettled()).then(() => {
          if (stopped) return;
          const rect = root.getBoundingClientRect();
          if (rect.top < window.innerHeight + 400 && rect.bottom > -400) {
@@ -537,6 +537,7 @@ const SectionArch = ({
       });
       return () => {
          stopped = true;
+         if (id === "about") delete document.documentElement.dataset.aboutWalk;
          unobserveLights();
          ro?.disconnect();
          footerWatch?.disconnect();

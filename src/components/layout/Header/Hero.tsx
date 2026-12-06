@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import { getUiCopy } from "@data/copyShell";
 import useSectionNavigation from "@hooks/useSectionNavigation";
@@ -6,6 +6,7 @@ import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
 import HeroContent from "./HeroContent";
 import HeroMascot from "./HeroMascot";
 import { whenLockup, type LockupHandle } from "@utils/lockupBridge";
+import { stableViewHeight } from "@utils/stableViewport";
 
 const COPY = getUiCopy().hero;
 
@@ -13,6 +14,20 @@ const Hero = () => {
    const sectionRef = useRef<HTMLElement>(null);
    const { navigateToSection } = useSectionNavigation();
    usePauseOffscreen(sectionRef, SECTION_MARGIN);
+
+   // A screen tall, by the stable height (stableViewport.ts), so a phone's
+   // toolbars never resize the hero and move About and the world under it.
+   // min-h-svh stands in until this runs, before the first paint.
+   useLayoutEffect(() => {
+      const section = sectionRef.current;
+      if (!section) return;
+      const fit = () => {
+         section.style.minHeight = `${stableViewHeight()}px`;
+      };
+      fit();
+      window.addEventListener("resize", fit);
+      return () => window.removeEventListener("resize", fit);
+   }, []);
 
    // The lamplight pool (D-27) falls from the lantern's glass: its centre,
    // from the lockup, as CSS variables on the section.

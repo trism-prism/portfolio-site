@@ -434,17 +434,6 @@ body {
    background: var(--lh-abyss);
 }
 
-/* The screen's height for the world's layout (World.tsx viewHeight): the
-   large viewport, which a phone's address bar never changes. */
-.world-vh {
-   position: absolute;
-   top: 0;
-   width: 0;
-   height: 100vh;
-   height: 100lvh;
-   visibility: hidden;
-}
-
 .world-layer {
    position: absolute;
    top: 0;
@@ -500,9 +489,12 @@ body {
    transition: opacity 0.8s ease;
 }
 
+/* ...and only once About's walkway is painted to stand on (SectionArch
+   sets data-about-walk), so it never stands over nothing. */
 .world:not([data-top]) .world-clock,
 .world-clock:not([data-placed]),
-.world-clock:not([data-painted]) {
+.world-clock:not([data-painted]),
+html:not([data-about-walk]) .world-clock {
    opacity: 0;
 }
 
@@ -594,10 +586,14 @@ html[data-motion="reduced"] .lit-rain {
    }
 }
 
-/* Where scroll-driven animations run, the layers move on the compositor:
-   each by its rate times the page's scroll range (--max, World.tsx); the
-   rain thickens from about half to all of it down the page. */
-@supports (animation-timeline: scroll()) {
+/* Where scroll-driven animations run, the layers move on the compositor,
+   each by its rate times the distance scrolled: the timeline is a fixed
+   PAR_RANGE of scroll, never the page's own range, so a page that grows
+   (a section mounting) never moves them (2026-12-06: scaled by the page's
+   range, the halls jumped 30 to 40 px each time it grew, until World.tsx
+   caught up 200 ms later). The rain thickens from about half to all of it
+   down the page. */
+@supports (animation-timeline: scroll()) and (animation-range: 0px 1px) {
    .world-far,
    .world-halls,
    .world-rain {
@@ -605,6 +601,12 @@ html[data-motion="reduced"] .lit-rain {
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: scroll(root block);
+   }
+
+   .world-far,
+   .world-halls {
+      /* PAR_RANGE: past any page's scroll; the keyframes end at rate x it */
+      animation-range: 0px 100000px;
    }
 
    .world-far {
@@ -630,7 +632,7 @@ html[data-motion="reduced"] .lit-rain {
       transform: translate3d(0, 0, 0);
    }
    to {
-      transform: translate3d(0, calc(var(--max, 0) * -0.08px), 0);
+      transform: translate3d(0, -8000px, 0); /* 0.08 x PAR_RANGE */
    }
 }
 
@@ -639,7 +641,7 @@ html[data-motion="reduced"] .lit-rain {
       transform: translate3d(0, 0, 0);
    }
    to {
-      transform: translate3d(0, calc(var(--max, 0) * -0.3px), 0);
+      transform: translate3d(0, -30000px, 0); /* 0.3 x PAR_RANGE */
    }
 }
 

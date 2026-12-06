@@ -16,7 +16,7 @@ import usePauseOffscreen, { SECTION_MARGIN } from "@hooks/usePauseOffscreen";
 import { getUiCopy } from "@data/copyShell";
 import { fillTemplate } from "@utils/fillTemplate";
 import { queueIdleMount } from "@utils/idleMount";
-import { whenIntroSettled } from "@utils/introState";
+import { whenIntroDone, whenIntroSettled } from "@utils/introState";
 
 const COPY = getUiCopy().section;
 
@@ -66,12 +66,16 @@ const DeferredSection = ({
    // A transition, so React builds the section in slices between frames and
    // a scroll in progress keeps moving (note 6). Never under the intro: the
    // page is held at its top while it plays, so nothing is needed sooner.
+   // The first section (About) comes as the night clears, before the
+   // routine after it: the clock tower stands on its walkway, in the first
+   // screen (2026-12-06: it stood over nothing for seconds).
+   const first = index === 0;
    const mount = useCallback(
       () =>
-         void whenIntroSettled().then(() =>
+         void (first ? whenIntroDone() : whenIntroSettled()).then(() =>
             startTransition(() => setNearViewport(true)),
          ),
-      [],
+      [first],
    );
 
    useEffect(() => {

@@ -8,6 +8,7 @@ import { CONTENT_SECTIONS } from "@/constants/sections";
 import { MEDIA_QUERIES } from "@/constants/theme";
 import { crownPlan, towerRadius } from "./arch/clockTower";
 import { startClock } from "./arch/liveClock";
+import { stableViewHeight } from "@utils/stableViewport";
 
 /* The world behind the page (architecture spec, round 5; painted by
    arch/world.ts): fixed, behind everything, decorative, pointer-events none.
@@ -20,9 +21,9 @@ import { startClock } from "./arch/liveClock";
      shaft on down behind the sections to the same feet;
    - rain (rain.ts): far and mid sheets sliding on the compositor, heavier as
      the page descends.
-   The layers move by scroll-driven CSS animations on the compositor (a
-   scroll handler writing --sy where those are missing); only transforms
-   move. Each layer is painted in slices across frames (no long
+   The layers move by scroll-driven CSS animations on the compositor, over
+   a fixed range of scroll (lantern.css PAR_RANGE; a scroll handler writing
+   --sy where those are missing); only transforms move. Each layer is painted in slices across frames (no long
    task), once per width (debounced; a newer paint stops an older one), and
    the far layer again when the page outgrows it. Reduced holds every layer
    at 0 and the rain off. */
@@ -243,13 +244,9 @@ const World = () => {
       const stripB = q<HTMLElement>(".world-strip-b");
       const halls = q<HTMLElement>(".world-halls");
       if (!far || !top || !stripA || !hall || !stripB || !halls) return;
-      // The screen's height for every layout here: the large viewport
-      // (lantern.css .world-vh), not innerHeight. On a phone innerHeight
-      // changes as the address bar shows and hides with the scroll, and the
-      // layer was placed again each time, the clock tower jumping 60 px
-      // (2026-12-06). On a desktop the two are the same.
-      const vhProbe = q<HTMLElement>(".world-vh");
-      const viewHeight = () => vhProbe?.offsetHeight || window.innerHeight;
+      // The screen's height for every layout here, steady while a phone's
+      // toolbars come and go (stableViewport.ts).
+      const viewHeight = stableViewHeight;
       const clock = q<HTMLElement>(".world-clock");
       const crown = q<HTMLElement>(".world-clock-crown");
       const shaftEl = q<HTMLElement>(".world-clock-shaft");
@@ -412,9 +409,6 @@ const World = () => {
          hall.style.height = `${hallH}px`;
          halls.style.height = `${bTop + STRIP_B + vh}px`;
          placeClock(vh, bTop);
-         // The scroll-driven layers (lantern.css) move by their rate times
-         // the page's scroll range.
-         root.style.setProperty("--max", String(max));
          if (farFor >= 0 && RATE.far * (max - farFor) > FAR_SLACK / 2) {
             farFor = max;
             window.clearTimeout(farTimer);
@@ -494,7 +488,8 @@ const World = () => {
       // layers on the compositor; elsewhere this handler writes --sy.
       const scrollDriven =
          typeof CSS !== "undefined" &&
-         CSS.supports("animation-timeline: scroll()");
+         CSS.supports("animation-timeline: scroll()") &&
+         CSS.supports("animation-range: 0px 1px");
       let frame = 0;
       function onScroll() {
          if (scrollDriven) return;
@@ -509,7 +504,7 @@ const World = () => {
       onScroll();
       syncScrollRef.current = onScroll;
       // Only a real change of size places the layers again: a phone's
-      // address bar resizes the window but not the large viewport.
+      // toolbars resize the window but not the stable height.
       let sized = "";
       const onResize = () => {
          const size = `${document.documentElement.clientWidth}x${viewHeight()}`;
@@ -542,7 +537,6 @@ const World = () => {
 
    return (
       <div ref={rootRef} className="world" aria-hidden="true">
-         <div className="world-vh" />
          <div className="world-layer world-far">
             <div />
          </div>
