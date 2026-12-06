@@ -299,10 +299,10 @@ html[data-motion="reduced"] :is(a, button) .action-arrow {
    background-repeat: no-repeat;
 }
 
-.hero-lockup-i {
-   position: relative;
-}
-
+/* The i must stay unpositioned: while the intro lights the name, the line
+   is transparent ink with a background clipped to its text, and WebKit
+   (every iPhone browser, Safari) leaves a positioned child's text out of
+   that clip, so the ı went unpainted until the lighting ended (2026-12-06). */
 .hero-lockup-mark {
    display: inline-block;
    width: 0;
