@@ -434,6 +434,17 @@ body {
    background: var(--lh-abyss);
 }
 
+/* The screen's height for the world's layout (World.tsx viewHeight): the
+   large viewport, which a phone's address bar never changes. */
+.world-vh {
+   position: absolute;
+   top: 0;
+   width: 0;
+   height: 100vh;
+   height: 100lvh;
+   visibility: hidden;
+}
+
 .world-layer {
    position: absolute;
    top: 0;

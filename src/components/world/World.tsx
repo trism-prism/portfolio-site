@@ -243,6 +243,13 @@ const World = () => {
       const stripB = q<HTMLElement>(".world-strip-b");
       const halls = q<HTMLElement>(".world-halls");
       if (!far || !top || !stripA || !hall || !stripB || !halls) return;
+      // The screen's height for every layout here: the large viewport
+      // (lantern.css .world-vh), not innerHeight. On a phone innerHeight
+      // changes as the address bar shows and hides with the scroll, and the
+      // layer was placed again each time, the clock tower jumping 60 px
+      // (2026-12-06). On a desktop the two are the same.
+      const vhProbe = q<HTMLElement>(".world-vh");
+      const viewHeight = () => vhProbe?.offsetHeight || window.innerHeight;
       const clock = q<HTMLElement>(".world-clock");
       const crown = q<HTMLElement>(".world-clock-crown");
       const shaftEl = q<HTMLElement>(".world-clock-shaft");
@@ -365,7 +372,7 @@ const World = () => {
 
       const place = () => {
          layoutTimer = 0;
-         const vh = window.innerHeight;
+         const vh = viewHeight();
          const vw = document.documentElement.clientWidth;
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
          const ly = (d: number) =>
@@ -423,7 +430,7 @@ const World = () => {
       /** Paints the far layer for the page's current scroll range. */
       const paintFar = async (still: () => boolean) => {
          const vw = document.documentElement.clientWidth;
-         const vh = window.innerHeight;
+         const vh = viewHeight();
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
          const mine = ++farGen;
          const live = () => still() && mine === farGen;
@@ -442,7 +449,7 @@ const World = () => {
          paintedW = vw;
          const mine = ++paintGen;
          const current = () => !dead && mine === paintGen;
-         const vh = window.innerHeight;
+         const vh = viewHeight();
          topH = Math.round(Math.max(vh * 1.4, 1100));
          place();
          // This paint repaints the far layer itself.
@@ -501,10 +508,17 @@ const World = () => {
          window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
       syncScrollRef.current = onScroll;
+      // Only a real change of size places the layers again: a phone's
+      // address bar resizes the window but not the large viewport.
+      let sized = "";
       const onResize = () => {
+         const size = `${document.documentElement.clientWidth}x${viewHeight()}`;
+         if (size === sized) return;
+         sized = size;
          queuePlace();
          queuePaint(PAINT_MS);
       };
+      sized = `${document.documentElement.clientWidth}x${viewHeight()}`;
       window.addEventListener("resize", onResize, { passive: true });
       const ro =
          typeof ResizeObserver === "function"
@@ -528,6 +542,7 @@ const World = () => {
 
    return (
       <div ref={rootRef} className="world" aria-hidden="true">
+         <div className="world-vh" />
          <div className="world-layer world-far">
             <div />
          </div>
