@@ -45,3 +45,15 @@ export const whenIntroSettled = () =>
       if (settled) resolve();
       else settling.push(resolve);
    });
+
+/** Resolves once no splash is covering the page: as the night clears, before
+    the routine after it (whenIntroSettled), at once when no intro ran. */
+export const whenIntroDone = () =>
+   new Promise<void>((resolve) => {
+      if (introDone.get()) return resolve();
+      const stop = introDone.subscribe(() => {
+         if (!introDone.get()) return;
+         stop();
+         resolve();
+      });
+   });
