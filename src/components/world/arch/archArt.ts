@@ -1,3 +1,4 @@
+import { decodeArt } from "@utils/swapArt";
 /* The architecture's paintings as images (sections.ts paints them): PNG
    data URLs (the CSP allows data: images), cached by what they depend on,
    so the four bays of the same width share one picture. The frames and
@@ -59,7 +60,12 @@ export const installRootArt = (w: number, content: number) => {
    const key = `${w}:${content}`;
    if (key === bandKey) return;
    bandKey = key;
-   root.setProperty("--arch-wall", `url(${toUrl(paintWallBand(w, content))})`);
+   // decoded before it goes up, so every wall doesn't blink at once on a
+   // new width (swapArt.ts); a newer width overtakes an older one
+   const url = toUrl(paintWallBand(w, content));
+   void decodeArt(url).then(() => {
+      if (bandKey === key) root.setProperty("--arch-wall", `url(${url})`);
+   });
 };
 
 export const baysUrl = (

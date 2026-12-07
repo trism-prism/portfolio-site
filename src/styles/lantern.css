@@ -423,9 +423,9 @@ body {
 }
 
 /* --- The world (Tristan, 2026-12-01): World.tsx paints it, each depth at
-   its own rate (World.tsx RATE), moved by transform from --sy. --- */
+   its own rate (World.tsx RATE), moved by a scroll-driven animation, or
+   where there is none, by World.tsx writing each layer's transform. --- */
 .world {
-   --sy: 0;
    position: fixed;
    inset: 0;
    z-index: -1;
@@ -440,14 +440,6 @@ body {
    left: 0;
    width: 100%;
    will-change: transform;
-}
-
-.world-far {
-   transform: translate3d(0, calc(var(--sy) * -0.08px), 0);
-}
-
-.world-halls {
-   transform: translate3d(0, calc(var(--sy) * -0.3px), 0);
 }
 
 .world-far > div,
@@ -490,11 +482,13 @@ body {
 }
 
 /* ...and only once About's walkway is painted to stand on (SectionArch
-   sets data-about-walk), so it never stands over nothing. */
+   sets data-about-walk), so it never stands over nothing, unless it was
+   ready under the intro's night (World.tsx sets data-stand): then it is
+   revealed with the city. */
 .world:not([data-top]) .world-clock,
 .world-clock:not([data-placed]),
 .world-clock:not([data-painted]),
-html:not([data-about-walk]) .world-clock {
+html:not([data-about-walk]) .world-clock:not([data-stand]) {
    opacity: 0;
 }
 
@@ -592,36 +586,36 @@ html[data-motion="reduced"] .lit-rain {
    (a section mounting) never moves them (2026-12-06: scaled by the page's
    range, the halls jumped 30 to 40 px each time it grew, until World.tsx
    caught up 200 ms later). The rain thickens from about half to all of it
-   down the page. */
+   down the page. Only where worldScroll.ts says css: WebKit lost track of
+   the layers under them on iOS 26 (2026-12-07), so it takes World.tsx's
+   script. */
 @supports (animation-timeline: scroll()) and (animation-range: 0px 1px) {
-   .world-far,
-   .world-halls,
-   .world-rain {
+   html[data-world-scroll="css"] :is(.world-far, .world-halls, .world-rain) {
       animation-duration: auto;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: scroll(root block);
    }
 
-   .world-far,
-   .world-halls {
+   html[data-world-scroll="css"] :is(.world-far, .world-halls) {
       /* PAR_RANGE: past any page's scroll; the keyframes end at rate x it */
       animation-range: 0px 100000px;
    }
 
-   .world-far {
+   html[data-world-scroll="css"] .world-far {
       animation-name: world-par-far;
    }
 
-   .world-halls {
+   html[data-world-scroll="css"] .world-halls {
       animation-name: world-par-halls;
    }
 
-   .world-rain {
+   html[data-world-scroll="css"] .world-rain {
       animation-name: world-rain-depth;
    }
 
-   html[data-motion="reduced"] :is(.world-far, .world-halls) {
+   html[data-world-scroll="css"][data-motion="reduced"]
+      :is(.world-far, .world-halls) {
       animation: none;
       transform: none;
    }
@@ -1367,7 +1361,10 @@ html[data-motion="reduced"] .lh-pool {
    animation-timing-function: linear;
    animation-fill-mode: both;
    animation-timeline: --spine;
-   animation-range: cover 20vh cover calc(100% - 60vh);
+   /* the stable height, not vh: an in-app browser's bars resize the page
+      (stableViewport.ts) */
+   animation-range: cover calc(var(--stable-h, 100vh) * 0.2) cover
+      calc(100% - var(--stable-h, 100vh) * 0.6);
 }
 
 @keyframes lh-spine-fill {
@@ -3845,6 +3842,15 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 )[data-offscreen],
 .lit-rain[data-offscreen] > div {
    animation-play-state: paused;
+}
+
+/* ...and the lit rain gives up its compositor layer meanwhile, so the
+   page's lamps don't hold layers off screen (2026-12-07: an in-app
+   browser's smaller memory). It looks the same; it is promoted again as
+   it comes back. */
+.arch[data-offscreen] .lit-rain > div,
+.lit-rain[data-offscreen] > div {
+   will-change: auto;
 }
 
 html[data-motion="reduced"]

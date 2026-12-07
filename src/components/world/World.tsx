@@ -9,11 +9,13 @@ import { MEDIA_QUERIES } from "@/constants/theme";
 import { crownPlan, towerRadius } from "./arch/clockTower";
 import { startClock } from "./arch/liveClock";
 import { stableViewHeight } from "@utils/stableViewport";
+import { pxBox, swapArt } from "@utils/swapArt";
+import { hallsRate, worldScroll } from "@utils/worldScroll";
 
 /* The world behind the page (architecture spec, round 5; painted by
    arch/world.ts): fixed, behind everything, decorative, pointer-events none.
    - far (0.08x): the city of many roofs, sinking into fog;
-   - halls (0.3x): the two towers framing the page's sides: their crowns in
+   - halls (0.3x, 0.15x in WebKit: worldScroll.ts hallsRate): the two towers framing the page's sides: their crowns in
      the first screen, a strip of storeys from About's foot, the hall's
      storey repeated down the page, and the buttress feet that meet the
      footer; placed from the sections' real positions; and behind them the
@@ -23,12 +25,14 @@ import { stableViewHeight } from "@utils/stableViewport";
      the page descends.
    The layers move by scroll-driven CSS animations on the compositor, over
    a fixed range of scroll (lantern.css PAR_RANGE; a scroll handler writing
-   --sy where those are missing); only transforms move. Each layer is painted in slices across frames (no long
+   the transforms where those are missing); only transforms move. Each
+   layer is painted in slices across frames (no long
    task), once per width (debounced; a newer paint stops an older one), and
    the far layer again when the page outgrows it. Reduced holds every layer
    at 0 and the rain off. */
 
-const RATE = { far: 0.08, halls: 0.3 } as const;
+// The halls' rate is hallsRate() (worldScroll.ts): halved in WebKit.
+const RATE = { far: 0.08 } as const;
 const STRIP_A = 300;
 const STRIP_B = 560;
 const STOREY = 300;
@@ -209,11 +213,10 @@ const createPainter = () => {
    };
 };
 
-const show = (el: HTMLElement, url: string, w: number, h: number) => {
-   el.style.backgroundImage = url ? `url(${url})` : "";
-   el.style.width = `${w}px`;
-   el.style.height = `${h}px`;
-};
+/** A layer's new painting, decoded before it replaces the old one, so a
+    repaint never blinks the world (swapArt.ts). */
+const show = (el: HTMLElement, url: string, w: number, h: number) =>
+   swapArt(el, url, pxBox({ width: w, height: h }));
 
 const docTop = (id: string) => {
    const el = document.getElementById(id);
@@ -243,7 +246,12 @@ const World = () => {
       const hall = q<HTMLElement>(".world-hall");
       const stripB = q<HTMLElement>(".world-strip-b");
       const halls = q<HTMLElement>(".world-halls");
-      if (!far || !top || !stripA || !hall || !stripB || !halls) return;
+      const farEl = q<HTMLElement>(".world-far");
+      if (!far || !farEl || !top || !stripA || !hall || !stripB || !halls)
+         return;
+      // for the scroll fallback (onScroll, hoisted, sees them unnarrowed)
+      const farLayer: HTMLElement = farEl;
+      const hallsLayer: HTMLElement = halls;
       // The screen's height for every layout here, steady while a phone's
       // toolbars come and go (stableViewport.ts).
       const viewHeight = stableViewHeight;
@@ -265,6 +273,8 @@ const World = () => {
       let clockPaintKey = "";
       let clockGen = 0;
 
+      const hallsAt = hallsRate();
+      root.dataset.hallsRate = String(hallsAt);
       let dead = false;
       const alive = () => !dead;
       const painter = createPainter();
@@ -295,6 +305,24 @@ const World = () => {
          );
       }
 
+      /** The tower stands for good once it is painted and placed while the
+          intro's night still covers the page: it fades in under the night
+          and is there as the city is revealed, rather than fading in on
+          its own after it, once About's walkway is painted (2026-12-07:
+          0.4 to 0.8 s after the night cleared, then 0.8 s of fade). About's
+          walkway is below the first screen then, so the tower never stands
+          over nothing anyone sees; with no intro (a deep link) it still
+          waits for the walkway (lantern.css). */
+      const stand = () => {
+         if (
+            clock &&
+            "placed" in clock.dataset &&
+            "painted" in clock.dataset &&
+            document.documentElement.classList.contains("intro-active")
+         )
+            clock.dataset.stand = "";
+      };
+
       /** Paints the tower's three pieces for the current dial size in the
           worker; they show together, and only once all three are in. */
       const paintClock = async () => {
@@ -318,11 +346,14 @@ const World = () => {
             ),
          ]);
          if (!c || !s || !f || !live()) return;
-         show(crown, c.url, c.w, c.h);
-         shaftEl.style.backgroundImage = s.url ? `url(${s.url})` : "";
-         shaftEl.style.width = `${s.w}px`;
-         show(foot, f.url, f.w, f.h);
+         await Promise.all([
+            show(crown, c.url, c.w, c.h),
+            swapArt(shaftEl, s.url, pxBox({ width: s.w })),
+            show(foot, f.url, f.w, f.h),
+         ]);
+         if (!live()) return;
          clock.dataset.painted = "";
+         stand();
       };
 
       /** Sizes the clock tower for this layout (its plan, not its paint:
@@ -358,13 +389,14 @@ const World = () => {
          }
          const axis = phone ? at.left + 74 : at.head + (tablet ? 150 : 180);
          const v = vh * CLOCK_AT;
-         const base = Math.round(v + RATE.halls * (at.top - v));
+         const base = Math.round(v + hallsAt * (at.top - v));
          const shaftH = Math.max(0, ground + FOOT_AT - base);
          clock.style.transform = `translate(${Math.round(axis - crownCx)}px, ${base - crownH}px)`;
          shaftEl.style.top = `${crownH}px`;
          shaftEl.style.height = `${shaftH}px`;
          foot.style.top = `${crownH + shaftH}px`;
          clock.dataset.placed = "";
+         stand();
       };
 
       const place = () => {
@@ -372,8 +404,7 @@ const World = () => {
          const vh = viewHeight();
          const vw = document.documentElement.clientWidth;
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
-         const ly = (d: number) =>
-            Math.round(vh / 2 + RATE.halls * (d - vh / 2));
+         const ly = (d: number) => Math.round(vh / 2 + hallsAt * (d - vh / 2));
          const next = AFTER_ABOUT.map(docTop).find((y) => y !== null);
          const aboutEnd = (next ?? docTop("about") ?? vh) || vh;
          const footer = document
@@ -434,7 +465,7 @@ const World = () => {
             { kind: "far", args: [vw, farH, Math.round(vh * 0.92)] },
             live,
          );
-         if (c && live()) show(far, c.url, c.w, c.h);
+         if (c && live()) await show(far, c.url, c.w, c.h);
       };
 
       const paint = async () => {
@@ -463,7 +494,8 @@ const World = () => {
             if (!current()) return;
             const c = await painter.layer(job, current);
             if (!c || !current()) return;
-            show(el, c.url, c.w, c.h);
+            await show(el, c.url, c.w, c.h);
+            if (!current()) return;
             if (i === 0) {
                root.dataset.top = "";
                // the clock tower paints next, ahead of the storeys below
@@ -484,19 +516,26 @@ const World = () => {
       };
       queuePaint(300);
 
-      // Where scroll-driven animations run (Chrome, Edge), CSS moves the
-      // layers on the compositor; elsewhere this handler writes --sy.
-      const scrollDriven =
-         typeof CSS !== "undefined" &&
-         CSS.supports("animation-timeline: scroll()") &&
-         CSS.supports("animation-range: 0px 1px");
+      // Where scroll-driven animations run and hold (Chromium), CSS moves
+      // the layers on the compositor. Elsewhere, WebKit included
+      // (worldScroll.ts), this handler writes the two layers' transforms
+      // (2026-12-07: a --sy custom property on .world restyled the whole
+      // world each frame, and the layers trailed the page).
+      const scrollDriven = worldScroll() === "css";
       let frame = 0;
       function onScroll() {
          if (scrollDriven) return;
          frame ||= requestAnimationFrame(() => {
             frame = 0;
             const y = reducedRef.current ? 0 : window.scrollY;
-            root!.style.setProperty("--sy", String(y));
+            // On whole device pixels: at a fraction (0.3 x the scroll
+            // rarely isn't one) the pixel art was resampled differently
+            // each frame and shimmered, the clock tower's fine lines most
+            // (Tristan, iPhone 15, 2026-12-07).
+            const dpr = window.devicePixelRatio || 1;
+            const snap = (v: number) => Math.round(v * dpr) / dpr;
+            farLayer.style.transform = `translate3d(0, ${snap(-RATE.far * y)}px, 0)`;
+            hallsLayer.style.transform = `translate3d(0, ${snap(-hallsAt * y)}px, 0)`;
          });
       }
       if (!scrollDriven)
@@ -515,9 +554,17 @@ const World = () => {
       };
       sized = `${document.documentElement.clientWidth}x${viewHeight()}`;
       window.addEventListener("resize", onResize, { passive: true });
+      // The body changes size as sections mount (place again), and its width
+      // changes without a resize event when a classic scrollbar comes or
+      // goes, as the intro hands the page its scroll (2026-12-07: the world
+      // stayed painted for the wider page until the next resize, then
+      // repainted whole).
       const ro =
          typeof ResizeObserver === "function"
-            ? new ResizeObserver(queuePlace)
+            ? new ResizeObserver(() => {
+                 queuePlace();
+                 onResize();
+              })
             : null;
       ro?.observe(document.body);
       return () => {

@@ -11,6 +11,13 @@ import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import App from "./App";
 import "./index.css";
+import { trackStableHeight } from "@utils/stableViewport";
+import { markWorldScroll } from "@utils/worldScroll";
+
+// The stable screen height as --stable-h, and how the world follows the
+// scroll, before the first paint.
+trackStableHeight();
+markWorldScroll();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

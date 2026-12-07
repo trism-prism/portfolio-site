@@ -63,6 +63,11 @@
 
 html {
    color-scheme: dark;
+   /* The night under the world (World.tsx paints over it): any moment the
+      world isn't drawn, as an in-app browser's frame grows ahead of its
+      fixed layers, or a tile arrives late, shows this, not the browser's
+      own canvas (2026-12-07). */
+   background-color: var(--lh-abyss);
    /* Lenis owns smooth scrolling; CSS smooth here would double-drive programmatic
       scrolls (scrollIntoView) and fight it. Keep auto. */
    scroll-behavior: auto;
@@ -768,6 +773,7 @@ html[data-mascot-leaving] [data-mascot-seat] {
 
    html {
       color-scheme: light;
+      background: white !important;
    }
 
    body {

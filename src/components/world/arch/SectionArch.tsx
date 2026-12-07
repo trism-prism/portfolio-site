@@ -6,6 +6,7 @@ import { setForgeProximity } from "@utils/cityAmbience";
 import { litRainPool } from "../litRain";
 import { px, set, type Lamp } from "./kit";
 import { baysUrl, installRootArt, once, toUrl } from "./archArt";
+import { pxBox, swapArt } from "@utils/swapArt";
 import {
    BENCH_HOSTS,
    paintBench,
@@ -304,11 +305,10 @@ const forgeArt = () => {
    return forgeImages;
 };
 
-const showArt = (el: HTMLElement, url: string, w: number, h: number) => {
-   el.style.backgroundImage = url ? `url(${url})` : "";
-   el.style.width = `${w}px`;
-   el.style.height = `${h}px`;
-};
+/** A cap's or a bay's new art, decoded before it replaces the old, with
+    its box in the same frame (swapArt.ts): a repaint never blinks it. */
+const showArt = (el: HTMLElement, url: string, box: Record<string, string>) =>
+   void swapArt(el, url, box);
 
 /* A section built into the city (architecture spec, round 5;
    world/arch/sections.ts): the structure that carries it, full width past
@@ -342,6 +342,7 @@ const SectionArch = ({
       if (!root || !top || !bottom || !baysL || !baysR || !lights) return;
       let painted = "";
       let rootPainted = "";
+      let lit = "";
       let stopped = false;
       let lightUnsubs: (() => void)[] = [];
       const unobserveLights = () => {
@@ -387,10 +388,11 @@ const SectionArch = ({
             perch: place,
             forge,
          } = caps(id, kind, w, content, phone, gap, down);
-         showArt(top, t.url, t.w, t.h);
-         top.style.top = `${-t.reach}px`;
-         showArt(bottom, b.url, b.w, b.h);
-         bottom.style.top = "100%";
+         showArt(top, t.url, pxBox({ width: t.w, height: t.h, top: -t.reach }));
+         showArt(bottom, b.url, {
+            ...pxBox({ width: b.w, height: b.h }),
+            top: "100%",
+         });
          const lamps: Lamp[] = [
             ...t.lamps.map((l) => ({ ...l, y: l.y - t.reach })),
             ...b.lamps.map((l) => ({ ...l, y: l.y + h })),
@@ -416,20 +418,30 @@ const SectionArch = ({
                [baysL, l, 0],
                [baysR, r, x1 + PILASTER],
             ] as const) {
-               el.style.backgroundImage = `url(${art.url})`;
-               el.style.left = `${left}px`;
-               el.style.top = "0";
-               el.style.width = `${bw}px`;
-               el.style.height = `${h}px`;
+               showArt(
+                  el,
+                  art.url,
+                  pxBox({ left, top: 0, width: bw, height: h }),
+               );
                for (const lamp of art.lamps)
                   lamps.push({ x: left + lamp.x, y: lamp.y, r: lamp.r });
             }
          } else {
-            baysL.style.backgroundImage = "";
-            baysR.style.backgroundImage = "";
+            showArt(baysL, "", {});
+            showArt(baysR, "", {});
          }
          // the forge's fire flickering in the smelter's mouth, smoke rising
          // from its chimney (lantern.css)
+         // The lights stay as they are when the repaint moved none of them
+         // (a section grown taller below its last lamp): rebuilt, every
+         // glow and pool restarted at once (2026-12-07).
+         const lightsKey = JSON.stringify([forge, lamps]);
+         if (lightsKey === lit) {
+            root.dataset.painted = "";
+            if (id === "about") document.documentElement.dataset.aboutWalk = "";
+            return;
+         }
+         lit = lightsKey;
          const forgeEls: HTMLElement[] = [];
          if (forge) {
             const art = forgeArt();
