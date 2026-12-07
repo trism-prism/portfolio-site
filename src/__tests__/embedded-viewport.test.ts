@@ -131,3 +131,56 @@ describe("swapArt", () => {
       expect(set).toHaveBeenCalledTimes(1);
    });
 });
+
+describe("worldScroll", () => {
+   const agents = {
+      iphoneSafari:
+         "Mozilla/5.0 (iPhone; CPU iPhone OS 26_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Mobile/15E148 Safari/604.1",
+      iphoneChrome:
+         "Mozilla/5.0 (iPhone; CPU iPhone OS 26_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0 Mobile/15E148 Safari/604.1",
+      linkedin:
+         "Mozilla/5.0 (iPhone; CPU iPhone OS 26_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.31.1",
+      desktopChrome:
+         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36",
+      androidWebView:
+         "Mozilla/5.0 (Linux; Android 15; Pixel 7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0 Mobile Safari/537.36",
+   };
+
+   afterEach(() => {
+      vi.restoreAllMocks();
+      globalThis.history.replaceState(null, "", "/");
+   });
+
+   const choose = async (ua: string, supports = true, search = "") => {
+      vi.spyOn(globalThis.navigator, "userAgent", "get").mockReturnValue(ua);
+      Object.defineProperty(globalThis, "CSS", {
+         configurable: true,
+         value: { supports: () => supports },
+      });
+      globalThis.history.replaceState(null, "", `/${search}`);
+      const { worldScroll } = await import("@utils/worldScroll");
+      return worldScroll();
+   };
+
+   it("gives every WebKit view the script, even with scroll-driven animations", async () => {
+      expect(await choose(agents.iphoneSafari)).toBe("script");
+      expect(await choose(agents.iphoneChrome)).toBe("script");
+      expect(await choose(agents.linkedin)).toBe("script");
+   });
+
+   it("keeps the compositor for Chromium, and the script where there is none", async () => {
+      expect(await choose(agents.desktopChrome)).toBe("css");
+      expect(await choose(agents.androidWebView)).toBe("css");
+      expect(await choose(agents.desktopChrome, false)).toBe("script");
+   });
+
+   it("takes ?world= to compare the two on a device", async () => {
+      expect(await choose(agents.iphoneSafari, true, "?world=css")).toBe("css");
+      expect(await choose(agents.desktopChrome, true, "?world=script")).toBe(
+         "script",
+      );
+      expect(await choose(agents.desktopChrome, false, "?world=css")).toBe(
+         "script",
+      );
+   });
+});

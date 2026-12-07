@@ -584,36 +584,36 @@ html[data-motion="reduced"] .lit-rain {
    (a section mounting) never moves them (2026-12-06: scaled by the page's
    range, the halls jumped 30 to 40 px each time it grew, until World.tsx
    caught up 200 ms later). The rain thickens from about half to all of it
-   down the page. */
+   down the page. Only where worldScroll.ts says css: WebKit lost track of
+   the layers under them on iOS 26 (2026-12-07), so it takes World.tsx's
+   script. */
 @supports (animation-timeline: scroll()) and (animation-range: 0px 1px) {
-   .world-far,
-   .world-halls,
-   .world-rain {
+   html[data-world-scroll="css"] :is(.world-far, .world-halls, .world-rain) {
       animation-duration: auto;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: scroll(root block);
    }
 
-   .world-far,
-   .world-halls {
+   html[data-world-scroll="css"] :is(.world-far, .world-halls) {
       /* PAR_RANGE: past any page's scroll; the keyframes end at rate x it */
       animation-range: 0px 100000px;
    }
 
-   .world-far {
+   html[data-world-scroll="css"] .world-far {
       animation-name: world-par-far;
    }
 
-   .world-halls {
+   html[data-world-scroll="css"] .world-halls {
       animation-name: world-par-halls;
    }
 
-   .world-rain {
+   html[data-world-scroll="css"] .world-rain {
       animation-name: world-rain-depth;
    }
 
-   html[data-motion="reduced"] :is(.world-far, .world-halls) {
+   html[data-world-scroll="css"][data-motion="reduced"]
+      :is(.world-far, .world-halls) {
       animation: none;
       transform: none;
    }

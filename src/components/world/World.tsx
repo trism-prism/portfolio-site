@@ -10,6 +10,7 @@ import { crownPlan, towerRadius } from "./arch/clockTower";
 import { startClock } from "./arch/liveClock";
 import { stableViewHeight } from "@utils/stableViewport";
 import { pxBox, swapArt } from "@utils/swapArt";
+import { worldScroll } from "@utils/worldScroll";
 
 /* The world behind the page (architecture spec, round 5; painted by
    arch/world.ts): fixed, behind everything, decorative, pointer-events none.
@@ -493,15 +494,12 @@ const World = () => {
       };
       queuePaint(300);
 
-      // Where scroll-driven animations run (Chrome, Edge, Safari 26), CSS
-      // moves the layers on the compositor. Elsewhere this handler writes
-      // the two layers' transforms (2026-12-07: a --sy custom property on
-      // .world restyled the whole world each frame, and the layers trailed
-      // the page).
-      const scrollDriven =
-         typeof CSS !== "undefined" &&
-         CSS.supports("animation-timeline: scroll()") &&
-         CSS.supports("animation-range: 0px 1px");
+      // Where scroll-driven animations run and hold (Chromium), CSS moves
+      // the layers on the compositor. Elsewhere, WebKit included
+      // (worldScroll.ts), this handler writes the two layers' transforms
+      // (2026-12-07: a --sy custom property on .world restyled the whole
+      // world each frame, and the layers trailed the page).
+      const scrollDriven = worldScroll() === "css";
       let frame = 0;
       function onScroll() {
          if (scrollDriven) return;
