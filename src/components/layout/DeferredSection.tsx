@@ -27,7 +27,10 @@ interface DeferredSectionProps {
    children: ReactNode;
 }
 
-const PLACEHOLDER_STYLE = { minHeight: "60vh" };
+// 60 % of the stable screen height (stableViewport.ts), not 60vh: an in-app
+// browser resizes the page as its bars come and go, and every section still
+// waiting below grew and shrank with them, moving the page under the world.
+const PLACEHOLDER_STYLE = { minHeight: "calc(var(--stable-h, 100vh) * 0.6)" };
 
 const SectionReady = ({
    id,

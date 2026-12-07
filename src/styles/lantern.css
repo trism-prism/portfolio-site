@@ -423,9 +423,9 @@ body {
 }
 
 /* --- The world (Tristan, 2026-12-01): World.tsx paints it, each depth at
-   its own rate (World.tsx RATE), moved by transform from --sy. --- */
+   its own rate (World.tsx RATE), moved by a scroll-driven animation, or
+   where there is none, by World.tsx writing each layer's transform. --- */
 .world {
-   --sy: 0;
    position: fixed;
    inset: 0;
    z-index: -1;
@@ -440,14 +440,6 @@ body {
    left: 0;
    width: 100%;
    will-change: transform;
-}
-
-.world-far {
-   transform: translate3d(0, calc(var(--sy) * -0.08px), 0);
-}
-
-.world-halls {
-   transform: translate3d(0, calc(var(--sy) * -0.3px), 0);
 }
 
 .world-far > div,
@@ -1367,7 +1359,10 @@ html[data-motion="reduced"] .lh-pool {
    animation-timing-function: linear;
    animation-fill-mode: both;
    animation-timeline: --spine;
-   animation-range: cover 20vh cover calc(100% - 60vh);
+   /* the stable height, not vh: an in-app browser's bars resize the page
+      (stableViewport.ts) */
+   animation-range: cover calc(var(--stable-h, 100vh) * 0.2) cover
+      calc(100% - var(--stable-h, 100vh) * 0.6);
 }
 
 @keyframes lh-spine-fill {
@@ -3845,6 +3840,15 @@ html[data-motion="reduced"] .lh-rail-fill-scroll {
 )[data-offscreen],
 .lit-rain[data-offscreen] > div {
    animation-play-state: paused;
+}
+
+/* ...and the lit rain gives up its compositor layer meanwhile, so the
+   page's lamps don't hold layers off screen (2026-12-07: an in-app
+   browser's smaller memory). It looks the same; it is promoted again as
+   it comes back. */
+.arch[data-offscreen] .lit-rain > div,
+.lit-rain[data-offscreen] > div {
+   will-change: auto;
 }
 
 html[data-motion="reduced"]

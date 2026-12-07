@@ -15,7 +15,7 @@ const SectionLoader = ({ label, loading }: SectionLoaderProps) => {
    const Frame = loading ? "output" : "div";
    return (
       <Frame
-         className="mx-auto flex min-h-[60vh] max-w-3xl flex-col justify-center px-6 py-16"
+         className="mx-auto flex min-h-[calc(var(--stable-h,100vh)*0.6)] max-w-3xl flex-col justify-center px-6 py-16"
          aria-label={
             loading
                ? fillTemplate(getUiCopy().section.loading, { label })

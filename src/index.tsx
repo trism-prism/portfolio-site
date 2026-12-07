@@ -11,6 +11,10 @@ import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import App from "./App";
 import "./index.css";
+import { trackStableHeight } from "@utils/stableViewport";
+
+// The stable screen height as --stable-h, before the first paint.
+trackStableHeight();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
