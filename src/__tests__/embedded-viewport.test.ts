@@ -174,6 +174,19 @@ describe("worldScroll", () => {
       expect(await choose(agents.desktopChrome, false)).toBe("script");
    });
 
+   it("halves the halls' rate on WebKit's script path, and takes ?halls=", async () => {
+      const rate = async (ua: string, search = "") => {
+         await choose(ua, true, search);
+         return (await import("@utils/worldScroll")).hallsRate();
+      };
+      expect(await rate(agents.iphoneSafari)).toBe(0.15);
+      expect(await rate(agents.linkedin)).toBe(0.15);
+      expect(await rate(agents.desktopChrome)).toBe(0.3);
+      expect(await rate(agents.iphoneSafari, "?halls=0.3")).toBe(0.3);
+      // the CSS path's keyframes are written for 0.3
+      expect(await rate(agents.iphoneSafari, "?world=css&halls=0.1")).toBe(0.3);
+   });
+
    it("takes ?world= to compare the two on a device", async () => {
       expect(await choose(agents.iphoneSafari, true, "?world=css")).toBe("css");
       expect(await choose(agents.desktopChrome, true, "?world=script")).toBe(

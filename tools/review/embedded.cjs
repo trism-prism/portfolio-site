@@ -169,7 +169,10 @@ const instrument = (opts) => {
       lastY = y;
       if (counting && halls) {
          const m = new DOMMatrixReadOnly(getComputedStyle(halls).transform);
-         const gap = Math.abs(m.m42 + 0.3 * y);
+         const rate = Number(
+            document.querySelector(".world")?.dataset.hallsRate ?? 0.3,
+         );
+         const gap = Math.abs(m.m42 + rate * y);
          if (gap > log.lag) log.lag = gap;
          if (still >= 3 && gap > log.drift) log.drift = gap;
       }

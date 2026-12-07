@@ -27,15 +27,17 @@ const supportsScrollDriven = () =>
    CSS.supports("animation-timeline: scroll()") &&
    CSS.supports("animation-range: 0px 1px");
 
-const override = () => {
+const param = (name: string) => {
    try {
-      const v = new URLSearchParams(globalThis.location?.search ?? "").get(
-         "world",
-      );
-      return v === "css" || v === "script" ? v : null;
+      return new URLSearchParams(globalThis.location?.search ?? "").get(name);
    } catch {
       return null;
    }
+};
+
+const override = () => {
+   const v = param("world");
+   return v === "css" || v === "script" ? v : null;
 };
 
 /** "css" where the compositor moves the world, "script" where World.tsx
@@ -43,6 +45,23 @@ const override = () => {
 export const worldScroll = (): "css" | "script" => {
    if (!supportsScrollDriven()) return "script";
    return override() ?? (isWebKit() ? "script" : "css");
+};
+
+/** The halls' parallax rate (the framing towers and the clock tower), as
+    a share of the scroll. Moved by script in WebKit, they trail iOS's own
+    scrolling by about a frame, unevenly, so a fast flick showed them
+    stepping (Tristan, iPhone 15, 2026-12-07); at half the rate the steps
+    are half the size, and the towers keep some depth. Elsewhere 0.3.
+    `?halls=<0..1>` overrides it on the script path, to compare on a
+    device; the CSS path's keyframes are written for 0.3 (lantern.css). */
+export const HALLS_RATE = 0.3;
+export const hallsRate = (): number => {
+   if (worldScroll() === "css") return HALLS_RATE;
+   const asked = Number(param("halls") ?? Number.NaN);
+   if (asked >= 0 && asked <= 1) return asked;
+   return worldScroll() === "script" && isWebKit()
+      ? HALLS_RATE / 2
+      : HALLS_RATE;
 };
 
 /** Marks the root before the first paint, so CSS and World.tsx agree. */

@@ -10,12 +10,12 @@ import { crownPlan, towerRadius } from "./arch/clockTower";
 import { startClock } from "./arch/liveClock";
 import { stableViewHeight } from "@utils/stableViewport";
 import { pxBox, swapArt } from "@utils/swapArt";
-import { worldScroll } from "@utils/worldScroll";
+import { hallsRate, worldScroll } from "@utils/worldScroll";
 
 /* The world behind the page (architecture spec, round 5; painted by
    arch/world.ts): fixed, behind everything, decorative, pointer-events none.
    - far (0.08x): the city of many roofs, sinking into fog;
-   - halls (0.3x): the two towers framing the page's sides: their crowns in
+   - halls (0.3x, 0.15x in WebKit: worldScroll.ts hallsRate): the two towers framing the page's sides: their crowns in
      the first screen, a strip of storeys from About's foot, the hall's
      storey repeated down the page, and the buttress feet that meet the
      footer; placed from the sections' real positions; and behind them the
@@ -31,7 +31,8 @@ import { worldScroll } from "@utils/worldScroll";
    the far layer again when the page outgrows it. Reduced holds every layer
    at 0 and the rain off. */
 
-const RATE = { far: 0.08, halls: 0.3 } as const;
+// The halls' rate is hallsRate() (worldScroll.ts): halved in WebKit.
+const RATE = { far: 0.08 } as const;
 const STRIP_A = 300;
 const STRIP_B = 560;
 const STOREY = 300;
@@ -272,6 +273,8 @@ const World = () => {
       let clockPaintKey = "";
       let clockGen = 0;
 
+      const hallsAt = hallsRate();
+      root.dataset.hallsRate = String(hallsAt);
       let dead = false;
       const alive = () => !dead;
       const painter = createPainter();
@@ -386,7 +389,7 @@ const World = () => {
          }
          const axis = phone ? at.left + 74 : at.head + (tablet ? 150 : 180);
          const v = vh * CLOCK_AT;
-         const base = Math.round(v + RATE.halls * (at.top - v));
+         const base = Math.round(v + hallsAt * (at.top - v));
          const shaftH = Math.max(0, ground + FOOT_AT - base);
          clock.style.transform = `translate(${Math.round(axis - crownCx)}px, ${base - crownH}px)`;
          shaftEl.style.top = `${crownH}px`;
@@ -401,8 +404,7 @@ const World = () => {
          const vh = viewHeight();
          const vw = document.documentElement.clientWidth;
          const max = Math.max(0, document.documentElement.scrollHeight - vh);
-         const ly = (d: number) =>
-            Math.round(vh / 2 + RATE.halls * (d - vh / 2));
+         const ly = (d: number) => Math.round(vh / 2 + hallsAt * (d - vh / 2));
          const next = AFTER_ABOUT.map(docTop).find((y) => y !== null);
          const aboutEnd = (next ?? docTop("about") ?? vh) || vh;
          const footer = document
@@ -533,7 +535,7 @@ const World = () => {
             const dpr = window.devicePixelRatio || 1;
             const snap = (v: number) => Math.round(v * dpr) / dpr;
             farLayer.style.transform = `translate3d(0, ${snap(-RATE.far * y)}px, 0)`;
-            hallsLayer.style.transform = `translate3d(0, ${snap(-RATE.halls * y)}px, 0)`;
+            hallsLayer.style.transform = `translate3d(0, ${snap(-hallsAt * y)}px, 0)`;
          });
       }
       if (!scrollDriven)
