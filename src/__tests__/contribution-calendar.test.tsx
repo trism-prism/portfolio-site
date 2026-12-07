@@ -76,9 +76,14 @@ it("shows a day's tip on hover, and on a tap until the second tap", async () => 
    const day = container.querySelector<HTMLElement>('[data-i="3"]')!;
    const grid = container.querySelector<HTMLElement>(".cal-grid")!;
 
-   fireEvent.pointerMove(day, { pointerType: "mouse" });
+   // The cells come with the year's transition commit and the pointer
+   // listeners in an effect just after it, so the first hover can land
+   // before them under load (CI, 2026-12-07): hover until the tip shows.
    const tip = "3 contributions on Nov 22, 2025";
-   expect(screen.getByText(tip)).toBeTruthy();
+   await waitFor(() => {
+      fireEvent.pointerMove(day, { pointerType: "mouse" });
+      expect(screen.getByText(tip)).toBeTruthy();
+   });
    fireEvent.pointerLeave(grid, { pointerType: "mouse" });
    expect(screen.queryByText(tip)).toBeNull();
 
