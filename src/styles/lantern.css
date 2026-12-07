@@ -482,11 +482,13 @@ body {
 }
 
 /* ...and only once About's walkway is painted to stand on (SectionArch
-   sets data-about-walk), so it never stands over nothing. */
+   sets data-about-walk), so it never stands over nothing, unless it was
+   ready under the intro's night (World.tsx sets data-stand): then it is
+   revealed with the city. */
 .world:not([data-top]) .world-clock,
 .world-clock:not([data-placed]),
 .world-clock:not([data-painted]),
-html:not([data-about-walk]) .world-clock {
+html:not([data-about-walk]) .world-clock:not([data-stand]) {
    opacity: 0;
 }
 

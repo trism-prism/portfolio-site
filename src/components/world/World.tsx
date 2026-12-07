@@ -302,6 +302,24 @@ const World = () => {
          );
       }
 
+      /** The tower stands for good once it is painted and placed while the
+          intro's night still covers the page: it fades in under the night
+          and is there as the city is revealed, rather than fading in on
+          its own after it, once About's walkway is painted (2026-12-07:
+          0.4 to 0.8 s after the night cleared, then 0.8 s of fade). About's
+          walkway is below the first screen then, so the tower never stands
+          over nothing anyone sees; with no intro (a deep link) it still
+          waits for the walkway (lantern.css). */
+      const stand = () => {
+         if (
+            clock &&
+            "placed" in clock.dataset &&
+            "painted" in clock.dataset &&
+            document.documentElement.classList.contains("intro-active")
+         )
+            clock.dataset.stand = "";
+      };
+
       /** Paints the tower's three pieces for the current dial size in the
           worker; they show together, and only once all three are in. */
       const paintClock = async () => {
@@ -332,6 +350,7 @@ const World = () => {
          ]);
          if (!live()) return;
          clock.dataset.painted = "";
+         stand();
       };
 
       /** Sizes the clock tower for this layout (its plan, not its paint:
@@ -374,6 +393,7 @@ const World = () => {
          shaftEl.style.height = `${shaftH}px`;
          foot.style.top = `${crownH + shaftH}px`;
          clock.dataset.placed = "";
+         stand();
       };
 
       const place = () => {
