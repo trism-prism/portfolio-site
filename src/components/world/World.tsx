@@ -506,8 +506,14 @@ const World = () => {
          frame ||= requestAnimationFrame(() => {
             frame = 0;
             const y = reducedRef.current ? 0 : window.scrollY;
-            farLayer.style.transform = `translate3d(0, ${-RATE.far * y}px, 0)`;
-            hallsLayer.style.transform = `translate3d(0, ${-RATE.halls * y}px, 0)`;
+            // On whole device pixels: at a fraction (0.3 x the scroll
+            // rarely isn't one) the pixel art was resampled differently
+            // each frame and shimmered, the clock tower's fine lines most
+            // (Tristan, iPhone 15, 2026-12-07).
+            const dpr = window.devicePixelRatio || 1;
+            const snap = (v: number) => Math.round(v * dpr) / dpr;
+            farLayer.style.transform = `translate3d(0, ${snap(-RATE.far * y)}px, 0)`;
+            hallsLayer.style.transform = `translate3d(0, ${snap(-RATE.halls * y)}px, 0)`;
          });
       }
       if (!scrollDriven)
