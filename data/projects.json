@@ -1,6 +1,53 @@
 {
-   "spotlight": "minivmm",
+   "spotlight": "retro-room",
    "projects": [
+      {
+         "slug": "retro-room",
+         "category": "Featured",
+         "source": "public",
+         "title": "retro-room",
+         "description": "Real-time retrospective board on React, FastAPI and PostgreSQL where a team writes privately, reveals, groups, dot-votes and records action items live, with no sync or realtime libraries. Every op commits in one transaction under the board's row lock, which gives it a gap-free sequence number, and every server worker delivers from a Postgres op log in that order.",
+         "date": "December 2026",
+         "status": "complete",
+         "tools_tech": [
+            "TypeScript",
+            "React",
+            "Vite",
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+            "asyncpg",
+            "WebSockets",
+            "pytest",
+            "Docker",
+            "GitHub Actions"
+         ],
+         "features": [
+            "Private writing, then one reveal for everyone at the same sequence number",
+            "Drag-to-group with a keyboard Move menu, and dot voting with the budget held in the database",
+            "Per-user undo and redo that never overwrites a teammate's later change",
+            "Any number of server workers, kept in step by an op log and LISTEN/NOTIFY",
+            "Try-the-demo sandbox per visitor, with two simulated teammates"
+         ],
+         "case_study": {
+            "problem": "A live team retro breaks in quiet ways: a vote lands after the phase moves on, two people edit one note, or hidden notes leak before the reveal.",
+            "built": "A React, FastAPI and PostgreSQL board whose concurrency rules live in the database, synced over plain WebSockets with no sync libraries.",
+            "decisions": [
+               "One sequence number per board, bumped under its row lock, so every client applies ops in the same commit order",
+               "The vote budget enforced in one conditional UPDATE under that lock, so concurrent votes can't overspend",
+               "Fan-out through an op log that every worker reads, so a missed notification costs latency, never data",
+               "Undo as a compare-and-set through the normal op path, refused if a teammate changed the item since"
+            ],
+            "outcome": "80 server tests race real clients over real sockets, an 8-client simulation with a worker killed mid-run converges with no leaked text, and one board serves about 30 ops/s at a p99 near 200 ms, roughly 10x a team's peak."
+         },
+         "github": "https://github.com/trism-prism/retro-room",
+         "live": "",
+         "evidence": {
+            "80": "pytest count, server/tests (80 test functions); README.md line 184 (trism-prism/retro-room 802ca4a)",
+            "8 (8-client)": "README.md line 187, scripts/simulate.py --users 8 --restart --workers 2 (802ca4a)",
+            "30, 200, 10": "docs/LOADTEST.md lines 3 and 5 (802ca4a)"
+         }
+      },
       {
          "slug": "minivmm",
          "category": "Featured",

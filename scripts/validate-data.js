@@ -589,6 +589,7 @@ const SECTION_EXTRAS = {
          details: [],
          source: [],
          live: [],
+         live_waking: [],
          view_source: [],
          details_label: ["title"],
          source_label: ["title"],
@@ -1248,6 +1249,18 @@ if (requireRecord(projects, "projects")) {
          requireStringArray(project?.features, `${path}.features`);
          if (project?.live && project.live !== "#") {
             requireUrl(project.live, `${path}.live`);
+         }
+         // A demo on a host that sleeps: the URL the details window requests
+         // to wake it, only beside a live link.
+         if (project?.live_wake !== undefined) {
+            if (!project?.live || project.live === "#") {
+               fail(
+                  `${path}.live_wake`,
+                  "belongs only on a project with a live link",
+               );
+            } else {
+               requireUrl(project.live_wake, `${path}.live_wake`);
+            }
          }
          // A case study on Featured projects only, as upstream (Tristan, round
          // 29), and "built" never repeats its label, "What I built" (no

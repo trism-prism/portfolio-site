@@ -328,6 +328,10 @@ export interface Project {
    /** The public repo; absent on a private project (source "private"). */
    github?: string;
    live: string;
+   /** A URL that wakes a live demo on a free host that sleeps when idle
+    *  (its health check): opening the details window requests it once, and
+    *  the Live link says the demo may take a moment to wake. */
+   live_wake?: string;
    team?: string;
    contributors?: string[];
    case_study?: CaseStudy;
@@ -527,6 +531,7 @@ export interface SectionCopyMap extends Record<string, SectionCopy> {
          details: string;
          source: string;
          live: string;
+         live_waking: string;
          view_source: string;
          details_label: string;
          source_label: string;

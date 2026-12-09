@@ -19,6 +19,7 @@ import {
 import ProjectLink from "./ProjectLink";
 import ProjectCardHeader from "./ProjectCardHeader";
 import ProjectCover from "./covers/ProjectCover";
+import { liveLinkLabel } from "./liveWake";
 
 interface ProjectCardProps {
    data: ProjectWithCategory;
@@ -206,7 +207,7 @@ const ProjectCard = ({
                   {hasLive && (
                      <ProjectLink
                         href={data.live}
-                        label={LINK_LABELS.live}
+                        label={liveLinkLabel(data, LINK_LABELS)}
                         ariaLabel={fillTemplate(LINK_LABELS.live_label, {
                            title: data.title,
                         })}

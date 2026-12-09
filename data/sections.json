@@ -69,6 +69,7 @@
          "details": "Details",
          "source": "Source",
          "live": "Live demo",
+         "live_waking": "Live demo (may take a few seconds to wake)",
          "view_source": "View source",
          "details_label": "View details for {title}",
          "source_label": "View {title} on GitHub",

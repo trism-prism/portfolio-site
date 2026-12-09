@@ -1,4 +1,4 @@
-import { Suspense, type ComponentType, type ReactNode } from "react";
+import { Suspense, useEffect, type ComponentType, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ExternalLink, Sparkles, Check, Play } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
@@ -12,6 +12,7 @@ import { hasProjectUrl } from "@utils/projectMetadata";
 import { DURATION, EASING } from "@/constants/theme";
 import type { CategoryColors, ProjectWithCategory } from "./projectConstants";
 import { getProjectDemo } from "./demos/demoRegistry";
+import { liveLinkLabel, wakeLiveDemo } from "./liveWake";
 import { LAYER_ACCENT } from "@/constants/lantern";
 
 const { demo: DEMO_COPY, common: COMMON_COPY } = getUiCopy();
@@ -86,6 +87,10 @@ const ProjectModalBody = ({
    const demoHeight = isMobile ? 260 : 220;
    const brief = project.case_study;
    const { links: linkLabels, modal: modalCopy } = getSectionCopy("projects");
+   const wakeUrl = hasLive ? project.live_wake : undefined;
+
+   // A demo that sleeps starts waking as soon as its details open.
+   useEffect(() => wakeLiveDemo(wakeUrl), [wakeUrl]);
 
    // Source and demo sit at the top, inside the brief when there is one, so
    // the "where can I inspect this" answer never needs a scroll.
@@ -98,7 +103,7 @@ const ProjectModalBody = ({
                   title: project.title,
                })}
                icon={ExternalLink}
-               label={linkLabels.live}
+               label={liveLinkLabel(project, linkLabels)}
                kind="primary"
             />
          )}

@@ -34,7 +34,7 @@ import {
    SiPandas,
 } from "react-icons/si";
 import { FaJava } from "react-icons/fa";
-import { TbBrandCSharp, TbApi } from "react-icons/tb";
+import { TbBrandCSharp, TbApi, TbPlugConnected } from "react-icons/tb";
 import {
    Database,
    Cpu,
@@ -82,6 +82,7 @@ const SKILL_ICONS: Record<string, SkillIcon> = {
    GCC: { Icon: SiGnu, color: "#BF6D6B" },
    Make: { Icon: Hammer, color: BLUE },
    REST: { Icon: TbApi, color: BLUE },
+   WebSockets: { Icon: TbPlugConnected, color: BLUE },
    "OAuth 2.0": { Icon: KeyRound, color: BLUE },
    MCP: { Icon: SiModelcontextprotocol, color: "#FFFFFF" },
    Jira: { Icon: SiJira, color: "#2684FF" },
