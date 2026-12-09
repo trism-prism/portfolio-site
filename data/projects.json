@@ -41,7 +41,8 @@
             "outcome": "80 server tests race real clients over real sockets, an 8-client simulation with a worker killed mid-run converges with no leaked text, and one board serves about 30 ops/s at a p99 near 200 ms, roughly 10x a team's peak."
          },
          "github": "https://github.com/trism-prism/retro-room",
-         "live": "",
+         "live": "https://retro-room.onrender.com",
+         "live_wake": "https://retro-room.onrender.com/api/health",
          "evidence": {
             "80": "pytest count, server/tests (80 test functions); README.md line 184 (trism-prism/retro-room 802ca4a)",
             "8 (8-client)": "README.md line 187, scripts/simulate.py --users 8 --restart --workers 2 (802ca4a)",
