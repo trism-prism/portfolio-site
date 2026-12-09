@@ -1,6 +1,6 @@
 {
-   "version": "59f78ff",
-   "updated": "2026-12-03",
+   "version": "32d6ce9",
+   "updated": "2026-12-08",
    "header": {
       "name": "Tristan Morton",
       "tagline": ["Leesburg, VA (willing to relocate)"],
@@ -169,32 +169,32 @@
             },
             {
                "t": "entry",
-               "title": ["GengaRate"],
+               "title": ["retro-room"],
                "subtitle": [],
                "date": [
                   {
                      "t": "a",
-                     "href": "https://github.com/trism-prism/anime-rating-platform",
-                     "c": ["github.com/trism-prism/anime-rating-platform"]
+                     "href": "https://github.com/trism-prism/retro-room",
+                     "c": ["github.com/trism-prism/retro-room"]
                   }
                ],
                "meta": [],
                "items": [
                   {
                      "text": [
-                        "Deployed an anime and manga rating site on React, ASP.NET Core and PostgreSQL with live users, importing 1,600+ titles from the AniList GraphQL API with Retry-After backoff, upserts and a Postgres advisory lock"
+                        "Built a real-time team retrospective board on React, FastAPI, PostgreSQL and WebSockets with no sync libraries, where each op commits under the board's row lock with a gap-free sequence number every client applies in order"
                      ],
                      "sub": []
                   },
                   {
                      "text": [
-                        "Implemented auth with ASP.NET Core Identity, JWT and Google OAuth, with rotating hashed refresh tokens that end sessions on reuse, email verification, lockout and breached-password checks"
+                        "Implemented fan-out across uvicorn workers via a Postgres op log and LISTEN/NOTIFY, per-viewer rendering that keeps private notes hidden until the reveal, and compare-and-set undo"
                      ],
                      "sub": []
                   },
                   {
                      "text": [
-                        "Implemented 322 xUnit tests that run on every pull request in GitHub Actions against a PostgreSQL service, including suites for partial indexes, constraints and advisory locks"
+                        "Verified it with 80 pytest cases racing clients over real sockets and an 8-client simulation that kills a worker mid-run, and load-tested one board at about 30 ops/s with a p99 near 200 ms"
                      ],
                      "sub": []
                   }
