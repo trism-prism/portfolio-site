@@ -26,6 +26,7 @@ const SharedBoardScene = lazy(() => import("./scenes/SharedBoardScene"));
 const BearingFixScene = lazy(() => import("./scenes/BearingFixScene"));
 const FallingFloorScene = lazy(() => import("./scenes/FallingFloorScene"));
 const SettledHostScene = lazy(() => import("./scenes/SettledHostScene"));
+const RetroRoomScene = lazy(() => import("./scenes/RetroRoomScene"));
 
 type ProjectCover = {
    Scene: SceneComponent;
@@ -44,6 +45,7 @@ type ProjectCover = {
  * lists those). Since round 74 every project has its own.
  */
 const COVER_BY_SLUG: Record<string, ProjectCover> = {
+   "retro-room": { Scene: RetroRoomScene, still: 0.86 },
    minivmm: { Scene: ExitLoopScene, still: 0.86 },
    "2d-visibility-engine": { Scene: RayWalkScene, still: 0.86 },
    kiln: { Scene: DeferralScene, still: 0.86 },
