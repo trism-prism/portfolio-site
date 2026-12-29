@@ -10,6 +10,7 @@ tools/brand/
 tools/covers/
 tools/publish/
 tools/review/
+tools/facet/.env
 tools/facet/animate.py
 tools/facet/bench_build.py
 tools/facet/build_master.py
